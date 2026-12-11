@@ -19,6 +19,7 @@ import { ICONO, PASTEL, iconoDeRepertorio, pastelDe } from '../../components/can
 import { ImportarCanciones } from '../../components/cancionero/ImportarCanciones';
 import { PonerPortadas } from '../../components/cancionero/PonerPortadas';
 import { PonerTempo } from '../../components/cancionero/PonerTempo';
+import { BotonDuplicadas, JuntarDuplicadas } from '../../components/cancionero/JuntarDuplicadas';
 import { CompletarLetras } from '../../components/cancionero/CompletarLetras';
 import { leerCancion, lineasDeLetra } from '../../lib/acordes';
 import { ResultadosCatalogo } from '../../components/cancionero/ResultadosCatalogo';
@@ -74,6 +75,7 @@ export default function Cancionero() {
     const [completar, setCompletar] = useState(false);
     const [mantenimiento, setMantenimiento] = useState(false);
     const [catalogoAbierto, setCatalogoAbierto] = useState(false);
+    const [duplicadas, setDuplicadas] = useState(false);
     const [confirmarBorrar, setConfirmarBorrar] = useState(false);
     // Listas: la de ahora va en la dirección (?lista=), y en el ordenador el menú de la izquierda las enseña todas
     const [hojaListas, setHojaListas] = useState(false);
@@ -574,9 +576,11 @@ export default function Cancionero() {
             <ImportarCanciones abierto={importar} onCerrar={() => setImportar(false)} />
             <CompletarLetras abierta={completar} onCerrar={() => setCompletar(false)} />
             {/* ⋯: lo de poner al día el cancionero, fuera del primer plano */}
+            <JuntarDuplicadas abierta={duplicadas} onCerrar={() => setDuplicadas(false)} />
             {catalogoAbierto && <GestionarCatalogo abierta onCerrar={() => setCatalogoAbierto(false)} />}
             <Hoja abierta={mantenimiento} onCerrar={() => { setMantenimiento(false); setConfirmarBorrar(false); }} titulo="Tu cancionero" derecha={<BotonHoja fuerte onClick={() => setMantenimiento(false)}>Listo</BotonHoja>}>
                 <div className="px-4 pb-5 space-y-2">
+                    <BotonDuplicadas onAbrir={() => { setMantenimiento(false); setDuplicadas(true); }} />
                     {faltanLetra > 0 && (
                         <button type="button" onClick={() => { setMantenimiento(false); setCompletar(true); }} className="pulsable w-full h-12 px-4 rounded-2xl bg-fill text-[15px] font-semibold text-foreground flex items-center gap-2.5">
                             <FileText className="h-[18px] w-[18px]" /> Completar letras <span className="ml-auto text-muted-foreground">{faltanLetra}</span>
