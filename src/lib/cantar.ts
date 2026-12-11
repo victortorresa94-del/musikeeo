@@ -75,6 +75,29 @@ export function tonoQueSuena(leida: CancionLeida, ajustes: AjustesCancion): Tono
     };
 }
 
+// Todos los acordes de la canción en orden, tal como SUENAN (mismo cambio de tono que «Dame el
+// tono»), para oír la progresión entera. Vacío si no hay acordes escritos
+export function acordesQueSuenan(leida: CancionLeida, ajustes: AjustesCancion): AcordeQueSuena[] {
+    if (!leida.acordes.length) return [];
+    const tono = tonoDeLeida(leida) ?? { raiz: leida.acordes[0].raiz, menor: /^m(?!aj)/.test(leida.acordes[0].calidad) };
+    const suena = (leida.meta.cejilla ?? 0) + ajustes.semitonos + (leida.meta.sonido ?? 0);
+    const sinMover = ajustes.alteraciones === 'auto' && suena === 0;
+    const o = { semitonos: suena, notacion: ajustes.notacion, bemoles: sinMover ? null : usaBemoles(tono, suena, ajustes.alteraciones) };
+    return leida.acordes.map(a => ({
+        raiz: mod12(a.raiz + suena),
+        intervalos: intervalosDe(a.calidad),
+        bajo: a.bajo === null ? null : mod12(a.bajo + suena),
+        nombre: nombreAcorde(a, o),
+    }));
+}
+
+export const TEMPO_ACORDES = 100;    // sin tempo en la ficha
+export const PULSOS_POR_ACORDE = 2;  // medio compás de 4/4: se oye la rueda sin hacerse eterna
+
+// Segundos que suena cada acorde al tocar la progresión
+export const segundosPorAcorde = (bpm?: number) =>
+    (PULSOS_POR_ACORDE * 60) / Math.min(TEMPO_MAX, Math.max(TEMPO_MIN, bpm || TEMPO_ACORDES));
+
 // Si la canción empieza en el acorde del tono (lo más normal), suena una sola vez
 export const mismoAcorde = (a: AcordeQueSuena, b: AcordeQueSuena) =>
     a.raiz === b.raiz && a.bajo === b.bajo && a.intervalos.join() === b.intervalos.join();

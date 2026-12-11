@@ -750,6 +750,14 @@ Se corrige en la próxima copia y en la BBDD maestra del Drive.
 - ✅ «Enviar solo el repertorio» en el bolo (y un botón por set) y en el ⋯ del repertorio. Sin fecha, lugar, horario, contacto, notas ni hoja del bolo (`paqueteSoloRepertorio`, `EnviarRepertorio`). Va siempre con letra. El enlace se actualiza solo (desde el móvil que lo envió, con cuenta): «si cambio cosas, ahí deben cambiar también».
 - ✅ En el enlace, el músico elige «Cifrado completo» o «Normal» (y «Lista»); con cifrado, «Empezar» abre en solo acordes.
 
+## Tocar todos los acordes de la canción ✅ (11-dic)
+
+> Víctor: *«en la canción, en vez de reproducir el tono, probar de reproducir todos los acordes de la canción»*.
+
+- Botón «Tocar acordes» al lado de «Dame el tono» (que se queda) y en la barra del modo escenario (`TocarAcordes` en `components/cancionero/Cantante.tsx`, lista en `acordesQueSuenan` de `lib/cantar.ts`).
+- Suenan todos los acordes en orden, en el tono que suena (con el cambio de tono), medio compás cada uno al tempo de la canción (a 100 si no tiene). El que suena se marca en amarillo en la hoja y la hoja lo sigue. Otro toque lo para.
+- Sin probar aún en el iPhone de verdad (mismo sonido que «Dame el tono»).
+
 ## Pendientes de Víctor 👤
 
 - **Hoy, 13-nov (bolo del 14):** Borrar todo e importar `Mi-cancionero.json`; recuperar el orden con «Solo el orden» si hace falta; entrar con su cuenta; poner los logos de los grupos; crear el bolo de Pallejà (desde el repertorio: ⋯ → «Crear un bolo con este repertorio»), rellenar lugar, horario y contacto, y compartirlo con los músicos.
