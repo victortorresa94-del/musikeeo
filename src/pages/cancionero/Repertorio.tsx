@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Reorder, useDragControls } from 'framer-motion';
 import { toast } from 'sonner';
-import { ArrowDownToLine, ArrowUpToLine, CalendarDays, ChevronLeft, ChevronRight, FileText, GripVertical, Loader2, MoreHorizontal, Pencil, Play, Plus, Share2, Trash2, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpToLine, CalendarDays, Scissors, ChevronLeft, ChevronRight, FileText, GripVertical, Loader2, MoreHorizontal, Pencil, Play, Plus, Share2, Trash2, X } from 'lucide-react';
 import { tituloYHoraDe } from '../../lib/compartirBolo';
 import { cn } from '../../lib/utils';
 import { useCancionero } from '../../hooks/useCancionero';
@@ -25,6 +25,7 @@ import { SelectorVista, type Vista } from '../../components/cancionero/SelectorV
 import { CifradoEnDirecto, HojaSet, SuenaFormas } from '../../components/cancionero/VistaCifrado';
 import { useFormas } from '../../hooks/useFormas';
 import { TableroBloques } from '../../components/cancionero/TableroBloques';
+import { DividirEnBloques } from '../../components/cancionero/DividirEnBloques';
 import { TablaCanciones } from '../../components/cancionero/TablaCanciones';
 import { mover as moverEnTablero, type CampoTablero } from '../../lib/tablero';
 import { temaDe } from '../../lib/compartir';
@@ -64,6 +65,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
     const [compartir, setCompartir] = useState(false);
     const [editandoHoja, setEditandoHoja] = useState(false);
     const [menu, setMenu] = useState(false);
+    const [dividiendo, setDividiendo] = useState(false);
     const [eligiendoIcono, setEligiendoIcono] = useState(false);
     // ¿Se ve el botón grande de «Tocar»? Si no, sale uno pequeño en la barra fija
     const tocarRef = useRef<HTMLButtonElement>(null);
@@ -176,6 +178,11 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                 <Link to={`/cancionero/nueva?repertorio=${repertorio.id}`} className="pulsable h-9 px-4 rounded-full bg-fill text-foreground text-[14px] font-semibold flex items-center gap-1.5">
                     Nueva canción
                 </Link>
+                {ids.length > 1 && (
+                    <button onClick={() => setDividiendo(true)} className="pulsable h-9 px-4 rounded-full bg-fill text-foreground text-[14px] font-semibold flex items-center gap-1.5">
+                        <Scissors className="h-4 w-4" /> Dividir en bloques
+                    </button>
+                )}
             </div>
         </>
     );
@@ -320,6 +327,9 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                         <button onClick={() => { setMenu(false); abrirBolo(); }} className="w-full h-12 px-4 flex items-center gap-3 text-[15px] text-foreground active:bg-fill-strong">
                             <CalendarDays className="h-[18px] w-[18px]" /> {boloDelSet ? `Bolo: ${boloDelSet.titulo}` : 'Crear un bolo con este repertorio'}
                         </button>
+                        <button onClick={() => { setMenu(false); setDividiendo(true); }} disabled={ids.length < 2} className="w-full h-12 px-4 flex items-center gap-3 text-[15px] text-foreground active:bg-fill-strong disabled:opacity-40">
+                            <Scissors className="h-[18px] w-[18px]" /> Dividir en bloques o tandas
+                        </button>
                         <button onClick={() => { setMenu(false); setEditandoHoja(true); }} className="w-full h-12 px-4 flex items-center gap-3 text-[15px] text-foreground active:bg-fill-strong">
                             <FileText className="h-[18px] w-[18px]" /> Hoja del bolo
                         </button>
@@ -329,6 +339,8 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                     </div>
                 </div>
             </Hoja>
+
+            <DividirEnBloques abierta={dividiendo} onCerrar={() => setDividiendo(false)} temas={temas} />
 
             <ElegirIcono abierta={eligiendoIcono} onCerrar={cerrarIcono} repertorio={repertorio}
                 onElegir={icono => icono !== repertorio.icono && cambiar({ icono })} />
