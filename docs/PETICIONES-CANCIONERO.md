@@ -717,6 +717,12 @@ Víctor aún no ha elegido; mientras tanto se queda como está.
   - tocar una línea la clava a ese segundo.
   - Reproductor a 200×200 (mínimo de YouTube). Sin probar con un vídeo de verdad en el iPhone.
 
+### 21q. Crear una canción al vuelo desde el repertorio (11-dic) ✅ en `main` (#6)
+
+> *«cuando voy a añadir una nueva canción al reper no siempre debo poder elegir una, debería poder crear una nueva al momento para por ejemplo solo poner título y acordes»*
+
+- ✅ En «Añadir canciones» (`ElegirParaSet`), la tarjeta «Añadir «título»» y el botón «Crear una nueva: título y acordes» abren `CrearAlVuelo.tsx`: título, tono (opcional, va a `ficha.tono`) y acordes a mano o con «Acordes rápidos». Se guarda en el cancionero y entra al set o a extras. Intro en el buscador sigue creándola solo con el título.
+
 ## 22. Datos de la BBDD a corregir ⏳
 
 Artistas mal en la BBDD:
