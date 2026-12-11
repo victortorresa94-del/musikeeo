@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Reorder, useDragControls } from 'framer-motion';
 import { toast } from 'sonner';
-import { ArrowDownToLine, ArrowUpToLine, CalendarDays, Check, ChevronLeft, FileText, GripVertical, Loader2, MoreHorizontal, Pencil, Play, Plus, RotateCcw, Share2, Trash2, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpDown, ArrowUpToLine, CalendarDays, Check, ChevronLeft, FileText, GripVertical, Loader2, MoreHorizontal, Pencil, Play, Plus, RotateCcw, Share2, Trash2, X } from 'lucide-react';
 import { tituloYHoraDe } from '../../lib/compartirBolo';
 import { cn } from '../../lib/utils';
 import { useCancionero } from '../../hooks/useCancionero';
@@ -182,6 +182,35 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
         cambiar({ extras: (repertorio.extras ?? []).filter(c => c !== id) });
         toast(`«${porId.get(id)?.titulo}» fuera de extras`, { action: { label: 'Deshacer', onClick: () => guardarRepertorio(repertorio) } });
     };
+    // Mover sin arrastrar (11-dic, Víctor: «poder elegir extras o segunda parte sin necesitar ir hasta
+    // el final para mover cosas»): cada fila tiene «Mover» con arriba, al final, a una posición, a un
+    // bloque o a extras. Lo que no está en el móvil (otra cuenta) se conserva al final
+    const [moviendo, setMoviendo] = useState<string | null>(null);
+    const bloquesSet = [...new Set(ids.map(x => bloqueDe(porId.get(x)!)).filter((b): b is string => !!b))];
+    const colocar = (id: string, lado: 'set' | 'extras', pos: number, cancionNueva?: Cancion) => {
+        const set = ids.filter(x => x !== id), ex = extras.filter(x => x !== id);
+        const destino = lado === 'set' ? set : ex;
+        destino.splice(Math.max(0, Math.min(pos, destino.length)), 0, id);
+        const antes = porId.get(id)!;
+        if (cancionNueva) guardar(cancionNueva);
+        guardarRepertorio({ ...repertorio, canciones: [...set, ...repertorio.canciones.filter(c => !porId.has(c))], extras: [...ex, ...(repertorio.extras ?? []).filter(c => !porId.has(c))] });
+        const donde = lado === 'extras' ? 'extras' : `n.º ${destino.indexOf(id) + 1}`;
+        toast(`«${antes.titulo}» → ${cancionNueva ? `${bloqueDe(cancionNueva)} · ` : ''}${donde}`, { action: { label: 'Deshacer', onClick: () => { if (cancionNueva) guardar(antes); guardarRepertorio(repertorio); } } });
+    };
+    const alBloque = (id: string, bloque: string) => {
+        const c = porId.get(id)!;
+        const set = ids.filter(x => x !== id);
+        const ultimo = [...set].reverse().find(x => bloqueDe(porId.get(x)!) === bloque);
+        colocar(id, 'set', ultimo ? set.indexOf(ultimo) + 1 : set.length, bloqueDe(c) === bloque ? undefined : moverEnTablero(c, 'bloque', bloqueDe(c) ?? '', bloque));
+    };
+    // En el ordenador (≥ 1024 px) la lista va en dos columnas: titulares a la izquierda y extras a la derecha
+    const [ancho, setAncho] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
+    useEffect(() => {
+        const m = window.matchMedia('(min-width: 1024px)');
+        const f = () => setAncho(m.matches);
+        m.addEventListener('change', f);
+        return () => m.removeEventListener('change', f);
+    }, []);
     const cerrarAnadir = useCallback(() => setAnadir(false), []);
     const cerrarIcono = useCallback(() => setEligiendoIcono(false), []);
     // En la vista Lista, titulares y extras van en una sola lista que se arrastra
@@ -401,7 +430,41 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                 <HojaSet temas={temasCifrado} tamano={17} formas={formas} ancho detalle={vista === 'detalle'} onAbrir={i => abrirDesdeCifrado(i, false)} className="mt-2"
                     tocadas={tocadas} onTachar={tachar} onOrdenar={empezarAOrdenar} />
             ) : vista === 'lista' && ids.length + extras.length > 0 ? (
-                // En un ordenador ancho (≥ 1280 px), al lado de la lista va el panel de la canción elegida
+                ancho ? (
+                // Ordenador: dos columnas, titulares | extras. Se pasa de una a otra con «Mover» o la flecha
+                <div className="mt-2 grid grid-cols-2 gap-8 items-start">
+                    <section aria-label="Titulares">
+                        <Reorder.Group axis="y" values={ids} onReorder={orden => reordenar([...orden, RAYA_EXTRAS, ...extras])}>
+                            {ids.map((id, i) => {
+                                const bloque = bloqueDe(porId.get(id)!);
+                                const nuevoBloque = bloque && (i === 0 || bloque !== bloqueDe(porId.get(ids[i - 1])!)) ? bloque : null;
+                                return (
+                            <Fila key={id} id={id} repertorioId={repertorio.id} n={i + 1} cancion={porId.get(id)!} tono={tonos[i]} bloque={nuevoBloque} mismoTono={repetidos.has(i)}
+                                    onQuitar={() => quitar(id)} onCambiarLado={() => aExtras(id)} onTocar={() => tocar(i)} onMover={() => setMoviendo(id)}
+                                    elegida={enPanel === id} onElegir={() => setPanel(id)} />
+                                );
+                            })}
+                        </Reorder.Group>
+                        {!ids.length && <p className="rounded-2xl bg-fill px-4 py-6 text-center text-[15px] text-muted-foreground">Añade las canciones en el orden en que las vas a tocar.</p>}
+                        {botonesAnadir}
+                    </section>
+                    <section aria-label="Extras" className="lg:sticky lg:top-[7.5rem]">
+                        <CabeceraExtras n={extras.length} />
+                        {!extras.length && <p className="mt-2 px-1 text-[14px] text-muted-foreground">Pasa aquí una canción con su «Mover» o su flecha ↓. Salen al final en Tocar y en el enlace del grupo.</p>}
+                        <Reorder.Group axis="y" values={extras} onReorder={orden => reordenar([...ids, RAYA_EXTRAS, ...orden])} className="mt-1">
+                            {extras.map((id, j) => {
+                                const c = porId.get(id)!;
+                                return (
+                            <Fila key={id} id={id} repertorioId={repertorio.id} n={ids.length + j + 1} cancion={c} tono={tonoMostrado(c, tonoDe(c))} bloque={null} extra
+                                    onQuitar={() => quitarExtra(id)} onCambiarLado={() => alSet(id)} onTocar={() => tocar(ids.length + j)} onMover={() => setMoviendo(id)}
+                                    elegida={enPanel === id} onElegir={() => setPanel(id)} />
+                                );
+                            })}
+                        </Reorder.Group>
+                    </section>
+                </div>
+            ) : (
+                                // En un ordenador ancho (≥ 1280 px), al lado de la lista va el panel de la canción elegida
                 <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(340px,420px)] xl:gap-6 xl:items-start">
                 <Reorder.Group axis="y" values={[...ids, RAYA_EXTRAS, ...extras]} onReorder={reordenar}
                     className="mt-2">
@@ -411,7 +474,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                         const nuevoBloque = bloque && (i === 0 || bloque !== bloqueDe(porId.get(ids[i - 1])!)) ? bloque : null;
                         return (
                             <Fila key={id} id={id} repertorioId={repertorio.id} n={i + 1} cancion={porId.get(id)!} tono={tonos[i]} bloque={nuevoBloque} mismoTono={repetidos.has(i)}
-                                onQuitar={() => quitar(id)} onCambiarLado={() => aExtras(id)} onTocar={() => tocar(i)}
+                                onQuitar={() => quitar(id)} onCambiarLado={() => aExtras(id)} onTocar={() => tocar(i)} onMover={() => setMoviendo(id)}
                                 elegida={enPanel === id} onElegir={() => setPanel(id)} />
                         );
                     })}
@@ -425,7 +488,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                         const c = porId.get(id)!;
                         return (
                             <Fila key={id} id={id} repertorioId={repertorio.id} n={ids.length + j + 1} cancion={c} tono={tonoMostrado(c, tonoDe(c))} bloque={null} extra
-                                onQuitar={() => quitarExtra(id)} onCambiarLado={() => alSet(id)} onTocar={() => tocar(ids.length + j)}
+                                onQuitar={() => quitarExtra(id)} onCambiarLado={() => alSet(id)} onTocar={() => tocar(ids.length + j)} onMover={() => setMoviendo(id)}
                                 elegida={enPanel === id} onElegir={() => setPanel(id)} />
                         );
                     })}
@@ -435,6 +498,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                         onTocar={() => tocar(ids.includes(enPanel) ? ids.indexOf(enPanel) : extras.includes(enPanel) ? ids.length + extras.indexOf(enPanel) : 0)} />
                 )}
                 </div>
+            )
             ) : (
                 <p className="mt-6 rounded-2xl bg-fill px-4 py-6 text-center text-[15px] text-muted-foreground">Añade las canciones en el orden en que las vas a tocar.</p>
             )}
@@ -493,6 +557,13 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                 onAbrir={i => abrirDesdeCifrado(i, true)}
                 scrollInicial={(() => { try { return Number(sessionStorage.getItem(`${claveScroll}:directo`)) || 0; } catch { return 0; } })()}
                 onScroll={y => { try { sessionStorage.setItem(`${claveScroll}:directo`, String(Math.round(y))); } catch { /* */ } }} />
+            {moviendo && porId.get(moviendo) && (
+                <MoverCancion cancion={porId.get(moviendo)!} enSet={ids.includes(moviendo)} pos={ids.includes(moviendo) ? ids.indexOf(moviendo) : extras.indexOf(moviendo)}
+                    total={ids.length} totalExtras={extras.length} bloques={bloquesSet}
+                    onColocar={(lado, pos) => { colocar(moviendo, lado, pos); setMoviendo(null); }}
+                    onBloque={b => { alBloque(moviendo, b); setMoviendo(null); }}
+                    onCerrar={() => setMoviendo(null)} />
+            )}
             <CompartirGrupo abierta={compartir} onCerrar={() => setCompartir(false)} repertorio={repertorio} canciones={canciones} />
             <ElegirParaSet key={anadir || 'cerrado'} abierto={!!anadir} onCerrar={cerrarAnadir} repertorio={repertorio} destinoInicial={anadir || 'set'} />
         </div>
@@ -535,8 +606,9 @@ function Hueco({ minutos: hueco, segundos, estimada, onCambio }: { minutos?: num
     );
 }
 
-function Fila({ id, repertorioId, n, cancion, tono, bloque, mismoTono, onQuitar, onCambiarLado, onTocar, elegida, onElegir, extra }: {
+function Fila({ id, repertorioId, n, cancion, tono, bloque, mismoTono, onQuitar, onCambiarLado, onTocar, onMover, elegida, onElegir, extra }: {
     id: string; repertorioId: string; n: number; cancion: Cancion; tono: string | null; bloque: string | null; mismoTono?: boolean; onQuitar: () => void; onCambiarLado: () => void; onTocar: () => void;
+    onMover: () => void;
     elegida?: boolean; onElegir?: () => void;
     extra?: boolean;            // en la recámara: sin número (no es del orden) y su flecha sube a titulares
 }) {
@@ -589,11 +661,10 @@ function Fila({ id, repertorioId, n, cancion, tono, bloque, mismoTono, onQuitar,
                         mismoTono ? cn(PASTEL.melocoton.fondo, PASTEL.melocoton.tinta) : 'bg-fill-strong text-foreground')}>{tono}</span>
             )}
             <BotonDesplegar abierta={abierta} onClick={() => setAbierta(a => !a)} titulo={cancion.titulo} />
-            {/* Al otro lado: titulares ↓ extras, extras ↑ titulares (también arrastrando por el asa) */}
-            <button onClick={onCambiarLado} aria-label={extra ? `Pasar ${cancion.titulo} a titulares` : `Pasar ${cancion.titulo} a extras`}
-                title={extra ? 'A titulares' : 'A extras'}
-                className={cn('flex h-9 w-7 sm:w-9 shrink-0 rounded-full items-center justify-center active:bg-fill', extra ? 'text-foreground' : 'text-pastel-cielo-ink')}>
-                {extra ? <ArrowUpToLine className="h-4 w-4" /> : <ArrowDownToLine className="h-4 w-4" />}
+            {/* Mover sin arrastrar: arriba, al final, a una posición, a un bloque o a extras */}
+            <button onClick={onMover} aria-label={`Mover ${cancion.titulo}`} title="Mover"
+                className="flex h-9 w-8 sm:w-9 shrink-0 rounded-full items-center justify-center text-pastel-cielo-ink active:bg-fill">
+                <ArrowUpDown className="h-4 w-4" />
             </button>
             {/* Quitar, siempre a la vista (13-nov: en el móvil vivía escondida al desplegar y no se encontraba) */}
             <button onClick={onQuitar} aria-label={extra ? `Quitar ${cancion.titulo} de extras` : `Quitar ${cancion.titulo} del repertorio`} className="flex h-9 w-7 sm:w-9 shrink-0 rounded-full items-center justify-center text-muted-foreground active:bg-fill">
@@ -705,5 +776,53 @@ function PanelCancion({ cancion, tono, onTocar }: { cancion: Cancion; tono: stri
             </div>
             <PanelAcordes cancion={cancion} />
         </aside>
+    );
+}
+
+// «Mover» de una fila: sin arrastrar ni bajar hasta el final
+function MoverCancion({ cancion, enSet, pos, total, totalExtras, bloques, onColocar, onBloque, onCerrar }: {
+    cancion: Cancion; enSet: boolean; pos: number; total: number; totalExtras: number; bloques: string[];
+    onColocar: (lado: 'set' | 'extras', pos: number) => void; onBloque: (b: string) => void; onCerrar: () => void;
+}) {
+    const [numero, setNumero] = useState('');
+    const actual = bloqueDe(cancion);
+    const opcion = 'w-full h-12 px-4 flex items-center gap-3 text-[15px] text-foreground text-left active:bg-fill-strong disabled:opacity-40';
+    const ir = () => { const n = parseInt(numero, 10); if (n > 0) onColocar('set', n - 1); };
+    return (
+        <Hoja abierta onCerrar={onCerrar} titulo={`Mover «${cancion.titulo}»`} derecha={<BotonHoja onClick={onCerrar}>Cerrar</BotonHoja>}>
+            <div className="px-4 pb-5 space-y-3">
+                <p className="text-[13.5px] text-muted-foreground">{enSet ? `Ahora es la n.º ${pos + 1} de ${total}${actual ? `, en «${actual}»` : ''}.` : 'Ahora está en extras.'}</p>
+                <div className="rounded-2xl bg-fill divide-y divide-hairline overflow-hidden">
+                    <button className={opcion} disabled={enSet && pos === 0} onClick={() => onColocar('set', 0)}><ArrowUpToLine className="h-[18px] w-[18px]" /> {enSet ? 'Arriba del todo' : 'A titulares, la primera'}</button>
+                    <button className={opcion} disabled={enSet && pos === total - 1} onClick={() => onColocar('set', total)}><ArrowDownToLine className="h-[18px] w-[18px]" /> {enSet ? 'Al final de titulares' : 'A titulares, la última'}</button>
+                    {enSet && <button className={opcion} disabled={pos === 0} onClick={() => onColocar('set', pos - 1)}><ChevronLeft className="h-[18px] w-[18px] rotate-90" /> Subir una</button>}
+                    {enSet && <button className={opcion} disabled={pos === total - 1} onClick={() => onColocar('set', pos + 1)}><ChevronLeft className="h-[18px] w-[18px] -rotate-90" /> Bajar una</button>}
+                    <form className="h-12 px-4 flex items-center gap-3" onSubmit={e => { e.preventDefault(); ir(); }}>
+                        <span className="flex-1 text-[15px] text-foreground">A la posición</span>
+                        <input value={numero} onChange={e => setNumero(e.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" placeholder={String(Math.min(total + (enSet ? 0 : 1), pos + 1) || 1)}
+                            aria-label="Número de posición" className="w-14 h-8 rounded-full bg-sheet text-center text-[15px] font-semibold text-foreground focus:outline-none" />
+                        <button type="submit" disabled={!numero} className="h-8 px-3 rounded-full bg-foreground text-background text-[14px] font-semibold disabled:opacity-40">Ir</button>
+                    </form>
+                </div>
+                {bloques.length > 0 && (
+                    <div>
+                        <p className="mb-1.5 px-1 text-[13px] font-semibold text-muted-foreground">Al final de un bloque</p>
+                        <div className="flex flex-wrap gap-2">
+                            {bloques.map(b => {
+                                const e = estiloBloque(b);
+                                return (
+                                    <button key={b} onClick={() => onBloque(b)} className={cn('pulsable h-9 px-3.5 rounded-full text-[14px] font-semibold text-foreground', e.pastel.fondo, b === actual && enSet && 'ring-2 ring-foreground')}>{b}</button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+                <div className="rounded-2xl bg-fill overflow-hidden">
+                    {enSet
+                        ? <button className={opcion} onClick={() => onColocar('extras', totalExtras)}><ArrowDownToLine className="h-[18px] w-[18px] text-pastel-cielo-ink" /> A extras</button>
+                        : <button className={opcion} disabled={pos === 0} onClick={() => onColocar('extras', 0)}><ArrowUpToLine className="h-[18px] w-[18px]" /> Arriba de extras</button>}
+                </div>
+            </div>
+        </Hoja>
     );
 }
