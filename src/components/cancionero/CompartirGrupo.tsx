@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { Copy, Eye, QrCode, Send } from 'lucide-react';
 import { CodigoQR } from './CodigoQR';
 import { cn } from '../../lib/utils';
-import { enlaceGrupo, idCompartido, paquete, paqueteSuelto, temaDe } from '../../lib/compartir';
+import { enlaceGrupo, idCompartido, paquete, paqueteSoloRepertorio, paqueteSuelto, temaDe } from '../../lib/compartir';
 import { enlaceBolo, paqueteBolo } from '../../lib/compartirBolo';
 import { compartidosService, type EstadoPublicar } from '../../services/compartidosService';
 import { useCancionero } from '../../hooks/useCancionero';
@@ -109,6 +109,23 @@ export function EnviarCanciones({ abierta, onCerrar, canciones }: { abierta: boo
             publicar={(conLetra, id) => compartidosService.publicar(id, paqueteSuelto(titulo, canciones, conLetra))}
             enlaceDe={(conLetra, id) => enlaceGrupo({ ...paqueteSuelto(titulo, canciones, conLetra), u: new Date().toISOString() }, id)}
             deps={[titulo, canciones]} />
+    );
+}
+
+// Solo el repertorio, sin nada del bolo (11-dic): las canciones del set en su orden (y los extras),
+// sin fecha, sin hoja del bolo, sin lugar, horario ni contacto. Un envío como «Enviar canciones»: el
+// mismo repertorio reutiliza su enlace, así al volver a enviarlo el que ya mandó enseña lo nuevo
+export function EnviarRepertorio({ abierta, onCerrar, repertorio, canciones }: {
+    abierta: boolean; onCerrar: () => void; repertorio: Repertorio; canciones: Cancion[];
+}) {
+    const ids = useIdsDeEnvio(`r:${repertorio.id}`);
+    return (
+        <HojaCompartir abierta={abierta} onCerrar={onCerrar} titulo="Enviar solo el repertorio" nombre={repertorio.nombre} que="el repertorio" fijo
+            explicacion="Solo las canciones, en orden: tono, capo, quién canta, tempo y los acordes por partes. No va nada del bolo: ni fecha, ni lugar, ni horario, ni contacto, ni la hoja del bolo."
+            idDe={ids.idDe} crearId={ids.crearId}
+            publicar={(conLetra, id) => compartidosService.publicar(id, paqueteSoloRepertorio(repertorio, canciones, conLetra))}
+            enlaceDe={(conLetra, id) => enlaceGrupo({ ...paqueteSoloRepertorio(repertorio, canciones, conLetra), u: new Date().toISOString() }, id)}
+            deps={[repertorio, canciones]} />
     );
 }
 
