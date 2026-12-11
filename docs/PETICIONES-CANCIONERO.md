@@ -717,6 +717,12 @@ Víctor aún no ha elegido; mientras tanto se queda como está.
   - tocar una línea la clava a ese segundo.
   - Reproductor a 200×200 (mínimo de YouTube). Sin probar con un vídeo de verdad en el iPhone.
 
+### 21q. Crear una canción al vuelo desde el repertorio (11-dic) ✅ en `main` (#6)
+
+> *«cuando voy a añadir una nueva canción al reper no siempre debo poder elegir una, debería poder crear una nueva al momento para por ejemplo solo poner título y acordes»*
+
+- ✅ En «Añadir canciones» (`ElegirParaSet`), la tarjeta «Añadir «título»» y el botón «Crear una nueva: título y acordes» abren `CrearAlVuelo.tsx`: título, tono (opcional, va a `ficha.tono`) y acordes a mano o con «Acordes rápidos». Se guarda en el cancionero y entra al set o a extras. Intro en el buscador sigue creándola solo con el título.
+
 ## 22. Datos de la BBDD a corregir ⏳
 
 Artistas mal en la BBDD:
@@ -736,6 +742,13 @@ Se corrige en la próxima copia y en la BBDD maestra del Drive.
   - enlazada desde el pie, las páginas legales y los términos.
 - ✅ Términos «7 bis. Cancionero»: contenido con derecho a usarlo, responsabilidad del usuario, Musikeeo no revisa ni publica letras, retirada al recibir aviso.
 - ⏳ «Falta la letra»: lo decide Víctor.
+
+## Compartir solo el repertorio (11-dic)
+
+> *«necesito poder compartir el repertorio con musicos sin necesidad de compartir el bolo»* · *«la idea es que puedan elegir entre 2; cifrado completo, o normal»*
+
+- ✅ «Enviar solo el repertorio» en el bolo (y un botón por set) y en el ⋯ del repertorio. Sin fecha, lugar, horario, contacto, notas ni hoja del bolo (`paqueteSoloRepertorio`, `EnviarRepertorio`). Va siempre con letra; enlace fijo: si cambia el set, se vuelve a enviar (mismo enlace).
+- ✅ En el enlace, el músico elige «Cifrado completo» o «Normal» (y «Lista»); con cifrado, «Empezar» abre en solo acordes.
 
 ## Pendientes de Víctor 👤
 

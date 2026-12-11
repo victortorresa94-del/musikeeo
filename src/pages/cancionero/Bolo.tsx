@@ -6,7 +6,7 @@ import { cn } from '../../lib/utils';
 import { useCancionero } from '../../hooks/useCancionero';
 import { ConMenu } from '../../components/cancionero/ConMenu';
 import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
-import { CompartirBolo } from '../../components/cancionero/CompartirGrupo';
+import { CompartirBolo, EnviarRepertorio } from '../../components/cancionero/CompartirGrupo';
 import { FilaTareas } from '../../components/cancionero/Tareas';
 import { iconoDeRepertorio, pastelDe } from '../../components/cancionero/estilo';
 import { textoDuracion } from '../../lib/biblioteca';
@@ -41,6 +41,8 @@ export default function Bolo() {
     const [compartir, setCompartir] = useState(false);
     const [eligiendoSet, setEligiendoSet] = useState(false);
     const [menu, setMenu] = useState(false);
+    // Solo un set, sin nada del bolo (11-dic): `eligiendo` = la hoja para elegir cuál si hay varios
+    const [soloSet, setSoloSet] = useState<Repertorio | 'eligiendo' | null>(null);
 
     // Lo que dura cada set (las que no tienen duración, 3:30)
     const duracionDe = useMemo(() => {
@@ -114,6 +116,14 @@ export default function Bolo() {
                     className="pulsable mt-4 w-full h-[60px] rounded-[18px] bg-primary text-primary-foreground font-bold text-[18px] flex items-center justify-center gap-2">
                     <Send className="h-5 w-5" /> Compartir el bolo
                 </button>
+                {/* Solo el repertorio, sin fecha, lugar, horario, contacto ni notas (11-dic, Víctor:
+                    «compartir el repertorio con músicos sin necesidad de compartir el bolo») */}
+                {sets.length > 0 && (
+                    <button onClick={() => setSoloSet(sets.length === 1 ? sets[0].r : 'eligiendo')}
+                        className="pulsable mt-2 w-full h-[52px] rounded-[14px] bg-fill text-foreground font-semibold text-[16px] flex items-center justify-center gap-2">
+                        <ListMusic className="h-5 w-5" /> Enviar solo el repertorio
+                    </button>
+                )}
                 {/* Lo que queda por preparar del bolo, de sus sets y de sus canciones */}
                 <FilaTareas de={`b:${bolo.id}`} className="mt-3" />
 
@@ -154,6 +164,8 @@ export default function Bolo() {
                                             <span className="block text-[13.5px] text-muted-foreground">{d.temas} {d.temas === 1 ? 'tema' : 'temas'} · {d.aprox ? '≈ ' : ''}{textoDuracion(d.segundos)}</span>
                                         </span>
                                     </Link>
+                                    <button onClick={() => setSoloSet(r)} aria-label={`Enviar solo ${r.nombre}, sin el bolo`}
+                                        className="h-9 w-9 shrink-0 rounded-full flex items-center justify-center text-foreground active:bg-fill-strong"><Send className="h-[18px] w-[18px]" /></button>
                                     <button onClick={() => cambiar({ sets: bolo.sets.filter(x => x !== s) })} aria-label={`Quitar ${r.nombre} del bolo`}
                                         className="-mr-1.5 h-9 w-9 shrink-0 rounded-full flex items-center justify-center text-muted-foreground active:bg-fill-strong"><MinusCircle className="h-5 w-5" /></button>
                                 </div>
@@ -251,6 +263,26 @@ export default function Bolo() {
             </div>
 
             <CompartirBolo abierta={compartir} onCerrar={() => setCompartir(false)} bolo={bolo} />
+            {soloSet && soloSet !== 'eligiendo' && (
+                <EnviarRepertorio abierta onCerrar={() => setSoloSet(null)} repertorio={soloSet} canciones={canciones} />
+            )}
+            <Hoja abierta={soloSet === 'eligiendo'} onCerrar={() => setSoloSet(null)} titulo="¿Qué set envías?" derecha={<BotonHoja onClick={() => setSoloSet(null)}>Cerrar</BotonHoja>}>
+                <div className="px-4 pb-5">
+                    <p className="mb-3 text-[15px] text-muted-foreground">Solo las canciones del set. No va nada del bolo.</p>
+                    <div className="rounded-2xl bg-fill divide-y divide-hairline overflow-hidden">
+                        {sets.map(({ s, r }) => (
+                            <button key={r.id} onClick={() => setSoloSet(r)}
+                                className="w-full flex items-center gap-3 px-4 min-h-[56px] py-2 text-left active:bg-fill-strong">
+                                <span className={cn('h-9 w-9 shrink-0 rounded-[10px] flex items-center justify-center', pastelDe(r.id).fondo)}>
+                                    <img src={iconoDeRepertorio(r)} alt="" className="h-7 w-7 object-contain" />
+                                </span>
+                                <span className="flex-1 min-w-0 text-[15.5px] font-semibold text-foreground">{r.nombre}</span>
+                                {s.hora && <span className="text-[14px] text-muted-foreground tabular-nums">{s.hora}</span>}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </Hoja>
 
             <Hoja abierta={eligiendoSet} onCerrar={() => setEligiendoSet(false)} titulo="Añadir un set" derecha={<BotonHoja onClick={() => setEligiendoSet(false)}>Cerrar</BotonHoja>} alta={libres.length > 6}>
                 <div className="px-4 pb-5">

@@ -238,7 +238,10 @@ function ListaSet({ datos, setKey, onAbrir, onVolver, volver }: { datos: Compart
                 )}
 
                 <div className="mt-5 flex flex-wrap items-center gap-2">
-                    <SelectorVista valor={vista} onCambio={cambiarVista} opciones={['lista', 'cifrado', 'detalle']} />
+                    {/* Con letra, el músico elige (11-dic, Víctor: «que puedan elegir entre 2; cifrado
+                        completo, o normal»): solo acordes de todo el set, o la letra con sus acordes */}
+                    <SelectorVista valor={vista} onCambio={cambiarVista} opciones={['lista', 'cifrado', 'detalle']}
+                        nombres={datos.l ? { cifrado: 'Cifrado completo', detalle: 'Normal' } : undefined} />
                     {enHoja && datos.c.some(t => t.m) && <SuenaFormas formas={formas} onCambio={setFormas} />}
                 </div>
                 {enHoja && <HojaSet className="mt-2" temas={conExtras(datos).map(ver)} tamano={Math.min(tamano, 22)} formas={formas} detalle={vista === 'detalle'} onAbrir={onAbrir} />}
@@ -339,7 +342,8 @@ function Escenario({ datos, setKey, inicio: pedida, onLista, sola, recordar }: {
     const { ver, de, poner } = useMias(setKey);
     const [editando, setEditando] = useState<TemaCompartido | null>(null);
     const [tamano, setTamano] = useState(() => leerTamano(conLetra));
-    const [soloAcordes, setSoloAcordes] = useState(false);
+    // Si eligió «Cifrado completo» en la lista, el escenario empieza en solo acordes
+    const [soloAcordes, setSoloAcordes] = useState(() => { try { return localStorage.getItem('musikeeo-grupo-vista') === 'cifrado'; } catch { return false; } });
     const [formas, setFormas] = useFormas();
     const conCejilla = datos.c.some(t => t.m);
     const [tonos, setTonos] = useState<number[]>(() => datos.c.map(() => 0));
