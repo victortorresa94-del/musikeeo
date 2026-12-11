@@ -17,6 +17,7 @@ import { ImportarCanciones } from './ImportarCanciones';
 import { ResultadosCatalogo, TituloResultados } from './ResultadosCatalogo';
 import { useHuecoDelMenu } from './ConMenu';
 import { BusquedasRecientes } from './BusquedasRecientes';
+import { CrearAlVuelo } from './CrearAlVuelo';
 import { useBusquedasRecientes } from '../../hooks/useBusquedasRecientes';
 
 // «Añadir canciones» al repertorio a pantalla completa (13-nov, víspera de Pallejà). Víctor:
@@ -63,6 +64,8 @@ export function ElegirParaSet({ abierto, onCerrar, repertorio, destinoInicial = 
     const setAgrupar = (a: Agrupar) => { setAgruparEstado(a); setAbiertos(new Set()); try { localStorage.setItem(CLAVE_AGRUPAR, a); } catch { /* */ } };
     const [abiertos, setAbiertos] = useState<Set<string>>(new Set());
     const [importar, setImportar] = useState(false);
+    // Canción nueva al vuelo (título y acordes): null = cerrada; si no, el título con que empieza
+    const [nueva, setNueva] = useState<string | null>(null);
     const [filtros, setFiltros] = useFiltrosGuardados('musikeeo-cancionero-elegir');
     const pc = useSyncExternalStore(suscribirPC, esPC);
     const menu = useHuecoDelMenu();
@@ -221,12 +224,16 @@ export function ElegirParaSet({ abierto, onCerrar, repertorio, destinoInicial = 
     const cuerpo = (
         <div className={enSitio ? 'pt-3 pb-16' : 'max-w-5xl mx-auto px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+32px)]'}>
             {/* No la tienes: créala con ese título y entra ya */}
-            {termino && !yaEsta && (
-                <button onClick={crearConTitulo} className="pulsable mb-3 w-full min-h-[60px] rounded-[16px] bg-pastel-mantequilla pl-1.5 pr-4 py-2 flex items-center gap-2 text-left">
+            {nueva !== null && (
+                <CrearAlVuelo key={nueva} tituloInicial={nueva} destino={destino}
+                    onCreada={c => { meter(c); setNueva(null); }} onCancelar={() => setNueva(null)} />
+            )}
+            {termino && !yaEsta && nueva === null && (
+                <button onClick={() => setNueva(termino.slice(0, 120))} className="pulsable mb-3 w-full min-h-[60px] rounded-[16px] bg-pastel-mantequilla pl-1.5 pr-4 py-2 flex items-center gap-2 text-left">
                     <img src={ICONO.canciones} alt="" aria-hidden className="h-12 w-12 shrink-0 object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.14)]" />
                     <span className="flex-1 min-w-0">
                         <span className="block truncate text-[15.5px] font-bold text-foreground">Añadir «{termino}» {destino === 'set' ? 'al set' : 'a extras'}</span>
-                        <span className="block text-[13px] text-muted-foreground">Entra ya; la letra y el tono se los pones luego</span>
+                        <span className="block text-[13px] text-muted-foreground">Ponle tono y acordes, o añádela solo con el título</span>
                     </span>
                     <Plus className="h-5 w-5 shrink-0 text-pastel-mantequilla-ink" />
                 </button>
@@ -307,6 +314,13 @@ export function ElegirParaSet({ abierto, onCerrar, repertorio, destinoInicial = 
             {termino.length >= 2 && <div className="mt-2"><ResultadosCatalogo q={termino} onElegida={meter} etiquetaElegir={destino === 'set' ? 'Al set' : 'A extras'} /></div>}
 
             <div className="mt-4 grid grid-cols-2 gap-2 lg:max-w-xl">
+                {nueva === null && (
+                    <button onClick={() => setNueva(termino.slice(0, 120))} className="pulsable col-span-2 h-[60px] rounded-[16px] bg-pastel-mantequilla pl-1.5 pr-3 flex items-center gap-1.5 text-left">
+                        <img src={ICONO.canciones} alt="" aria-hidden className="h-12 w-12 shrink-0 object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.14)]" />
+                        <span className="flex-1 text-[14px] font-semibold leading-tight text-foreground">Crear una nueva: título y acordes</span>
+                        <Plus className="h-5 w-5 shrink-0 text-pastel-mantequilla-ink" />
+                    </button>
+                )}
                 <button onClick={() => setImportar(true)} className="pulsable h-[60px] rounded-[16px] bg-pastel-melocoton pl-1.5 pr-3 flex items-center gap-1.5 text-left">
                     <img src={ICONO.importar} alt="" aria-hidden className="h-12 w-12 shrink-0 object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.14)]" />
                     <span className="text-[14px] font-semibold leading-tight text-foreground">Importar PDF o Word</span>
