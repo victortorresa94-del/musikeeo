@@ -17,7 +17,7 @@ import { AnadirLetra } from '../../components/cancionero/AnadirLetra';
 import { HacerVersion } from '../../components/cancionero/HacerVersion';
 import { PortadaMuestra } from '../../components/cancionero/Portada';
 import { BotonBarra, Paso } from '../../components/cancionero/Controles';
-import { AjustesCantante, BotonClaqueta, DameElTono } from '../../components/cancionero/Cantante';
+import { AjustesCantante, BotonClaqueta, DameElTono, TocarAcordes } from '../../components/cancionero/Cantante';
 import { esperaDeIntro, velocidadAlDesplazar } from '../../lib/cantar';
 import { useUnaColumna } from '../../hooks/useUnaColumna';
 import { buscarEncaje, topeQueQuepa, sueloQueQuepa, columnasPosibles, type Encaje } from '../../components/cancionero/medir';
@@ -65,6 +65,8 @@ export default function LeerCancion() {
 const PASO_TAMANO = 1;
 const TAMANO_MIN = 11;
 const TAMANO_MAX = 44;
+// El acorde que suena al «Tocar acordes» (la clase acorde-sonando solo sirve para encontrarlo)
+const SONANDO = ['acorde-sonando', 'bg-primary', 'text-primary-foreground', 'rounded-[4px]', 'outline', 'outline-2', 'outline-primary'];
 
 function Lector({ cancion }: { cancion: Cancion }) {
     const navigate = useNavigate();
@@ -353,6 +355,20 @@ function Lector({ cancion }: { cancion: Cancion }) {
         <DameElTono leida={leida} ajustes={ajustes} className={className}>Dame el tono</DameElTono>
     );
     const botonClaqueta = <BotonClaqueta bpm={cancion.bpm} />;
+    // Al tocar los acordes, el que suena se marca en la hoja (si se ven todos: con «solo letra» no)
+    const marcarAcorde = (i: number | null) => {
+        document.querySelectorAll('.acorde-sonando').forEach(n => n.classList.remove(...SONANDO));
+        const zona = escenario ? zonaEscenarioRef.current : zonaRef.current;
+        if (i === null || !zona) return;
+        const todos = zona.querySelectorAll<HTMLElement>('[data-acorde]');
+        if (todos.length !== leida.acordes.length) return;
+        const el = todos[i];
+        el.classList.add(...SONANDO);
+        if (!rodando) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    const botonAcordes = !sinAcordes && (
+        <TocarAcordes leida={leida} ajustes={ajustes} bpm={cancion.bpm} alSonar={marcarAcorde} />
+    );
     const pasoTamano = (
         <Paso compacto etiqueta="Tamaño de la letra" valor="Aa" onMenos={() => cambiarTamano(-PASO_TAMANO)} onMas={() => cambiarTamano(PASO_TAMANO)}
             menosDesactivado={!ajustada && tamano <= TAMANO_MIN} masDesactivado={!ajustada && tamano >= TAMANO_MAX} />
@@ -428,6 +444,7 @@ function Lector({ cancion }: { cancion: Cancion }) {
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                     {(!!tonoSuena || !!cancion.bpm) && dameElTono('h-9 pl-1.5 pr-3.5 text-[14px]')}
                     {(!!tonoSuena || !!cancion.bpm) && botonClaqueta}
+                    {botonAcordes}
                     {!sinAcordes && (
                         <button onClick={() => verAcordes([...new Set(leida.acordes.map(a => nombreAcorde(a, opciones)))].slice(0, 30))}
                             className="pulsable h-9 px-3.5 rounded-full bg-fill text-[14px] font-semibold text-foreground">Ver acordes</button>
@@ -524,6 +541,7 @@ function Lector({ cancion }: { cancion: Cancion }) {
                         {botonAjustar}
                         {botonRodar}
                         {botonClaqueta}
+                        {botonAcordes}
                     </div>
                     <button onClick={salirEscenario} aria-label="Salir del escenario"
                         className={cn('pulsable fixed right-3 top-[calc(env(safe-area-inset-top)+8px)] h-9 w-9 rounded-full bg-sheet border border-hairline shadow-e2 flex items-center justify-center text-foreground transition-opacity duration-200',

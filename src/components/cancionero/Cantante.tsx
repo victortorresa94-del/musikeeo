@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { Play, Square } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import {
     alParar, claqueta, cuandoSuene, liberarSonido, pararSonido, prepararSonido, sonidoListo, tocarAcorde, tocarNota,
 } from '../../lib/sonido';
-import { bpmDeToques, mismoAcorde, PAUSA_TOQUES, TEMPO_MAX, TEMPO_MIN, tonoQueSuena } from '../../lib/cantar';
+import { acordesQueSuenan, bpmDeToques, mismoAcorde, PAUSA_TOQUES, segundosPorAcorde, TEMPO_MAX, TEMPO_MIN, tonoQueSuena } from '../../lib/cantar';
 import { useCancionero } from '../../hooks/useCancionero';
 import { Paso } from './Controles';
 import { ICONO } from './estilo';
@@ -122,6 +123,57 @@ export function DameElTono({ leida, ajustes, desactivado, className, children }:
             <span aria-live="polite" className="grid whitespace-nowrap">
                 <span className="col-start-1 row-start-1 invisible" aria-hidden>{children}</span>
                 <span className="col-start-1 row-start-1">{suena ? <>Suena {suena}</> : nota ? <>Nota {nota}</> : children}</span>
+            </span>
+        </button>
+    );
+}
+
+// «Tocar acordes»: todos los acordes de la canción en orden, al tempo de la canción (o a 100),
+// en su tono (con el cambio de tono puesto). Otro toque lo para. alSonar(i) avisa del acorde que
+// suena (su número en leida.acordes) para marcarlo en la hoja, y alSonar(null) al acabar o parar
+export function TocarAcordes({ leida, ajustes, bpm, alSonar, className }: {
+    leida: CancionLeida; ajustes: AjustesCancion; bpm?: number; alSonar?: (i: number | null) => void; className?: string;
+}) {
+    const [suena, setSuena] = useState<string | null>(null);
+    const avisar = useRef(alSonar);
+    useEffect(() => { avisar.current = alSonar; });
+    useSonidoDeLaPagina();
+    useEffect(() => alParar(() => { setSuena(null); avisar.current?.(null); }), []);
+    useEffect(() => () => pararSonido(), [leida]);          // otra canción: se calla
+
+    const lista = acordesQueSuenan(leida, ajustes);
+    if (!lista.length) return null;
+
+    const tocar = (e: React.MouseEvent<HTMLButtonElement>) => {
+        if (e.detail > 0) e.currentTarget.blur();
+        if (suena) { pararSonido(); return; }
+        if (!prepararSonido()) return;
+        pararSonido();
+        const paso = segundosPorAcorde(bpm);
+        const inicio = performance.now();
+        lista.forEach((a, i) => {
+            const cuando = i * paso;
+            // Cada acorde se programa un poco antes de su hora, con la hora exacta: así no se
+            // amontonan cientos de osciladores al empezar y los retrasos del reloj no se notan
+            cuandoSuene(Math.max(0, cuando - 0.25), () => {
+                const falta = Math.max(0, cuando - (performance.now() - inicio) / 1000);
+                tocarAcorde(a.raiz, false, { intervalos: a.intervalos, bajo: a.bajo, cuando: falta, duracion: paso * 0.92 });
+            });
+            cuandoSuene(cuando + 0.04, () => { setSuena(a.nombre); avisar.current?.(i); });
+        });
+        cuandoSuene(lista.length * paso + 0.4, () => { setSuena(null); avisar.current?.(null); });
+    };
+
+    return (
+        <button type="button" onClick={tocar} aria-pressed={!!suena}
+            aria-label={suena ? 'Parar los acordes' : 'Tocar todos los acordes de la canción'}
+            title={`Tocar los ${lista.length} acordes en orden (${bpm || 100} por minuto)`}
+            className={cn('pulsable h-9 pl-3 pr-3.5 shrink-0 rounded-full bg-fill text-foreground flex items-center gap-1.5 text-[14px] font-semibold whitespace-nowrap', className)}>
+            {suena ? <Square className="h-3.5 w-3.5 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
+            {/* Sin saltos de ancho mientras cambia el acorde */}
+            <span aria-live="polite" className="grid tabular-nums">
+                <span className="col-start-1 row-start-1 invisible" aria-hidden>Tocar acordes</span>
+                <span className="col-start-1 row-start-1">{suena ? <>Suena {suena}</> : 'Tocar acordes'}</span>
             </span>
         </button>
     );
