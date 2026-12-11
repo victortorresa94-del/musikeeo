@@ -11,7 +11,7 @@
 // tras «#» y la hoja de compartir lo dice (estado()).
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { codificar, descodificar, huella, paquete, type Compartido } from '../lib/compartir';
+import { codificar, descodificar, huella, paquete, paqueteSoloRepertorio, type Compartido } from '../lib/compartir';
 import { paqueteBolo, type BoloCompartido } from '../lib/compartirBolo';
 import { almacenBolos, almacenCanciones, almacenRepertorios } from './cancioneroService';
 import type { Bolo, Cancion, Repertorio } from '../types/cancionero';
@@ -40,11 +40,23 @@ const guardarPublicado = (id: string, h: string) => { try { localStorage.setItem
 // Los sets y los bolos que hay que publicar ahora: cada id con su paquete. Un bolo lleva sus
 // sets dentro, así que cambiar una canción de un set también lo vuelve a subir
 type Paquete = Compartido | BoloCompartido;
+// «Enviar solo el repertorio» (11-dic): sus ids viven en este móvil (los envíos, CompartirGrupo:
+// `r:<repertorio>:<modo>`), no en el repertorio (las reglas no admiten más claves en `compartido`).
+// Víctor: «el enlace que envío a los músicos debe actualizarse: si cambio cosas, ahí deben cambiar
+// también». Se vigilan como los demás desde el móvil que lo envió
+export const CLAVE_ENVIOS = 'musikeeo-envios-v1';
+function leerEnvios(): Record<string, string> {
+    try { const o = JSON.parse(localStorage.getItem(CLAVE_ENVIOS) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; }
+}
 function aPublicar(repertorios: Repertorio[], canciones: Cancion[], bolos: Bolo[]): { id: string; p: Paquete }[] {
     const salida: { id: string; p: Paquete }[] = [];
+    const envios = leerEnvios();
     for (const r of repertorios) {
         if (r.compartido?.cifrado) salida.push({ id: r.compartido.cifrado, p: paquete(r, canciones, false) });
         if (r.compartido?.letra) salida.push({ id: r.compartido.letra, p: paquete(r, canciones, true) });
+        const solo = envios[`r:${r.id}:letra`], soloCifrado = envios[`r:${r.id}:cifrado`];
+        if (solo) salida.push({ id: solo, p: paqueteSoloRepertorio(r, canciones, true) });
+        if (soloCifrado) salida.push({ id: soloCifrado, p: paqueteSoloRepertorio(r, canciones, false) });
     }
     for (const b of bolos) {
         if (b.compartido?.cifrado) salida.push({ id: b.compartido.cifrado, p: paqueteBolo(b, repertorios, canciones, false) });
