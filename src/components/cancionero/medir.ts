@@ -40,7 +40,17 @@ export function buscarEncaje(hoja: HTMLElement, ancho: number, alto: number, max
 // Víctor, en el bolo: «en móvil no deberían ponerse todas así… máximo 2 columnas»). Por la pantalla
 // del aparato, no por la ventana: tumbado sigue siendo un teléfono
 export const esTelefono = () => typeof window !== 'undefined' && Math.min(window.screen?.width || window.innerWidth, window.screen?.height || window.innerHeight) < 600;
-export const topeColumnas = () => (esTelefono() ? 2 : 4);
+// En el móvil, una sola columna salvo que se elija lo contrario (11-dic, Víctor: «cuando una canción es
+// muy larga se me pone en dos columnas y eso debe ser opcional. quiero poder tener todo en una»).
+// Es del aparato, no de la canción: vale para todas. Se oye con el evento EVENTO_COLUMNAS
+const CLAVE_UNA_COLUMNA = 'musikeeo-movil-una-columna';
+export const EVENTO_COLUMNAS = 'musikeeo-columnas';
+export const unaColumnaEnMovil = () => { try { return localStorage.getItem(CLAVE_UNA_COLUMNA) !== '0'; } catch { return true; } };
+export const fijarUnaColumnaEnMovil = (si: boolean) => {
+    try { localStorage.setItem(CLAVE_UNA_COLUMNA, si ? '1' : '0'); } catch { /* */ }
+    window.dispatchEvent(new Event(EVENTO_COLUMNAS));
+};
+export const topeColumnas = () => (esTelefono() ? (unaColumnaEnMovil() ? 1 : 2) : 4);
 export const columnasPosibles = (ancho: number) => Math.max(1, Math.min(topeColumnas(), Math.floor(ancho / 260)));
 
 // Tope de «que quepa» en pantalla: «que quepa» encoge lo que no cabe, pero no agranda una chuleta
