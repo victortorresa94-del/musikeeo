@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CopyPlus, History, Maximize, Pencil, Play, Printer, RotateCcw, Trash2 } from 'lucide-react';
 import { Switch } from '../ui/switch';
 import { Paso, Segmentado } from './Controles';
+import { useUnaColumna } from '../../hooks/useUnaColumna';
 import { INTRO, minutos, segundosAlRitmo } from '../../lib/cantar';
 import type { AjustesCancion } from '../../types/cancionero';
 
@@ -127,6 +128,7 @@ export function PanelAjustes({ seccion, onEscenario, abierto, onCerrar, ajustes:
                                 <Segmentado etiqueta="Columnas" valor={a.columnas} onCambio={columnas => cambiar({ columnas })} desactivado={a.ajustar}
                                     opciones={[[1, 'Una'], [2, 'Dos'], [3, 'Tres']] as const} />
                             </div>
+                            <UnaColumnaEnMovil />
                             </>}
 
                             {ve('mas') && <><div className="py-3">
@@ -182,5 +184,16 @@ function Accion({ icono: Icono, texto, onClick, peligro }: { icono: React.Elemen
         <button onClick={onClick} className={`w-full h-12 px-4 flex items-center gap-3 text-[15px] active:bg-fill ${peligro ? 'text-destructive' : 'text-foreground'}`}>
             <Icono className="h-[18px] w-[18px]" /> {texto}
         </button>
+    );
+}
+
+// En el teléfono: todas las canciones en una columna (también con «que quepa»), para todas
+function UnaColumnaEnMovil() {
+    const [una, fijar, telefono] = useUnaColumna();
+    if (!telefono) return null;
+    return (
+        <Fila titulo="Siempre una columna en el móvil" nota="Aunque sea larga: se baja con el dedo o el pedal. Vale para todas las canciones.">
+            <Switch checked={una} onCheckedChange={fijar} aria-label="Siempre una columna en el móvil" />
+        </Fila>
     );
 }

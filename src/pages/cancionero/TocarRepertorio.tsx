@@ -23,6 +23,8 @@ import { tonoDe } from '../../components/cancionero/utilidades';
 import { tonoMostrado } from '../../lib/biblioteca';
 import { esperaDeIntro, minutos, RITMO_MAX, RITMO_MIN, segundosAuto, velocidadAlDesplazar, versosDe } from '../../lib/cantar';
 import { aLaGuia, marcar, vecina } from '../../lib/teleprompter';
+import { useUnaColumna } from '../../hooks/useUnaColumna';
+import { Switch } from '../../components/ui/switch';
 import { buscarEncaje, columnasPosibles, topeQueQuepa, sueloQueQuepa, type Encaje } from '../../components/cancionero/medir';
 import type { AjustesCancion, Cancion } from '../../types/cancionero';
 
@@ -329,6 +331,7 @@ function ControlesCancion({ cancion, visibles, rodando, auto, versos, linea, onL
 }) {
     const { leida, tonoSuena, sinAcordes } = useMusicaCancion(cancion.texto, cancion.ajustes, cancion.ficha?.tono, cancion.ficha?.capo);
     const [mas, setMas] = useState(false);
+    const [unaColumna, fijarUnaColumna, telefono] = useUnaColumna();
     const a = cancion.ajustes;
     const cambiarTono = (d: number) => { const s = a.semitonos + d; cambiar({ semitonos: Math.abs(s) >= 12 ? 0 : s }); };
     // Desde el tamaño que se ve (con «que quepa» puede no ser el guardado): sin saltos
@@ -381,6 +384,12 @@ function ControlesCancion({ cancion, visibles, rodando, auto, versos, linea, onL
                         <span className="text-[15px] text-foreground">Cuenta 1·2·3·4{cancion.bpm ? '' : ' (sin tempo)'}</span>
                         <BotonClaqueta bpm={cancion.bpm} />
                     </div>
+                    {telefono && (
+                        <label className="flex items-center justify-between gap-3">
+                            <span className="text-[15px] text-foreground">Siempre una columna</span>
+                            <Switch checked={unaColumna} onCheckedChange={fijarUnaColumna} aria-label="Siempre una columna en el móvil" />
+                        </label>
+                    )}
                     <p className="text-[13px] text-muted-foreground">
                         «Auto» baja la hoja en lo que dura la canción (o a su tempo); sin Auto, «Bajar» va a velocidad fija.
                         «Línea» pone en negrita la línea que toca cantar; corrígela tocando una línea o con el pedal.
@@ -426,6 +435,7 @@ function Diapositiva({ cancion, n, total, siguiente, extra, onSiguiente, cambiar
         return () => window.removeEventListener('resize', f);
     }, []);
 
+    const [unaColumna] = useUnaColumna();
     useLayoutEffect(() => {
         if (!a.ajustar) return;
         const zona = zonaRef.current, hoja = medidorRef.current;
@@ -436,7 +446,7 @@ function Diapositiva({ cancion, n, total, siguiente, extra, onSiguiente, cambiar
         if (alto < 120) return;
         const e = buscarEncaje(hoja, zona.clientWidth, alto, columnasPosibles(zona.clientWidth), topeQueQuepa(), sueloQueQuepa());
         setEncaje(x => (x && x.tamano === e.tamano && x.columnas === e.columnas && x.cabe === e.cabe ? x : e));
-    }, [a.ajustar, a.vista, opciones, lineas, medida]);
+    }, [a.ajustar, a.vista, opciones, lineas, medida, unaColumna]);
 
     const ajustada = a.ajustar && encaje?.cabe;
     const tamanoBase = ajustada ? encaje!.tamano : a.tamano;
