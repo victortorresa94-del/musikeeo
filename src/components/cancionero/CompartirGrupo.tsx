@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { Copy, Eye, QrCode, Send } from 'lucide-react';
 import { CodigoQR } from './CodigoQR';
 import { cn } from '../../lib/utils';
-import { enlaceGrupo, idCompartido, paquete, paqueteSuelto, temaDe } from '../../lib/compartir';
+import { enlaceGrupo, idCompartido, paquete, paqueteSoloRepertorio, paqueteSuelto, temaDe } from '../../lib/compartir';
 import { enlaceBolo, paqueteBolo } from '../../lib/compartirBolo';
 import { compartidosService, type EstadoPublicar } from '../../services/compartidosService';
 import { useCancionero } from '../../hooks/useCancionero';
@@ -112,6 +112,25 @@ export function EnviarCanciones({ abierta, onCerrar, canciones }: { abierta: boo
     );
 }
 
+// Solo el repertorio, sin nada del bolo (11-dic): las canciones del set en su orden (y los extras),
+// sin fecha, sin hoja del bolo, sin lugar, horario ni contacto. Un envío como «Enviar canciones»: el
+// mismo repertorio reutiliza su enlace, así al volver a enviarlo el que ya mandó enseña lo nuevo
+export function EnviarRepertorio({ abierta, onCerrar, repertorio, canciones }: {
+    abierta: boolean; onCerrar: () => void; repertorio: Repertorio; canciones: Cancion[];
+}) {
+    const ids = useIdsDeEnvio(`r:${repertorio.id}`);
+    return (
+        // Va siempre con la letra: cada músico elige al abrirlo si lo ve en cifrado completo o normal
+        // (11-dic, Víctor: «la idea es que puedan elegir entre 2; cifrado completo, o normal»)
+        <HojaCompartir abierta={abierta} onCerrar={onCerrar} titulo="Enviar solo el repertorio" nombre={repertorio.nombre} que="el repertorio" fijo siempreLetra
+            explicacion="Solo las canciones, en orden, con tono, capo, quién canta y tempo. Cada músico elige al abrirlo cómo verlo: cifrado completo (solo acordes) o normal (letra con acordes). No va nada del bolo: ni fecha, ni lugar, ni horario, ni contacto, ni la hoja del bolo."
+            idDe={ids.idDe} crearId={ids.crearId}
+            publicar={(conLetra, id) => compartidosService.publicar(id, paqueteSoloRepertorio(repertorio, canciones, conLetra))}
+            enlaceDe={(conLetra, id) => enlaceGrupo({ ...paqueteSoloRepertorio(repertorio, canciones, conLetra), u: new Date().toISOString() }, id)}
+            deps={[repertorio, canciones]} />
+    );
+}
+
 // Una canción, a quien vas a cantar con ella: con letra o solo acordes, en el tono en que la
 // tienes ahora (ajustes.semitonos, como en el set), y un botón grande. Su enlace la abre directa
 const CLAVE_ENVIAR_LETRA = 'musikeeo-enviar-letra';
@@ -208,13 +227,15 @@ export function EnviarCancion({ abierta, onCerrar, cancion }: { abierta: boolean
 }
 
 type Modo = 'cifrado' | 'letra';
-function HojaCompartir({ abierta, onCerrar, titulo, nombre, que, explicacion, idDe, crearId, enlaceDe, deps, publicar, fijo, encima }: {
+function HojaCompartir({ abierta, onCerrar, titulo, nombre, que, explicacion, idDe, crearId, enlaceDe, deps, publicar, fijo, encima, siempreLetra }: {
     abierta: boolean; onCerrar: () => void; titulo: string; nombre: string; que: string; explicacion: string;
     idDe: (m: Modo) => string | undefined; crearId: (m: Modo) => void; enlaceDe: (conLetra: boolean, id?: string) => string; deps: unknown[];
     // Un envío rápido: se sube una vez con lo de ahora (no se vigila después) y los textos lo dicen
     publicar?: (conLetra: boolean, id: string) => void; fijo?: boolean; encima?: ReactNode;
+    // Sin elegir aquí: va con la letra y el músico elige cómo verlo
+    siempreLetra?: boolean;
 }) {
-    const [conLetra, setConLetra] = useState(false);
+    const [conLetra, setConLetra] = useState(!!siempreLetra);
     const [qr, setQr] = useState(false);
     const modo: Modo = conLetra ? 'letra' : 'cifrado';
     const id = idDe(modo);
@@ -271,7 +292,7 @@ function HojaCompartir({ abierta, onCerrar, titulo, nombre, que, explicacion, id
                     {estado ? (fijo ? AVISO_FIJO : AVISO)[estado] : 'Preparando el enlace…'}
                 </p>
 
-                <div className="mt-4 rounded-2xl bg-fill p-1 grid grid-cols-2 gap-1" role="radiogroup" aria-label="Qué se comparte">
+                {!siempreLetra && <div className="mt-4 rounded-2xl bg-fill p-1 grid grid-cols-2 gap-1" role="radiogroup" aria-label="Qué se comparte">
                     {([[false, 'Cifrado', 'Sin letra'], [true, 'Con letra', 'Letra y acordes']] as const).map(([valor, titulo, sub]) => (
                         <button key={titulo} role="radio" aria-checked={conLetra === valor} onClick={() => setConLetra(valor)}
                             className={cn('rounded-xl py-2 text-center', conLetra === valor ? 'bg-foreground text-background' : 'text-foreground')}>
@@ -279,7 +300,7 @@ function HojaCompartir({ abierta, onCerrar, titulo, nombre, que, explicacion, id
                             <span className={cn('block text-[12px]', conLetra === valor ? 'text-background/70' : 'text-muted-foreground')}>{sub}</span>
                         </button>
                     ))}
-                </div>
+                </div>}
 
                 {conLetra && (
                     <p className="mt-2 rounded-xl bg-pastel-mantequilla px-3 py-2 text-[13.5px] font-semibold text-pastel-mantequilla-ink">

@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Reorder, useDragControls } from 'framer-motion';
 import { toast } from 'sonner';
-import { ArrowDownToLine, ArrowUpToLine, CalendarDays, Check, Scissors, ChevronLeft, FileText, GripVertical, Loader2, MoreHorizontal, Pencil, Play, Plus, RotateCcw, Share2, Trash2, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpToLine, CalendarDays, Check, Scissors, ChevronLeft, FileText, GripVertical, ListMusic, Loader2, MoreHorizontal, Pencil, Play, Plus, RotateCcw, Share2, Trash2, X } from 'lucide-react';
 import { tituloYHoraDe } from '../../lib/compartirBolo';
 import { cn } from '../../lib/utils';
 import { useCancionero } from '../../hooks/useCancionero';
@@ -16,7 +16,7 @@ import { ElegirParaSet } from '../../components/cancionero/ElegirParaSet';
 import { minutos } from '../../lib/cantar';
 import { duracionDe, mismoTonoSeguido, reparto, textoDuracion, tonoMostrado } from '../../lib/biblioteca';
 import type { Cancion, Repertorio as TipoRepertorio } from '../../types/cancionero';
-import { CompartirGrupo } from '../../components/cancionero/CompartirGrupo';
+import { CompartirGrupo, EnviarRepertorio } from '../../components/cancionero/CompartirGrupo';
 import { FilaTareas } from '../../components/cancionero/Tareas';
 import { FilaSpotify } from '../../components/cancionero/Spotify';
 import { BotonDesplegar, PanelAcordes } from '../../components/cancionero/FilaDesplegable';
@@ -62,6 +62,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
     const [nombre, setNombre] = useState(repertorio.nombre);
     const [anadir, setAnadir] = useState<false | 'set' | 'extras'>(false);
     const [compartir, setCompartir] = useState(false);
+    const [soloCanciones, setSoloCanciones] = useState(false);
     const [editandoHoja, setEditandoHoja] = useState(false);
     const [menu, setMenu] = useState(false);
     const [dividiendo, setDividiendo] = useState(false);
@@ -344,6 +345,9 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                         <button onClick={() => { setMenu(false); setCompartir(true); }} disabled={!ids.length} className="w-full h-12 px-4 flex items-center gap-3 text-[15px] text-foreground active:bg-fill-strong disabled:opacity-40">
                             <Share2 className="h-[18px] w-[18px]" /> Compartir con el grupo
                         </button>
+                        <button onClick={() => { setMenu(false); setSoloCanciones(true); }} disabled={!ids.length} className="w-full h-12 px-4 flex items-center gap-3 text-[15px] text-foreground active:bg-fill-strong disabled:opacity-40">
+                            <ListMusic className="h-[18px] w-[18px]" /> Enviar solo las canciones (sin el bolo)
+                        </button>
                         <button onClick={() => { setMenu(false); abrirBolo(); }} className="w-full h-12 px-4 flex items-center gap-3 text-[15px] text-foreground active:bg-fill-strong">
                             <CalendarDays className="h-[18px] w-[18px]" /> {boloDelSet ? `Bolo: ${boloDelSet.titulo}` : 'Crear un bolo con este repertorio'}
                         </button>
@@ -506,6 +510,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                 scrollInicial={(() => { try { return Number(sessionStorage.getItem(`${claveScroll}:directo`)) || 0; } catch { return 0; } })()}
                 onScroll={y => { try { sessionStorage.setItem(`${claveScroll}:directo`, String(Math.round(y))); } catch { /* */ } }} />
             <CompartirGrupo abierta={compartir} onCerrar={() => setCompartir(false)} repertorio={repertorio} canciones={canciones} />
+            <EnviarRepertorio abierta={soloCanciones} onCerrar={() => setSoloCanciones(false)} repertorio={repertorio} canciones={canciones} />
             <ElegirParaSet key={anadir || 'cerrado'} abierto={!!anadir} onCerrar={cerrarAnadir} repertorio={repertorio} destinoInicial={anadir || 'set'} />
         </div>
         </ConMenu>
