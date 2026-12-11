@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Minus, Pause, Play, Plus, X } from 'lucide-react';
+import { Check, GripVertical, Minus, Pause, Play, Plus, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { detectarTono, leerCancion, usaBemoles, type OpcionesNombre } from '../../lib/acordes';
 import { notasVacias } from '../../lib/notas';
@@ -18,7 +18,12 @@ import { estiloBloque, sinLoDeLasPildoras } from './estilo';
 
 // detalle: la canción entera (con la letra si la trae); si no, la chuleta rápida: cada parte en
 // una línea con sus acordes y el orden (lib/estructura.ts)
-export const TemaCifrado = memo(function Tema({ tema, n, tamano, onAbrir, sinBorde, sinCabecera, formas, detalle }: { tema: TemaCompartido; n: number; tamano: number; onAbrir?: () => void; sinBorde?: boolean; sinCabecera?: boolean; formas?: boolean; detalle?: boolean }) {
+// tocada / onTachar: el número es un botón; un toque la tacha (ya tocada) y otro la desmarca.
+// onOrdenar: el asa ⠿ de la derecha pliega la hoja para cambiar el orden arrastrando
+export const TemaCifrado = memo(function Tema({ tema, n, tamano, onAbrir, sinBorde, sinCabecera, formas, detalle, tocada, onTachar, onOrdenar }: {
+    tema: TemaCompartido; n: number; tamano: number; onAbrir?: () => void; sinBorde?: boolean; sinCabecera?: boolean; formas?: boolean; detalle?: boolean;
+    tocada?: boolean; onTachar?: () => void; onOrdenar?: () => void;
+}) {
     const leida = useMemo(() => leerCancion(detalle ? tema.x : tema.r ?? cifradoRapido(tema.x)), [tema.x, tema.r, detalle]);
     const lineas = useMemo(() => sinLoDeLasPildoras(leida.lineas, tema.g ?? null), [leida.lineas, tema.g]);
     const opciones: OpcionesNombre = useMemo(() => {
@@ -28,21 +33,35 @@ export const TemaCifrado = memo(function Tema({ tema, n, tamano, onAbrir, sinBor
     }, [tema.s, tema.m, formas, leida.acordes]);
     const titulo = (
         <>
-            <span className="text-muted-foreground tabular-nums mr-2 text-[0.8em]">{n}</span>
-            {tema.t}
+            {!onTachar && <span className="text-muted-foreground tabular-nums mr-2 text-[0.8em]">{n}</span>}
+            <span className={cn(tocada && 'line-through decoration-2')}>{tema.t}</span>
         </>
     );
     return (
-        <article className={cn('break-inside-avoid', sinBorde ? '' : 'py-4 border-b border-hairline')} aria-label={`${n}. ${tema.t}`}>
+        <article data-tema-hoja className={cn('break-inside-avoid', sinBorde ? '' : 'py-4 border-b border-hairline')} aria-label={`${n}. ${tema.t}${tocada ? ' (tocada)' : ''}`}>
             {!sinCabecera && <div className="flex items-start gap-3">
-                <div className="flex-1 min-w-0">
+                {onTachar && (
+                    <button onClick={e => { e.stopPropagation(); onTachar(); }} aria-pressed={!!tocada} aria-label={tocada ? `Desmarcar ${tema.t}` : `Marcar ${tema.t} como tocada`}
+                        className={cn('pulsable -ml-1 mt-[0.05em] h-[1.75em] w-[1.75em] shrink-0 rounded-full flex items-center justify-center text-[0.8em] font-bold tabular-nums',
+                            tocada ? 'bg-foreground text-background' : 'border-2 border-hairline-strong text-muted-foreground')}>
+                        {tocada ? <Check className="h-[1.1em] w-[1.1em]" strokeWidth={3} /> : n}
+                    </button>
+                )}
+                <div className={cn('flex-1 min-w-0', tocada && 'opacity-45')}>
                     {onAbrir
                         ? <button onClick={onAbrir} className="text-left font-heading text-[1.25em] font-bold leading-tight text-foreground active:opacity-60">{titulo}</button>
                         : <h3 className="font-heading text-[1.25em] font-bold leading-tight text-foreground">{titulo}</h3>}
                     {(tema.v || tema.a) && <p className="text-[0.75em] text-muted-foreground truncate">{[tema.v && `Versión ${tema.v}`, tema.a].filter(Boolean).join(' · ')}</p>}
                 </div>
-                {tema.k && <span className="shrink-0 min-w-[2.6em] h-[1.9em] px-[0.6em] rounded-full bg-foreground text-background text-[1.05em] font-bold flex items-center justify-center">{tema.k}</span>}
+                {tema.k && <span className={cn('shrink-0 min-w-[2.6em] h-[1.9em] px-[0.6em] rounded-full bg-foreground text-background text-[1.05em] font-bold flex items-center justify-center', tocada && 'opacity-45')}>{tema.k}</span>}
+                {onOrdenar && (
+                    <button onClick={onOrdenar} aria-label="Cambiar el orden" title="Cambiar el orden"
+                        className="-mr-2 h-[1.9em] w-8 shrink-0 rounded-full flex items-center justify-center text-muted-foreground active:bg-fill">
+                        <GripVertical className="h-5 w-5" />
+                    </button>
+                )}
             </div>}
+            <div className={cn(tocada && 'opacity-45')}>
             {!sinCabecera && (datosTema(tema).length > 0 || (formas && !!tema.m)) && (
                 <div className="mt-[0.4em] flex flex-wrap gap-1">
                     {formas && !!tema.m && <span className="h-[1.6em] px-[0.6em] rounded-full text-[0.7em] font-semibold flex items-center bg-pastel-mantequilla text-pastel-mantequilla-ink">Cejilla {tema.m}</span>}
@@ -55,13 +74,15 @@ export const TemaCifrado = memo(function Tema({ tema, n, tamano, onAbrir, sinBor
                     <HojaCancion lineas={lineas} opciones={opciones} vista="completa" tamano={tamano} columnas={1} />
                 </div>
             )}
+            </div>
         </article>
     );
 });
 
 // ancho: en el ordenador, los temas en 2 o 3 columnas (se leen de izquierda a derecha y hacia abajo)
-export function HojaSet({ temas, tamano = 17, onAbrir, className, formas, ancho, detalle }: {
+export function HojaSet({ temas, tamano = 17, onAbrir, className, formas, ancho, detalle, tocadas, onTachar, onOrdenar }: {
     temas: TemaCompartido[]; tamano?: number; onAbrir?: (i: number) => void; className?: string; formas?: boolean; ancho?: boolean; detalle?: boolean;
+    tocadas?: Set<number>; onTachar?: (i: number) => void; onOrdenar?: (i: number) => void;
 }) {
     return (
         <div className={cn('text-foreground', ancho && 'md:grid md:grid-cols-2 2xl:grid-cols-3 md:gap-x-10 md:items-start', className)} style={{ fontSize: tamano }}>
@@ -76,7 +97,8 @@ export function HojaSet({ temas, tamano = 17, onAbrir, className, formas, ancho,
                                 <img src={estilo.icono} alt="" aria-hidden className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-[52px] w-[72px] object-contain" />
                             </div>
                         )}
-                        <TemaCifrado tema={t} n={i + 1} tamano={tamano} formas={formas} detalle={detalle} onAbrir={onAbrir ? () => onAbrir(i) : undefined} />
+                        <TemaCifrado tema={t} n={i + 1} tamano={tamano} formas={formas} detalle={detalle} onAbrir={onAbrir ? () => onAbrir(i) : undefined}
+                            tocada={tocadas?.has(i)} onTachar={onTachar ? () => onTachar(i) : undefined} onOrdenar={onOrdenar ? () => onOrdenar(i) : undefined} />
                     </div>
                 );
             })}
@@ -95,17 +117,18 @@ function leerPrefs(): { tamano: number; velocidad: number; oscuro: boolean } {
 
 // En directo: la hoja del set a pantalla completa, oscura, sin barras. Baja sola (Auto) o con
 // el pedal (AvPág/flechas); la pantalla no se apaga. Tocar un título abre la canción entera
-export function CifradoEnDirecto({ abierta, onCerrar, titulo, temas, onAbrir, scrollInicial, onScroll, formas, onFormas }: {
+export function CifradoEnDirecto({ abierta, onCerrar, titulo, temas, onAbrir, scrollInicial, onScroll, formas, onFormas, tocadas, onTachar }: {
     abierta: boolean; onCerrar: () => void; titulo: string; temas: TemaCompartido[];
     onAbrir?: (i: number) => void; scrollInicial?: number; onScroll?: (y: number) => void; formas?: boolean; onFormas?: (f: boolean) => void;
+    tocadas?: Set<number>; onTachar?: (i: number) => void;
 }) {
     if (!abierta) return null;
-    return createPortal(<Directo onCerrar={onCerrar} titulo={titulo} temas={temas} onAbrir={onAbrir} scrollInicial={scrollInicial} onScroll={onScroll} formas={formas} onFormas={onFormas} />, document.body);
+    return createPortal(<Directo onCerrar={onCerrar} titulo={titulo} temas={temas} onAbrir={onAbrir} scrollInicial={scrollInicial} onScroll={onScroll} formas={formas} onFormas={onFormas} tocadas={tocadas} onTachar={onTachar} />, document.body);
 }
 
-function Directo({ onCerrar, titulo, temas, onAbrir, scrollInicial, onScroll, formas, onFormas }: {
+function Directo({ onCerrar, titulo, temas, onAbrir, scrollInicial, onScroll, formas, onFormas, tocadas, onTachar }: {
     onCerrar: () => void; titulo: string; temas: TemaCompartido[]; onAbrir?: (i: number) => void; scrollInicial?: number; onScroll?: (y: number) => void;
-    formas?: boolean; onFormas?: (f: boolean) => void;
+    formas?: boolean; onFormas?: (f: boolean) => void; tocadas?: Set<number>; onTachar?: (i: number) => void;
 }) {
     const [prefs, setPrefs] = useState(leerPrefs);
     const [rodando, setRodando] = useState(false);
@@ -172,7 +195,7 @@ function Directo({ onCerrar, titulo, temas, onAbrir, scrollInicial, onScroll, fo
                     className="h-full overflow-y-auto overscroll-contain px-4 md:px-10 pt-[calc(env(safe-area-inset-top)+56px)] pb-[calc(env(safe-area-inset-bottom)+120px)]">
                     <div className="max-w-3xl md:max-w-none mx-auto">
                         <p className="text-[13px] font-semibold text-muted-foreground truncate">{titulo} · {temas.length} temas</p>
-                        <HojaSet temas={temas} tamano={prefs.tamano} formas={formas} ancho onAbrir={onAbrir ? i => { onScroll?.(zonaRef.current?.scrollTop ?? 0); onAbrir(i); } : undefined} />
+                        <HojaSet temas={temas} tamano={prefs.tamano} formas={formas} ancho tocadas={tocadas} onTachar={onTachar} onAbrir={onAbrir ? i => { onScroll?.(zonaRef.current?.scrollTop ?? 0); onAbrir(i); } : undefined} />
                     </div>
                 </div>
                 <button onClick={salir} aria-label="Salir del cifrado en directo"

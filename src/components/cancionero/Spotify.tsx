@@ -47,7 +47,8 @@ export function HacerEnMiSpotify({ canciones, className }: { canciones: Pick<Can
 }
 
 // En el repertorio: escuchar su playlist o crearla con sus canciones (titulares y extras)
-export function FilaSpotify({ repertorio, canciones, className }: { repertorio: Repertorio; canciones: Cancion[]; className?: string }) {
+// pildora: en pequeño, en la fila de accesos del repertorio (11-dic, Víctor: «más reducido todo»)
+export function FilaSpotify({ repertorio, canciones, className, pildora }: { repertorio: Repertorio; canciones: Cancion[]; className?: string; pildora?: boolean }) {
     const [abierta, setAbierta] = useState(false);
     const [haciendo, setHaciendo] = useState<{ hechas: number; total: number } | null>(null);
     const apuntar = useApuntarSpotify();
@@ -94,6 +95,11 @@ export function FilaSpotify({ repertorio, canciones, className }: { repertorio: 
 
     return (
         <>
+            {pildora ? (
+                <button onClick={() => setAbierta(true)} className={cn('pulsable h-8 pl-2 pr-3 shrink-0 rounded-full bg-fill text-foreground text-[13.5px] font-semibold flex items-center gap-1.5', className)}>
+                    <LogoSpotify className="h-4 w-4 text-pastel-menta-ink" /> {repertorio.spotify ? 'Playlist' : 'Spotify'}
+                </button>
+            ) : (
             <button onClick={() => setAbierta(true)} className={cn('w-full rounded-2xl bg-fill px-3 py-2.5 flex items-center gap-3 text-left active:bg-fill-strong', className)}>
                 <span className="h-10 w-10 shrink-0 rounded-xl bg-pastel-menta flex items-center justify-center text-pastel-menta-ink"><LogoSpotify className="h-6 w-6" /></span>
                 <span className="flex-1 min-w-0">
@@ -102,6 +108,7 @@ export function FilaSpotify({ repertorio, canciones, className }: { repertorio: 
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             </button>
+            )}
 
             <Hoja abierta={abierta} onCerrar={() => setAbierta(false)} titulo="Spotify" derecha={<BotonHoja fuerte onClick={() => setAbierta(false)}>Listo</BotonHoja>}>
                 <div className="px-4 pb-5 space-y-3">
