@@ -5,7 +5,7 @@ import { CodigoQR } from './CodigoQR';
 import { cn } from '../../lib/utils';
 import { enlaceGrupo, idCompartido, paquete, paqueteSoloRepertorio, paqueteSuelto, temaDe } from '../../lib/compartir';
 import { enlaceBolo, paqueteBolo } from '../../lib/compartirBolo';
-import { compartidosService, type EstadoPublicar } from '../../services/compartidosService';
+import { CLAVE_ENVIOS, compartidosService, type EstadoPublicar } from '../../services/compartidosService';
 import { useCancionero } from '../../hooks/useCancionero';
 import type { Bolo, Cancion, Repertorio } from '../../types/cancionero';
 import { BotonHoja, Hoja } from './Hoja';
@@ -62,7 +62,6 @@ const AVISO_FIJO: Record<EstadoPublicar, string> = {
     'sin-permiso': 'El enlace es largo (faltan las reglas de Firestore), pero funciona igual: lleva todo dentro.',
     'sin-red': 'Sin conexión: el enlace es largo, pero funciona igual: lleva todo dentro.',
 };
-const CLAVE_ENVIOS = 'musikeeo-envios-v1';
 const leerEnvios = (): Record<string, string> => {
     try { const o = JSON.parse(localStorage.getItem(CLAVE_ENVIOS) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; }
 };
@@ -122,10 +121,10 @@ export function EnviarRepertorio({ abierta, onCerrar, repertorio, canciones }: {
     return (
         // Va siempre con la letra: cada músico elige al abrirlo si lo ve en cifrado completo o normal
         // (11-dic, Víctor: «la idea es que puedan elegir entre 2; cifrado completo, o normal»)
-        <HojaCompartir abierta={abierta} onCerrar={onCerrar} titulo="Enviar solo el repertorio" nombre={repertorio.nombre} que="el repertorio" fijo siempreLetra
+        // Se actualiza solo, como el del bolo: compartidosService vigila estos ids (sin `publicar` ni `fijo`)
+        <HojaCompartir abierta={abierta} onCerrar={onCerrar} titulo="Enviar solo el repertorio" nombre={repertorio.nombre} que="el repertorio" siempreLetra
             explicacion="Solo las canciones, en orden, con tono, capo, quién canta y tempo. Cada músico elige al abrirlo cómo verlo: cifrado completo (solo acordes) o normal (letra con acordes). No va nada del bolo: ni fecha, ni lugar, ni horario, ni contacto, ni la hoja del bolo."
             idDe={ids.idDe} crearId={ids.crearId}
-            publicar={(conLetra, id) => compartidosService.publicar(id, paqueteSoloRepertorio(repertorio, canciones, conLetra))}
             enlaceDe={(conLetra, id) => enlaceGrupo({ ...paqueteSoloRepertorio(repertorio, canciones, conLetra), u: new Date().toISOString() }, id)}
             deps={[repertorio, canciones]} />
     );
