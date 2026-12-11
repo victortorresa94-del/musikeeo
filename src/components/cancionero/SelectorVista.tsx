@@ -14,8 +14,10 @@ const OPCIONES: Record<Vista, { nombre: string; icono: ReactNode }> = {
 
 // Cómo ver las canciones: la lista (para ordenar), el cifrado rápido (cada parte con sus acordes),
 // el detalle (la canción entera, con letra) o en bloques
-export function SelectorVista({ valor, onCambio, opciones = ['lista', 'cifrado', 'bloques', 'tabla'], className }: {
+export function SelectorVista({ valor, onCambio, opciones = ['lista', 'cifrado', 'bloques', 'tabla'], className, nombres }: {
     valor: Vista; onCambio: (v: Vista) => void; opciones?: Vista[]; className?: string;
+    // Otro nombre para alguna (el enlace de los músicos: «Cifrado completo» y «Normal»)
+    nombres?: Partial<Record<Vista, string>>;
 }) {
     return (
         <div role="radiogroup" aria-label="Vista" className={cn('inline-flex max-w-full overflow-x-auto hide-scrollbar p-1 rounded-full bg-fill gap-0.5', className)}>
@@ -23,7 +25,7 @@ export function SelectorVista({ valor, onCambio, opciones = ['lista', 'cifrado',
                 <button key={v} role="radio" aria-checked={valor === v} onClick={() => onCambio(v)}
                     className={cn('h-8 px-2.5 shrink-0 rounded-full text-[13.5px] font-semibold flex items-center gap-1.5',
                         valor === v ? 'bg-foreground text-background' : 'text-foreground')}>
-                    {OPCIONES[v].icono}{OPCIONES[v].nombre}
+                    {OPCIONES[v].icono}{nombres?.[v] ?? OPCIONES[v].nombre}
                 </button>
             ))}
         </div>
