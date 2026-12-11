@@ -153,6 +153,14 @@ export function paquete(repertorio: Repertorio, canciones: Cancion[], conLetra: 
     };
 }
 
+// Solo el repertorio (11-dic, Víctor: «compartir el repertorio con músicos sin necesidad de
+// compartir el bolo»): las canciones en su orden y los extras, sin fecha ni hoja del bolo (ahí va
+// lo del bolo: caché, cliente, horarios…). Ni lugar, ni horario, ni contacto: eso es del bolo
+export function paqueteSoloRepertorio(repertorio: Repertorio, canciones: Cancion[], conLetra: boolean): Compartido {
+    const { f: _f, h: _h, ...resto } = paquete(repertorio, canciones, conLetra); // eslint-disable-line @typescript-eslint/no-unused-vars
+    return resto;
+}
+
 // Enviar rápido, sin bolo ni repertorio (14-nov, Víctor: «una pantalla solo para reper o X
 // canciones, y otra para enviar solo una canción a alguien con quien vas a cantar»): las
 // canciones elegidas, en ese orden, con el mismo formato. Con una sola, la página del músico
