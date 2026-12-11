@@ -19,6 +19,7 @@ import { ICONO, PASTEL, iconoDeRepertorio, pastelDe } from '../../components/can
 import { ImportarCanciones } from '../../components/cancionero/ImportarCanciones';
 import { PonerPortadas } from '../../components/cancionero/PonerPortadas';
 import { PonerTempo } from '../../components/cancionero/PonerTempo';
+import { ConectarClaude } from '../../components/cancionero/ConectarClaude';
 import { BotonDuplicadas, JuntarDuplicadas } from '../../components/cancionero/JuntarDuplicadas';
 import { CompletarLetras } from '../../components/cancionero/CompletarLetras';
 import { leerCancion, lineasDeLetra } from '../../lib/acordes';
@@ -591,6 +592,7 @@ export default function Cancionero() {
                     </button>
                     <PonerPortadas className="w-full h-12 px-4 rounded-2xl text-[15px] gap-2.5" />
                     <PonerTempo className="w-full h-12 px-4 rounded-2xl text-[15px] gap-2.5" />
+                    <ConectarClaude />
                     <div className="rounded-2xl bg-fill divide-y divide-hairline overflow-hidden">
                         <button onClick={() => { setMantenimiento(false); setImportar(true); }} className="w-full h-12 px-4 flex items-center gap-2.5 text-[15px] text-foreground active:bg-fill-strong">
                             <FileUp className="h-[18px] w-[18px]" /> Importar canciones o una copia
