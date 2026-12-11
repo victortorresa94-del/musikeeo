@@ -743,6 +743,13 @@ Se corrige en la próxima copia y en la BBDD maestra del Drive.
 - ✅ Términos «7 bis. Cancionero»: contenido con derecho a usarlo, responsabilidad del usuario, Musikeeo no revisa ni publica letras, retirada al recibir aviso.
 - ⏳ «Falta la letra»: lo decide Víctor.
 
+## Compartir solo el repertorio (11-dic)
+
+> *«necesito poder compartir el repertorio con musicos sin necesidad de compartir el bolo»* · *«la idea es que puedan elegir entre 2; cifrado completo, o normal»*
+
+- ✅ «Enviar solo el repertorio» en el bolo (y un botón por set) y en el ⋯ del repertorio. Sin fecha, lugar, horario, contacto, notas ni hoja del bolo (`paqueteSoloRepertorio`, `EnviarRepertorio`). Va siempre con letra; enlace fijo: si cambia el set, se vuelve a enviar (mismo enlace).
+- ✅ En el enlace, el músico elige «Cifrado completo» o «Normal» (y «Lista»); con cifrado, «Empezar» abre en solo acordes.
+
 ## Pendientes de Víctor 👤
 
 - **Hoy, 13-nov (bolo del 14):** Borrar todo e importar `Mi-cancionero.json`; recuperar el orden con «Solo el orden» si hace falta; entrar con su cuenta; poner los logos de los grupos; crear el bolo de Pallejà (desde el repertorio: ⋯ → «Crear un bolo con este repertorio»), rellenar lugar, horario y contacto, y compartirlo con los músicos.
