@@ -532,10 +532,17 @@ export function BotonTareas({ de, className }: { de: string; className?: string 
 
 
 // En el repertorio y en el bolo: una fila con lo que queda por hacer de él (y de sus canciones)
-export function FilaTareas({ de, className }: { de: string; className?: string }) {
+// pildora: en pequeño, en la fila de accesos del repertorio
+export function FilaTareas({ de, className, pildora }: { de: string; className?: string; pildora?: boolean }) {
     const { tareas, canciones, repertorios, bolos } = useCancionero();
     const datos = { canciones, repertorios, bolos };
     const pendientes = tareas.filter(t => !t.hecha && tareaEnContexto(t, de, datos)).sort((a, b) => ({ alta: 0, media: 1, baja: 2 }[a.prioridad] - { alta: 0, media: 1, baja: 2 }[b.prioridad]));
+    if (pildora) return (
+        <Link to={`/cancionero?ver=tareas&de=${encodeURIComponent(de)}`} className={cn('pulsable h-8 pl-1 pr-3 shrink-0 rounded-full bg-fill text-foreground text-[13.5px] font-semibold flex items-center gap-1.5', className)}>
+            <img src={ICONO.tareas} alt="" aria-hidden className="h-6 w-6 object-contain" />
+            Tareas{pendientes.length ? <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-foreground text-background text-[12px] font-bold flex items-center justify-center">{pendientes.length}</span> : null}
+        </Link>
+    );
     return (
         <Link to={`/cancionero?ver=tareas&de=${encodeURIComponent(de)}`} className={cn('w-full rounded-2xl bg-fill px-3 py-2.5 flex items-center gap-3 active:bg-fill-strong', className)}>
             <span className="h-10 w-10 shrink-0 rounded-xl bg-pastel-menta flex items-center justify-center">

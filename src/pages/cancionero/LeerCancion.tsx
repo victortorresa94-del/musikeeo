@@ -19,6 +19,7 @@ import { PortadaMuestra } from '../../components/cancionero/Portada';
 import { BotonBarra, Paso } from '../../components/cancionero/Controles';
 import { AjustesCantante, BotonClaqueta, DameElTono } from '../../components/cancionero/Cantante';
 import { esperaDeIntro, velocidadAlDesplazar } from '../../lib/cantar';
+import { useUnaColumna } from '../../hooks/useUnaColumna';
 import { buscarEncaje, topeQueQuepa, sueloQueQuepa, columnasPosibles, type Encaje } from '../../components/cancionero/medir';
 import type { AjustesCancion, Cancion } from '../../types/cancionero';
 import { cn as unir } from '../../lib/utils';
@@ -141,13 +142,14 @@ function Lector({ cancion }: { cancion: Cancion }) {
         return { ancho: zona.clientWidth, alto: window.innerHeight - arriba - abajo };
     }, [escenario]);
 
+    const [unaColumna] = useUnaColumna();
     useLayoutEffect(() => {
         if (!ajustes.ajustar) return;
         const hoja = medidorRef.current;
         const c = caja();
         if (!hoja || !c || c.alto < 120) return;
         setEncaje(buscarEncaje(hoja, c.ancho, c.alto, columnasPosibles(c.ancho), topeQueQuepa(), sueloQueQuepa()));
-    }, [ajustes.ajustar, ajustes.vista, opciones, leida, escenario, medida, caja]);
+    }, [ajustes.ajustar, ajustes.vista, opciones, leida, escenario, medida, caja, unaColumna]);
 
     // Una ficha o una chuleta sin letra: arriba sale «Falta la letra» para pegarla
     const faltaLetra = !leida.lineas.some(l => l.tipo === 'mixta') && lineasDeLetra(leida) < 8;

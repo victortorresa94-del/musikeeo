@@ -14,16 +14,17 @@ const OPCIONES: Record<Vista, { nombre: string; icono: ReactNode }> = {
 
 // Cómo ver las canciones: la lista (para ordenar), el cifrado rápido (cada parte con sus acordes),
 // el detalle (la canción entera, con letra) o en bloques
-export function SelectorVista({ valor, onCambio, opciones = ['lista', 'cifrado', 'bloques', 'tabla'], className }: {
-    valor: Vista; onCambio: (v: Vista) => void; opciones?: Vista[]; className?: string;
+// compacto: en el móvil, solo el icono de las que no están elegidas (así caben las cinco sin cortarse)
+export function SelectorVista({ valor, onCambio, opciones = ['lista', 'cifrado', 'bloques', 'tabla'], className, compacto }: {
+    valor: Vista; onCambio: (v: Vista) => void; opciones?: Vista[]; className?: string; compacto?: boolean;
 }) {
     return (
         <div role="radiogroup" aria-label="Vista" className={cn('inline-flex max-w-full overflow-x-auto hide-scrollbar p-1 rounded-full bg-fill gap-0.5', className)}>
             {opciones.map(v => (
-                <button key={v} role="radio" aria-checked={valor === v} onClick={() => onCambio(v)}
+                <button key={v} role="radio" aria-checked={valor === v} onClick={() => onCambio(v)} aria-label={OPCIONES[v].nombre} title={OPCIONES[v].nombre}
                     className={cn('h-8 px-2.5 shrink-0 rounded-full text-[13.5px] font-semibold flex items-center gap-1.5',
                         valor === v ? 'bg-foreground text-background' : 'text-foreground')}>
-                    {OPCIONES[v].icono}{OPCIONES[v].nombre}
+                    {OPCIONES[v].icono}<span className={cn(compacto && valor !== v && 'hidden sm:inline')}>{OPCIONES[v].nombre}</span>
                 </button>
             ))}
         </div>

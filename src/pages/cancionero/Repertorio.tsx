@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Reorder, useDragControls } from 'framer-motion';
 import { toast } from 'sonner';
-import { ArrowDownToLine, ArrowUpToLine, CalendarDays, ChevronLeft, ChevronRight, FileText, GripVertical, Loader2, MoreHorizontal, Pencil, Play, Plus, Share2, Trash2, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpToLine, CalendarDays, Check, ChevronLeft, FileText, GripVertical, Loader2, MoreHorizontal, Pencil, Play, Plus, RotateCcw, Share2, Trash2, X } from 'lucide-react';
 import { tituloYHoraDe } from '../../lib/compartirBolo';
 import { cn } from '../../lib/utils';
 import { useCancionero } from '../../hooks/useCancionero';
@@ -28,7 +28,6 @@ import { TableroBloques } from '../../components/cancionero/TableroBloques';
 import { TablaCanciones } from '../../components/cancionero/TablaCanciones';
 import { mover as moverEnTablero, type CampoTablero } from '../../lib/tablero';
 import { temaDe } from '../../lib/compartir';
-import { NotasRicas } from '../../components/notas/NotasRicas';
 import { notasVacias } from '../../lib/notas';
 
 // El editor de notas (Tiptap) va en su trozo: solo se baja al escribir la hoja del bolo
@@ -120,6 +119,27 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
             guardarRepertorio({ ...repertorio, canciones: orden });
         }
         toast.success(`«${c.titulo}» → ${hacia || 'sin ' + (campoTablero === 'bloque' ? 'bloque' : 'dato')}`, { action: { label: 'Deshacer', onClick: () => { guardar(c); guardarRepertorio(repertorio); } } });
+    };
+    // Las ya tocadas en el bolo (un toque en su número las tacha). Se quedan en este móvil, por repertorio
+    const claveTocadas = `musikeeo-tocadas:${repertorio.id}`;
+    const [tocadasIds, setTocadasIds] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(claveTocadas) || '[]'); } catch { return []; } });
+    const fijarTocadas = (lista: string[]) => { setTocadasIds(lista); try { localStorage.setItem(claveTocadas, JSON.stringify(lista)); } catch { /* */ } };
+    const tocadas = useMemo(() => new Set(ids.flatMap((x, i) => (tocadasIds.includes(x) ? [i] : []))), [ids, tocadasIds]);
+    const tachar = (i: number) => { const x = ids[i]; if (x) fijarTocadas(tocadasIds.includes(x) ? tocadasIds.filter(t => t !== x) : [...tocadasIds, x]); };
+    const desmarcarTodas = () => {
+        const antes = tocadasIds;
+        fijarTocadas([]);
+        toast('Todas sin tachar', { action: { label: 'Deshacer', onClick: () => fijarTocadas(antes) } });
+    };
+    // Ordenar desde el Cifrado o el Detalle: la hoja se pliega a una lista de títulos que se arrastra
+    const [ordenando, setOrdenando] = useState<string | null>(null);
+    const ordenarSet = (orden: string[]) => guardarRepertorio({ ...repertorio, canciones: [...orden, ...repertorio.canciones.filter(c => !porId.has(c))] }, { esperar: true });
+    const empezarAOrdenar = (i: number) => setOrdenando(ids[i] ?? '');
+    const acabarDeOrdenar = () => {
+        const id = ordenando;
+        setOrdenando(null);
+        // Vuelve a la canción que se tocó, en la hoja
+        requestAnimationFrame(() => { const i = id ? ids.indexOf(id) : -1; document.querySelectorAll('[data-tema-hoja]')[i]?.scrollIntoView({ block: 'start' }); window.scrollBy({ top: -120 }); });
     };
     const abrirDesdeCifrado = (i: number, enDirecto: boolean) => {
         if (!enDirecto) { try { sessionStorage.setItem(claveScroll, String(window.scrollY)); } catch { /* */ } }
@@ -259,12 +279,12 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
             {/* Lo principal, grande y solo: tocar. Al lado, mandarlo al grupo */}
             <div className="mt-4 flex items-center gap-2">
                 <button ref={tocarRef} onClick={() => tocar()} disabled={!ids.length}
-                    className="pulsable relative flex-1 h-[60px] rounded-[18px] bg-primary text-primary-foreground font-bold text-[19px] flex items-center pl-5 gap-2 overflow-hidden disabled:opacity-40">
+                    className="pulsable relative flex-1 h-[52px] rounded-[14px] bg-primary text-primary-foreground font-bold text-[18px] flex items-center pl-5 gap-2 overflow-hidden disabled:opacity-40">
                     <Play className="h-5 w-5 fill-current" /> Tocar
-                    <img src={ICONO.canciones} alt="" aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-[54px] w-[54px] object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.18)]" />
+                    <img src={ICONO.canciones} alt="" aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-[46px] w-[46px] object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.18)]" />
                 </button>
                 <button onClick={() => setCompartir(true)} disabled={!ids.length} aria-label="Enviar al grupo"
-                    className="pulsable h-[60px] px-4 shrink-0 rounded-[18px] bg-fill text-foreground text-[16px] font-semibold flex items-center justify-center gap-2 disabled:opacity-40">
+                    className="pulsable h-[52px] px-4 shrink-0 rounded-[14px] bg-fill text-foreground text-[16px] font-semibold flex items-center justify-center gap-2 disabled:opacity-40">
                     <Share2 className="h-5 w-5" /> Enviar
                 </button>
             </div>
@@ -283,21 +303,21 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                         </Suspense>
                     </div>
                 ) : (
-                    <button onClick={() => setEditandoHoja(true)} className="w-full rounded-2xl bg-fill px-4 py-3 text-left flex items-start gap-3 active:bg-fill-strong">
-                        <span className="flex-1 min-w-0">
-                            <span id="hoja-bolo" className="block text-[15px] font-semibold text-foreground">Hoja del bolo</span>
-                            {notasVacias(repertorio.notas)
-                                ? <span className="block text-[13px] text-muted-foreground">Horarios, prueba de sonido, quién trae qué…</span>
-                                : <span className="mt-1 block max-h-[4.5rem] overflow-hidden"><NotasRicas json={repertorio.notas} className="text-[14px]" /></span>}
-                        </span>
-                        <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                    </button>
+                    // Hoja del bolo, tareas y Spotify en pequeño, en una fila: lo primero es la lista de canciones
+                    // (11-dic, Víctor: «está guay tener esa info pero más reducido todo»)
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button onClick={() => setEditandoHoja(true)} className="pulsable h-8 pl-2.5 pr-3 shrink-0 rounded-full bg-fill text-foreground text-[13.5px] font-semibold flex items-center gap-1.5">
+                            <FileText className="h-4 w-4 text-muted-foreground" />
+                            <span id="hoja-bolo">Hoja del bolo</span>
+                            {!notasVacias(repertorio.notas) && <span className="h-1.5 w-1.5 rounded-full bg-foreground" aria-label="(tiene notas)" />}
+                        </button>
+                        {/* Lo que queda por preparar de este repertorio y de sus canciones */}
+                        <FilaTareas de={`r:${repertorio.id}`} pildora />
+                        {/* Escucharlo: su playlist en Spotify, o crearla con sus canciones */}
+                        <FilaSpotify repertorio={repertorio} canciones={canciones} pildora />
+                    </div>
                 )}
             </section>
-            {/* Lo que queda por preparar de este repertorio y de sus canciones */}
-            <FilaTareas de={`r:${repertorio.id}`} className="mt-2" />
-            {/* Escucharlo: su playlist en Spotify, o crearla con sus canciones */}
-            <FilaSpotify repertorio={repertorio} canciones={canciones} className="mt-2" />
 
             {/* ⋯: fecha, hueco, compartir, hoja del bolo y borrar */}
             <Hoja abierta={menu} onCerrar={() => setMenu(false)} titulo="El repertorio" derecha={<BotonHoja fuerte onClick={() => setMenu(false)}>Listo</BotonHoja>}>
@@ -341,13 +361,26 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                             <Play className="h-4 w-4 fill-current" />
                         </button>
                     )}
-                    <SelectorVista valor={vista} onCambio={v => cambiarParams({ vista: v === 'lista' ? null : v })} opciones={['lista', 'cifrado', 'detalle', 'bloques', 'tabla']} />
-                    {enHoja && temasCifrado.some(t => t.m) && <SuenaFormas formas={formas} onCambio={setFormas} />}
-                    {enHoja && (
-                        <button onClick={() => cambiarParams({ directo: '1' })} className="pulsable ml-auto h-9 px-3.5 shrink-0 whitespace-nowrap rounded-full bg-foreground text-background text-[14px] font-semibold">
-                            En directo
+                    {/* Solo el selector (compacto en el móvil) y, al bajar, «Tocar»: antes cabían también
+                        Suena/Formas y «En directo», y en el móvil cortaban el selector a la mitad */}
+                    <SelectorVista compacto valor={vista} onCambio={v => { setOrdenando(null); cambiarParams({ vista: v === 'lista' ? null : v }); }} opciones={['lista', 'cifrado', 'detalle', 'bloques', 'tabla']} />
+                </div>
+            )}
+            {/* Lo de la hoja (Cifrado y Detalle), en su fila: cómo se ven los acordes, desmarcar las tocadas, ordenar y En directo */}
+            {ids.length > 0 && enHoja && !ordenando && (
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                    {temasCifrado.some(t => t.m) && <SuenaFormas formas={formas} onCambio={setFormas} />}
+                    {tocadas.size > 0 && (
+                        <button onClick={desmarcarTodas} className="pulsable h-9 px-3 shrink-0 rounded-full bg-fill text-foreground text-[13.5px] font-semibold flex items-center gap-1.5">
+                            <RotateCcw className="h-4 w-4" /> {tocadas.size} tocada{tocadas.size === 1 ? '' : 's'}
                         </button>
                     )}
+                    <button onClick={() => setOrdenando(ids[0] ?? '')} className="pulsable h-9 px-3 shrink-0 rounded-full bg-fill text-foreground text-[13.5px] font-semibold flex items-center gap-1.5">
+                        <GripVertical className="h-4 w-4" /> Ordenar
+                    </button>
+                    <button onClick={() => cambiarParams({ directo: '1' })} className="pulsable ml-auto h-9 px-3.5 shrink-0 whitespace-nowrap rounded-full bg-foreground text-background text-[14px] font-semibold">
+                        En directo
+                    </button>
                 </div>
             )}
             {ids.length > 0 && vista === 'tabla' ? (
@@ -362,8 +395,11 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                         campos={['bloque', 'canta', 'estilos', 'tonos', 'energias', 'etiquetas']}
                         onMover={moverTema} onAbrir={c => navigate(`/cancionero/${c.id}?repertorio=${repertorio.id}`)} />
                 </div>
+            ) : ids.length > 0 && enHoja && ordenando !== null ? (
+                <OrdenarHoja ids={ids} porId={porId} tonos={tonos} tocadas={tocadas} elegida={ordenando} onOrden={ordenarSet} onListo={acabarDeOrdenar} />
             ) : ids.length > 0 && enHoja ? (
-                <HojaSet temas={temasCifrado} tamano={17} formas={formas} ancho detalle={vista === 'detalle'} onAbrir={i => abrirDesdeCifrado(i, false)} className="mt-2" />
+                <HojaSet temas={temasCifrado} tamano={17} formas={formas} ancho detalle={vista === 'detalle'} onAbrir={i => abrirDesdeCifrado(i, false)} className="mt-2"
+                    tocadas={tocadas} onTachar={tachar} onOrdenar={empezarAOrdenar} />
             ) : vista === 'lista' && ids.length + extras.length > 0 ? (
                 // En un ordenador ancho (≥ 1280 px), al lado de la lista va el panel de la canción elegida
                 <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(340px,420px)] xl:gap-6 xl:items-start">
@@ -453,6 +489,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
             </button>
 
             <CifradoEnDirecto abierta={directo} onCerrar={() => cambiarParams({ directo: null })} titulo={repertorio.nombre} temas={temasCifrado} formas={formas} onFormas={setFormas}
+                tocadas={tocadas} onTachar={tachar}
                 onAbrir={i => abrirDesdeCifrado(i, true)}
                 scrollInicial={(() => { try { return Number(sessionStorage.getItem(`${claveScroll}:directo`)) || 0; } catch { return 0; } })()}
                 onScroll={y => { try { sessionStorage.setItem(`${claveScroll}:directo`, String(Math.round(y))); } catch { /* */ } }} />
@@ -582,6 +619,46 @@ function Fila({ id, repertorioId, n, cancion, tono, bloque, mismoTono, onQuitar,
 
 // La raya que separa titulares de extras en la lista que se arrastra
 const RAYA_EXTRAS = '__extras__';
+
+// Ordenar desde el Cifrado o el Detalle: cada canción plegada a su título, y se arrastra por el asa.
+// «Listo» vuelve a la hoja, a la canción desde la que se empezó
+function OrdenarHoja({ ids, porId, tonos, tocadas, elegida, onOrden, onListo }: {
+    ids: string[]; porId: Map<string, Cancion>; tonos: (string | null)[]; tocadas: Set<number>; elegida: string; onOrden: (orden: string[]) => void; onListo: () => void;
+}) {
+    return (
+        <section className="mt-2" aria-label="Cambiar el orden">
+            <div className="flex items-center gap-2 rounded-2xl bg-fill px-4 py-2.5">
+                <p className="flex-1 text-[14px] text-muted-foreground">Arrastra por el asa ⠿ para cambiar el orden.</p>
+                <button onClick={onListo} className="pulsable h-9 px-4 shrink-0 rounded-full bg-foreground text-background text-[14px] font-semibold flex items-center gap-1.5">
+                    <Check className="h-4 w-4" /> Listo
+                </button>
+            </div>
+            <Reorder.Group axis="y" values={ids} onReorder={onOrden} className="mt-1">
+                {ids.map((id, i) => <FilaOrden key={id} id={id} n={i + 1} cancion={porId.get(id)!} tono={tonos[i]} tocada={tocadas.has(i)} elegida={id === elegida} />)}
+            </Reorder.Group>
+        </section>
+    );
+}
+
+function FilaOrden({ id, n, cancion, tono, tocada, elegida }: { id: string; n: number; cancion: Cancion; tono: string | null; tocada: boolean; elegida: boolean }) {
+    const arrastre = useDragControls();
+    // Al plegar la hoja, la canción desde la que se empezó queda a la vista
+    const ref = useRef<HTMLDivElement>(null);
+    useEffect(() => { if (elegida) ref.current?.scrollIntoView({ block: 'center' }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    return (
+        <Reorder.Item value={id} dragListener={false} dragControls={arrastre} className="relative bg-background">
+            <div ref={ref} className={cn('flex items-center gap-2 min-h-[56px] border-b border-hairline pl-1', elegida && 'bg-fill rounded-xl')}>
+                <span className="w-6 shrink-0 text-center text-[14px] font-semibold tabular-nums text-muted-foreground">{n}</span>
+                <span className={cn('flex-1 min-w-0 truncate text-[16px] font-semibold text-foreground', tocada && 'line-through opacity-45')}>{cancion.titulo}</span>
+                {tono && <span className="shrink-0 min-w-[36px] h-7 px-2.5 rounded-full bg-fill-strong text-[13px] font-bold text-foreground flex items-center justify-center">{tono}</span>}
+                <button onPointerDown={e => { e.preventDefault(); arrastre.start(e); }} aria-label={`Arrastrar ${cancion.titulo}`}
+                    className="h-11 w-11 shrink-0 touch-none rounded-full flex items-center justify-center text-muted-foreground active:bg-fill-strong">
+                    <GripVertical className="h-5 w-5" />
+                </button>
+            </div>
+        </Reorder.Item>
+    );
+}
 
 function CabeceraExtras({ n, className }: { n: number; className?: string }) {
     return (
