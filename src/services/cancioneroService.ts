@@ -1,6 +1,7 @@
 import { collection, deleteDoc, doc, documentId, getDocs, limit, orderBy, query, setDoc, startAfter, type Query, type QuerySnapshot } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { datosDelPegado, leerCancion } from '../lib/acordes';
+import type { PlanJuntar } from '../lib/duplicadas';
 import { apuntarVersion, type MotivoVersion } from './versionesService';
 import type { AjustesCancion, Bolo, Cancion, Lista, Repertorio, Tarea } from '../types/cancionero';
 
@@ -527,6 +528,33 @@ function borrarCanciones(ids: string[], quitarDeRepertorios: boolean) {
     };
 }
 
+// Juntar canciones repetidas (lib/duplicadas.ts): guarda la que se queda con lo juntado, cambia los
+// repertorios, listas y tareas a ella y borra las otras. Devuelve cómo deshacerlo
+function juntarDuplicadas(plan: PlanJuntar) {
+    const fuera = new Set(plan.borrar);
+    const idsGuardar = new Set(plan.guardar.map(c => c.id));
+    const canciones = almacenCanciones.estado().items.filter(c => fuera.has(c.id) || idsGuardar.has(c.id));
+    const ids = (xs: { id: string }[]) => new Set(xs.map(x => x.id));
+    const ir = ids(plan.repertorios), il = ids(plan.listas), it = ids(plan.tareas);
+    const repertorios = almacenRepertorios.estado().items.filter(r => ir.has(r.id));
+    const listas = almacenListas.estado().items.filter(l => il.has(l.id));
+    const tareas = almacenTareas.estado().items.filter(t => it.has(t.id));
+    almacenCanciones.guardarVarias(plan.guardar);
+    almacenRepertorios.guardarVarias(plan.repertorios);
+    almacenListas.guardarVarias(plan.listas);
+    almacenTareas.guardarVarias(plan.tareas);
+    void almacenCanciones.borrarVarias(plan.borrar);
+    return {
+        borradas: plan.borrar.length,
+        deshacer: () => {
+            almacenCanciones.guardarVarias(canciones);
+            almacenRepertorios.guardarVarias(repertorios);
+            almacenListas.guardarVarias(listas);
+            almacenTareas.guardarVarias(tareas);
+        },
+    };
+}
+
 // Quién usó el cancionero la última vez en este dispositivo (uid o 'invitado'): solo una pista
 // para enseñar sus canciones al momento, sin esperar a Firebase (en el bolo puede no haber red)
 const CLAVE_ULTIMO = 'musikeeo-cancionero-ultimo';
@@ -588,6 +616,7 @@ export const cancioneroService = {
     guardarVarias: almacenCanciones.guardarVarias,
     borrar: borrarCancion,
     borrarCanciones,
+    juntarDuplicadas,
     crearRepertorio,
     guardarRepertorio: almacenRepertorios.guardar,
     borrarRepertorio: almacenRepertorios.borrar,
