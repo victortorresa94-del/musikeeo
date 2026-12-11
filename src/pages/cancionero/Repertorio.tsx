@@ -128,7 +128,9 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
     const [tocadasIds, setTocadasIds] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(claveTocadas) || '[]'); } catch { return []; } });
     const fijarTocadas = (lista: string[]) => { setTocadasIds(lista); try { localStorage.setItem(claveTocadas, JSON.stringify(lista)); } catch { /* */ } };
     const tocadas = useMemo(() => new Set(ids.flatMap((x, i) => (tocadasIds.includes(x) ? [i] : []))), [ids, tocadasIds]);
-    const tachar = (i: number) => { const x = ids[i]; if (x) fijarTocadas(tocadasIds.includes(x) ? tocadasIds.filter(t => t !== x) : [...tocadasIds, x]); };
+    const tacharId = (x: string) => fijarTocadas(tocadasIds.includes(x) ? tocadasIds.filter(t => t !== x) : [...tocadasIds, x]);
+    const tachar = (i: number) => { const x = ids[i]; if (x) tacharId(x); };
+    const nTocadas = tocadasIds.filter(x => ids.includes(x) || (repertorio.extras ?? []).includes(x)).length;
     const desmarcarTodas = () => {
         const antes = tocadasIds;
         fijarTocadas([]);
@@ -205,6 +207,45 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
         const set = ids.filter(x => x !== id);
         const ultimo = [...set].reverse().find(x => bloqueDe(porId.get(x)!) === bloque);
         colocar(id, 'set', ultimo ? set.indexOf(ultimo) + 1 : set.length, bloqueDe(c) === bloque ? undefined : moverEnTablero(c, 'bloque', bloqueDe(c) ?? '', bloque));
+    };
+    // Al soltar una canción arrastrada (11-dic, Víctor: «no puedo arrastrar canciones desde extras a una
+    // tanda»): si cae entre canciones de un bloque (tanda), pasa a ese bloque; en el ordenador, soltarla
+    // en la otra columna la cambia de titulares a extras o al revés, en el sitio donde cae
+    const vivo = useRef({ ids, extras, porId, repertorio });
+    useLayoutEffect(() => { vivo.current = { ids, extras, porId, repertorio }; });
+    const soltar = (id: string, e: MouseEvent | TouchEvent | PointerEvent) => {
+        const { ids, extras, porId, repertorio } = vivo.current;
+        const pt = 'changedTouches' in e ? e.changedTouches[0] : e;
+        if (!pt) return;
+        const x = pt.clientX, y = pt.clientY;
+        const columna = (lado: string) => {
+            const el = document.querySelector<HTMLElement>(`[data-columna="${lado}"]`);
+            const r = el?.getBoundingClientRect();
+            return r && x >= r.left && x <= r.right && y >= r.top - 60 && y <= r.bottom + 120 ? el : null;
+        };
+        const desdeExtras = extras.includes(id);
+        const destino = columna(desdeExtras ? 'set' : 'extras');
+        let set = ids, ex = extras;
+        if (destino) {
+            const filas = [...destino.querySelectorAll<HTMLElement>('[data-fila]')].filter(f => f.dataset.fila !== id);
+            const pos = filas.filter(f => { const r = f.getBoundingClientRect(); return r.top + r.height / 2 < y; }).length;
+            set = ids.filter(x => x !== id); ex = extras.filter(x => x !== id);
+            (desdeExtras ? set : ex).splice(pos, 0, id);
+        }
+        const c = porId.get(id);
+        if (!c) return;
+        const i = set.indexOf(id);
+        let nueva: Cancion | undefined;
+        if (i >= 0) {
+            const vecina = set[i - 1] ?? set[i + 1];
+            const b = vecina ? bloqueDe(porId.get(vecina)!) : null;
+            if (b && b !== bloqueDe(c)) nueva = moverEnTablero(c, 'bloque', bloqueDe(c) ?? '', b);
+        }
+        if (!destino && !nueva) return;
+        if (nueva) guardar(nueva);
+        if (destino) guardarRepertorio({ ...repertorio, canciones: [...set, ...repertorio.canciones.filter(x => !porId.has(x))], extras: [...ex, ...(repertorio.extras ?? []).filter(x => !porId.has(x))] });
+        const donde = i >= 0 ? `${nueva ? `${bloqueDe(nueva)} · ` : ''}n.º ${i + 1}` : 'extras';
+        toast(`«${c.titulo}» → ${donde}`, { action: { label: 'Deshacer', onClick: () => { if (nueva) guardar(c); if (destino) guardarRepertorio(repertorio); } } });
     };
     // En el ordenador (≥ 1024 px) la lista va en dos columnas: titulares a la izquierda y extras a la derecha
     const [ancho, setAncho] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
@@ -415,9 +456,9 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
             {ids.length > 0 && enHoja && !ordenando && (
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                     {temasCifrado.some(t => t.m) && <SuenaFormas formas={formas} onCambio={setFormas} />}
-                    {tocadas.size > 0 && (
+                    {nTocadas > 0 && (
                         <button onClick={desmarcarTodas} className="pulsable h-9 px-3 shrink-0 rounded-full bg-fill text-foreground text-[13.5px] font-semibold flex items-center gap-1.5">
-                            <RotateCcw className="h-4 w-4" /> {tocadas.size} tocada{tocadas.size === 1 ? '' : 's'}
+                            <RotateCcw className="h-4 w-4" /> {nTocadas} tocada{nTocadas === 1 ? '' : 's'}
                         </button>
                     )}
                     <button onClick={() => setOrdenando(ids[0] ?? '')} className="pulsable h-9 px-3 shrink-0 rounded-full bg-fill text-foreground text-[13.5px] font-semibold flex items-center gap-1.5">
@@ -425,6 +466,14 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                     </button>
                     <button onClick={() => cambiarParams({ directo: '1' })} className="pulsable ml-auto h-9 px-3.5 shrink-0 whitespace-nowrap rounded-full bg-foreground text-background text-[14px] font-semibold">
                         En directo
+                    </button>
+                </div>
+            )}
+            {/* Lista: un toque en el número tacha la canción ya tocada (11-dic, Víctor toca desde aquí, no desde Tocar) */}
+            {vista === 'lista' && nTocadas > 0 && (
+                <div className="mt-1 flex items-center gap-2">
+                    <button onClick={desmarcarTodas} className="pulsable h-9 px-3 shrink-0 rounded-full bg-fill text-foreground text-[13.5px] font-semibold flex items-center gap-1.5">
+                        <RotateCcw className="h-4 w-4" /> {nTocadas} tocada{nTocadas === 1 ? '' : 's'} · desmarcar
                     </button>
                 </div>
             )}
@@ -449,14 +498,14 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                 ancho ? (
                 // Ordenador: dos columnas, titulares | extras. Se pasa de una a otra con «Mover» o la flecha
                 <div className="mt-2 grid grid-cols-2 gap-8 items-start">
-                    <section aria-label="Titulares">
+                    <section aria-label="Titulares" data-columna="set">
                         <Reorder.Group axis="y" values={ids} onReorder={orden => reordenar([...orden, RAYA_EXTRAS, ...extras])}>
                             {ids.map((id, i) => {
                                 const bloque = bloqueDe(porId.get(id)!);
                                 const nuevoBloque = bloque && (i === 0 || bloque !== bloqueDe(porId.get(ids[i - 1])!)) ? bloque : null;
                                 return (
                             <Fila key={id} id={id} repertorioId={repertorio.id} n={i + 1} cancion={porId.get(id)!} tono={tonos[i]} bloque={nuevoBloque} mismoTono={repetidos.has(i)}
-                                    onQuitar={() => quitar(id)} onCambiarLado={() => aExtras(id)} onTocar={() => tocar(i)} onMover={() => setMoviendo(id)}
+                                    onQuitar={() => quitar(id)} onCambiarLado={() => aExtras(id)} onTocar={() => tocar(i)} onMover={() => setMoviendo(id)} onSoltar={e => soltar(id, e)} libre={ancho} tocada={tocadasIds.includes(id)} onTachar={() => tacharId(id)}
                                     elegida={enPanel === id} onElegir={() => setPanel(id)} />
                                 );
                             })}
@@ -464,7 +513,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                         {!ids.length && <p className="rounded-2xl bg-fill px-4 py-6 text-center text-[15px] text-muted-foreground">Añade las canciones en el orden en que las vas a tocar.</p>}
                         {botonesAnadir}
                     </section>
-                    <section aria-label="Extras" className="lg:sticky lg:top-[7.5rem]">
+                    <section aria-label="Extras" data-columna="extras" className="lg:sticky lg:top-[7.5rem]">
                         <CabeceraExtras n={extras.length} />
                         {!extras.length && <p className="mt-2 px-1 text-[14px] text-muted-foreground">Pasa aquí una canción con su «Mover» o su flecha ↓. Salen al final en Tocar y en el enlace del grupo.</p>}
                         <Reorder.Group axis="y" values={extras} onReorder={orden => reordenar([...ids, RAYA_EXTRAS, ...orden])} className="mt-1">
@@ -472,7 +521,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                                 const c = porId.get(id)!;
                                 return (
                             <Fila key={id} id={id} repertorioId={repertorio.id} n={ids.length + j + 1} cancion={c} tono={tonoMostrado(c, tonoDe(c))} bloque={null} extra
-                                    onQuitar={() => quitarExtra(id)} onCambiarLado={() => alSet(id)} onTocar={() => tocar(ids.length + j)} onMover={() => setMoviendo(id)}
+                                    onQuitar={() => quitarExtra(id)} onCambiarLado={() => alSet(id)} onTocar={() => tocar(ids.length + j)} onMover={() => setMoviendo(id)} onSoltar={e => soltar(id, e)} libre={ancho} tocada={tocadasIds.includes(id)} onTachar={() => tacharId(id)}
                                     elegida={enPanel === id} onElegir={() => setPanel(id)} />
                                 );
                             })}
@@ -490,7 +539,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                         const nuevoBloque = bloque && (i === 0 || bloque !== bloqueDe(porId.get(ids[i - 1])!)) ? bloque : null;
                         return (
                             <Fila key={id} id={id} repertorioId={repertorio.id} n={i + 1} cancion={porId.get(id)!} tono={tonos[i]} bloque={nuevoBloque} mismoTono={repetidos.has(i)}
-                                onQuitar={() => quitar(id)} onCambiarLado={() => aExtras(id)} onTocar={() => tocar(i)} onMover={() => setMoviendo(id)}
+                                onQuitar={() => quitar(id)} onCambiarLado={() => aExtras(id)} onTocar={() => tocar(i)} onMover={() => setMoviendo(id)} onSoltar={e => soltar(id, e)} libre={ancho} tocada={tocadasIds.includes(id)} onTachar={() => tacharId(id)}
                                 elegida={enPanel === id} onElegir={() => setPanel(id)} />
                         );
                     })}
@@ -504,7 +553,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                         const c = porId.get(id)!;
                         return (
                             <Fila key={id} id={id} repertorioId={repertorio.id} n={ids.length + j + 1} cancion={c} tono={tonoMostrado(c, tonoDe(c))} bloque={null} extra
-                                onQuitar={() => quitarExtra(id)} onCambiarLado={() => alSet(id)} onTocar={() => tocar(ids.length + j)} onMover={() => setMoviendo(id)}
+                                onQuitar={() => quitarExtra(id)} onCambiarLado={() => alSet(id)} onTocar={() => tocar(ids.length + j)} onMover={() => setMoviendo(id)} onSoltar={e => soltar(id, e)} libre={ancho} tocada={tocadasIds.includes(id)} onTachar={() => tacharId(id)}
                                 elegida={enPanel === id} onElegir={() => setPanel(id)} />
                         );
                     })}
@@ -623,9 +672,12 @@ function Hueco({ minutos: hueco, segundos, estimada, onCambio }: { minutos?: num
     );
 }
 
-function Fila({ id, repertorioId, n, cancion, tono, bloque, mismoTono, onQuitar, onCambiarLado, onTocar, onMover, elegida, onElegir, extra }: {
+function Fila({ id, repertorioId, n, cancion, tono, bloque, mismoTono, onQuitar, onCambiarLado, onTocar, onMover, onSoltar, libre, tocada, onTachar, elegida, onElegir, extra }: {
     id: string; repertorioId: string; n: number; cancion: Cancion; tono: string | null; bloque: string | null; mismoTono?: boolean; onQuitar: () => void; onCambiarLado: () => void; onTocar: () => void;
     onMover: () => void;
+    onSoltar?: (e: MouseEvent | TouchEvent | PointerEvent) => void;
+    libre?: boolean;            // en el ordenador se arrastra también de lado, a la otra columna
+    tocada?: boolean; onTachar?: () => void;
     elegida?: boolean; onElegir?: () => void;
     extra?: boolean;            // en la recámara: sin número (no es del orden) y su flecha sube a titulares
 }) {
@@ -634,7 +686,7 @@ function Fila({ id, repertorioId, n, cancion, tono, bloque, mismoTono, onQuitar,
     const etiquetas = etiquetasTema(cancion);
     const estilo = bloque ? estiloBloque(bloque) : null;
     return (
-        <Reorder.Item value={id} dragListener={false} dragControls={arrastre} className="relative bg-background">
+        <Reorder.Item value={id} dragListener={false} dragControls={arrastre} drag={libre ? true : 'y'} onDragEnd={e => onSoltar?.(e)} className="relative bg-background">
             {bloque && estilo && (
                 <div className={cn('relative mt-5 mb-1 h-[68px] rounded-[18px] overflow-hidden flex items-center pl-4 pr-[96px]', estilo.pastel.fondo)}>
                     <span className="font-heading text-[19px] font-bold leading-tight text-foreground line-clamp-2">{bloque}</span>
@@ -642,21 +694,24 @@ function Fila({ id, repertorioId, n, cancion, tono, bloque, mismoTono, onQuitar,
                         className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-[64px] w-[84px] object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,0.16)]" />
                 </div>
             )}
-            <div onClick={e => { if (onElegir && !(e.target as HTMLElement).closest('a,button') && window.matchMedia('(min-width: 1280px)').matches) onElegir(); }}
+            <div data-fila={id} onClick={e => { if (onElegir && !(e.target as HTMLElement).closest('a,button') && window.matchMedia('(min-width: 1280px)').matches) onElegir(); }}
                 className={cn('flex items-center gap-1 pl-0 pr-1 min-h-[64px] border-b border-hairline', elegida && 'xl:bg-fill xl:rounded-xl')}>
             <button onPointerDown={e => arrastre.start(e)} aria-label="Arrastra para ordenar"
                 className="h-11 w-9 shrink-0 flex items-center justify-center text-muted-foreground touch-none cursor-grab">
                 <GripVertical className="h-5 w-5" />
             </button>
-            {/* El número arranca el bolo desde este tema (un extra no tiene número: no es del orden) */}
-            <button onClick={onTocar} aria-label={`Tocar desde ${cancion.titulo}`}
-                className="h-9 w-7 shrink-0 rounded-full flex items-center justify-center text-[13px] font-semibold text-muted-foreground tabular-nums active:bg-fill">{extra ? <Play className="h-4 w-4" /> : n}</button>
+            {/* El número: un toque la tacha (ya tocada) y otro la desmarca. «Tocar desde aquí», al desplegar */}
+            <button onClick={onTachar} aria-pressed={!!tocada} aria-label={tocada ? `Desmarcar ${cancion.titulo}` : `Marcar ${cancion.titulo} como tocada`}
+                className={cn('h-8 w-8 shrink-0 rounded-full flex items-center justify-center text-[13px] font-bold tabular-nums active:scale-95',
+                    tocada ? 'bg-foreground text-background' : 'border-2 border-hairline-strong text-muted-foreground')}>
+                {tocada ? <Check className="h-4 w-4" strokeWidth={3} /> : extra ? '·' : n}
+            </button>
             <Link to={`/cancionero/${cancion.id}?repertorio=${repertorioId}`}
                 className="flex-1 min-w-0 py-2.5 flex items-center gap-3 active:opacity-60">
                 {/* En el móvil sin portada: el número ya dice cuál es y el título necesita el sitio */}
                 <span className="hidden sm:block shrink-0"><Portada src={cancion.portada} titulo={cancion.titulo} tamano="fila" /></span>
                 <span className="flex-1 min-w-0">
-                    <span className="block line-clamp-2 text-[16px] font-semibold leading-snug text-foreground">{cancion.titulo}</span>
+                    <span className={cn('block line-clamp-2 text-[16px] font-semibold leading-snug text-foreground', tocada && 'line-through decoration-2 opacity-45')}>{cancion.titulo}</span>
                     {(cancion.version || cancion.artista || cancion.duracion) && (
                         <span className="block truncate text-[13px] text-muted-foreground">
                             {[cancion.version && `${cancion.favorita ? '⭐ ' : ''}Versión ${cancion.version}`, cancion.artista, cancion.duracion && minutos(cancion.duracion)].filter(Boolean).join(' · ')}
@@ -692,6 +747,9 @@ function Fila({ id, repertorioId, n, cancion, tono, bloque, mismoTono, onQuitar,
                 <div className="border-b border-hairline">
                     <PanelAcordes cancion={cancion} />
                     <div className="mx-3 mb-3 flex flex-wrap gap-2">
+                        <button onClick={onTocar} className="h-9 px-3.5 rounded-full bg-fill text-foreground text-[14px] font-semibold flex items-center gap-1.5">
+                            <Play className="h-4 w-4" /> Tocar desde aquí
+                        </button>
                         <button onClick={onCambiarLado} className="h-9 px-3.5 rounded-full bg-pastel-cielo text-pastel-cielo-ink text-[14px] font-semibold flex items-center gap-1.5">
                             {extra ? <><ArrowUpToLine className="h-4 w-4" /> Pasar a titulares</> : <><ArrowDownToLine className="h-4 w-4" /> Pasar a extras</>}
                         </button>
