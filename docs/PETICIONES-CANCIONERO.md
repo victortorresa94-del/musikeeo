@@ -747,7 +747,7 @@ Se corrige en la próxima copia y en la BBDD maestra del Drive.
 
 > *«necesito poder compartir el repertorio con musicos sin necesidad de compartir el bolo»* · *«la idea es que puedan elegir entre 2; cifrado completo, o normal»*
 
-- ✅ «Enviar solo el repertorio» en el bolo (y un botón por set) y en el ⋯ del repertorio. Sin fecha, lugar, horario, contacto, notas ni hoja del bolo (`paqueteSoloRepertorio`, `EnviarRepertorio`). Va siempre con letra; enlace fijo: si cambia el set, se vuelve a enviar (mismo enlace).
+- ✅ «Enviar solo el repertorio» en el bolo (y un botón por set) y en el ⋯ del repertorio. Sin fecha, lugar, horario, contacto, notas ni hoja del bolo (`paqueteSoloRepertorio`, `EnviarRepertorio`). Va siempre con letra. El enlace se actualiza solo (desde el móvil que lo envió, con cuenta): «si cambio cosas, ahí deben cambiar también».
 - ✅ En el enlace, el músico elige «Cifrado completo» o «Normal» (y «Lista»); con cifrado, «Empezar» abre en solo acordes.
 
 ## Pendientes de Víctor 👤
