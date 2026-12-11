@@ -98,6 +98,16 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
     }, [nombre]);
     const enPanel = panel && ids.includes(panel) ? panel : ids[0] ?? '';
     const temas = ids.map(id => porId.get(id)!);
+    // Reparar tandas partidas (11-dic, Víctor: «se crea como otra tanda»): una canción sin bloque detrás
+    // de una con bloque sale debajo de su cabecera, pero para la lista, el Cifrado y Tocar no era de
+    // ese bloque, y la siguiente del bloque abría otra cabecera con el mismo nombre. Se le pone el
+    // bloque que ya aparenta, una vez, sin preguntar
+    const seguidos = bloquesSeguidos(temas);
+    const sinBloque = temas.map((c, i) => [c, seguidos[i]] as const).filter(([c, b]) => b && !bloqueDe(c));
+    const claveReparo = sinBloque.map(([c, b]) => `${c.id}:${b}`).join('|');
+    useEffect(() => {
+        for (const [c, b] of sinBloque) guardar(moverEnTablero(c, 'bloque', '', b!));
+    }, [claveReparo]); // eslint-disable-line react-hooks/exhaustive-deps
     // Lo que dura: lo que se sabe de cada canción y, de las demás, una media (≈)
     const { segundos, estimada } = duracionDe(temas.filter(c => bloqueDe(c) === null || !/banquillo|bis/i.test(bloqueDe(c) ?? '')));
     const duracion = ids.length ? `${estimada ? '≈ ' : ''}${textoDuracion(segundos)}` : '';
@@ -237,8 +247,10 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
         const i = set.indexOf(id);
         let nueva: Cancion | undefined;
         if (i >= 0) {
-            const vecina = set[i - 1] ?? set[i + 1];
-            const b = vecina ? bloqueDe(porId.get(vecina)!) : null;
+            // El bloque de la de antes (o, si es la primera, el de la de después), contando que una
+            // canción sin bloque detrás de un bloque es de ese bloque (así se ve en la lista)
+            const efectivos = bloquesSeguidos(set.map(x => porId.get(x)!));
+            const b = i > 0 ? efectivos[i - 1] : efectivos[i + 1] ?? null;
             if (b && b !== bloqueDe(c)) nueva = moverEnTablero(c, 'bloque', bloqueDe(c) ?? '', b);
         }
         if (!destino && !nueva) return;
@@ -765,6 +777,13 @@ function Fila({ id, repertorioId, n, cancion, tono, bloque, mismoTono, onQuitar,
 
 // La raya que separa titulares de extras en la lista que se arrastra
 const RAYA_EXTRAS = '__extras__';
+
+// El bloque de cada canción del set, contando que una sin bloque detrás de otra con bloque es de ese
+// bloque (y una sin bloque antes del primero, de ninguno)
+function bloquesSeguidos(lista: Cancion[]): (string | null)[] {
+    let actual: string | null = null;
+    return lista.map(c => { const b = c ? bloqueDe(c) : null; if (b) actual = b; return actual; });
+}
 
 // Ordenar desde el Cifrado o el Detalle: cada canción plegada a su título, y se arrastra por el asa.
 // «Listo» vuelve a la hoja, a la canción desde la que se empezó
