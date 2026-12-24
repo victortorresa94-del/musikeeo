@@ -3,6 +3,7 @@ import {
 } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import { db, storage } from '../lib/firebase';
+import { haCambiado } from '../lib/vistos';
 import type { Post, UserMode } from '../types';
 
 export const POST_LIMITS = {
@@ -93,6 +94,7 @@ export const postService = {
             createdAt: new Date().toISOString(),
         };
         const created = await addDoc(collection(db, 'posts'), data);
+        haCambiado();
         return { id: created.id, ...data };
     },
 
@@ -108,6 +110,7 @@ export const postService = {
 
     async remove(post: Post) {
         await deleteDoc(doc(db, 'posts', post.id));
+        haCambiado();
         await Promise.allSettled([
             deleteObject(ref(storage, post.mediaPath)),
             post.posterPath ? deleteObject(ref(storage, post.posterPath)) : Promise.resolve(),

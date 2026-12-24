@@ -7,12 +7,14 @@ import { ciudadCorta, diaSemana, fechaDe, mesCorto, precioBolo } from '../bolos/
 const CELOS = ['amarillo', 'crema', 'amarillo', 'negro'] as const;
 
 /** Un bolo abierto, en su cartel de calle: el titular a toda la letra que cabe, el día y lo que pagan */
-export function Cartel({ e, a, estado, aviso, estampar, pie, onAbrir, className = '' }: {
+export function Cartel({ e, a, estado, aviso, pegado, estampar, pie, onAbrir, className = '' }: {
     e: Event;
     /** A dónde lleva; `null`, ya se está en su ficha */
     a?: To | null; estado?: 'pending' | 'accepted' | 'rejected';
     /** Un sello que manda si no hay otro: «Hoy», «Es tuyo» */
     aviso?: string;
+    /** Una tira escrita a mano, pegada encima: «3 apuntados» */
+    pegado?: string;
     /** El sello acaba de caer */
     estampar?: boolean;
     /** Mientras se pinta: lo que ya se sabe y, a media tinta, lo que falta por decir */
@@ -36,6 +38,7 @@ export function Cartel({ e, a, estado, aviso, estampar, pie, onAbrir, className 
                     </>}
                 </span>
             </span>
+            {pegado && <span className="pegatina !bottom-[7cqw] !left-auto !right-[-3cqw]">{pegado}</span>}
             {sello && <span key={sello} className={`sello ${estampar ? 'se-estampa' : ''}`}>{sello}</span>}
             <img src={`/images/muro/celo-${CELOS[n % CELOS.length]}.webp`} width={300} height={95} alt="" loading="lazy" decoding="async" className="celo" />
         </>

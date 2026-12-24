@@ -4,6 +4,7 @@ import { CalendarDays, LogOut, Map as MapaIcono, MessageSquareText, Settings, Sl
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { useDesplegable } from '../../hooks/useDesplegable';
+import { usePendientes } from '../../hooks/usePendientes';
 import { useTheme } from '../../hooks/useTheme';
 import { Avatar } from '../ui/Avatar';
 
@@ -12,7 +13,7 @@ const ROL: Record<string, string> = { musician: 'Músico o banda', organizer: 'S
 const FICHA: Record<string, string> = { musician: 'Editar mi ficha de artista', organizer: 'Editar mi ficha de sala', provider: 'Editar mis servicios' };
 
 export function MenuCuenta({ activa }: { activa?: boolean }) {
-    const { user, userProfile, logout } = useAuth();
+    const { user, userProfile, logout } = useAuth(), { cuantos } = usePendientes();
     const { abierto, alternar, cerrar, caja } = useDesplegable();
     const { isDark, setLight, setDark } = useTheme();
     const nombre = userProfile?.displayName || user?.displayName || 'Tu perfil';
@@ -28,9 +29,10 @@ export function MenuCuenta({ activa }: { activa?: boolean }) {
     const opcion = 'w-full h-11 px-3 rounded-xl flex items-center gap-3 text-left text-[15px] text-foreground hover:bg-fill focus-visible:bg-fill focus:outline-none';
     return (
         <div ref={caja} className="relative">
-            <button onClick={alternar} aria-haspopup="menu" aria-expanded={abierto} aria-label="Tu cuenta"
-                className={cn('pulsable block rounded-full p-[3px]', activa || abierto ? 'ring-2 ring-foreground' : 'ring-1 ring-hairline-strong')}>
+            <button onClick={alternar} aria-haspopup="menu" aria-expanded={abierto} aria-label={cuantos ? `Tu cuenta, ${cuantos} sin contestar` : 'Tu cuenta'}
+                className={cn('pulsable relative block rounded-full p-[3px]', activa || abierto ? 'ring-2 ring-foreground' : 'ring-1 ring-hairline-strong')}>
                 <Avatar src={foto} name={nombre} className="h-8 w-8 text-[14px]" />
+                {cuantos > 0 && <span aria-hidden className="absolute -right-1.5 -top-1 min-w-[20px] h-5 px-1.5 rounded-full bg-destructive text-destructive-foreground text-[12px] font-bold leading-5 text-center">{cuantos > 9 ? '9+' : cuantos}</span>}
             </button>
             <AnimatePresence>
                 {abierto && (
@@ -41,7 +43,7 @@ export function MenuCuenta({ activa }: { activa?: boolean }) {
                             <Avatar src={foto} name={nombre} className="h-12 w-12 text-[18px]" />
                             <span className="min-w-0">
                                 <span className="block truncate text-[16px] font-bold text-foreground">{nombre}</span>
-                                <span className="block truncate text-[13px] text-muted-foreground">{ROL[modo]}</span>
+                                <span className="block truncate text-[13px] text-muted-foreground">{cuantos ? `${cuantos} sin contestar` : ROL[modo]}</span>
                             </span>
                         </Link>
                         <div className="my-1.5 mx-2.5 h-px bg-hairline" />

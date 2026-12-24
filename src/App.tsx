@@ -67,7 +67,6 @@ const AvisosDerechos = lazy(() => import('./pages/legal/AvisosDerechos'));
 const CookieBanner = lazy(() => import('./components/CookieBanner'));
 const VisorDiagramas = lazy(() => import('./components/cancionero/VisorDiagramas'));
 const Analytics = lazy(() => import('./components/Analytics'));
-const EmailVerificationBanner = lazy(() => import('./components/EmailVerificationBanner'));
 
 // Artist/Panel Lazy Imports
 const PanelProfilePage = lazy(() => import('./pages/panel/PanelProfilePage'));
@@ -304,8 +303,8 @@ function App() {
                 <Route path="/panel/servicios" element={<PanelServicesPage />} />
 
                 {/* Organizer Routes */}
-                {/* «Mis bolos» vive en Mi perfil (antes enseñaba los de todo el mundo) */}
-                <Route path="/panel/eventos" element={<Navigate to="/profile?ver=bolos" replace />} />
+                {/* Tus bolos son las fechas de tu ruta */}
+                <Route path="/panel/eventos" element={<Navigate to="/ruta" replace />} />
                 <Route path="/panel/perfil-organizador" element={<PanelOrganizerProfilePage />} />
 
                 {/* Provider Routes */}
@@ -329,7 +328,6 @@ function App() {
             <Analytics />
           </Suspense>
           <Suspense fallback={null}>
-            <EmailVerificationBanner />
           </Suspense>
           {/* Bajo la barra de arriba, sin taparla; el aspecto, en index.css */}
           <Toaster position="top-center" offset={{ top: 'calc(var(--menu) + 12px)' }} mobileOffset={{ top: 'calc(var(--menu) + env(safe-area-inset-top) + 8px)' }} />

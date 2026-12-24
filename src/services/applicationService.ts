@@ -24,6 +24,17 @@ export interface ApplicationWithApplicant extends Application {
     };
 }
 
+/** A cada postulación, el nombre y la foto de quien la manda */
+const conQuien = (apps: Application[]): Promise<ApplicationWithApplicant[]> => Promise.all(apps.map(async a => {
+    try {
+        const u = await userService.getPublicProfile(a.applicantId);
+        return u ? { ...a, applicant: { uid: a.applicantId, displayName: u.displayName, photoURL: u.photoURL, primaryMode: u.primaryMode } } : a;
+    } catch (err) {
+        console.error('Error loading applicant', a.applicantId, err);
+        return a;
+    }
+}));
+
 export const applicationService = {
     // Check if user has already applied to an event
     hasApplied: async (eventId: string, userId: string): Promise<boolean> => {
@@ -81,27 +92,13 @@ export const applicationService = {
         const snap = await getDocs(q);
         const apps = snap.docs.map(d => ({ id: d.id, ...d.data() } as Application));
 
-        const enriched = await Promise.all(apps.map(async (a) => {
-            try {
-                const u = await userService.getPublicProfile(a.applicantId);
-                if (u) {
-                    return {
-                        ...a,
-                        applicant: {
-                            uid: a.applicantId,
-                            displayName: u.displayName,
-                            photoURL: u.photoURL,
-                            primaryMode: u.primaryMode
-                        }
-                    } as ApplicationWithApplicant;
-                }
-            } catch (err) {
-                console.error("Error loading applicant", a.applicantId, err);
-            }
-            return a as ApplicationWithApplicant;
-        }));
+        return conQuien(apps);
+    },
 
-        return enriched;
+    /** Quién espera respuesta en cualquiera de los papeles que tienes colgados */
+    pendientesDe: async (organizerId: string): Promise<ApplicationWithApplicant[]> => {
+        const s = await getDocs(query(collection(db, 'applications'), where('organizerId', '==', organizerId), where('status', '==', 'pending')));
+        return conQuien(s.docs.map(d => ({ id: d.id, ...d.data() } as Application)));
     },
 
     // Organizer updates application status

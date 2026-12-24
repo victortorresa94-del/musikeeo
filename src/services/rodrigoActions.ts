@@ -1,9 +1,10 @@
 // Acciones que Rodrigo propone y el usuario CONFIRMA desde el chat.
-// Escriben lo mismo que los formularios (CreateListing, PublishEventPage,
-// panel de perfil) con la sesión del usuario: las reglas de Firestore aplican igual.
+// Escriben lo mismo que «Colgar» y que el panel de perfil, con la sesión del usuario: las reglas
+// de Firestore aplican igual.
 import { addDoc, collection, doc, getDoc, updateDoc } from 'firebase/firestore';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { db } from '../lib/firebase';
+import { haCambiado } from '../lib/vistos';
 import { eventService } from './eventService';
 import { createArtist, calculateProfileCompleteness } from './artistService';
 import type { Artist, Event, ListingCategory, ListingCondition, ListingType, RentalUnit, User } from '../types';
@@ -48,6 +49,7 @@ export async function publishListingDraft(user: FirebaseUser, profile: User | nu
         updatedAt: now,
         createdWith: 'rodrigo',
     });
+    haCambiado();
     return ref.id;
 }
 

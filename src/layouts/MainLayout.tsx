@@ -6,7 +6,6 @@ import { BottomNav } from '../components/layout/BottomNav';
 import { descolgar, ES_FICHA } from '../lib/descolgar';
 import { traerFichas } from '../lib/fichas';
 import { conBarraPropia } from '../lib/rutas';
-import { OnboardingGuide } from '../components/onboarding/OnboardingGuide';
 
 // La app: menú arriba en el ordenador; cabecera y pastilla en el móvil. El menú no se mueve mientras
 // llega el código de una pantalla: solo espera el hueco de dentro
@@ -39,7 +38,6 @@ export const MainLayout = () => {
                 </Suspense>
             </main>
             <BottomNav />
-            <OnboardingGuide />
         </div>
     );
 };

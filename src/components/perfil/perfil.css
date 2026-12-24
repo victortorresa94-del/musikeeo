@@ -1,0 +1,30 @@
+/* Tu perfil: tu foto pegada, tus cosas en una balda y tu pared (pages/profile/Profile.tsx) */
+.perfil-cabeza { display: grid; grid-template-columns: minmax(112px, 34%) minmax(0, 1fr); column-gap: 20px; align-items: center; }
+.perfil-resto { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+  .perfil-cabeza { grid-template-columns: clamp(230px, min(25vw, 50vh), 380px) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(40px, 5.5vw, 96px); align-items: start; }
+  .perfil-foto { grid-row: span 2; }
+  .perfil-resto { grid-column: 2; }
+}
+
+/* La balda: los objetos de pie encima y su nombre escrito debajo de la madera */
+.estante { --alto: 74px; --madera: 32px; position: relative; }
+.estante > .balda { position: absolute; left: 0; right: 0; top: calc(var(--alto) - 9px); height: var(--madera); margin: 0; }
+.estante ul { position: relative; display: grid; grid-template-columns: repeat(var(--cuantas), minmax(0, 1fr)); }
+.cosa { display: flex; flex-direction: column; align-items: center; -webkit-tap-highlight-color: transparent; }
+.cosa-hueco { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: var(--alto); }
+.cosa-hueco img { width: auto; max-width: 92%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 3px 3px rgba(40, 20, 4, 0.36)); transform-origin: 50% 100%; transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.5); }
+.cosa:active img { transform: scale(0.94); }
+.cosa-nombre { margin-top: calc(var(--madera) + 1px); font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-size: clamp(17px, 4.7vw, 21px); line-height: 1; color: hsl(var(--foreground)); white-space: nowrap; }
+.cosa:focus-visible { outline: 3px solid hsl(var(--foreground)); outline-offset: 4px; border-radius: 10px; }
+@media (max-width: 767px) { .estante > .balda { margin-inline: -24px; background-size: 100% 100%; } }
+@media (min-width: 768px) {
+  .estante { --alto: 124px; --madera: 44px; }
+  .estante ul { padding-inline: 4%; }
+  .cosa-nombre { font-size: 26px; margin-top: calc(var(--madera) + 3px); }
+}
+@media (hover: hover) and (pointer: fine) { .cosa:hover img { transform: translateY(-5px) rotate(-2deg); } }
+@media (prefers-reduced-motion: reduce) { .cosa-hueco img { transition: none; } }
+
+/* Lo que ya descolgaste, descolorido */
+.ya-no .colgado { filter: saturate(0.3) brightness(0.97); opacity: 0.72; }

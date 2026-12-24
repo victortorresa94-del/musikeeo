@@ -32,6 +32,8 @@ interface Suelta {
     /** Se puede elegir para preguntar; `undefined`, no toca elegir */
     elegida?: boolean;
     estado?: EstadoApuntado; mia?: boolean; prioridad?: boolean;
+    /** En tu pared todo es tuyo: aquí va cuántos han contestado, o nada */
+    aviso?: string;
     frase: Frase; hoy: Date; colgarEn: Record<Hueco, string>;
 }
 
@@ -39,14 +41,14 @@ const giros = (clave: string, max?: number) => cuelgaDe(clave, max) as CSSProper
 const CELOS = ['amarillo', 'crema', 'amarillo', 'amarillo', 'negro'] as const;
 export const Celo = ({ clave }: { clave: string }) => <img src={`/images/muro/celo-${CELOS[semillaDe(clave) % CELOS.length]}.webp`} width={300} height={99} alt="" loading="lazy" decoding="async" className="celo" />;
 
-export const PiezaMuro = memo(function PiezaMuro({ p, acciones, likes = 0, gusta = false, elegida, estado, mia, prioridad, frase, hoy, colgarEn }: Suelta) {
+export const PiezaMuro = memo(function PiezaMuro({ p, acciones, likes = 0, gusta = false, elegida, estado, mia, aviso, prioridad, frase, hoy, colgarEn }: Suelta) {
     switch (p.tipo) {
         case 'bolo': {
             const pronto = p.e.sinDia ? '' : cuandoCorto(p.e.date);
-            return <Cartel e={p.e} estado={estado} aviso={mia ? 'Es tuyo' : pronto === 'Hoy' ? 'Es hoy' : pronto === 'Mañana' ? 'Mañana' : undefined} onAbrir={() => acciones.abrir(p)} />;
+            return <Cartel e={p.e} estado={estado} pegado={aviso} aviso={mia ? aviso === undefined ? 'Es tuyo' : undefined : pronto === 'Hoy' ? 'Es hoy' : pronto === 'Mañana' ? 'Mañana' : undefined} onAbrir={() => acciones.abrir(p)} />;
         }
-        case 'nota': return <Nota e={p.e} estado={estado} mia={mia} alAbrir={() => acciones.abrir(p)} alApuntarme={() => acciones.apuntarme(p.e)} />;
-        case 'anuncio': return <Anuncio l={p.l} mio={mia} alAbrir={() => acciones.abrir(p)} />;
+        case 'nota': return <Nota e={p.e} estado={estado} mia={mia} pegado={aviso} alAbrir={() => acciones.abrir(p)} alApuntarme={() => acciones.apuntarme(p.e)} />;
+        case 'anuncio': return <Anuncio l={p.l} mio={mia && aviso === undefined} alAbrir={() => acciones.abrir(p)} />;
         case 'invita': return <Invita hueco={p.hueco} frase={frase} hoy={hoy} a={colgarEn[p.hueco]} />;
         case 'sala': return <Impresa clave={p.clave} src={p.s.photoURL} dibujo="/images/figuras/sala.webp" hueco={huecoDe(p)} nombre={p.s.displayName} linea={ciudadCorta(p.s.location)} a={`/profile/${p.s.uid}`} alAbrir={() => acciones.abrir(p)} />;
         case 'post': return (
@@ -134,13 +136,13 @@ function Tiras({ clave, texto, etiqueta, arrancada: ya, alArrancar }: { clave: s
 const primeraFrase = (s?: string) => (s || '').trim().split(/\n|(?<=[.!?])\s/)[0].trim();
 
 /** «Se busca bajista»: papel blanco, letra de máquina y tiras para arrancar */
-export function Nota({ e, estado, mia, enFicha, estampar, alAbrir, alApuntarme }: { e: Event; estado?: EstadoApuntado; mia?: boolean; enFicha?: boolean; estampar?: boolean; alAbrir?: () => void; alApuntarme?: () => void }) {
+export function Nota({ e, estado, mia, pegado, enFicha, estampar, alAbrir, alApuntarme }: { e: Event; estado?: EstadoApuntado; mia?: boolean; pegado?: string; enFicha?: boolean; estampar?: boolean; alAbrir?: () => void; alApuntarme?: () => void }) {
     const pide = /^(se )?(busc|necesit|falta)/.test(norm(e.title)) ? e.title : `Se busca ${minuscula(e.title)}`, { tira, boton } = contestar(e);
     const { lineas, talla } = aMaquina(/[…?!]$/.test(pide) ? pide : `${pide.replace(/[.\s]+$/, '')}.`), f = e.sinDia ? null : fechaDe(e.date), ciudad = ciudadCorta(e.location);
     const dia = f ? [`${diaSemana(f.d)} ${f.d.getDate()} ${mesCorto(f.d)}`, horaDe(f)].filter(Boolean).join(', ') : '';
     const cuenta = primeraFrase(e.description) || etiquetasDe(e).filter(t => !norm(e.title).includes(norm(t))).join(', ');
     const detalle = [cuenta, dia && ciudad ? `${dia}. ${ciudad}.` : dia ? `${dia}.` : ciudad ? `En ${ciudad}.` : '', e.price ? `${precioBolo(e.price)}.` : ''].filter(Boolean).slice(-(lineas.length > 2 ? 2 : 3));
-    const sello = e.cubierto ? 'Cubierto' : estado === 'accepted' ? 'Estás dentro' : mia ? 'Es tuya' : '';
+    const sello = e.cubierto ? 'Cubierto' : estado === 'accepted' ? 'Estás dentro' : mia && pegado === undefined ? 'Es tuya' : '';
     const escrito = (
         <>
             <span className="busca" style={{ fontSize: `${talla}cqw` }}>{lineas.map((l, i) => <span key={i}>{l}{i < lineas.length - 1 ? ' ' : ''}</span>)}</span>
@@ -153,6 +155,7 @@ export function Nota({ e, estado, mia, enFicha, estampar, alAbrir, alApuntarme }
             {enFicha ? <span className="papel-nota">{escrito}</span> : <Link to={`/eventos/${e.id}`} onClick={alAbrir} className="papel-nota">{escrito}</Link>}
             <Tiras clave={e.id} texto={tira} etiqueta={`${boton}: ${e.title}`} arrancada={!!estado} alArrancar={mia || estado || e.cubierto ? undefined : alApuntarme} />
             {sello && <span className={`sello !bottom-[37cqw] ${estampar ? 'se-estampa' : ''}`}>{sello}</span>}
+            {pegado && <span className="pegatina !bottom-auto !left-auto !-right-[4cqw] !-top-[4cqw]">{pegado}</span>}
             <img src="/images/muro/chincheta.webp" width={84} height={99} alt="" loading="lazy" decoding="async" className="chincheta" />
         </div>
     );

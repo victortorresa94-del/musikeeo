@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import { apuntarPostulacion, useMisPostulaciones } from '../../hooks/useMisPostulaciones';
+import { yaContestado } from '../../hooks/usePendientes';
 import { applicationService, type ApplicationWithApplicant } from '../../services/applicationService';
 import { chatService } from '../../services/chatService';
 import { eventService } from '../../services/eventService';
@@ -86,6 +87,7 @@ export function useBolo(id: string, inicial?: Event, onCambio?: () => void) {
     const responder = useCallback(async (app: string, status: 'accepted' | 'rejected') => {
         try {
             await applicationService.updateStatus(app, status);
+            yaContestado(app);
             setPostulaciones(l => l?.map(a => a.id === app ? { ...a, status } : a) ?? null);
         } catch (e) {
             console.error(e);

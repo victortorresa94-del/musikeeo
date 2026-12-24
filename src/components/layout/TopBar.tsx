@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { sinCabecera } from '../../lib/rutas';
 import { useAuth } from '../../context/AuthContext';
+import { usePendientes } from '../../hooks/usePendientes';
 import { Avatar } from '../ui/Avatar';
 import { BuscadorLupa } from './Buscador';
 import { INICIO } from './destinos';
@@ -10,7 +11,7 @@ import { Marca } from './Marca';
 // ruta, se queda sin fondo (html[data-escena], en index.css). En el ordenador manda MenuArriba
 export const TopBar = () => {
     const { pathname, search } = useLocation();
-    const { user, userProfile, loading } = useAuth();
+    const { user, userProfile, loading } = useAuth(), { cuantos } = usePendientes();
     if (sinCabecera(pathname)) return null;
     const nombre = userProfile?.displayName || user?.displayName || 'Tú';
 
@@ -25,8 +26,9 @@ export const TopBar = () => {
                         <Link to="/login" state={{ from: pathname + search }} className="pulsable ml-1 h-10 px-4 rounded-full bg-[#0E0E11] text-[#FCF9F2] text-[15px] font-semibold flex items-center">Entrar</Link>
                     )}
                     {user && (
-                        <Link to="/profile" aria-label="Tu perfil" className="pulsable h-11 w-11 flex items-center justify-center">
+                        <Link to="/profile" aria-label={cuantos ? `Tu perfil, ${cuantos} sin contestar` : 'Tu perfil'} className="pulsable relative h-11 w-11 flex items-center justify-center">
                             <Avatar src={userProfile?.photoURL || user.photoURL} name={nombre} className="h-9 w-9 text-[15px] ring-1 ring-hairline-strong" />
+                            {cuantos > 0 && <span aria-hidden className="absolute -right-0.5 top-0 min-w-[20px] h-5 px-1.5 rounded-full bg-destructive text-destructive-foreground text-[12px] font-bold leading-5 text-center">{cuantos > 9 ? '9+' : cuantos}</span>}
                         </Link>
                     )}
                 </div>
