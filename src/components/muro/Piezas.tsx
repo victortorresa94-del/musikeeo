@@ -172,27 +172,28 @@ const Cuerda = ({ hasta = 84 }: { hasta?: number }) => (
     </svg>
 );
 
-export function Anuncio({ l, mio, enFicha, cual = 0, alAbrir }: { l: Listing; mio?: boolean; enFicha?: boolean; /** Qué foto se ve */ cual?: number; alAbrir?: () => void }) {
-    const [rota, setRota] = useState(false);
-    const foto = rota ? undefined : l.images?.[cual], [cifra, nota] = precioDe(l), titulo = l.title.replace(/\s+/g, ' ').trim();
+export function Anuncio({ l, mio, enFicha, cual = 0, sello, estampar, alAbrir }: { l: Listing; mio?: boolean; enFicha?: boolean; /** Qué foto se ve */ cual?: number; sello?: string; estampar?: boolean; alAbrir?: () => void }) {
+    const [rota, setRota] = useState('');
+    const src = l.images?.[cual], foto = src === rota ? undefined : src, [cifra, nota] = precioDe(l), titulo = l.title.replace(/\s+/g, ' ').trim();
     const dentro = (
         <>
             {foto ? (
                 <>
                     <span aria-hidden className="colgado-sombra" />
                     <span className="papel-foto" style={{ '--hueco': 1.12 } as CSSProperties}>
-                        <span className="foto"><img src={foto} alt="" loading="lazy" decoding="async" onError={() => setRota(true)} draggable={false} /></span>
-                        <span className="pie"><span className="nombre">{titulo}</span></span>
+                        <span className="foto"><img src={foto} alt="" loading={enFicha ? undefined : 'lazy'} decoding="async" onError={() => setRota(foto)} draggable={false} /></span>
+                        <span className="pie"><span className="nombre">{enFicha ? ciudadCorta(l.userLocation) : titulo}</span></span>
                     </span>
                 </>
-            ) : <><img src={`/images/${BULTO[l.category] ?? '3d/mesa'}.webp`} alt="" loading="lazy" decoding="async" className="bulto" /><span className="rotulo">{titulo}</span></>}
+            ) : <><img src={`/images/${BULTO[l.category] ?? '3d/mesa'}.webp`} alt="" loading="lazy" decoding="async" className="bulto" />{(!enFicha || l.userLocation) && <span className="rotulo">{enFicha ? ciudadCorta(l.userLocation) : titulo}</span>}</>}
             <Cuerda hasta={foto ? 84 : 68} />
             <Etiqueta cifra={cifra} nota={nota} cuelga={giroDe(`${l.id}e`, 8)} />
-            {(mio || l.urgent) && <span className="pegatina !bottom-auto !top-[21cqw]">{mio ? 'Es tuyo' : 'Urge'}</span>}
+            {(mio || l.urgent) && !sello && <span className="pegatina !bottom-auto !top-[21cqw]">{mio ? 'Es tuyo' : 'Urge'}</span>}
+            {sello && <span className={`sello es-grande ${estampar ? 'se-estampa' : ''}`}>{sello}</span>}
         </>
     );
     return enFicha
-        ? <div className="colgado anuncio-muro es-ficha" style={giros(l.id, 1.6)}>{dentro}</div>
+        ? <div className={`colgado anuncio-muro es-ficha ${estampar ? 'se-hunde' : ''}`} style={giros(l.id, 1.6)}>{dentro}</div>
         : <Link to={`/market/${l.id}`} onClick={alAbrir} aria-label={[titulo, cifra, nota, ciudadCorta(l.userLocation)].filter(Boolean).join(', ')} className="colgado anuncio-muro" style={giros(l.id, 1.6)}>{dentro}</Link>;
 }
 

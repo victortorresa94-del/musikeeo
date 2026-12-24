@@ -37,7 +37,7 @@ const Muro = lazy(() => import('./pages/muro/Muro'));
 const FichaBolo = lazy(fichas.bolo);
 const PublishEventPage = lazy(() => import('./pages/events/publish/PublishEventPage'));
 const Messages = lazy(() => import('./pages/messages/Messages'));
-const ProductDetail = lazy(() => import('./pages/market/ProductDetail'));
+const FichaAnuncio = lazy(fichas.anuncio);
 const CreateListing = lazy(() => import('./pages/market/CreateListing'));
 const Profile = lazy(() => import('./pages/profile/Profile'));
 const PublicProfile = lazy(() => import('./pages/profile/PublicProfile'));
@@ -268,7 +268,7 @@ function App() {
                 <Route path="/eventos" element={<AlMuro falta="bolo" />} />
                 <Route path="/eventos/:id" element={<FichaBolo />} />
                 <Route path="/market" element={<AlMuro falta="equipo" />} />
-                <Route path="/market/:id" element={<ProductDetail />} />
+                <Route path="/market/:id" element={<FichaAnuncio />} />
                 <Route path="/profile/:id" element={<PublicProfile />} />
                 <Route path="/reels" element={<Reels />} />
                 <Route path="/reels/:id" element={<Reels />} />

@@ -2,7 +2,7 @@ import { collection, getDocs, limit, orderBy, query, where } from 'firebase/fire
 import { db } from '../lib/firebase';
 import type { Artist, Listing, ProviderProfile } from '../types';
 import type { Categoria } from '../config/categorias';
-import { recuerda } from '../lib/vistos';
+import { cuantosCambios, recuerda } from '../lib/vistos';
 
 // Lo que enseña el marketplace. Se lee una vez por colección y se reparte por categorías
 // en el cliente: con cientos de fichas basta; con miles habrá que filtrar en Firestore.
@@ -17,13 +17,13 @@ export interface Sala {
 
 export type ProviderConFoto = ProviderProfile & { photoURL?: string; city?: string; bio?: string; priceFrom?: number };
 
-const cache = new Map<string, { at: number; data: unknown }>();
+const cache = new Map<string, { at: number; cambios: number; data: unknown }>();
 const TTL = 60_000;
 async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
     const hit = cache.get(key);
-    if (hit && Date.now() - hit.at < TTL) return hit.data as T;
-    const data = await load();
-    cache.set(key, { at: Date.now(), data });
+    if (hit && hit.cambios === cuantosCambios() && Date.now() - hit.at < TTL) return hit.data as T;
+    const cambios = cuantosCambios(), data = await load();
+    cache.set(key, { at: Date.now(), cambios, data });
     return data;
 }
 

@@ -14,3 +14,8 @@ export function recuerda<K extends keyof Cosas>(que: K, cosas: Cosas[K][], clave
 }
 export const visto = <K extends keyof Cosas>(que: K, clave?: string): Cosas[K] | undefined => clave ? vistos.get(`${que}/${clave}`) as Cosas[K] | undefined : undefined;
 export const olvida = (que: keyof Cosas, clave: string) => { vistos.delete(`${que}/${clave}`); };
+
+// Al colgar, cambiar o quitar algo, lo que las listas tenían leído ya no vale: la próxima vez, de verdad
+let cambios = 0;
+export const haCambiado = () => { cambios++; };
+export const cuantosCambios = () => cambios;

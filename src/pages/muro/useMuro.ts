@@ -8,6 +8,7 @@ import { gustosService } from '../../services/gustosService';
 import { claveDe, interaccionService, type Contador, type Objetivo } from '../../services/interaccionService';
 import { postService } from '../../services/postService';
 import { MURO_VACIO, type DatosMuro } from '../../lib/muro';
+import { cuantosCambios } from '../../lib/vistos';
 import { rasgosDeAnuncio, rasgosDeArtista, rasgosDeBolo, rasgosDePost, recomendar, type Declarado, type Rasgos, type Senal } from '../../lib/recomendador';
 import type { Post } from '../../types';
 
@@ -15,11 +16,11 @@ import type { Post } from '../../types';
 // le gusta a cada uno (lib/recomendador): el orden no se mueve mientras miras.
 
 const SIN_CUENTA: Contador = { likes: 0, comentarios: 0 };
-interface Leido { de: number; quien: string; datos: DatosMuro; cuentas: Map<string, Contador>; gustan: Set<string> }
+interface Leido { de: number; cambios: number; quien: string; datos: DatosMuro; cuentas: Map<string, Contador>; gustan: Set<string> }
 // Al volver de una ficha, el muro sale tal como estaba y en el mismo sitio
 let leido: Leido | null = null;
 const FRESCO = 5 * 60_000;
-const guardado = (quien: string) => leido && leido.quien === quien && Date.now() - leido.de < FRESCO ? leido : null;
+const guardado = (quien: string) => leido && leido.quien === quien && leido.cambios === cuantosCambios() && Date.now() - leido.de < FRESCO ? leido : null;
 
 export function useMuro() {
     const navigate = useNavigate(), { pathname, search } = useLocation();
@@ -30,7 +31,7 @@ export function useMuro() {
     useEffect(() => {
         if (!listo || guardado(quien)) return;
         let vivo = true;
-        const nada = <T,>() => [] as T[];
+        const cambios = cuantosCambios(), nada = <T,>() => [] as T[];
         Promise.all([
             // Sin permiso o sin red, cada cosa por su lado: lo que llegue, se cuelga
             postService.recent(40).catch(nada<Post>), explorarService.artistas().catch(nada<DatosMuro['artistas'][number]>), explorarService.tecnicos().catch(nada<DatosMuro['tecnicos'][number]>),
@@ -50,7 +51,7 @@ export function useMuro() {
                 return recomendar(cosas.map(rasgos), gustos, declarado, ahora).map(x => de.get(x.rasgos.clave)!).filter(Boolean);
             };
             leido = {
-                de: ahora, quien, cuentas, gustan,
+                de: ahora, cambios, quien, cuentas, gustan,
                 datos: {
                     posts: ordena(posts, p => rasgosDePost(p, cuentas.get(`post_${p.id}`), artistaDe.get(p.authorId))),
                     artistas: ordena(artistas, a => rasgosDeArtista(a, cuentas.get(`artista_${a.id}`))),

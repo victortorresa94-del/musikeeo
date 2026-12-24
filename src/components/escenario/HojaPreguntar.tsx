@@ -8,11 +8,12 @@ import { chatService } from '../../services/chatService';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
 import { Avatar } from '../ui/Avatar';
 
+type Quien = Pick<Candidato, 'uid' | 'nombre' | 'foto'>;
 const enLista = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`;
 
 /** Lo que se les va a decir, para retocarlo antes de enviarlo. A cada uno le llega en su propia
  *  conversación: nadie ve que has preguntado a otros */
-export function HojaPreguntar({ gente, texto, onCerrar, alPreguntar }: { gente: Candidato[] | null; texto: string; onCerrar: () => void; alPreguntar: (uids: string[]) => void }) {
+export function HojaPreguntar({ gente, texto, onCerrar, alPreguntar }: { gente: Quien[] | null; texto: string; onCerrar: () => void; alPreguntar: (uids: string[]) => void }) {
     return (
         <Hoja abierta={!!gente} onCerrar={onCerrar} titulo="Preguntar" izquierda={<BotonHoja onClick={onCerrar}>Cancelar</BotonHoja>}>
             {gente && <Escribir gente={gente} texto={texto} alPreguntar={alPreguntar} />}
@@ -20,16 +21,19 @@ export function HojaPreguntar({ gente, texto, onCerrar, alPreguntar }: { gente: 
     );
 }
 
-function Escribir({ gente, texto, alPreguntar }: { gente: Candidato[]; texto: string; alPreguntar: (uids: string[]) => void }) {
+function Escribir({ gente, texto, alPreguntar }: { gente: Quien[]; texto: string; alPreguntar: (uids: string[]) => void }) {
     const navigate = useNavigate();
     const { pathname, search } = useLocation();
     const { user } = useAuth();
-    const [mensaje, setMensaje] = useState(texto);
+    // Sin cuenta: lo escrito espera aquí mientras se entra
+    const borrador = `musikeeo-pregunta:${pathname}`;
+    const [mensaje, setMensaje] = useState(() => { try { return sessionStorage.getItem(borrador) || texto; } catch { return texto; } });
     const [enviando, setEnviando] = useState(false);
     const nombres = enLista(gente.map(c => c.nombre));
 
     const enviar = async () => {
-        if (!user) { navigate('/login', { state: { from: pathname + search } }); return; }
+        try { if (user) sessionStorage.removeItem(borrador); else sessionStorage.setItem(borrador, mensaje); } catch { /* sin almacenamiento */ }
+        if (!user) { const p = new URLSearchParams(search); p.set('preguntar', '1'); navigate('/login', { state: { from: `${pathname}?${p}` } }); return; }
         setEnviando(true);
         const van = await Promise.all(gente.map(async c => {
             try {

@@ -1,7 +1,7 @@
 import { collection, deleteDoc, doc, getCountFromServer, getDocs, limit, orderBy, query, updateDoc, where } from 'firebase/firestore';
 import { type Event } from '../types';
 import { db } from '../lib/firebase';
-import { recuerda } from '../lib/vistos';
+import { haCambiado, recuerda } from '../lib/vistos';
 import { firestoreService } from './firestoreService';
 
 const apunta = (l: Event[]) => recuerda('bolo', l, e => [e.id]);
@@ -15,6 +15,7 @@ function hoyEnTexto() {
 
 // Lo mismo lo piden el feed, los bolos y el buscador: se lee una vez por minuto
 let proximos: { en: number; lista: Promise<Event[]> } | null = null;
+const alCambiar = () => { proximos = null; haCambiado(); };
 
 export const eventService = {
     /** Los bolos abiertos: los que no han pasado (los de hoy cuentan) y aún buscan a alguien */
@@ -40,23 +41,23 @@ export const eventService = {
     },
 
     /** Se ha publicado o borrado un bolo: la próxima lectura, de verdad */
-    olvidar: () => { proximos = null; },
+    olvidar: alCambiar,
 
     /** Ya hay músico (o se vuelve a buscar). Solo puede quien lo publicó */
     marcarCubierto: async (id: string, cubierto: boolean): Promise<void> => {
         await updateDoc(doc(db, 'events', id), { cubierto });
-        proximos = null;
+        alCambiar();
     },
 
     borrar: async (id: string): Promise<void> => {
         await deleteDoc(doc(db, 'events', id));
-        proximos = null;
+        alCambiar();
     },
 
     createEvent: async (eventData: Omit<Event, 'id'>): Promise<string> => {
         try {
             const id = await firestoreService.add('events', eventData);
-            proximos = null;
+            alCambiar();
             return id;
         } catch (error) {
             console.error("Error creating event:", error);

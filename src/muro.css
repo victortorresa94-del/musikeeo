@@ -26,6 +26,8 @@
 /* Un sello de caucho: «apuntado», «ya está» */
 .sello { position: absolute; right: 5cqw; bottom: 8cqw; width: min-content; padding: 0.14em 0.4em; text-align: center; border: 0.09em solid currentColor; border-radius: 0.16em; color: #B3261E; font-family: Anton, Impact, sans-serif; font-size: 10.4cqw; line-height: 1.1; text-transform: uppercase; transform: rotate(-8deg); mix-blend-mode: multiply; opacity: 0.88; }
 
+.sello.es-grande { right: auto; bottom: auto; left: 13cqw; top: 58cqw; z-index: 2; font-size: 14cqw; background: rgba(252, 251, 247, 0.86); mix-blend-mode: normal; }
+
 /* La foto pegada: el papel blanco, la foto y el nombre a mano debajo */
 .papel-foto { position: relative; display: block; padding: 4.4cqw 4.4cqw 0; border-radius: 2px; background: #FCFBF7; color: #14110D; overflow: hidden; }
 .papel-foto .foto { position: relative; display: block; width: 100%; aspect-ratio: var(--hueco, 1); overflow: hidden; background: #E7DFCF; }
@@ -153,6 +155,41 @@
 @keyframes sellar { 0% { opacity: 0; transform: rotate(-22deg) scale(3.2); } 46% { opacity: 1; transform: rotate(-8deg) scale(0.9); animation-timing-function: ease-out; } 66% { transform: rotate(-8deg) scale(1.07); } 100% { opacity: 0.88; transform: rotate(-8deg); } }
 .colgado.se-hunde { animation: hundir 0.5s ease-out both; }
 @keyframes hundir { 0%, 44% { transform: rotate(var(--giro, 0deg)); } 52% { transform: rotate(calc(var(--giro, 0deg) + 1.1deg)) scale(0.985); } 74% { transform: rotate(calc(var(--giro, 0deg) - 0.6deg)); } 100% { transform: rotate(var(--giro, 0deg)); } }
+/* Las otras fotos de lo mismo, debajo de la grande */
+.copias { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 14px; margin-top: 26px; }
+.copias > .colgado { width: clamp(58px, 22%, 92px); }
+.copias .papel-foto { padding: 5cqw; }
+.copias .foto { aspect-ratio: 1; }
+.copias > [aria-pressed='true'] { opacity: 0.45; }
+
+/* Las hojas del calendario: se rodea un día con el rotulador */
+.hojas { display: flex; gap: 13px; margin: 8px -16px 0; padding: 8px 16px 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: 16px; }
+.hojas::-webkit-scrollbar { display: none; }
+.hoja-dia { position: relative; flex: none; width: 74px; scroll-snap-align: start; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hoja-papel { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; aspect-ratio: 74 / 90; padding-top: 7px; border-radius: 2px; color: #14110D; background: radial-gradient(circle, rgba(20, 17, 13, 0.55) 1.1px, transparent 1.5px) 3px 2px / 8.5px 7px repeat-x, linear-gradient(#EFE9DA 0 11px, transparent 11px), #FCFBF7; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.3), 0 7px 13px -3px rgba(40, 28, 10, 0.32); transform: rotate(var(--giro, 0deg)); transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.4); font-size: 14px; font-weight: 600; line-height: 1.1; }
+.hoja-papel b { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 37px; line-height: 1.12; }
+.hoja-dia:active .hoja-papel { transform: rotate(var(--giro, 0deg)) scale(0.95); }
+.hoja-dia:focus-visible { outline: none; }
+.hoja-dia:focus-visible .hoja-papel, .hoja-dia.es-otra:has(:focus-visible) .hoja-papel { outline: 3px solid hsl(var(--foreground)); outline-offset: 3px; }
+.hoja-nota { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 9px -4px 0; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-size: 18px; line-height: 1; color: hsl(var(--foreground)); overflow-wrap: anywhere; }
+.hoja-dia.es-no { cursor: default; }
+.hoja-dia.es-no .hoja-papel { opacity: 0.78; }
+.hoja-dia.es-no .hoja-papel::after { content: ''; position: absolute; left: 12%; right: 10%; top: 56%; height: 3.5px; border-radius: 3px; background: #14110D; transform: rotate(-24deg); }
+.hoja-dia.es-no .hoja-nota { color: hsl(var(--muted-foreground)); }
+.hoja-dia.es-otra input { position: absolute; inset: 0; width: 100%; height: 90px; opacity: 0; cursor: pointer; }
+.hoja-dia.es-otra input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.redondel { position: absolute; overflow: visible; pointer-events: none; fill: none; stroke: #14110D; stroke-width: 3.6px; stroke-linecap: round; stroke-linejoin: round; }
+.redondel path { stroke-dasharray: 1; animation: rodear 0.42s cubic-bezier(0.4, 0.1, 0.3, 1) both; }
+@keyframes rodear { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.hoja-papel .redondel { left: 7%; top: 25%; width: 86%; height: 56%; }
+@media (hover: hover) and (pointer: fine) { .hoja-dia:not(.es-no):hover .hoja-papel { transform: rotate(0deg) translateY(-3px); } }
+@media (min-width: 768px) {
+  .hojas { flex-wrap: wrap; gap: 16px 18px; margin: 10px 0 0; padding: 6px 0 0; overflow: visible; }
+  .hoja-dia { width: 82px; }
+  .hoja-papel b { font-size: 41px; }
+}
+@media (prefers-reduced-motion: reduce) { .redondel path { animation: none; } .hoja-papel { transition: none; } }
+
 /* Más cosas de la pared, en fila */
 .tira-pared { display: flex; gap: 22px; margin: 12px -16px 0; padding: 20px 20px 30px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: 20px; scrollbar-width: none; }
 .tira-pared::-webkit-scrollbar { display: none; }

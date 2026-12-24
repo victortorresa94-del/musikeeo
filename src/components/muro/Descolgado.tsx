@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Children, isValidElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { colgarDeNuevo } from '../../lib/descolgar';
@@ -86,10 +86,12 @@ export function Filas({ filas, className }: { filas: { etiqueta: string; valor: 
 
 /** Más cosas de la misma pared: una fila que se desliza en el móvil y seis a la vista en el ordenador */
 export function MasEnLaPared({ titulo, children }: { titulo: string; children: ReactNode }) {
+    // Si llegan cosas nuevas por delante, la fila vuelve a empezar: el navegador, si no, se queda con la que tenía a la vista
+    const primero = Children.toArray(children)[0], primera = isValidElement(primero) ? primero.key : null;
     return (
         <section aria-label={titulo} className="mt-16 md:mt-28">
             <h2 className="font-mano text-[29px] leading-none text-foreground md:text-[38px]">{titulo}</h2>
-            <div className="tira-pared">{children}</div>
+            <div key={primera} className="tira-pared">{children}</div>
         </section>
     );
 }

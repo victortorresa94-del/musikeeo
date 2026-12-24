@@ -11,6 +11,7 @@ import { afinar, cuantosPuestos, escribirAfinado, facetasDe, leerAfinado, sePued
 import { descolgar } from '../../lib/descolgar';
 import { aMuro, decirCuando, deMuro, type Frase } from '../../lib/frase';
 import { ciudadesDe, componer, mensajeDe, type Hueco, type Persona, type Pieza } from '../../lib/muro';
+import { recuerdaPedido } from '../../lib/pedido';
 import { cn } from '../../lib/utils';
 import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
 import { HojaPreguntar } from '../../components/escenario/HojaPreguntar';
@@ -52,6 +53,7 @@ export default function Muro() {
     const postulaciones = useMisPostulaciones();
 
     const f = useMemo(() => deMuro(que, params), [que, params]);
+    useEffect(() => { recuerdaPedido(f); }, [f]);
     const falta = faltaDe(f.falta), deGente = falta?.tipo === 'gente';
     const ciudades = useMemo(() => ciudadesDe(datos), [datos]);
     const af = useMemo(() => leerAfinado(params), [params]), fac = useMemo(() => facetasDe(falta, datos), [falta, datos]);
