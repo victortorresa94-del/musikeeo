@@ -100,3 +100,13 @@ export function etiquetasDe(e: Pick<Event, 'type' | 'tags'>, max = 3) {
     }
     return [...propias, ...categoria].slice(0, max);
 }
+
+/** «ahora», «hace 5 min», «ayer»… desde que se colgó */
+export function haceCuanto(iso: string) {
+    const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+    if (isNaN(m)) return '';
+    if (m < 60) return `hace ${Math.max(1, m)} min`;
+    if (m < 1440) return `hace ${Math.floor(m / 60)} h`;
+    if (m < 2880) return 'ayer';
+    return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
+}

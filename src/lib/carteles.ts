@@ -11,6 +11,13 @@ const ANCHOS: Record<string, number> = Object.fromEntries(([
 ] as [number, string][]).flatMap(([a, letras]) => [...letras].map(l => [l, a])));
 export const anchoAnton = (t: string) => [...t.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')].reduce((s, l) => s + (ANCHOS[l] ?? 0.49), 0);
 
+// Las minúsculas, para la frase grande del muro
+const BAJAS: Record<string, number> = Object.fromEntries(([
+    [0.234, " ·'"], [0.245, 'il'], [0.265, 'j'], [0.28, 'f'], [0.305, 't'], [0.311, '-'], [0.33, '1'], [0.347, 'r'], [0.386, 'z'], [0.46, 'vxy'], [0.475, 's'], [0.485, 'ae'], [0.7, 'w'], [0.76, 'm'],
+] as [number, string][]).flatMap(([a, letras]) => [...letras].map(l => [l, a])));
+/** Lo que mide un texto en Anton tal como está escrito, en altos de letra */
+export const anchoFrase = (t: string) => [...t.normalize('NFD').replace(/[\u0300-\u036f]/g, '')].reduce((s, l) => s + (BAJAS[l] ?? (l !== l.toLowerCase() ? ANCHOS[l] : undefined) ?? 0.5), 0);
+
 /** Todas las maneras de partir unas palabras en `n` renglones, sin cambiar el orden */
 function* partes(p: string[], n: number): Generator<string[]> {
     if (n === 1) { yield [p.join(' ')]; return; }
@@ -35,20 +42,22 @@ export function enRenglones(titulo: string, { ancho = 85, alto = 74, max = 30, r
 // ─── El papel ────────────────────────────────────────────────────────────────
 export const PAPELES_COLOR = { amarillo: '#FFD60A', azul: '#5AA9EC', coral: '#FF8467', verde: '#63C08F', crema: '#F6EDDA', rosa: '#F9A8C6' } as const;
 export type ColorPapel = keyof typeof PAPELES_COLOR;
-const REGLAS: [ColorPapel, string[]][] = [
-    ['crema', ['tecnico', 'tecnica', 'backline', 'luces']],
-    ['coral', ['dj', 'electronica', 'house', 'latino', 'salsa']],
-    ['amarillo', ['boda', 'ceremonia', 'novios', 'rumba', 'nochevieja']],
-    ['azul', ['jazz', 'bar', 'terraza', 'acustico', 'residencia', 'hotel', 'jam', 'soul']],
-    ['verde', ['festival', 'plaza', 'feria', 'empresa', 'fiesta mayor']],
-    ['rosa', ['pop', 'fiesta', 'cumpleano', 'restaurante']],
+// De qué color puede salir cada tipo de bolo. Con un solo color por tipo, un muro lleno de bodas
+// sería una pared amarilla
+const REGLAS: [ColorPapel[], string[]][] = [
+    [['crema', 'azul'], ['tecnico', 'tecnica', 'backline', 'luces']],
+    [['coral', 'rosa', 'azul'], ['dj', 'electronica', 'house', 'latino', 'salsa']],
+    [['amarillo', 'coral', 'crema', 'rosa'], ['boda', 'ceremonia', 'novios', 'rumba', 'nochevieja']],
+    [['azul', 'crema', 'verde'], ['jazz', 'bar', 'terraza', 'acustico', 'residencia', 'hotel', 'jam', 'soul']],
+    [['verde', 'amarillo', 'azul'], ['festival', 'plaza', 'feria', 'empresa', 'fiesta mayor']],
+    [['rosa', 'coral', 'amarillo'], ['pop', 'fiesta', 'cumpleano', 'restaurante']],
 ];
 /** Un número fijo para cada cosa: el mismo cartel sale siempre igual de torcido y del mismo color */
 export const semillaDe = (id: string) => [...id].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7);
 export function colorDe(e: Pick<Event, 'id' | 'type' | 'tags' | 'title'>): ColorPapel {
     const bolsa = new Set(palabras([e.title, ...(e.tags || []), e.type].join(' ')).flatMap(w => [w, raiz(w)]));
-    const colores = Object.keys(PAPELES_COLOR) as ColorPapel[];
-    return REGLAS.find(([, ps]) => ps.some(p => bolsa.has(p)))?.[0] ?? colores[semillaDe(e.id) % colores.length];
+    const colores = REGLAS.find(([, ps]) => ps.some(p => bolsa.has(p)))?.[0] ?? Object.keys(PAPELES_COLOR) as ColorPapel[];
+    return colores[semillaDe(`${e.id}color`) % colores.length];
 }
 /** Lo torcido que está, entre -max y max grados (y nunca recto del todo) */
 export function giroDe(id: string, max = 2.2): number {
@@ -57,3 +66,17 @@ export function giroDe(id: string, max = 2.2): number {
 }
 /** ¿Dice ya el titular la ciudad? «Boda en Sitges» no necesita «Sitges» debajo */
 export const yaDice = (titulo: string, ciudad: string) => !ciudad || norm(titulo).includes(norm(ciudad));
+
+// ─── La nota a máquina ───────────────────────────────────────────────────────
+/** Un texto a máquina en los renglones que caben (Courier: todas las letras miden 0,6). `talla`, en cqw */
+export function aMaquina(texto: string, { ancho = 83, max = 13.4, min = 7, renglones = 3 } = {}): { lineas: string[]; talla: number } {
+    const p = texto.replace(/\s+/g, ' ').trim().split(' ');
+    for (let talla = max; ; talla -= 0.4) {
+        const caben = Math.floor(ancho / (talla * 0.6)), lineas: string[] = [];
+        for (const w of p) {
+            const u = lineas[lineas.length - 1];
+            if (u !== undefined && u.length + 1 + w.length <= caben) lineas[lineas.length - 1] = `${u} ${w}`; else lineas.push(w);
+        }
+        if (talla <= min || (lineas.length <= renglones && lineas.every(l => l.length <= caben))) return { lineas, talla: +talla.toFixed(1) };
+    }
+}

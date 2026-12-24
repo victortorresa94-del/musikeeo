@@ -133,6 +133,8 @@ export interface Event {
     createdAt?: string;
     detalles?: DetallesBolo; // lo opcional del paso 3 de Publicar; solo las claves rellenas
     cubierto?: boolean;      // ya hay músico: deja de salir en el tablón
+    para?: 'grupo';          // no es un bolo suelto: buscan a alguien para su grupo
+    sinDia?: true;           // no hay un día concreto; `date` es hasta cuándo sigue colgado
 }
 
 export interface MarketItem {

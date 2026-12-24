@@ -1,10 +1,11 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useLocation, useNavigationType, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { useEffect, Suspense, lazy } from 'react';
+import { useEffect, useLayoutEffect, Suspense, lazy } from 'react';
 import { MainLayout } from './layouts/MainLayout';
 import { useAutoUpdate } from './hooks/useAutoUpdate';
 import { THEME_KEY, applyTheme } from './hooks/useTheme';
 import { RUTAS_WEB } from './config/web';
+import { DE_EXPLORAR } from './config/faltas';
 import { INICIO } from './components/layout/destinos';
 import { MotionConfig } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
@@ -31,7 +32,7 @@ const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Ruta = lazy(() => import('./pages/ruta/Ruta'));
 const Escenario = lazy(() => import('./pages/ruta/Escenario'));
-const Feed = lazy(() => import('./pages/feed/Feed'));
+const Muro = lazy(() => import('./pages/muro/Muro'));
 const Bolos = lazy(() => import('./pages/events/Bolos'));
 const PublishEventPage = lazy(() => import('./pages/events/publish/PublishEventPage'));
 const Messages = lazy(() => import('./pages/messages/Messages'));
@@ -40,8 +41,6 @@ const CreateListing = lazy(() => import('./pages/market/CreateListing'));
 const Profile = lazy(() => import('./pages/profile/Profile'));
 const PublicProfile = lazy(() => import('./pages/profile/PublicProfile'));
 const Onboarding = lazy(() => import('./pages/onboarding/Onboarding'));
-const Explorar = lazy(() => import('./pages/explorar/Explorar'));
-const Categoria = lazy(() => import('./pages/explorar/Categoria'));
 const Reels = lazy(() => import('./pages/reels/Reels'));
 const RodrigoPage = lazy(() => import('./pages/rodrigo/RodrigoPage'));
 const Cancionero = lazy(() => import('./pages/cancionero/Cancionero'));
@@ -147,18 +146,27 @@ const PanelGateway = () => {
   return <Navigate to="/panel/perfil" replace />;
 };
 
-// Enlaces antiguos: /discover?q=… y /market?category=… van a su sitio del marketplace
-const RedirigeExplorar = () => {
-  const { search } = useLocation();
-  return <Navigate to={`/explorar${search}`} replace />;
-};
-const MERCADO_A_CATEGORIA: Record<string, string> = {
-  guitarras: 'guitarras', bajos: 'guitarras', teclados: 'teclados', bateria: 'bateria', cuerdas: 'cuerdas',
+// Las direcciones de antes (Feed, Explorar, Mercado, la lista de bolos) van al muro con lo que se
+// buscaba: /explorar/bandas?ciudad=Girona es «Me falta una banda en Girona»
+const DE_MERCADO: Record<string, string> = {
+  guitarras: 'guitarra', bajos: 'guitarra', teclados: 'teclado', bateria: 'bateria', cuerdas: 'cuerdas',
   pa_sonido: 'altavoces', iluminacion: 'altavoces', recording: 'altavoces',
 };
-const RedirigeMercado = () => {
-  const cat = new URLSearchParams(useLocation().search).get('category');
-  return <Navigate to={cat && MERCADO_A_CATEGORIA[cat] ? `/explorar/${MERCADO_A_CATEGORIA[cat]}` : '/explorar/segunda-mano'} replace />;
+const AlMuro = ({ falta }: { falta?: string }) => {
+  const { slug } = useParams();
+  const p = new URLSearchParams(useLocation().search), n = new URLSearchParams();
+  for (const [de, a] of [['q', 'q'], ['reel', 'reel'], ['subir', 'subir'], ['ciudad', 'donde']]) if (p.get(de)) n.set(a, p.get(de)!);
+  const fecha = p.get('fecha');
+  if (fecha) n.set('cuando', /^\d{4}-/.test(fecha) ? fecha : 'finde');
+  const que = (slug && DE_EXPLORAR[slug]) || DE_MERCADO[p.get('category') ?? ''] || falta;
+  return <Navigate to={`/muro${que ? `/${que}` : ''}${n.size ? `?${n}` : ''}`} replace />;
+};
+
+// Al ir a otra pantalla se empieza por arriba; al volver atrás, el navegador deja donde estabas
+const Arriba = () => {
+  const { pathname } = useLocation(), como = useNavigationType();
+  useLayoutEffect(() => { if (como === 'PUSH') window.scrollTo(0, 0); }, [pathname, como]);
+  return null;
 };
 
 // La portada y las páginas por perfil son la web (web.html), fuera de la app: desde aquí se sale a
@@ -197,6 +205,7 @@ function App() {
       <ThemeInit />
       <AuthProvider>
         <Router>
+          <Arriba />
           <Suspense fallback={
             <div className="h-screen w-full flex items-center justify-center bg-background">
               <Loader2 className="h-8 w-8 animate-spin text-primary-ink" />
@@ -247,15 +256,17 @@ function App() {
                 <Route path="/ruta" element={<Ruta />} />
                 <Route path="/ruta/:id" element={<Escenario />} />
                 {/* Públicas: todo se puede VER sin cuenta */}
-                <Route path="/feed" element={<Feed />} />
-                {/* El marketplace: Explorar y el Mercado son lo mismo */}
-                <Route path="/explorar" element={<Explorar />} />
-                <Route path="/explorar/:slug" element={<Categoria />} />
-                <Route path="/discover" element={<RedirigeExplorar />} />
-                <Route path="/artistas" element={<Navigate to="/explorar/bandas" replace />} />
-                <Route path="/sonido" element={<Navigate to="/explorar/tecnicos" replace />} />
-                <Route path="/eventos/:id?" element={<Bolos />} />
-                <Route path="/market" element={<RedirigeMercado />} />
+                {/* El muro: todo lo que hay, y la frase que lo ordena («Me falta un bajista…») */}
+                <Route path="/muro/:que?" element={<Muro />} />
+                <Route path="/feed" element={<AlMuro />} />
+                <Route path="/explorar" element={<AlMuro />} />
+                <Route path="/explorar/:slug" element={<AlMuro />} />
+                <Route path="/discover" element={<AlMuro />} />
+                <Route path="/artistas" element={<AlMuro falta="banda" />} />
+                <Route path="/sonido" element={<AlMuro falta="tecnico" />} />
+                <Route path="/eventos" element={<AlMuro falta="bolo" />} />
+                <Route path="/eventos/:id" element={<Bolos />} />
+                <Route path="/market" element={<AlMuro falta="equipo" />} />
                 <Route path="/market/:id" element={<ProductDetail />} />
                 <Route path="/profile/:id" element={<PublicProfile />} />
                 <Route path="/reels" element={<Reels />} />

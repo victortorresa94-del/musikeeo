@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { cn } from '../../lib/utils';
 import { useDesplegable } from '../../hooks/useDesplegable';
 import { postService } from '../../services/postService';
-import { precioBolo } from '../bolos/tablon';
+import { precioBolo, haceCuanto } from '../bolos/tablon';
 import { Foto, TarjetaAnuncio } from '../explorar/Tarjetas';
 import { Avatar } from '../ui/Avatar';
 import { VideoSolo } from './VideoSolo';
@@ -22,14 +22,6 @@ const ciudad = (s?: string) => (s || '').split(',')[0].trim();
 const linea = (...xs: (string | undefined | false)[]) => xs.filter(Boolean).join(' · ');
 
 /** «hace 5 min», «hace 3 h», «ayer» o «20 oct» */
-function haceCuanto(iso: string) {
-    const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
-    if (isNaN(m)) return '';
-    if (m < 60) return `hace ${Math.max(1, m)} min`;
-    if (m < 1440) return `hace ${Math.floor(m / 60)} h`;
-    if (m < 2880) return 'ayer';
-    return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
-}
 
 // Corazón que estalla con el doble toque
 function Estallido({ n, onFin }: { n: number; onFin: () => void }) {

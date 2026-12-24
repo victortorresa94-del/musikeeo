@@ -21,7 +21,7 @@ export function MenuArriba() {
     const enMuro = /^\/muro/.test(pathname);
 
     return (
-        <header className="hidden md:block sticky top-0 z-40 h-menu">
+        <header className="cabecera hidden md:block sticky top-0 z-40 h-menu">
             <span aria-hidden className="cristal absolute inset-0" />
             <div className="relative mx-auto h-full max-w-[1560px] px-6 lg:px-10 flex items-center gap-6 lg:gap-9">
                 <Marca a={user ? INICIO : '/'} />

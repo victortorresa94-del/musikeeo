@@ -15,7 +15,7 @@ export const TopBar = () => {
     const nombre = userProfile?.displayName || user?.displayName || 'Tú';
 
     return (
-        <header className="cabecera-movil md:hidden sticky top-[env(safe-area-inset-top)] z-30 h-menu text-foreground">
+        <header className="cabecera cabecera-movil md:hidden sticky top-[env(safe-area-inset-top)] z-30 h-menu text-foreground">
             <span aria-hidden className="cristal absolute inset-0" />
             <div className="relative h-full pl-4 pr-3 flex items-center justify-between">
                 <Marca a={user ? INICIO : '/'} />

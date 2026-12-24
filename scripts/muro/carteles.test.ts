@@ -19,9 +19,10 @@ prueba('los renglones llenan el papel sin salirse', () => {
 });
 prueba('cada bolo, su color y su giro, siempre los mismos', () => {
     const e = (title: string, tags: string[] = []) => ({ id: title, title, tags, type: 'gig' as const });
-    assert.equal(colorDe(e('Boda en Sitges')), 'amarillo');
-    assert.equal(colorDe(e('DJ para unos 40')), 'coral');
-    assert.equal(colorDe(e('Jazz en la terraza')), 'azul');
+    // Las bodas, de varios colores: una pared llena de bodas no puede salir toda amarilla
+    const bodas = new Set(Array.from({ length: 30 }, (_, i) => colorDe({ ...e('Boda en Sitges'), id: `b${i}` })));
+    assert.ok(bodas.size >= 3 && !bodas.has('azul') && !bodas.has('verde'), [...bodas].join());
+    assert.ok(['coral', 'rosa', 'azul'].includes(colorDe(e('DJ para unos 40'))));
     assert.equal(colorDe(e('Algo raro')), colorDe(e('Algo raro')));
     assert.equal(giroDe('abc'), giroDe('abc'));
     for (const id of ['a', 'b', 'c', 'dd', 'zz9']) assert.ok(Math.abs(giroDe(id)) >= 0.5 && Math.abs(giroDe(id)) <= 2.2);

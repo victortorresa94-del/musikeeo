@@ -88,6 +88,7 @@
     --hairline-strong: rgba(14, 14, 20, 0.14);
     --sheet: #FFFFFF;                /* hojas, menús y popovers */
     --chrome: rgba(252, 249, 242, 0.86); /* barras de cristal */
+    --pared: #F3EEE4;                /* la pared del muro */
     /* baldosas pastel (las de Explorar) y su tinta para el texto encima */
     --pastel-mantequilla: #FDEEB9;  --pastel-mantequilla-ink: #6B5000;
     --pastel-cielo: #CEE8FD;        --pastel-cielo-ink: #1B4F7A;
@@ -161,6 +162,7 @@
     --hairline-strong: rgba(255, 255, 255, 0.14);
     --sheet: #161616;
     --chrome: rgba(10, 10, 10, 0.78);
+    --pared: #332E28;
     --pastel-mantequilla: #3A321C;  --pastel-mantequilla-ink: #F5D97A;
     --pastel-cielo: #1C2B3A;        --pastel-cielo-ink: #9CCBF5;
     --pastel-menta: #1D3324;        --pastel-menta-ink: #A6DDB2;
@@ -224,6 +226,8 @@
   /* En la ruta, el cielo llega hasta la hora y la batería */
   html[data-escena='dia'] { --barra-estado: #FCDEBA; }
   html[data-escena='noche'] { --barra-estado: #0A0E26; }
+  /* En el muro, las barras son la pared: arriba del todo no se ven y al bajar la esmerilan */
+  html[data-fondo='pared'] { --barra-estado: color-mix(in srgb, var(--pared) 93%, black); --chrome: color-mix(in srgb, var(--pared) 86%, transparent); }
 
   /* Sin zoom accidental en iPhone:
      - doble toque: touch-action manipulation (el pellizco con dos dedos sigue funcionando)
@@ -397,8 +401,9 @@
 
 /* La cabecera del móvil sobre una escena (el cielo de la ruta): sin fondo, y con letra clara de noche.
    La pantalla lo dice con html[data-escena] mientras la escena está debajo */
+.cabecera .cristal { transition: opacity 0.25s ease; }
+html[data-escena='pared'] .cabecera .cristal { opacity: 0; }
 @media (max-width: 767px) {
-  .cabecera-movil .cristal { transition: opacity 0.25s ease; }
   html[data-escena] .cabecera-movil .cristal { opacity: 0; }
   html[data-escena='noche'] .cabecera-movil { color: #FCF9F2; }
 }

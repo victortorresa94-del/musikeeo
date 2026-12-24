@@ -24,7 +24,7 @@
 .cartel-pie > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Un sello de caucho: «apuntado», «ya está» */
-.sello { position: absolute; right: 5cqw; top: 55%; padding: 0.12em 0.42em; border: 0.09em solid currentColor; border-radius: 0.16em; color: #B3261E; font-family: Anton, Impact, sans-serif; font-size: 12cqw; line-height: 1.1; text-transform: uppercase; transform: rotate(-9deg); mix-blend-mode: multiply; opacity: 0.88; }
+.sello { position: absolute; right: 4cqw; bottom: 7cqw; padding: 0.12em 0.42em; border: 0.09em solid currentColor; border-radius: 0.16em; color: #B3261E; font-family: Anton, Impact, sans-serif; font-size: 10.4cqw; line-height: 1.1; text-transform: uppercase; transform: rotate(-8deg); mix-blend-mode: multiply; opacity: 0.88; }
 
 /* La foto pegada: el papel blanco, la foto y el nombre a mano debajo */
 .papel-foto { position: relative; display: block; padding: 4.4cqw 4.4cqw 0; border-radius: 2px; background: #FCFBF7; color: #14110D; overflow: hidden; }
@@ -41,4 +41,101 @@
 .etiqueta small { font-weight: 600; font-size: 15cqw; letter-spacing: -0.01em; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .colgado:hover .etiqueta { transform: rotate(calc(var(--cuelga, 5deg) * -0.7)); } }
 
-.dark .cartel-papel, .dark .papel-foto, .dark .papel-nota { filter: brightness(0.92); }
+.dark .cartel-papel, .dark .papel-foto, .dark .papel-nota, .dark .tiras-nota { filter: brightness(0.92); }
+
+/* La copia en papel del muro: la foto se toca (vídeo o ficha), el nombre lleva a su sitio y el corazón
+   va dibujado al lado */
+.papel-foto > .foto { cursor: pointer; }
+.papel-foto > .foto:focus-visible, .papel-foto .pie a:focus-visible { outline: 3px solid #14110D; outline-offset: -5px; border-radius: 4px; }
+.papel-foto .foto > img, .papel-foto .foto > video { transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (hover: hover) and (pointer: fine) { .colgado:hover .papel-foto .foto > :is(img, video):not(.es-figura) { transform: scale(1.035); } }
+.papel-foto .pie.es-doble { min-height: 23.5cqw; padding: 2cqw 0.6cqw 3cqw; font-size: clamp(18px, 10cqw, 38px); }
+.papel-foto .pie .linea { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.72em; line-height: 1.12; color: #5E564A; }
+.papel-foto .pie .toca { flex: none; width: 0.56em; height: 0.64em; margin-left: 0.06em; }
+.corazon { flex: none; display: flex; align-items: center; justify-content: center; gap: 0.18em; min-width: 44px; min-height: 44px; margin: -8px -10px -8px auto; padding: 0 8px; color: #14110D; font-size: 0.78em; }
+.corazon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.corazon[aria-pressed='true'] svg { fill: #E5383B; stroke: #C22A2E; animation: latido 0.42s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes latido { 0% { transform: scale(0.7) rotate(-8deg); } 55% { transform: scale(1.22) rotate(4deg); } }
+
+/* Un trozo de cinta con algo escrito: «Libre el sábado», «Es tuyo» */
+.pegatina { position: absolute; left: -2.5cqw; bottom: 27cqw; z-index: 2; max-width: 88cqw; padding: 0.24em 0.85em 0.28em; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: clamp(15px, 8.4cqw, 28px); line-height: 1.05; white-space: nowrap; color: #14110D; background: url('/images/muro/celo-amarillo.webp') center / 100% 100%; transform: rotate(-4deg); filter: drop-shadow(0 2px 2px rgba(40, 28, 10, 0.28)); pointer-events: none; }
+
+/* La nota a máquina con sus tiras: la que se arranca, cae */
+.nota-muro { aspect-ratio: 1 / 1.26; color: #17130C; font-family: 'Courier Prime', 'Courier New', monospace; font-weight: 700; }
+.nota-muro > .colgado-sombra { bottom: 28%; }
+.papel-nota { position: absolute; inset: 0 0 26.6%; display: flex; flex-direction: column; padding: 15cqw 8.4cqw 2cqw; background: #FCFAF3 url('/images/muro/papel.webp') 40% 30% / 210% auto; background-blend-mode: multiply; }
+.papel-nota .busca { display: block; text-transform: uppercase; line-height: 1.12; letter-spacing: -0.01em; }
+.papel-nota .busca > span { display: block; white-space: nowrap; }
+.papel-nota .detalle { display: block; margin-top: 3.4cqw; font-size: clamp(12.5px, 7.3cqw, 25px); line-height: 1.24; letter-spacing: -0.03em; }
+.papel-nota .detalle > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.chincheta { position: absolute; left: 50%; top: 3.2cqw; width: 9.4cqw; height: auto; transform: translateX(-50%); z-index: 1; pointer-events: none; filter: drop-shadow(0 2px 1.5px rgba(40, 28, 10, 0.45)); }
+.tiras-nota { position: absolute; inset: 73.2% 0 0; display: flex; z-index: 1; cursor: pointer; filter: drop-shadow(0 2px 2px rgba(40, 28, 10, 0.24)) drop-shadow(0 7px 7px rgba(40, 28, 10, 0.16)); }
+.tiras-nota:focus-visible { outline: 3px solid hsl(var(--foreground)); outline-offset: 3px; }
+.tiras-nota > span { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; height: calc(100% - var(--corta, 0%)); background: linear-gradient(#EFEBDF, #FCFAF3 9%, #FCFAF3 88%, #F1EDE1); box-shadow: inset 1px 0 0 rgba(70, 52, 24, 0.26); transform-origin: 50% 0; transform: rotate(var(--ladea, 0deg)); transition: transform 0.35s ease; }
+.tiras-nota > span:first-child { box-shadow: none; }
+.tiras-nota i { writing-mode: vertical-rl; transform: rotate(180deg); font-style: normal; font-size: clamp(10px, 5.9cqw, 20px); letter-spacing: -0.05em; line-height: 1; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .tiras-nota > span:hover { transform: rotate(calc(var(--ladea, 0deg) * -1.6)) skewX(-2deg) scaleY(1.05); } }
+.tiras-nota > span.arrancada { animation: arrancar 0.62s cubic-bezier(0.4, 0, 0.8, 0.6) forwards; }
+@keyframes arrancar { 22% { transform: rotate(-7deg) translateY(5%); } 100% { transform: translate(-60%, 230%) rotate(-52deg); opacity: 0; } }
+
+/* El equipo, colgado de un clavo con su cuerda; sin foto, el objeto de barro */
+.anuncio-muro { aspect-ratio: 1 / 1.36; color: #14110D; }
+.anuncio-muro .cuerda { position: absolute; inset: 0 0 auto; width: 100%; height: auto; z-index: 2; overflow: visible; filter: drop-shadow(0 2px 1px rgba(40, 28, 10, 0.28)); pointer-events: none; }
+.anuncio-muro .colgado-sombra { inset: 22% 2% 12%; }
+.anuncio-muro .papel-foto { top: 19cqw; }
+.anuncio-muro .bulto { position: absolute; inset: 17cqw 4cqw 24cqw; width: 92cqw; height: 95cqw; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(40, 28, 10, 0.34)) drop-shadow(10px 18px 16px rgba(40, 28, 10, 0.3)); }
+.anuncio-muro .rotulo { position: absolute; left: 3cqw; bottom: 1cqw; max-width: 74cqw; padding: 1.6cqw 5cqw 1.8cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: clamp(17px, 9.4cqw, 34px); line-height: 1.1; background: url('/images/muro/celo-crema.webp') center / 100% 100%; }
+.anuncio-muro .etiqueta { right: -3cqw; top: 29%; }
+
+/* Los sitios en blanco: para colgar algo tuyo */
+.invita-muro { cursor: pointer; }
+.invita-muro.cartel-muro .cartel-tinta { justify-content: space-between; opacity: 1; }
+.invita-muro .a-mano { font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; text-transform: none; line-height: 1.02; letter-spacing: 0; }
+.papel-hueco { display: flex; align-items: center; justify-content: center; text-align: center; background: linear-gradient(160deg, #DDD5C4, #CFC6B3); color: #14110D; }
+
+/* ─── La pared (src/pages/muro) ─── */
+.pared { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--pared) url('/images/muro/pared.webp') 0 0 / 860px auto; background-blend-mode: multiply; }
+.pared::after { content: ''; position: absolute; inset: 0; background: radial-gradient(110% 80% at 20% -12%, rgba(255, 255, 255, 0.5), transparent 58%), radial-gradient(85% 75% at 108% 112%, rgba(84, 60, 26, 0.17), transparent 62%); }
+.dark .pared::after { background: radial-gradient(95% 75% at 24% -10%, rgba(255, 226, 170, 0.13), transparent 60%), radial-gradient(100% 90% at 106% 112%, rgba(0, 0, 0, 0.5), transparent 66%); }
+.pieza { position: absolute; left: 0; top: 0; transition: transform 0.62s cubic-bezier(0.2, 0.85, 0.2, 1), width 0.62s cubic-bezier(0.2, 0.85, 0.2, 1); }
+.pieza-cuelga { animation: colgar 0.58s cubic-bezier(0.2, 0.9, 0.25, 1.12) both; animation-delay: calc(var(--orden, 0) * 36ms); }
+@keyframes colgar { from { opacity: 0; transform: translateY(-24px) rotate(var(--de, 3deg)) scale(1.05); } 40% { opacity: 1; } }
+.pieza.se-cae { z-index: 6; pointer-events: none; }
+.pieza.se-cae > .pieza-cuelga { animation: caer 0.6s cubic-bezier(0.5, 0.02, 0.85, 0.5) both; animation-delay: 0s; }
+@keyframes caer { 16% { transform: rotate(calc(var(--de, 3deg) * -0.8)); } 78% { opacity: 1; } 100% { transform: translateY(75vh) rotate(calc(var(--de, 3deg) * 4)); opacity: 0; } }
+/* Lo que divide la pared, escrito a mano */
+.letrero { position: absolute; left: 0; top: 0; right: 0; transition: transform 0.62s cubic-bezier(0.2, 0.85, 0.2, 1); font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; letter-spacing: 0; line-height: 1.05; font-size: clamp(25px, 2.5vw, 36px); color: hsl(var(--foreground)); text-wrap: balance; }
+.letrero h2 { font: inherit; letter-spacing: 0; }
+.letrero p { margin-top: 5px; font-size: 16px; line-height: 1.4; font-weight: 500; color: hsl(var(--muted-foreground)); }
+
+/* La frase: «Me falta [un bajista] para [el sábado] en [Girona]». Una línea en el ordenador; en el
+   móvil dos, cada una a la letra que cabe. Los anchos (--w) salen de lib/carteles (anchoFrase) */
+.frase-muro { container-type: inline-size; font-family: Anton, Impact, sans-serif; font-weight: 400; letter-spacing: 0; line-height: 1.04; color: hsl(var(--foreground)); }
+.frase-lineas { display: flex; flex-direction: column; align-items: flex-start; row-gap: 5px; }
+.frase-linea { display: flex; align-items: center; column-gap: 0.21em; white-space: nowrap; font-size: min(var(--tope, 62px), calc(100cqw / var(--w1))); }
+.frase-linea + .frase-linea { font-size: min(var(--tope, 62px), calc(100cqw / var(--w1)), calc(100cqw / var(--w2))); }
+@container (min-width: 560px) { .frase-linea { --tope: 78px; } }
+@container (min-width: 900px) {
+  .frase-lineas { flex-direction: row; align-items: center; column-gap: 0.21em; font-size: min(88px, calc(100cqw / var(--w))); }
+  .frase-linea, .frase-linea + .frase-linea { font-size: inherit; }
+}
+.tira-muro { position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.15em; padding: 0.15em 0.3em 0.2em; color: #14110D; white-space: nowrap; transform: rotate(var(--giro, 0deg)); animation: pegar 0.44s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+/* En el móvil la segunda línea es bajita: se toca un poco más allá del papel */
+.tira-muro::after { content: ''; position: absolute; inset: -5px -3px; }
+.tira-muro > .trozo { position: absolute; inset: 0; z-index: -1; filter: drop-shadow(0 1px 1px rgba(40, 28, 10, 0.32)) drop-shadow(0 6px 8px rgba(40, 28, 10, 0.2)); }
+.tira-muro > .trozo > span { position: absolute; inset: 0; background: #FDFBF6 url('/images/muro/papel.webp') 30% 45% / 760px auto; background-blend-mode: multiply; }
+.tira-muro > svg { width: 0.3em; height: 0.3em; margin-top: 0.16em; flex: none; transition: transform 0.3s ease; }
+.tira-muro[aria-expanded='true'] > svg { transform: rotate(180deg); }
+.tira-muro.es-vacia { color: #6B6255; }
+.tira-muro:focus-visible { outline: 3px solid hsl(var(--foreground)); outline-offset: 3px; }
+.tira-muro:active { transform: rotate(var(--giro, 0deg)) scale(0.98); }
+@media (hover: hover) and (pointer: fine) { .tira-muro:hover { transform: rotate(calc(var(--giro, 0deg) * -0.5)) translateY(-3px); } }
+@keyframes pegar { from { opacity: 0; transform: rotate(7deg) scale(1.2) translateY(-16px); } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pieza, .letrero, .tira-muro, .tiras-nota > span { transition: none; }
+  .pieza-cuelga, .tira-muro, .corazon svg { animation: none !important; }
+  .tiras-nota > span.arrancada { animation-duration: 0.01s; }
+}
+.en-blanco { animation: esperar 1.6s ease-in-out infinite alternate; }
+@keyframes esperar { from { opacity: 0.45; } to { opacity: 0.75; } }
