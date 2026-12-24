@@ -62,9 +62,9 @@ export interface Momento {
 }
 
 export const MOMENTOS: Momento[] = [
-    { slug: 'boda', titulo: 'Tengo una boda', bajada: 'Bandas, violinistas y DJ', imagen: '/images/categorias/momento-boda-3d.webp', fondo: 'bg-pastel-mantequilla', destino: '/explorar/bandas' },
-    { slug: 'tecnico-hoy', titulo: 'Bolo esta noche y me falta un técnico', bajada: 'Sonido con técnico, cerca', imagen: '/images/categorias/momento-tecnico-hoy-3d.webp', fondo: 'bg-pastel-cielo', destino: '/explorar/tecnicos' },
-    { slug: 'cable', titulo: 'Se me ha olvidado el cable', bajada: 'Alquila o compra cerca', imagen: '/images/categorias/momento-cable-3d.webp', fondo: 'bg-pastel-menta', destino: '/explorar/alquiler' },
+    { slug: 'boda', titulo: 'Tengo una boda', bajada: 'Bandas, violinistas y DJ', imagen: '/images/categorias/momento-boda-3d.webp', fondo: 'bg-pastel-mantequilla', destino: '/muro/banda' },
+    { slug: 'tecnico-hoy', titulo: 'Bolo esta noche y me falta un técnico', bajada: 'Sonido con técnico, cerca', imagen: '/images/categorias/momento-tecnico-hoy-3d.webp', fondo: 'bg-pastel-cielo', destino: '/muro/tecnico' },
+    { slug: 'cable', titulo: 'Se me ha olvidado el cable', bajada: 'Alquila o compra cerca', imagen: '/images/categorias/momento-cable-3d.webp', fondo: 'bg-pastel-menta', destino: '/muro/alquiler' },
     { slug: 'banda-sala', titulo: 'Busco banda para mi sala', bajada: 'Publica la fecha y te escriben', imagen: '/images/categorias/momento-banda-sala-3d.webp', fondo: 'bg-pastel-lavanda', destino: '/publicar' },
     { slug: 'vender', titulo: 'Vendo mi equipo', bajada: 'Publica en un minuto', imagen: '/images/categorias/momento-vender-3d.webp', fondo: 'bg-pastel-melocoton', destino: '/market/create' },
 ];

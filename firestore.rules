@@ -119,6 +119,16 @@ service cloud.firestore {
           && (!('compartido' in request.resource.data) || request.resource.data.compartido is map);
       }
 
+      // Quién toca en cada fecha de la ruta y qué falta (el escenario). Privado, solo su dueño
+      match /escenarios/{escenarioId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['puestos', 'creadaEn', 'actualizadaEn'])
+          && request.resource.data.puestos is list && request.resource.data.puestos.size() <= 30
+          && request.resource.data.creadaEn is string && request.resource.data.creadaEn.size() <= 40
+          && request.resource.data.actualizadaEn is string && request.resource.data.actualizadaEn.size() <= 40;
+      }
+
       // El catálogo del cancionero: colores e iconos (o el logo) de cada grupo, estilo y etiqueta,
       // y las columnas propias. Un solo documento por persona
       match /catalogo/{docId} {

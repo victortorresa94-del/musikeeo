@@ -10,5 +10,5 @@ export const ANCHO_PARADA: Record<TipoParada, { w: number; m: [number, number] }
     tienda: { w: 372, m: [1000, 781] },
     estudio: { w: 414, m: [1000, 713] },
     plaza: { w: 456, m: [1000, 686] },
-    libre: { w: 500, m: [1100, 606] },
+    libre: { w: 590, m: [1100, 606] },
 };

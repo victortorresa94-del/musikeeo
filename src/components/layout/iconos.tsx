@@ -4,7 +4,7 @@ import type { SVGProps } from 'react';
 // están en reposo y llenos en la pantalla donde se está (el hueco de dentro se recorta con el
 // color del fondo). Un solo trazo para todos: 1,8.
 
-export type NombreIcono = 'feed' | 'explorar' | 'bolos' | 'cancionero' | 'mensajes' | 'perfil' | 'buscar' | 'mas';
+export type NombreIcono = 'ruta' | 'muro' | 'cancionero' | 'mensajes' | 'perfil' | 'buscar' | 'mas';
 
 const HUECO = 'hsl(var(--background))';
 
@@ -12,21 +12,18 @@ export function Icono({ n, lleno, ...resto }: { n: NombreIcono; lleno?: boolean 
     const relleno = lleno ? 'currentColor' : 'none';
     return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...resto}>
-            {n === 'feed' && (
-                <path fill={relleno} d="M3.9 10.9 11 4.75a1.55 1.55 0 0 1 2 0l7.1 6.15c.5.43.8 1.06.8 1.72v6.13a1.75 1.75 0 0 1-1.75 1.75H15.4v-4.4a3.4 3.4 0 0 0-6.8 0v4.4H4.85a1.75 1.75 0 0 1-1.75-1.75v-6.13c0-.66.3-1.29.8-1.72Z" />
-            )}
-            {n === 'explorar' && (
+            {n === 'ruta' && (
                 <>
-                    <circle cx="12" cy="12" r="8.9" fill={relleno} />
-                    <path d="m15.75 8.25-1.95 5.55-5.55 1.95 1.95-5.55 5.55-1.95Z" fill={lleno ? HUECO : 'none'} stroke={lleno ? HUECO : 'currentColor'} strokeWidth={lleno ? 1 : 1.6} />
+                    <path fill={relleno} d="M2.9 15.9V8.3a2.2 2.2 0 0 1 2.2-2.2h8.6c.9 0 1.74.45 2.24 1.2l2.4 3.6 1.5.6c.76.3 1.26 1.04 1.26 1.86v2.5a1.1 1.1 0 0 1-1.1 1.1H4a1.1 1.1 0 0 1-1.1-1.06Z" />
+                    <path d="M3.2 11.1h14.9M8.4 6.4v4.4M13.4 6.4v4.4" stroke={lleno ? HUECO : 'currentColor'} strokeWidth={lleno ? 1.5 : 1.6} />
+                    <circle cx="7.3" cy="17.1" r="2.05" fill={HUECO} /><circle cx="16.6" cy="17.1" r="2.05" fill={HUECO} />
                 </>
             )}
-            {n === 'bolos' && (
+            {n === 'muro' && (
                 <>
-                    <rect x="3.4" y="4.9" width="17.2" height="15.7" rx="3.4" fill={relleno} />
-                    <path d="M8 2.9v3.4M16 2.9v3.4" />
-                    <path d="M4 10h16" stroke={lleno ? HUECO : 'currentColor'} strokeWidth={lleno ? 1.6 : 1.8} />
-                    <circle cx="15.6" cy="15.4" r="1.75" fill={lleno ? HUECO : 'currentColor'} stroke="none" />
+                    <path fill={relleno} d="m5.2 6.7 12.5-1.3a1.5 1.5 0 0 1 1.65 1.33l1.2 11.3a1.5 1.5 0 0 1-1.34 1.65l-12.4 1.3a1.5 1.5 0 0 1-1.65-1.33L3.87 8.35A1.5 1.5 0 0 1 5.2 6.7Z" />
+                    <path d="m8.1 12.2 7.9-.83M8.5 16l5.3-.56" stroke={lleno ? HUECO : 'currentColor'} />
+                    <path d="M11.2 6.1V3.4" /><circle cx="11.2" cy="3.2" r="1.15" fill="currentColor" />
                 </>
             )}
             {n === 'cancionero' && (

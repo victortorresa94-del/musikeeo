@@ -87,6 +87,10 @@ export default {
                 sans:    ["-apple-system", "BlinkMacSystemFont", "Inter", "'Segoe UI'", "Roboto", "sans-serif"],
                 display: ["Manrope", "-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
                 mono:    ["ui-monospace", "'SF Mono'", "Menlo", "monospace"],
+                // Las cosas de papel: el cartel, lo escrito a mano y lo escrito a máquina
+                cartel:  ["Anton", "Impact", "sans-serif"],
+                mano:    ["'Gochi Hand'", "'Bradley Hand'", "cursive"],
+                maquina: ["'Courier Prime'", "'Courier New'", "monospace"],
             },
             // Letra con cuerpo: la negrita un poco más llena que 700
             fontWeight: {
@@ -103,6 +107,7 @@ export default {
             // La altura de la barra de arriba de la app (--menu en index.css): top-menu, h-menu, scroll-mt-menu
             spacing: {
                 menu: "var(--menu)",
+                pie:  "var(--pie)",
             },
             // Tres alturas, una sola luz (skill uiux-app-premium): reposo, flota, hoja
             boxShadow: {

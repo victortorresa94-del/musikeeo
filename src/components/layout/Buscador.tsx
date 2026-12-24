@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as TeclaReact } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as TeclaReact, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -10,12 +10,14 @@ import { useBusquedasRecientes } from '../../hooks/useBusquedasRecientes';
 import { explorarService } from '../../services/explorarService';
 import { eventService } from '../../services/eventService';
 import { MOMENTOS } from '../../config/categorias';
+import { faltaDe } from '../../config/faltas';
+import { aMuro, decirFrase, leerFrase } from '../../lib/frase';
 import { Icono } from './iconos';
 import { cancionesDeAqui, fichaDeAnuncio, fichaDeArtista, fichaDeBolo, fichaDeSala, fichaDeTecnico, FICHAS_FIJAS } from './fichas';
 
-// El buscador de toda la app: músicos, bolos, equipo, técnicos, salas, tus canciones y las
-// pantallas. En el ordenador, en la barra de arriba (Ctrl K); en el móvil y la tableta, a
-// pantalla completa desde la lupa.
+// «Me falta…», el buscador de toda la app: entiende la frase («bajista el sábado en Girona») y la
+// lleva al muro, y debajo enseña músicos, bolos, equipo, salas, tus canciones y las pantallas. En el
+// ordenador, en la barra de arriba (Ctrl K); en el móvil y la tableta, a pantalla completa.
 
 type Parte = 'artistas' | 'bolos' | 'anuncios' | 'tecnicos' | 'salas';
 
@@ -51,6 +53,8 @@ function useBuscador(activo: boolean, alElegir: () => void) {
     const { fichas, cargando } = useFichas(activo);
     const { recientes, apuntar, quitar } = useBusquedasRecientes('musikeeo-busquedas', q);
     const grupos = useMemo(() => buscarEnTodo(q, fichas), [q, fichas]);
+    // «bajista sábado girona» ya es una frase entera: va directa al muro
+    const frase = useMemo(() => { const f = leerFrase(q, new Date()); return f.falta || f.cuando || f.donde ? f : null; }, [q]);
     const planos = useMemo(() => grupos.flatMap(g => g.items), [grupos]);
 
     const escribir = useCallback((v: string) => { setQ(v); setMarcado(-1); }, []);
@@ -63,10 +67,10 @@ function useBuscador(activo: boolean, alElegir: () => void) {
             setMarcado(n < -1 ? planos.length - 1 : n >= planos.length ? -1 : n);
         } else if (e.key === 'Enter' && q.trim()) {
             e.preventDefault();
-            ir(planos[marcado]?.a ?? `/explorar?q=${encodeURIComponent(q.trim())}`);
+            ir(planos[marcado]?.a ?? aMuro(frase ?? { q: q.trim() }));
         }
     };
-    return { q, escribir, marcado, setMarcado, grupos, planos, cargando, recientes, quitar, ir, alTeclear, idLista };
+    return { q, escribir, frase, marcado, setMarcado, grupos, planos, cargando, recientes, quitar, ir, alTeclear, idLista };
 }
 type Estado = ReturnType<typeof useBuscador>;
 
@@ -105,6 +109,13 @@ function Fila({ r, id, marcado, onIr, onEncima }: { r: Resultado; id: string; ma
     );
 }
 
+const Salida = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => (
+    <button onClick={onClick} className="w-full h-11 px-2.5 rounded-2xl flex items-center justify-between gap-3 text-[15px] font-semibold text-foreground hover:bg-fill active:bg-fill">
+        <span className="truncate">{children}</span>
+        <ArrowUpLeft className="h-4 w-4 shrink-0 rotate-90 text-muted-foreground" />
+    </button>
+);
+
 // ─── Lo que se ve debajo de lo que escribes ──────────────────────────────────
 function Resultados({ e, completa }: { e: Estado; completa?: boolean }) {
     const escrito = e.q.trim();
@@ -128,7 +139,7 @@ function Resultados({ e, completa }: { e: Estado; completa?: boolean }) {
                     </section>
                 )}
                 <section aria-label="Por momento">
-                    <p className="px-2.5 pt-2 pb-2 text-[13px] font-semibold text-muted-foreground">¿Qué te hace falta?</p>
+                    <p className="px-2.5 pt-2 pb-2 text-[13px] font-semibold text-muted-foreground">¿Qué te falta?</p>
                     <div className="px-1 grid grid-cols-2 gap-2">
                         {MOMENTOS.slice(0, 4).map(m => (
                             <button key={m.slug} onClick={() => e.ir(m.destino)}
@@ -142,8 +153,16 @@ function Resultados({ e, completa }: { e: Estado; completa?: boolean }) {
             </div>
         );
     }
+    const objeto = faltaDe(e.frase?.falta)?.objeto ?? '/images/3d/calendario.webp';
     return (
         <div className="p-2">
+            {e.frase && (
+                <button onClick={() => e.ir(aMuro(e.frase!))} className="pulsable mb-1 w-full flex items-center gap-3 rounded-2xl bg-pastel-mantequilla p-2.5 text-left">
+                    <img src={objeto} alt="" decoding="async" className="h-14 w-14 shrink-0 object-contain" />
+                    <span className="min-w-0 flex-1 text-[16px] font-bold leading-snug text-foreground">{decirFrase(e.frase, new Date())}</span>
+                    <kbd aria-hidden className="max-lg:hidden mr-1 font-sans text-[13px] font-medium text-pastel-mantequilla-ink">Intro</kbd>
+                </button>
+            )}
             <div role="listbox" id={e.idLista} aria-label="Resultados">
                 {e.grupos.map(g => (
                     <div key={g.tipo} role="group" aria-label={g.nombre} className="mb-1">
@@ -159,26 +178,23 @@ function Resultados({ e, completa }: { e: Estado; completa?: boolean }) {
                 <div aria-hidden className="p-2 space-y-3 animate-pulse">
                     {[0, 1, 2].map(i => <div key={i} className="flex items-center gap-3"><span className="h-11 w-11 rounded-full bg-fill" /><span className="h-4 w-48 rounded-full bg-fill" /></div>)}
                 </div>
-            ) : (
+            ) : !e.frase && (
                 <div className="px-4 py-8 text-center">
-                    <p className="text-[16px] font-semibold text-foreground">Nada con «{escrito}»</p>
-                    <p className="mt-1 text-[14px] text-muted-foreground">Publica lo que buscas y te escriben a ti.</p>
-                    <button onClick={() => e.ir('/publicar')} className="pulsable mt-4 h-10 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold">Publicar un bolo</button>
+                    <p className="text-[17px] font-semibold text-foreground">Nada con «{escrito}»</p>
+                    <p className="mt-1 text-[15px] text-muted-foreground">Cuélgalo en el muro y te escriben a ti.</p>
+                    <button onClick={() => e.ir('/publicar')} className="pulsable mt-4 h-11 px-5 rounded-full bg-foreground text-background text-[15px] font-semibold">Colgar lo que buscas</button>
                 </div>
             ))}
-            {e.grupos.length > 0 && (
-                <button onClick={() => e.ir(`/explorar?q=${encodeURIComponent(escrito)}`)}
-                    className="mt-1 w-full h-11 px-2.5 rounded-2xl flex items-center justify-between gap-3 text-[14px] font-semibold text-foreground hover:bg-fill active:bg-fill">
-                    <span className="truncate">Verlo todo en Explorar: «{escrito}»</span>
-                    <ArrowUpLeft className="h-4 w-4 shrink-0 rotate-90 text-muted-foreground" />
-                </button>
-            )}
+            <div className="mt-1 pt-1 border-t border-hairline">
+                {!e.frase && e.grupos.length > 0 && <Salida onClick={() => e.ir(aMuro({ q: escrito }))}>Buscar «{escrito}» en el muro</Salida>}
+                <Salida onClick={() => e.ir(`/rodrigo?q=${encodeURIComponent(escrito)}`)}>Preguntárselo a Rodrigo</Salida>
+            </div>
         </div>
     );
 }
 
 const esMac = () => typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
-const PISTA = 'Busca músicos, bolos o equipo';
+const PISTA = 'Me falta…', PISTA_LARGA = 'Un bajista el sábado en Girona';
 
 // ─── Ordenador: el campo de la barra, con los resultados colgando ────────────
 export function BuscadorArriba({ className }: { className?: string }) {
@@ -207,7 +223,7 @@ export function BuscadorArriba({ className }: { className?: string }) {
 
     return (
         <div ref={caja} className={cn('relative', className)}>
-            <label className={cn('flex h-10 items-center gap-2.5 rounded-full pl-3.5 pr-2 cursor-text', abierto ? 'bg-sheet shadow-e1 ring-1 ring-hairline-strong' : 'bg-fill hover:bg-fill-strong')}>
+            <label className={cn('flex h-11 items-center gap-2.5 rounded-full pl-4 pr-2 cursor-text bg-sheet ring-1', abierto ? 'shadow-e1 ring-foreground/40' : 'ring-hairline-strong hover:ring-foreground/30')}>
                 <Icono n="buscar" className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
                 <input ref={campo} type="text" value={e.q} placeholder={PISTA}
                     role="combobox" aria-label="Buscar en Musikeeo" aria-autocomplete="list" aria-expanded={abierto && !!e.q.trim()} aria-controls={e.idLista}
@@ -225,7 +241,7 @@ export function BuscadorArriba({ className }: { className?: string }) {
                 {abierto && (
                     <motion.div key="panel" initial={{ opacity: 0, y: -6, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
                         transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                        className="absolute left-0 top-[calc(100%+10px)] z-50 w-[min(560px,calc(100vw-2.5rem))] max-h-[min(680px,calc(100dvh-6rem))] overflow-y-auto overscroll-contain origin-top-left rounded-[22px] bg-sheet border border-hairline shadow-e3">
+                        className="absolute right-0 top-[calc(100%+10px)] z-50 w-[min(560px,calc(100vw-2.5rem))] max-h-[min(680px,calc(100dvh-6rem))] overflow-y-auto overscroll-contain origin-top-right rounded-[24px] bg-sheet shadow-e3">
                         <Resultados e={e} />
                     </motion.div>
                 )}
@@ -278,7 +294,7 @@ export function BuscadorLupa({ className }: { className?: string }) {
                             <div className="shrink-0 h-menu px-4 flex items-center gap-2 border-b border-hairline">
                                 <label className="flex-1 min-w-0 h-11 rounded-full bg-fill pl-3.5 pr-1.5 flex items-center gap-2.5">
                                     <Icono n="buscar" className="h-5 w-5 shrink-0 text-muted-foreground" />
-                                    <input ref={campo} type="text" inputMode="search" enterKeyHint="search" value={e.q} placeholder={PISTA}
+                                    <input ref={campo} type="text" inputMode="search" enterKeyHint="search" value={e.q} placeholder={PISTA_LARGA}
                                         role="combobox" aria-label="Buscar en Musikeeo" aria-autocomplete="list" aria-expanded={!!e.q.trim()} aria-controls={e.idLista}
                                         aria-activedescendant={e.marcado >= 0 ? `${e.idLista}-${e.marcado}` : undefined}
                                         autoComplete="off" autoCorrect="off" spellCheck={false}

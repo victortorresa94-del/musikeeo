@@ -37,7 +37,7 @@
 .mundo.es-noche .de-dia { opacity: 0; transition: opacity 0.5s linear 1.7s; }
 .mundo.sin-fundido .de-dia, .mundo.sin-fundido .de-noche, .mundo.sin-fundido { transition: none; }
 
-.mundo-cielo { --w: max(124cqw, calc(var(--u) * 1560)); left: calc(var(--parada-x) - var(--w) * 0.61); width: var(--w); aspect-ratio: 2000 / 1131; bottom: calc(var(--u) * var(--horizonte) - var(--w) * 0.5655 * 0.3885); }
+.mundo-cielo { --w: max(124cqw, calc(var(--u) * 1560)); left: var(--cielo-x, calc(var(--parada-x) - var(--w) * 0.61)); width: var(--w); aspect-ratio: 2000 / 1131; bottom: calc(var(--u) * var(--horizonte) - var(--w) * 0.5655 * 0.3885); }
 .mundo-cielo > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Por arriba el cielo sigue hasta donde haga falta */
 .mundo-cielo::before, .mundo-cielo::after { content: ''; position: absolute; inset: auto 0 calc(100% - 1px); height: 60cqh; background: #FCDEBA; transition: opacity 1.8s ease; }
@@ -45,6 +45,7 @@
 .mundo.es-noche .mundo-cielo::after { opacity: 1; }
 .mundo-cielo > .funde { position: absolute; inset: 0 0 auto; height: 26%; background: linear-gradient(to bottom, #FCDEBA, transparent); }
 
+.mundo-luna { display: none; }
 .mundo-nube { left: 50%; top: calc(var(--u) * var(--y)); width: calc(var(--u) * var(--w)); }
 .mundo.es-noche .mundo-nube { opacity: 0.1; }
 .mundo-nube { transition: opacity 1.8s ease; }

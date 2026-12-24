@@ -2,7 +2,7 @@
 import type { Fichable } from '../../lib/buscar';
 import type { Artist, Event, Listing } from '../../types';
 import type { ProviderConFoto, Sala } from '../../services/explorarService';
-import { CATEGORIAS, iconoCategoria } from '../../config/categorias';
+import { FALTAS } from '../../config/faltas';
 import { objeto3dDeBolo } from '../../config/objetos3d';
 import { diaSemana, fechaDe, mesCorto, precioBolo } from '../bolos/tablon';
 
@@ -43,12 +43,10 @@ export const fichaDeSala = (s: Sala): Fichable => ({
     linea: ciudad(s.location), campos: ['sala promotor bar', s.location, s.bio],
 });
 
-/** Lo que siempre está: las categorías y las pantallas de la app */
+/** Lo que siempre está: todo lo que puede faltar (cada cosa, en el muro) y las pantallas de la app */
 export const FICHAS_FIJAS: Fichable[] = [
-    ...CATEGORIAS.map((c): Fichable => ({
-        id: `cat_${c.slug}`, tipo: 'categoria', titulo: c.nombre, linea: c.bajada, foto: iconoCategoria(c),
-        a: `/explorar/${c.slug}`, campos: [(c.sinonimos || []).join(' '), c.bajada],
-    })),
+    ...FALTAS.map((f): Fichable => ({ id: `falta_${f.id}`, tipo: 'categoria', titulo: f.varios, linea: 'En el muro', objeto: f.objeto, a: `/muro/${f.id}`, campos: [[f.nombre, ...(f.dicho || [])].join(' ')] })),
+    { id: 'p_ruta', tipo: 'pantalla', titulo: 'Tu ruta', linea: 'Tus fechas, una detrás de otra', a: '/ruta', objeto: '/images/mundo/furgo-mini.webp', campos: ['fechas agenda bolos inicio feed'] },
     { id: 'p_mapa', tipo: 'pantalla', titulo: 'Musikeers cerca', linea: 'Quién hay por tu zona', a: '/mapa', objeto: '/images/perfil/mapa.webp', campos: ['mapa zona cerca gente'] },
     { id: 'p_rodrigo', tipo: 'pantalla', titulo: 'Rodrigo', linea: 'Le cuentas qué necesitas y te busca opciones', a: '/rodrigo', objeto: '/images/3d/microfono.webp', campos: ['ayuda ia asistente chat'] },
     { id: 'p_repertorios', tipo: 'pantalla', titulo: 'Repertorios', linea: 'Tus sets, ordenados y listos para tocar', a: '/cancionero?ver=repertorios', objeto: '/images/cancionero/repertorios.webp', campos: ['set setlist cancionero letras acordes'] },

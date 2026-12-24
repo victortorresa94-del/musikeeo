@@ -4,7 +4,7 @@ import { Avatar } from '../ui/Avatar';
 
 const MODO: Record<string, string> = { musician: 'Músico o banda', organizer: 'Organiza bolos', provider: 'Técnico de sonido' };
 
-// Quién se ha postulado a un bolo: solo lo ve quien lo publicó. `null` = aún se están leyendo
+// Quién se ha apuntado a un bolo: solo lo ve quien lo publicó. `null` = aún se están leyendo
 export function Postulaciones({ lista, nivel: H = 'h2', cubierto, onEscribir, onResponder, onCubrir }: {
     lista: ApplicationWithApplicant[] | null;
     nivel?: 'h2' | 'h3';
@@ -15,14 +15,14 @@ export function Postulaciones({ lista, nivel: H = 'h2', cubierto, onEscribir, on
 }) {
     const aceptado = lista?.find(a => a.status === 'accepted');
     return (
-        <section id="postulaciones" aria-label="Postulaciones" className="scroll-mt-20">
-            <H className="text-[18px] font-bold leading-6 text-foreground">
-                Postulaciones {!!lista?.length && <span className="font-medium text-muted-foreground">{lista.length}</span>}
+        <section id="postulaciones" aria-label="Se han apuntado" className="scroll-mt-20">
+            <H className="text-[22px] md:text-[25px] font-bold leading-tight tracking-[-0.025em] text-foreground">
+                {lista?.length === 0 ? 'Nadie todavía' : lista?.length === 1 ? 'Se ha apuntado uno' : `Se han apuntado${lista?.length ? ` ${lista.length}` : ''}`}
             </H>
             {lista === null ? (
                 <div className="mt-3 h-14 rounded-2xl bg-fill animate-pulse" aria-label="Cargando" />
             ) : lista.length === 0 ? (
-                <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">Aún no se ha postulado nadie. Cuando alguien lo haga, sale aquí. Compartir el enlace ayuda.</p>
+                <p className="mt-3 max-w-[46ch] text-[17px] leading-snug text-muted-foreground">Cuando alguien se apunte, sale aquí con su mensaje. Compartir el enlace del bolo ayuda.</p>
             ) : (
                 <ul className="mt-1 divide-y divide-hairline">
                     {lista.map(a => {

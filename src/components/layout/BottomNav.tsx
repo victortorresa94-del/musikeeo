@@ -2,45 +2,35 @@ import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../../lib/utils';
 import { conBarraPropia } from '../../lib/rutas';
 import { useAuth } from '../../context/AuthContext';
-import { Avatar } from '../ui/Avatar';
-import { BOLOS, EXPLORAR, FEED, type Destino } from './destinos';
+import { useSinLeer } from '../../hooks/useSinLeer';
+import { destinosDe, MENSAJES } from './destinos';
 import { Icono } from './iconos';
-import { BotonMas } from './MenuPublicar';
+import { BotonColgar } from './MenuPublicar';
 
-// La barra de pestañas del móvil, como las de iOS: dos a cada lado y el + de publicar en el
-// centro. La última es tu perfil (con tu foto) o, sin cuenta, «Entrar».
-const Pestana = ({ d, activa }: { d: Destino; activa: boolean }) => (
-    <Link to={d.a} aria-current={activa ? 'page' : undefined}
-        className={cn('flex flex-1 flex-col items-center justify-center gap-[3px] active:opacity-60 transition-opacity', activa ? 'text-foreground' : 'text-muted-foreground')}>
-        <Icono n={d.icono} lleno={activa} className="h-[24px] w-[24px]" />
-        <span className={cn('text-[10px] leading-none tracking-[0.01em]', activa ? 'font-semibold' : 'font-medium')}>{d.nombre}</span>
-    </Link>
-);
-
+// La pastilla del móvil: flota sobre la pantalla con los cuatro sitios. En el que estás se abre y
+// dice su nombre; al lado, el + amarillo para colgar algo.
 export const BottomNav = () => {
-    const { pathname, search } = useLocation();
-    const { user, userProfile, loading } = useAuth();
-    const enPerfil = /^\/(panel|profile\/?$|messages)/.test(pathname);
-    const nombre = userProfile?.displayName || user?.displayName || 'Tú';
-
+    const { pathname } = useLocation();
+    const { user } = useAuth();
+    const sinLeer = useSinLeer();
     if (conBarraPropia(pathname)) return null;
 
     return (
-        <nav aria-label="Navegación principal" className="md:hidden fixed bottom-0 left-0 right-0 z-50">
-            <span aria-hidden className="cristal absolute inset-0 border-t border-hairline" />
-            <div className="relative flex items-stretch h-[52px] mb-[env(safe-area-inset-bottom)]">
-                <Pestana d={FEED} activa={FEED.casa.test(pathname)} />
-                <Pestana d={EXPLORAR} activa={EXPLORAR.casa.test(pathname)} />
-                <BotonMas />
-                <Pestana d={BOLOS} activa={BOLOS.casa.test(pathname)} />
-                <Link to={user ? '/profile' : '/login'} state={user ? undefined : { from: pathname + search }} aria-current={enPerfil ? 'page' : undefined}
-                    className={cn('flex flex-1 flex-col items-center justify-center gap-[3px] active:opacity-60 transition-opacity', enPerfil ? 'text-foreground' : 'text-muted-foreground')}>
-                    {user
-                        ? <Avatar src={userProfile?.photoURL || user.photoURL} name={nombre} className={cn('h-6 w-6 text-[11px]', enPerfil ? 'ring-2 ring-foreground ring-offset-1 ring-offset-background' : 'ring-1 ring-hairline-strong')} />
-                        : <Icono n="perfil" lleno={enPerfil} className="h-[24px] w-[24px]" />}
-                    <span className={cn('text-[10px] leading-none tracking-[0.01em]', enPerfil ? 'font-semibold' : 'font-medium')}>{user || loading ? 'Perfil' : 'Entrar'}</span>
-                </Link>
-            </div>
-        </nav>
+        <div className="md:hidden pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2.5 pb-[max(14px,calc(env(safe-area-inset-bottom)-6px))]">
+            <nav aria-label="Navegación principal" className="pointer-events-auto flex items-center gap-0.5 h-[58px] rounded-full bg-foreground p-[5px] shadow-e3">
+                {destinosDe(!!user).map(d => {
+                    const activo = d.casa.test(pathname), avisos = d === MENSAJES ? sinLeer : 0;
+                    return (
+                        <Link key={d.id} to={d.a} aria-current={activo ? 'page' : undefined} aria-label={avisos ? `${d.nombre}, ${avisos} sin leer` : d.nombre}
+                            className={cn('pestana pulsable relative h-12 min-w-12 rounded-full px-3 flex items-center justify-center', activo ? 'bg-background text-foreground' : 'text-background')}>
+                            <Icono n={d.icono} lleno={activo} className="h-6 w-6 shrink-0" />
+                            <span aria-hidden className={cn('pestana-nombre', activo && 'abierta')}><span>{d.nombre}</span></span>
+                            {avisos > 0 && <span className={cn('absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-destructive ring-2', activo ? 'ring-background' : 'ring-foreground')} />}
+                        </Link>
+                    );
+                })}
+            </nav>
+            <BotonColgar />
+        </div>
     );
 };

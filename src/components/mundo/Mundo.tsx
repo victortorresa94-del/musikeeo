@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { montaMundo, type Mundo as Motor } from '../../lib/mundo/motor';
 import { ANCHO_PARADA, type TipoParada } from '../../lib/mundo/paradas';
 
@@ -25,6 +25,8 @@ interface Props {
 }
 
 const RUTA = '/images/mundo/';
+// Antes de pintar, para que nada salte; en el servidor (la web) no hay nada que medir
+const useMedida = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /** Una imagen de día y, si hace falta, la misma de noche encima */
 function Doble({ n, noche, soloNoche, medidas, ligera, prioridad }: { n: string; noche: boolean; soloNoche: boolean; medidas: [number, number]; ligera?: boolean; prioridad?: boolean }) {
@@ -64,14 +66,15 @@ export function Mundo({ paradas, paso = 820, enBucle = false, inicio = 0, espera
     useEffect(() => { oye.current = { alIr, alLlegar }; });
 
     const cuantas = paradas.length;
-    useEffect(() => {
+    // Si cambian las paradas (llegan tus fechas), el motor vuelve a empezar con las de ahora
+    const firma = paradas.map(p => p.id + p.tipo).join('|');
+    useMedida(() => {
         if (!caja.current || !cuantas) return;
         const m = montaMundo(caja.current, { cuantas, paso, enBucle, espera, inicio, alIr: i => oye.current.alIr?.(i), alLlegar: i => oye.current.alLlegar?.(i) });
         motor.current = m;
         return () => { m.destruye(); motor.current = null; };
         // «inicio» solo cuenta al montar: después manda irA
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [cuantas, paso, enBucle, espera]);
+    }, [firma, paso, enBucle, espera]);
     useImperativeHandle(mando, () => ({ irA: (i, s) => motor.current?.irA(i, s), sola: si => motor.current?.sola(si) }), []);
 
     // Si ya empieza de noche no hace falta cargar el día
@@ -92,6 +95,8 @@ export function Mundo({ paradas, paso = 820, enBucle = false, inicio = 0, espera
                 <Doble n="cielo" {...p} medidas={[2000, 1131]} prioridad />
                 {!soloNoche && <i className="funde de-dia se-va" />}
             </div>
+            {/* La luna del dibujo queda muy alta: en la ruta, que es más baja, va esta */}
+            <i aria-hidden className="mundo-capa mundo-luna" />
             {NUBES.map(n => (
                 <div key={n.n} data-m="nube" data-x={n.x} className="mundo-capa mundo-nube" style={{ '--y': n.y, '--w': n.w, transform: `translate3d(calc(var(--u) * ${n.x}), 0, 0)` } as CSSProperties}>
                     <img src={`${RUTA}${n.n}.webp`} width={n.m[0]} height={n.m[1]} alt="" draggable={false} style={{ width: '100%', height: 'auto' }} />

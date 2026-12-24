@@ -1,0 +1,36 @@
+/* «Ruta»: tus fechas en la carretera (src/pages/ruta/Ruta.tsx) */
+.mundo-ruta { height: clamp(390px, 52vh, 640px); --alto: 610; --furgo: 226; --parada: 1; --parada-x: 38%; --furgo-x: 18.5%; --cielo-x: -7cqw; --horizonte: 330; --carretera: 1500; --hunde: 44; --suelo: 145; --ruedas: 21; --cerca: 1500; }
+.mundo-ruta .mundo-luna { display: block; left: 72%; top: 25%; width: calc(var(--u) * 230); aspect-ratio: 1; margin: calc(var(--u) * -115); opacity: 0; transition: opacity 1.8s ease; background: radial-gradient(closest-side, #FFF1D2 0 19%, rgba(255, 241, 210, 0.3) 20.5%, rgba(170, 176, 230, 0.2) 45%, transparent); }
+.mundo-ruta.es-noche .mundo-luna { opacity: 1; }
+/* La fecha, en el cielo encima de su parada: el botón es la columna entera */
+.fecha-ruta { position: absolute; left: 50%; bottom: 0; width: calc(var(--u) * 400); height: calc(var(--u) * 474); margin-left: calc(var(--u) * -200); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; text-align: center; color: #14110D; opacity: 0.68; transition: opacity 0.35s ease, color 1.6s ease; letter-spacing: -0.02em; line-height: 1.12; font-size: clamp(18px, calc(var(--u) * 29), 28px); }
+.fecha-ruta .dia { font-weight: 800; }
+.fecha-ruta .que { font-weight: 700; text-wrap: balance; }
+.fecha-ruta[aria-current] { opacity: 1; }
+.fecha-ruta:hover { opacity: 1; }
+.fecha-ruta:focus-visible { outline: 3px solid #14110D; outline-offset: -6px; border-radius: 18px; opacity: 1; }
+.es-noche .fecha-ruta { color: #FCF9F2; opacity: 0.72; }
+.es-noche .fecha-ruta[aria-current], .es-noche .fecha-ruta:hover { opacity: 1; }
+.es-noche .fecha-ruta:focus-visible { outline-color: #FCF9F2; }
+.mundo-ruta .mundo-parada .foto { transition: filter 0.4s ease; }
+
+/* Lo que pone en la bandera de una fecha libre (la tela, en libre.webp, está en 480–665 × 20–160 de 1100 × 606) */
+.bandera { position: absolute; left: 43.1%; width: 16.9%; bottom: 84.2%; translate: 0 50%; text-align: center; transform: rotate(13deg) skewX(4deg); font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: max(12px, calc(var(--u) * 22)); line-height: 0.95; white-space: nowrap; color: #2B2013; pointer-events: none; }
+.es-noche .bandera { color: #0D0D16; opacity: 0.9; }
+
+/* En el móvil: una parada, el titular en el cielo y la cabecera transparente encima */
+.titular-cielo { position: absolute; inset: 0 0 auto; z-index: 3; pointer-events: none; padding: calc(var(--menu) + 10px) 20px 0; color: #14110D; transition: color 1.6s ease; }
+.es-noche .titular-cielo { color: #FCF9F2; }
+@media (max-width: 767px) {
+  .mundo-ruta { height: clamp(390px, 57svh, 560px); --alto: 690; --furgo: 240; --parada: 0.98; --parada-x: 67%; --furgo-x: 24%; --horizonte: 345; }
+  .mundo-ruta .mundo-cielo { left: calc(var(--parada-x) - var(--w) * 0.61); }
+  .mundo-ruta.es-noche .mundo-cielo { left: calc(var(--parada-x) - var(--w) * 0.5); }
+  .mundo-ruta .mundo-luna { left: 86%; top: 34%; width: calc(var(--u) * 200); margin: calc(var(--u) * -100); }
+  .mundo-ruta .fecha-ruta { opacity: 0 !important; height: calc(var(--u) * 330); }
+  .mundo-ruta .fecha-ruta:focus-visible { opacity: 1 !important; }
+}
+.tira-fecha { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 58px; height: 74px; padding: 0 9px; border-radius: 18px; color: hsl(var(--muted-foreground)); font-size: 12px; font-weight: 600; line-height: 1.15; text-transform: lowercase; transition: background-color 0.2s ease, color 0.2s ease; }
+.tira-fecha b { font-size: 24px; font-weight: 750; line-height: 1.12; letter-spacing: -0.03em; color: hsl(var(--foreground)); }
+.tira-fecha.es-libre b { font-weight: 500; }
+.tira-fecha[aria-current] { background: hsl(var(--foreground)); color: hsl(var(--background)); }
+.tira-fecha[aria-current] b { color: inherit; }

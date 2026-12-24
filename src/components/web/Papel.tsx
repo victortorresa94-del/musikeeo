@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { rasgado } from '../../lib/web/rasgado';
+import { rasgado } from '../../lib/rasgado';
 
 /** Un trozo de papel blanco rasgado, con su sombra. El texto va encima y puede cambiar sin repintar el papel */
 const TIRAS = [3, 17, 29, 41].map(s => rasgado(s, { arriba: 7, abajo: 8, izquierda: 9, derecha: 11 }, { ancho: 30, alto: 7 }));

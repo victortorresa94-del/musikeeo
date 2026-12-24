@@ -1,3 +1,4 @@
+
 /* Manrope (variable 200–800), alojada en /public/fonts: solo titulares grandes de la portada (font-display) */
 @font-face {
   font-family: 'Manrope';
@@ -34,16 +35,23 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Las letras de las cosas de papel, y solo dentro de ellas: Anton, la de imprenta de los carteles;
+   Gochi, la del rotulador (etiquetas, nombres, banderas); Courier, la de la máquina de escribir */
+@font-face { font-family: 'Anton'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/anton-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Gochi Hand'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/gochi-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/courier-prime-latin.woff2') format('woff2'); }
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   /* ===== TEMA CLARO (por defecto) =====
-     Fondo blanco, grises neutros con contraste medido y el amarillo solo como RELLENO
-     de la acción principal (texto negro encima, 13:1). Para texto amarillo, --primary-ink. */
+     Fondo de papel (dic-2026: el mismo de la web; lo que se posa encima, blanco), grises con
+     contraste medido y el amarillo solo como RELLENO de la acción principal (texto negro encima,
+     13:1). Para texto amarillo, --primary-ink. */
   :root {
-    --background: 0 0% 100%;         /* #FFFFFF */
+    --background: 42 62% 97%;        /* #FCF9F2 */
     --foreground: 240 10% 6%;        /* #0E0E11 */
 
     --card: 0 0% 100%;
@@ -58,28 +66,28 @@
     --accent: 50 100% 51%;
     --accent-foreground: 240 10% 6%;
 
-    --secondary: 240 5% 96%;         /* #F4F4F5 */
+    --secondary: 42 34% 94%;         /* #F5F1E9 */
     --secondary-foreground: 240 10% 6%;
 
-    --muted: 240 5% 96%;             /* #F4F4F5 */
-    --muted-foreground: 240 4% 40%;  /* #61616B — 6,1:1 sobre blanco */
+    --muted: 42 34% 94%;             /* #F5F1E9 */
+    --muted-foreground: 38 5% 36%;   /* #605D57 — 6,3:1 sobre el papel */
 
     --destructive: 0 72% 46%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 6% 90%;            /* #E4E4E7 */
-    --input: 240 6% 90%;
+    --border: 40 18% 88%;            /* #E6E2DB */
+    --input: 40 18% 88%;
     --ring: 240 10% 6%;
     --radius: 1rem;
 
     /* --- Semánticos de la casa (cada uno con su pareja en oscuro) --- */
     --primary-ink: #8A6A00;          /* amarillo como TEXTO: 5,2:1 sobre blanco */
-    --fill: rgba(14, 14, 20, 0.045); /* relleno suave: chips, campos, filas */
-    --fill-strong: rgba(14, 14, 20, 0.08);
+    --fill: rgba(48, 36, 12, 0.055); /* relleno suave: chips, campos, filas */
+    --fill-strong: rgba(48, 36, 12, 0.095);
     --hairline: rgba(14, 14, 20, 0.08);
     --hairline-strong: rgba(14, 14, 20, 0.14);
     --sheet: #FFFFFF;                /* hojas, menús y popovers */
-    --chrome: rgba(255, 255, 255, 0.78); /* barras de cristal */
+    --chrome: rgba(252, 249, 242, 0.86); /* barras de cristal */
     /* baldosas pastel (las de Explorar) y su tinta para el texto encima */
     --pastel-mantequilla: #FDEEB9;  --pastel-mantequilla-ink: #6B5000;
     --pastel-cielo: #CEE8FD;        --pastel-cielo-ink: #1B4F7A;
@@ -95,9 +103,9 @@
 
     /* --- Compatibilidad con los nombres antiguos --- */
     --text1: #0E0E11;
-    --text2: #61616B;
-    --text3: #9A9AA3;
-    --surf: #F4F4F5;
+    --text2: #605D57;
+    --text3: #9A968D;
+    --surf: #F5F1E9;
     --elev: #FFFFFF;
     --card-bg: #FFFFFF;
     --border-subtle: rgba(14, 14, 20, 0.08);
@@ -108,9 +116,11 @@
     /* La altura de la barra de arriba (móvil y ordenador). Todo lo que se queda pegado debajo
        (filtros, columnas, barras de una pantalla) la lee de aquí: clases top-menu, h-menu… */
     --menu: 3.5rem;
+    /* Lo que ocupa abajo la pastilla del móvil, con su aire: lo que se queda fijo abajo se pone encima */
+    --pie: calc(4.75rem + env(safe-area-inset-bottom));
   }
   @media (min-width: 768px) {
-    :root { --menu: 4rem; }
+    :root { --menu: 4.25rem; --pie: 0px; }
   }
 
   /* ===== TEMA OSCURO (opcional: class="dark" en <html>) =====
@@ -207,10 +217,13 @@
     left: 0;
     right: 0;
     height: env(safe-area-inset-top);
-    background: hsl(var(--background));
+    background: var(--barra-estado, hsl(var(--background)));
     z-index: 60;
     pointer-events: none;
   }
+  /* En la ruta, el cielo llega hasta la hora y la batería */
+  html[data-escena='dia'] { --barra-estado: #FCDEBA; }
+  html[data-escena='noche'] { --barra-estado: #0A0E26; }
 
   /* Sin zoom accidental en iPhone:
      - doble toque: touch-action manipulation (el pellizco con dos dedos sigue funcionando)
@@ -372,6 +385,22 @@
   @media (prefers-reduced-transparency: reduce) {
     .cristal { background: hsl(var(--background)); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
+}
+
+/* La pastilla del móvil: en el sitio donde estás, el nombre se abre a su ancho */
+.pestana { transition: background-color 0.28s ease, color 0.28s ease; }
+.pestana-nombre { display: grid; grid-template-columns: 0fr; transition: grid-template-columns 0.34s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.pestana-nombre.abierta { grid-template-columns: 1fr; }
+.pestana-nombre > span { min-width: 0; overflow: hidden; white-space: nowrap; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+.pestana-nombre.abierta > span { padding: 0 4px 0 8px; }
+@media (prefers-reduced-motion: reduce) { .pestana, .pestana-nombre { transition: none; } }
+
+/* La cabecera del móvil sobre una escena (el cielo de la ruta): sin fondo, y con letra clara de noche.
+   La pantalla lo dice con html[data-escena] mientras la escena está debajo */
+@media (max-width: 767px) {
+  .cabecera-movil .cristal { transition: opacity 0.25s ease; }
+  html[data-escena] .cabecera-movil .cristal { opacity: 0; }
+  html[data-escena='noche'] .cabecera-movil { color: #FCF9F2; }
 }
 
 /* Los avisos («Guardado», «Enlace copiado»): una pastilla negra (blanca en oscuro), sin verdes ni rojos */

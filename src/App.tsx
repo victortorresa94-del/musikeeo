@@ -5,6 +5,8 @@ import { MainLayout } from './layouts/MainLayout';
 import { useAutoUpdate } from './hooks/useAutoUpdate';
 import { THEME_KEY, applyTheme } from './hooks/useTheme';
 import { RUTAS_WEB } from './config/web';
+import { INICIO } from './components/layout/destinos';
+import { MotionConfig } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 
 // Apply saved theme before first render to prevent flash
@@ -17,9 +19,6 @@ function ThemeInit() {
   return null;
 }
 import { PanelLayout } from './layouts/PanelLayout';
-const RodrigoFloatingChat = lazy(() =>
-  import('./components/rodrigo/RodrigoFloatingChat').then(m => ({ default: m.RodrigoFloatingChat }))
-);
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { Toaster } from 'sonner';
 import AvisoPruebas from './components/AvisoPruebas';
@@ -30,6 +29,7 @@ const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const Ruta = lazy(() => import('./pages/ruta/Ruta'));
 const Feed = lazy(() => import('./pages/feed/Feed'));
 const Bolos = lazy(() => import('./pages/events/Bolos'));
 const PublishEventPage = lazy(() => import('./pages/events/publish/PublishEventPage'));
@@ -162,13 +162,13 @@ const RedirigeMercado = () => {
 
 // La portada y las páginas por perfil son la web (web.html), fuera de la app: desde aquí se sale a
 // ella cargando la página. Si este documento YA se abrió en esa dirección es que no hay red y el
-// service worker ha puesto la app en su sitio: entonces, al feed (y no se da vueltas)
+// service worker ha puesto la app en su sitio: entonces, a tus fechas (y no se da vueltas)
 const ABIERTA_EN = window.location.pathname;
 const ALaWeb = () => {
   const { pathname } = useLocation();
   const sinRed = pathname === ABIERTA_EN;
   useEffect(() => { if (!sinRed) window.location.assign(pathname); }, [sinRed, pathname]);
-  return sinRed ? <Navigate to="/feed" replace /> : null;
+  return sinRed ? <Navigate to={INICIO} replace /> : null;
 };
 
 // Check if already logged in to redirect from auth pages
@@ -179,7 +179,7 @@ const RequireAnon = () => {
   if (!loading && !profileLoading && user) {
     // Sin ficha todavía (alta a medias) o sin onboarding: primero el onboarding
     if (!userProfile || !userProfile.onboardingCompleted) return <Navigate to="/onboarding" replace state={{ from }} />;
-    return <Navigate to={from || '/feed'} replace />;
+    return <Navigate to={from || INICIO} replace />;
   }
 
   return <Outlet />;
@@ -192,6 +192,7 @@ function App() {
 
   return (
     <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
       <ThemeInit />
       <AuthProvider>
         <Router>
@@ -202,7 +203,7 @@ function App() {
           }>
             <Routes>
               {/* La app instalada y quien ya tiene sesión entran por aquí (web.html y manifest.json) */}
-              <Route path="/app" element={<Navigate to="/feed" replace />} />
+              <Route path="/app" element={<Navigate to={INICIO} replace />} />
               {RUTAS_WEB.map(r => <Route key={r} path={r} element={<ALaWeb />} />)}
 
               {/* Legal — públicas, sin layout */}
@@ -241,6 +242,8 @@ function App() {
                 {/* Con la barra de la app (antes tenían la de la web: se cortaba bajo la barra de estado del iPhone) */}
                 <Route path="/artist/:slug" element={<ArtistProfilePage />} />
                 <Route path="/rodrigo" element={<RodrigoPage />} />
+                {/* Tus fechas en la carretera: el inicio. Sin cuenta también (lo del móvil) */}
+                <Route path="/ruta" element={<Ruta />} />
                 {/* Públicas: todo se puede VER sin cuenta */}
                 <Route path="/feed" element={<Feed />} />
                 {/* El marketplace: Explorar y el Mercado son lo mismo */}
@@ -307,9 +310,6 @@ function App() {
             </Routes>
           </Suspense>
           <Suspense fallback={null}>
-            <RodrigoFloatingChat />
-          </Suspense>
-          <Suspense fallback={null}>
             <CookieBanner />
             <VisorDiagramas />
           </Suspense>
@@ -325,6 +325,7 @@ function App() {
           <DirectoEnVivo />
         </Router>
       </AuthProvider>
+      </MotionConfig>
     </ErrorBoundary>
   );
 }

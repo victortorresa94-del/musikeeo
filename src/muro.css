@@ -1,0 +1,29 @@
+/* Las cosas de papel del muro (src/components/muro): carteles, notas a máquina, fotos pegadas y
+   etiquetas. Cada una lleva su giro (--giro) y se mide con su propio ancho (cqw), así que el mismo
+   cartel sirve de miniatura en la ruta y de cartel grande en el muro. */
+
+.colgado { position: relative; display: block; container-type: inline-size; transform: rotate(var(--giro, 0deg)); transition: transform 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.25); -webkit-tap-highlight-color: transparent; }
+.colgado:focus-visible { outline: 3px solid hsl(var(--foreground)); outline-offset: 6px; border-radius: 4px; }
+.colgado:active { transform: rotate(var(--giro, 0deg)) scale(0.975); transition-duration: 0.12s; }
+@media (hover: hover) and (pointer: fine) {
+  .colgado:hover { transform: rotate(0deg) translateY(-5px) scale(1.015); z-index: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .colgado, .colgado:hover, .colgado:active { transition: none; transform: rotate(var(--giro, 0deg)); } }
+
+/* La sombra va en una capa aparte, recta: es mucho más barata que un filtro por cartel */
+.colgado-sombra { position: absolute; inset: 1.5% 1% 1%; border-radius: 2px; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.3), 0 8px 16px -2px rgba(40, 28, 10, 0.26), 0 22px 34px -14px rgba(40, 28, 10, 0.34); }
+.celo { position: absolute; left: 50%; top: -3.4cqw; width: 40cqw; height: auto; transform: translateX(-50%) rotate(var(--celo, -2deg)); z-index: 1; pointer-events: none; }
+
+/* El cartel: papel de color con sus arrugas (multiplicadas) y la letra de imprenta */
+.cartel-muro { aspect-ratio: 3 / 4; color: #14110D; }
+.cartel-papel { position: absolute; inset: 0; background: var(--papel-color, #FFD60A) url('/images/muro/papel.webp') center / 100% 100%; background-blend-mode: multiply; -webkit-mask: url('/images/muro/papel.webp') center / 100% 100%; mask: url('/images/muro/papel.webp') center / 100% 100%; }
+.cartel-tinta { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 12.5cqw 7.5cqw 8.5cqw; font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0; opacity: 0.93; }
+.cartel-titulo { display: block; line-height: 1.07; letter-spacing: -0.002em; }
+.cartel-titulo > span { display: block; white-space: nowrap; }
+.cartel-pie { display: block; font-size: 10.6cqw; line-height: 1.16; }
+.cartel-pie > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Un sello de caucho: «apuntado», «ya está» */
+.sello { position: absolute; right: 5cqw; top: 55%; padding: 0.12em 0.42em; border: 0.09em solid currentColor; border-radius: 0.16em; color: #B3261E; font-family: Anton, Impact, sans-serif; font-size: 12cqw; line-height: 1.1; text-transform: uppercase; transform: rotate(-9deg); mix-blend-mode: multiply; opacity: 0.88; }
+
+.dark .cartel-papel, .dark .papel-foto, .dark .papel-nota { filter: brightness(0.92); }
