@@ -6,7 +6,7 @@ import type { Artist, Event, Listing, Post } from '../types';
 import type { ProviderConFoto, Sala } from '../services/explorarService';
 import { FALTAS, faltaDe, type Falta } from '../config/faltas';
 import { ciudadCorta, norm, palabras, raiz } from '../components/bolos/tablon';
-import { candidatos, mensajePara, PAPELES, papelDe, type Candidato } from './escenario';
+import { candidatos, mensajePara, oficioDe, PAPELES, papelDe, type Candidato } from './escenario';
 import { decirCuando, diasDe, type Frase } from './frase';
 import { semillaDe } from './carteles';
 import { azar } from './rasgado';
@@ -38,7 +38,7 @@ export const MURO_VACIO: DatosMuro = { bolos: [], artistas: [], tecnicos: [], sa
 const bolsa = (...textos: (string | undefined)[]) => new Set(palabras(textos.filter(Boolean).join(' ')).flatMap(w => [w, raiz(w)]));
 const tiene = (b: Set<string>, claves: string[]) => claves.some(c => b.has(c) || b.has(raiz(c)));
 const clavesDe = (f: Falta) => f.papel ? papelDe(f.papel).palabras : f.palabras ?? [];
-const OFICIOS = new Set(PAPELES.filter(p => p.id !== 'dj').flatMap(p => p.palabras));
+const OFICIOS = new Set(PAPELES.filter(p => p.id !== 'dj').flatMap(oficioDe));
 
 /** ¿Es un «se busca» (una persona para algo) y no el cartel de un bolo? */
 export const esNota = (e: Pick<Event, 'para' | 'title'>) =>

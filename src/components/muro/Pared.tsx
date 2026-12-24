@@ -8,6 +8,8 @@ import { colgar, rejaDe, type Pieza, type Seccion, type Sitio } from '../../lib/
 // «en Girona» a «un poco más lejos» sin desaparecer.
 
 const TANDA = 24;       // los que se cuelgan seguidos, uno detrás de otro
+// Hasta dónde se había colgado en cada visita: al volver de una ficha, la pared está entera donde la dejaste
+const hastaDonde = new Map<string, number>();
 
 /** Un papel que se quita: su copia se despega y cae. Solo si se estaba viendo */
 function caer(el: HTMLElement) {
@@ -25,12 +27,12 @@ function caer(el: HTMLElement) {
     });
 }
 
-function Colgada({ s, orden, children }: { s: Sitio; orden: number; children: ReactNode }) {
-    const ref = useRef<HTMLDivElement>(null);
+function Colgada({ s, orden, yaEstaba, children }: { s: Sitio; orden: number; yaEstaba: boolean; children: ReactNode }) {
+    const ref = useRef<HTMLDivElement>(null), [quieta] = useState(yaEstaba);
     useLayoutEffect(() => { const el = ref.current; return () => { if (el) caer(el); }; }, []);
     return (
         <div ref={ref} data-clave={s.clave} className="pieza" style={{ width: s.ancho, height: s.alto, transform: `translate3d(${s.x}px, ${s.y}px, 0)` }}>
-            <div className="pieza-cuelga" style={{ '--orden': orden, '--de': `${giroDe(`${s.clave}d`, 7)}deg` } as CSSProperties}>{children}</div>
+            <div className={quieta ? undefined : 'pieza-cuelga'} style={{ '--orden': orden, '--de': `${giroDe(`${s.clave}d`, 7)}deg` } as CSSProperties}>{children}</div>
         </div>
     );
 }
@@ -38,16 +40,20 @@ function Colgada({ s, orden, children }: { s: Sitio; orden: number; children: Re
 interface Medidas { ancho: number; altos: Record<string, number> }
 const iguales = (a: Medidas, b: Medidas) => a.ancho === b.ancho && Object.keys(b.altos).every(k => a.altos[k] === b.altos[k]);
 
-export function Pared({ secciones, pieza, alVer }: {
+export function Pared({ secciones, pieza, visita = '', alVer }: {
     secciones: Seccion[];
     /** Lo que se pinta en cada sitio; las primeras, con prisa */
     pieza: (p: Pieza, prisa: boolean) => ReactNode;
+    /** La entrada del historial: al volver a ella, los papeles ya están puestos */
+    visita?: string;
     /** Ha estado a la vista un segundo */
     alVer?: (clave: string) => void;
 }) {
     const caja = useRef<HTMLDivElement>(null), fondo = useRef<HTMLDivElement>(null);
     const [medidas, setMedidas] = useState<Medidas>({ ancho: 0, altos: {} });
-    const [hasta, setHasta] = useState(() => window.innerHeight * 2.2);
+    const [vuelve, setVuelve] = useState(() => !!visita && hastaDonde.has(visita));
+    const [hasta, setHasta] = useState(() => (visita && hastaDonde.get(visita)) || window.innerHeight * 2.2);
+    useEffect(() => { if (visita) hastaDonde.set(visita, hasta); }, [visita, hasta]);
     const letreros = secciones.map(s => `${s.titulo}${s.nota ?? ''}`).join('|');
 
     // El ancho manda en las columnas, y lo que ocupan los letreros, en lo que va debajo
@@ -93,6 +99,8 @@ export function Pared({ secciones, pieza, alVer }: {
     }, [quedan, hasta]);
     const puestos = useMemo(() => medidas.ancho ? sitios.filter(s => s.y < hasta) : [], [sitios, hasta, medidas.ancho]);
 
+    useEffect(() => { if (vuelve && puestos.length) { const t = window.setTimeout(() => setVuelve(false), 400); return () => window.clearTimeout(t); } }, [vuelve, puestos.length]);
+
     useVistos(caja, puestos, alVer);
     return (
         <div ref={caja} className="relative" style={{ height: medidas.ancho ? alto : undefined, minHeight: medidas.ancho ? undefined : '100vh' }}>
@@ -102,7 +110,7 @@ export function Pared({ secciones, pieza, alVer }: {
                     {t.nota && <p className="font-sans">{t.nota}</p>}
                 </div>
             ))}
-            {puestos.map((s, i) => <Colgada key={s.clave} s={s} orden={Math.min(14, i % TANDA)}>{pieza(s.p, i < columnas * 2)}</Colgada>)}
+            {puestos.map((s, i) => <Colgada key={s.clave} s={s} orden={Math.min(14, i % TANDA)} yaEstaba={vuelve}>{pieza(s.p, i < columnas * 2)}</Colgada>)}
             <div ref={fondo} aria-hidden className="absolute left-0 h-px w-px" style={{ top: Math.max(0, Math.min(hasta, alto) - 1) }} />
         </div>
     );

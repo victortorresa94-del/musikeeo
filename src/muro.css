@@ -139,3 +139,39 @@
 }
 .en-blanco { animation: esperar 1.6s ease-in-out infinite alternate; }
 @keyframes esperar { from { opacity: 0.45; } to { opacity: 0.75; } }
+
+/* ─── Una cosa del muro, descolgada: su ficha (components/muro/Descolgado.tsx) ─── */
+.ficha-dos { display: grid; row-gap: 38px; }
+.ficha-papel { width: min(71vw, 320px); margin: -4px auto 0; }
+@media (min-width: 768px) {
+  .ficha-dos { grid-template-columns: clamp(264px, min(31vw, 62vh), 480px) minmax(0, 1fr); column-gap: clamp(40px, 6vw, 108px); align-items: start; margin-top: 18px; }
+  .ficha-papel { position: sticky; top: calc(var(--menu) + 34px); width: auto; margin: 0; }
+}
+.colgado.es-ficha, .colgado.es-ficha:hover, .colgado.es-ficha:active { transform: rotate(var(--giro, 0deg)); }
+/* El sello, al caer: baja grande y rápido, y el papel lo nota */
+.sello.se-estampa { animation: sellar 0.5s cubic-bezier(0.5, 0, 0.9, 0.4) both; }
+@keyframes sellar { 0% { opacity: 0; transform: rotate(-22deg) scale(3.2); } 46% { opacity: 1; transform: rotate(-8deg) scale(0.9); animation-timing-function: ease-out; } 66% { transform: rotate(-8deg) scale(1.07); } 100% { opacity: 0.88; transform: rotate(-8deg); } }
+.colgado.se-hunde { animation: hundir 0.5s ease-out both; }
+@keyframes hundir { 0%, 44% { transform: rotate(var(--giro, 0deg)); } 52% { transform: rotate(calc(var(--giro, 0deg) + 1.1deg)) scale(0.985); } 74% { transform: rotate(calc(var(--giro, 0deg) - 0.6deg)); } 100% { transform: rotate(var(--giro, 0deg)); } }
+/* Más cosas de la pared, en fila */
+.tira-pared { display: flex; gap: 22px; margin: 12px -16px 0; padding: 20px 20px 30px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: 20px; scrollbar-width: none; }
+.tira-pared::-webkit-scrollbar { display: none; }
+.tira-pared > * { flex: none; width: min(42vw, 190px); scroll-snap-align: start; }
+/* En el ordenador, una sola fila con los que quepan: los que sobran no dejan un papel suelto debajo */
+@media (min-width: 768px) {
+  .tira-pared { --caben: 4; display: grid; grid-template-columns: repeat(var(--caben), minmax(0, 1fr)); gap: 0 clamp(26px, 3vw, 52px); margin: 18px 0 0; padding: 18px 0 0; overflow: visible; }
+  .tira-pared > * { width: auto; }
+}
+@media (min-width: 768px) and (max-width: 1119px) { .tira-pared > :nth-child(n + 5) { display: none; } }
+@media (min-width: 1120px) and (max-width: 1599px) { .tira-pared { --caben: 5; } .tira-pared > :nth-child(n + 6) { display: none; } }
+@media (min-width: 1600px) { .tira-pared { --caben: 6; } .tira-pared > :nth-child(n + 7) { display: none; } }
+
+/* El papel que se toca en el muro viaja a su ficha, y vuelve a su sitio (lib/descolgar.ts) */
+[data-papel] { view-transition-name: papel; }
+::view-transition-group(papel) { animation-duration: 0.52s; animation-timing-function: cubic-bezier(0.22, 0.9, 0.24, 1.04); z-index: 4; }
+::view-transition-old(papel), ::view-transition-new(papel) { animation-duration: 0.26s; mix-blend-mode: normal; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.26s; }
+@media (prefers-reduced-motion: reduce) {
+  .sello.se-estampa, .colgado.se-hunde { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

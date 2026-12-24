@@ -1,8 +1,11 @@
-// Pantallas con su propia barra abajo (la canción del Cancionero, su editor con «Guardar» y un bolo
-// abierto con «Postularme»): ahí no va la barra de la app, para que nunca haya dos barras apiladas
-const PROPIAS = /^\/(?:cancionero\/(?:nueva|[^/]+\/editar|(?!escuchar$|repertorio$)[^/]+)|eventos\/[^/]+)$/;
-export const conBarraPropia = (pathname: string) => PROPIAS.test(pathname);
+// Las fichas de lo que cuelga en el muro: un bolo, un anuncio, un artista, una sala o un técnico
+const FICHA = /^\/(?:eventos|market|artist|profile)\/(?!create$|crear$)[^/]+$/;
 
-// Pantallas que empiezan con una imagen hasta arriba del todo, con «Volver» encima: en el móvil
-// no llevan la cabecera de la app
-export const sinCabecera = (pathname: string) => /^\/eventos\/[^/]+$/.test(pathname);
+// Pantallas con su propia barra abajo (la canción del Cancionero, su editor con «Guardar» y las
+// fichas, con «Apuntarme» o «Preguntar»): ahí no va la pastilla de la app, para que nunca haya dos
+// barras apiladas
+const PROPIAS = /^\/cancionero\/(?:nueva|[^/]+\/editar|(?!escuchar$|repertorio$)[^/]+)$/;
+export const conBarraPropia = (pathname: string) => PROPIAS.test(pathname) || FICHA.test(pathname);
+
+// Pantallas con «Volver» arriba del todo, encima de la pared: en el móvil no llevan la cabecera de la app
+export const sinCabecera = (pathname: string) => FICHA.test(pathname);

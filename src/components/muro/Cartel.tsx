@@ -7,16 +7,20 @@ import { ciudadCorta, diaSemana, fechaDe, mesCorto, precioBolo } from '../bolos/
 const CELOS = ['amarillo', 'crema', 'amarillo', 'negro'] as const;
 
 /** Un bolo abierto, en su cartel de calle: el titular a toda la letra que cabe, el día y lo que pagan */
-export function Cartel({ e, a, estado, aviso, onAbrir, className = '' }: {
-    e: Event; a?: To; estado?: 'pending' | 'accepted' | 'rejected';
+export function Cartel({ e, a, estado, aviso, estampar, onAbrir, className = '' }: {
+    e: Event;
+    /** A dónde lleva; `null`, ya se está en su ficha */
+    a?: To | null; estado?: 'pending' | 'accepted' | 'rejected';
     /** Un sello que manda si no hay otro: «Hoy», «Es tuyo» */
-    aviso?: string; onAbrir?: () => void; className?: string;
+    aviso?: string;
+    /** El sello acaba de caer */
+    estampar?: boolean; onAbrir?: () => void; className?: string;
 }) {
     const { lineas, talla } = enRenglones(e.title), f = fechaDe(e.date), n = semillaDe(e.id), ciudad = ciudadCorta(e.location);
     const sello = e.cubierto ? 'Cubierto' : estado === 'accepted' ? 'Estás dentro' : estado === 'pending' ? 'Apuntado' : aviso ?? '';
     const estilo = { '--giro': `${giroDe(e.id)}deg`, '--celo': `${giroDe(`${e.id}c`, 5)}deg`, '--papel-color': PAPELES_COLOR[colorDe(e)] } as CSSProperties;
-    return (
-        <Link to={a ?? `/eventos/${e.id}`} onClick={onAbrir} className={`colgado cartel-muro ${className}`} style={estilo}>
+    const dentro = (
+        <>
             <span aria-hidden className="colgado-sombra" />
             <span aria-hidden className="cartel-papel" />
             <span className="cartel-tinta">
@@ -27,8 +31,11 @@ export function Cartel({ e, a, estado, aviso, onAbrir, className = '' }: {
                     <span>{precioBolo(e.price)}</span>
                 </span>
             </span>
-            {sello && <span className="sello">{sello}</span>}
+            {sello && <span key={sello} className={`sello ${estampar ? 'se-estampa' : ''}`}>{sello}</span>}
             <img src={`/images/muro/celo-${CELOS[n % CELOS.length]}.webp`} width={300} height={95} alt="" loading="lazy" decoding="async" className="celo" />
-        </Link>
+        </>
     );
+    return a === null
+        ? <div className={`colgado cartel-muro es-ficha ${className}`} style={estilo}>{dentro}</div>
+        : <Link to={a ?? `/eventos/${e.id}`} onClick={onAbrir} className={`colgado cartel-muro ${className}`} style={estilo}>{dentro}</Link>;
 }

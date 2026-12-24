@@ -1,7 +1,10 @@
 import { collection, deleteDoc, doc, getCountFromServer, getDocs, limit, orderBy, query, updateDoc, where } from 'firebase/firestore';
 import { type Event } from '../types';
 import { db } from '../lib/firebase';
+import { recuerda } from '../lib/vistos';
 import { firestoreService } from './firestoreService';
+
+const apunta = (l: Event[]) => recuerda('bolo', l, e => [e.id]);
 
 // Hoy, escrito como la fecha de un bolo («2026-12-24»). Las fechas se guardan en texto
 // («2026-12-24T21:00» o «2026-12-24»), así que comparar el texto es comparar el día
@@ -23,7 +26,7 @@ export const eventService = {
     getUpcomingConCubiertos: async (max = 80): Promise<Event[]> => {
         if (proximos && Date.now() - proximos.en < 60_000) return proximos.lista;
         const lista = getDocs(query(collection(db, 'events'), where('date', '>=', hoyEnTexto()), orderBy('date'), limit(max)))
-            .then(s => s.docs.map(d => ({ id: d.id, ...d.data() }) as Event));
+            .then(s => apunta(s.docs.map(d => ({ id: d.id, ...d.data() }) as Event)));
         proximos = { en: Date.now(), lista };
         // Si falla no se guarda: la próxima pantalla lo vuelve a pedir
         lista.catch(() => { proximos = null; });
@@ -33,7 +36,7 @@ export const eventService = {
     /** Los que ya pasaron, el último primero */
     getPastEvents: async (max = 12): Promise<Event[]> => {
         const s = await getDocs(query(collection(db, 'events'), where('date', '<', hoyEnTexto()), orderBy('date', 'desc'), limit(max)));
-        return s.docs.map(d => ({ id: d.id, ...d.data() }) as Event);
+        return apunta(s.docs.map(d => ({ id: d.id, ...d.data() }) as Event));
     },
 
     /** Se ha publicado o borrado un bolo: la próxima lectura, de verdad */
@@ -76,7 +79,7 @@ export const eventService = {
             // This assumes firestoreService has a method for where queries or we add one
             // If not, we might need raw firestore query here
             const events = await firestoreService.getWhere<Event>('events', 'organizerId', '==', organizerId);
-            return events;
+            return apunta(events);
         } catch (error) {
             console.error("Error fetching organizer events:", error);
             return [];

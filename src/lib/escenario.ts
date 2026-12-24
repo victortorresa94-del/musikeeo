@@ -43,6 +43,8 @@ export const PAPELES: DatosPapel[] = [
     { id: 'sonido', nombre: 'Sonido', quien: 'técnico de sonido', figuras: [{ n: 'tecnico', m: [518, 840] }],
       palabras: ['sonido', 'tecnico', 'tecnica', 'luces', 'backline', 'foh'], sitios: [[1322, 470, 322], [178, 470, 322]] },
 ];
+/** Las palabras que nombran a quien toca o a su instrumento. «Flamenco» encuentra guitarristas, pero es un estilo */
+export const oficioDe = (p: DatosPapel) => p.palabras.filter(w => w !== 'flamenco');
 export const papelDe = (id: Papel): DatosPapel => PAPELES.find(p => p.id === id) ?? PAPELES[0];
 
 /** Con quién se empieza: un toque y el escenario ya tiene forma */

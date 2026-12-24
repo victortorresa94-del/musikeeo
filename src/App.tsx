@@ -24,6 +24,7 @@ import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { Toaster } from 'sonner';
 import AvisoPruebas from './components/AvisoPruebas';
 import DirectoEnVivo from './components/cancionero/DirectoEnVivo';
+import { fichas } from './lib/fichas';
 
 // Lazy Imports
 const Login = lazy(() => import('./pages/auth/Login'));
@@ -33,7 +34,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const Ruta = lazy(() => import('./pages/ruta/Ruta'));
 const Escenario = lazy(() => import('./pages/ruta/Escenario'));
 const Muro = lazy(() => import('./pages/muro/Muro'));
-const Bolos = lazy(() => import('./pages/events/Bolos'));
+const FichaBolo = lazy(fichas.bolo);
 const PublishEventPage = lazy(() => import('./pages/events/publish/PublishEventPage'));
 const Messages = lazy(() => import('./pages/messages/Messages'));
 const ProductDetail = lazy(() => import('./pages/market/ProductDetail'));
@@ -265,7 +266,7 @@ function App() {
                 <Route path="/artistas" element={<AlMuro falta="banda" />} />
                 <Route path="/sonido" element={<AlMuro falta="tecnico" />} />
                 <Route path="/eventos" element={<AlMuro falta="bolo" />} />
-                <Route path="/eventos/:id" element={<Bolos />} />
+                <Route path="/eventos/:id" element={<FichaBolo />} />
                 <Route path="/market" element={<AlMuro falta="equipo" />} />
                 <Route path="/market/:id" element={<ProductDetail />} />
                 <Route path="/profile/:id" element={<PublicProfile />} />

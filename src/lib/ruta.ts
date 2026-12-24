@@ -124,8 +124,8 @@ export function tuRuta({ hoy, bolos = [], repertorios = [], publicados = [], apu
         ...bolos.filter(b => valida(b.fecha)).map(b => deBolo(b, hoy)),
         // Un repertorio con canciones y su fecha es un bolo aunque no se haya apuntado como tal
         ...repertorios.filter(r => valida(r.fecha) && !enBolo.has(r.id) && r.canciones?.length && (diasHasta(hoy, r.fecha) > 0 || horaDelNombre(r.nombre) !== null)).map(r => deSet(r, hoy)),
-        ...publicados.filter(e => valida(e.date)).map(e => deEvento(e, hoy, true)),
-        ...apuntados.filter(a => valida(a.evento.date) && a.estado !== 'rejected' && a.evento.organizerId !== yo && !tuyos.has(`${a.evento.date.slice(0, 10)} ${norm(a.evento.title).trim()}`)).map(a => deEvento(a.evento, hoy, false, a.estado)),
+        ...publicados.filter(e => valida(e.date) && !e.sinDia).map(e => deEvento(e, hoy, true)),
+        ...apuntados.filter(a => valida(a.evento.date) && !a.evento.sinDia && a.estado !== 'rejected' && a.evento.organizerId !== yo && !tuyos.has(`${a.evento.date.slice(0, 10)} ${norm(a.evento.title).trim()}`)).map(a => deEvento(a.evento, hoy, false, a.estado)),
     ];
     const orden = (a: Fecha, b: Fecha) => a.dia.localeCompare(b.dia) || (a.hora ? enMinutos(a.hora) : 1440) - (b.hora ? enMinutos(b.hora) : 1440);
     mias.sort(orden);
@@ -133,7 +133,7 @@ export function tuRuta({ hoy, bolos = [], repertorios = [], publicados = [], apu
     const futuras = mias.filter(f => !f.pasada);
 
     const ocupados = new Set(futuras.map(f => f.dia));
-    const buenos = abiertos.filter(e => valida(e.date) && e.organizerId !== yo && leEncaja(e, modo));
+    const buenos = abiertos.filter(e => valida(e.date) && !e.sinDia && e.organizerId !== yo && leEncaja(e, modo));
     const ese = (d: string) => buenos.filter(e => e.date.slice(0, 10) === d);
     const libres: Fecha[] = [];
     for (const f of proximosFindes(hoy, 6)) {

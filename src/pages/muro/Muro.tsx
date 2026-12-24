@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -8,6 +8,7 @@ import { useHoy } from '../../hooks/useRuta';
 import { useMisPostulaciones } from '../../hooks/useMisPostulaciones';
 import { useTitulo } from '../../hooks/useTitulo';
 import { afinar, cuantosPuestos, escribirAfinado, facetasDe, leerAfinado, sePuedeAfinar, type Afinado } from '../../lib/afinar';
+import { descolgar } from '../../lib/descolgar';
 import { aMuro, decirCuando, deMuro, type Frase } from '../../lib/frase';
 import { ciudadesDe, componer, mensajeDe, type Hueco, type Persona, type Pieza } from '../../lib/muro';
 import { cn } from '../../lib/utils';
@@ -20,6 +21,7 @@ import { Afinar } from '../../components/muro/Afinar';
 import { FotoGrande } from '../../components/muro/FotoGrande';
 import { FraseMuro } from '../../components/muro/Frase';
 import { Pared } from '../../components/muro/Pared';
+import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
 import { PiezaEnBlanco, PiezaMuro, type Acciones } from '../../components/muro/Piezas';
 import { claveDe, type Objetivo } from '../../services/interaccionService';
 import { claveDeReel, idReelArtista, objetivoDeReel, reelsDe } from '../../services/reelsReales';
@@ -65,16 +67,6 @@ export default function Muro() {
     const afina = useCallback((a: Afinado) => navigate(`${aMuro(f).split('?')[0]}?${escribirAfinado(a, new URLSearchParams(aMuro(f).split('?')[1]))}`, { replace: true }), [navigate, f]);
     useTitulo([falta?.varios ?? 'El muro', f.donde && `en ${f.donde}`, f.cuando && `para ${decirCuando(f.cuando, hoy)}`].filter(Boolean).join(' '));
 
-    // La pared llega hasta arriba: la cabecera va sin fondo mientras no se baja
-    const arriba = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        const raiz = document.documentElement, e = arriba.current;
-        raiz.dataset.fondo = 'pared';
-        const ojo = new IntersectionObserver(([x]) => { if (x.isIntersecting) raiz.dataset.escena = 'pared'; else delete raiz.dataset.escena; });
-        if (e) ojo.observe(e);
-        return () => { ojo.disconnect(); delete raiz.dataset.escena; delete raiz.dataset.fondo; };
-    }, []);
-
     // ─── Elegir a varios y preguntarles a la vez ────────────────────────────
     const [elegidas, setElegidas] = useState<{ para: string; gente: Persona[] }>({ para: '', gente: [] });
     const para = `${f.falta}|${f.cuando}|${f.donde}`, van = useMemo(() => elegidas.para === para ? elegidas.gente : [], [elegidas, para]);
@@ -110,7 +102,11 @@ export default function Muro() {
         abrir: p => senal(p.clave, p.tipo === 'gente' || p.tipo === 'post' ? 'perfil' : 'abrir'),
         gustar: (p, on) => { const o = objetivoDe(p); if (o) void meGusta(o, on); },
         elegir,
-        apuntarme: e => navigate(`/eventos/${e.id}?postularme=1`),
+        // La tira arrancada, y detrás la nota entera, hasta su ficha
+        apuntarme: e => {
+            const ruta = `/eventos/${e.id}?apuntarme=1`, papel = document.querySelector<HTMLElement>(`[data-clave="${CSS.escape(`bolo_${e.id}`)}"] .colgado`);
+            if (papel) descolgar(papel, ruta, () => navigate(ruta)); else navigate(ruta);
+        },
     }), [senal, abre, datos.artistas, meGusta, elegir, navigate]);
 
     // ─── Colgar algo ────────────────────────────────────────────────────────
@@ -133,8 +129,7 @@ export default function Muro() {
 
     return (
         <div className="lado pb-8 md:pb-10">
-            <div aria-hidden className="pared" />
-            <div ref={arriba} aria-hidden className="absolute left-0 top-0 h-6 w-px" />
+            <ParedDeFondo />
             <header className="pt-2 md:pt-7">
                 <FraseMuro f={f} hoy={hoy} ciudades={ciudades} onCambio={pide} />
                 <div className="mt-4 flex items-center gap-3 md:mt-6">
@@ -153,7 +148,7 @@ export default function Muro() {
                 </div>
             </header>
             <p className="sr-only" role="status">{cargando ? 'Mirando qué hay colgado' : pared.resumen}</p>
-            <div className="pt-7 md:pt-10"><Pared secciones={secciones} pieza={pieza} alVer={cargando ? undefined : alVer} /></div>
+            <div className="pt-7 md:pt-10"><Pared secciones={secciones} pieza={pieza} visita={location.key} alVer={cargando ? undefined : alVer} /></div>
             {!cargando && <PieLegal className="mt-16 md:mt-24" />}
 
             {van.length > 0 && !preguntando && (

@@ -2,7 +2,7 @@ import { memo, useRef, useState, type CSSProperties, type ReactNode } from 'reac
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { faltaDe } from '../../config/faltas';
-import { aMaquina, giroDe, semillaDe } from '../../lib/carteles';
+import { aMaquina, cuelgaDe, giroDe, semillaDe } from '../../lib/carteles';
 import { decirCuando, type Frase } from '../../lib/frase';
 import { huecoDe, type Hueco, type Persona, type Pieza } from '../../lib/muro';
 import type { Event, Listing, ListingCategory } from '../../types';
@@ -33,9 +33,9 @@ interface Suelta {
     frase: Frase; hoy: Date; colgarEn: Record<Hueco, string>;
 }
 
-const giros = (clave: string, max = 2.2) => ({ '--giro': `${giroDe(clave, max)}deg`, '--celo': `${giroDe(`${clave}c`, 6)}deg` }) as CSSProperties;
+const giros = (clave: string, max?: number) => cuelgaDe(clave, max) as CSSProperties;
 const CELOS = ['amarillo', 'crema', 'amarillo', 'amarillo', 'negro'] as const;
-const Celo = ({ clave }: { clave: string }) => <img src={`/images/muro/celo-${CELOS[semillaDe(clave) % CELOS.length]}.webp`} width={300} height={99} alt="" loading="lazy" decoding="async" className="celo" />;
+export const Celo = ({ clave }: { clave: string }) => <img src={`/images/muro/celo-${CELOS[semillaDe(clave) % CELOS.length]}.webp`} width={300} height={99} alt="" loading="lazy" decoding="async" className="celo" />;
 
 export const PiezaMuro = memo(function PiezaMuro({ p, acciones, likes = 0, gusta = false, elegida, estado, mia, prioridad, frase, hoy, colgarEn }: Suelta) {
     switch (p.tipo) {
@@ -113,7 +113,7 @@ function Corazon({ puesto, cuantos, de, alTocar }: { puesto: boolean; cuantos: n
 const TIRAS = 6;
 /** Las tiras de abajo de la nota. La que tocas se arranca de verdad; las demás, enteras: nadie más ha pasado por aquí */
 function Tiras({ clave, texto, etiqueta, arrancada: ya, alArrancar }: { clave: string; texto: string; etiqueta?: string; arrancada?: boolean; alArrancar?: () => void }) {
-    const [cual, setCual] = useState(ya ? 4 : -1);
+    const [tocada, setCual] = useState(-1), cual = tocada < 0 && ya ? 4 : tocada;
     const caja = useRef<HTMLButtonElement>(null);
     const tiras = Array.from({ length: TIRAS }, (_, i) => (
         <span key={i} className={i === cual ? 'arrancada' : undefined} style={{ '--ladea': `${giroDe(`${clave}${i}`, 1.5)}deg`, '--corta': `${(semillaDe(`${clave}${i}`) % 5)}%` } as CSSProperties}><i>{texto}</i></span>
@@ -133,22 +133,25 @@ const primeraFrase = (s?: string) => (s || '').trim().split(/\n|(?<=[.!?])\s/)[0
 const minus = (s: string) => /^(DJ|PA)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
 
 /** «Se busca bajista»: papel blanco, letra de máquina y tiras para arrancar */
-export function Nota({ e, estado, mia, alAbrir, alApuntarme }: { e: Event; estado?: EstadoApuntado; mia?: boolean; alAbrir?: () => void; alApuntarme?: () => void }) {
+export function Nota({ e, estado, mia, enFicha, estampar, alAbrir, alApuntarme }: { e: Event; estado?: EstadoApuntado; mia?: boolean; enFicha?: boolean; estampar?: boolean; alAbrir?: () => void; alApuntarme?: () => void }) {
     const pide = /^(se )?(busc|necesit|falta)/.test(norm(e.title)) ? e.title : `Se busca ${minus(e.title)}`;
     const { lineas, talla } = aMaquina(`${pide.replace(/[.\s]+$/, '')}.`), f = e.sinDia ? null : fechaDe(e.date), ciudad = ciudadCorta(e.location);
     const dia = f ? [`${diaSemana(f.d)} ${f.d.getDate()} ${mesCorto(f.d)}`, horaDe(f)].filter(Boolean).join(', ') : '';
     const cuenta = primeraFrase(e.description) || etiquetasDe(e).filter(t => !norm(e.title).includes(norm(t))).join(', ');
     const detalle = [cuenta, dia && ciudad ? `${dia}. ${ciudad}.` : dia ? `${dia}.` : ciudad ? `En ${ciudad}.` : '', e.price ? `${precioBolo(e.price)}.` : ''].filter(Boolean).slice(-(lineas.length > 2 ? 2 : 3));
     const sello = e.cubierto ? 'Cubierto' : estado === 'accepted' ? 'Estás dentro' : mia ? 'Es tuya' : '';
+    const escrito = (
+        <>
+            <span className="busca" style={{ fontSize: `${talla}cqw` }}>{lineas.map((l, i) => <span key={i}>{l}{i < lineas.length - 1 ? ' ' : ''}</span>)}</span>
+            <span className="detalle">{detalle.map((l, i) => <span key={i}>{l}</span>)}</span>
+        </>
+    );
     return (
-        <div className="colgado nota-muro" style={giros(`nota${e.id}`, 1.8)}>
+        <div className={`colgado nota-muro ${enFicha ? 'es-ficha' : ''}`} style={giros(`nota${e.id}`, 1.8)}>
             <span aria-hidden className="colgado-sombra" />
-            <Link to={`/eventos/${e.id}`} onClick={alAbrir} className="papel-nota">
-                <span className="busca" style={{ fontSize: `${talla}cqw` }}>{lineas.map((l, i) => <span key={i}>{l}{i < lineas.length - 1 ? ' ' : ''}</span>)}</span>
-                <span className="detalle">{detalle.map((l, i) => <span key={i}>{l}</span>)}</span>
-            </Link>
+            {enFicha ? <span className="papel-nota">{escrito}</span> : <Link to={`/eventos/${e.id}`} onClick={alAbrir} className="papel-nota">{escrito}</Link>}
             <Tiras clave={e.id} texto="Me apunto" etiqueta={`Apuntarme: ${e.title}`} arrancada={!!estado} alArrancar={mia || estado || e.cubierto ? undefined : alApuntarme} />
-            {sello && <span className="sello !bottom-[37cqw]">{sello}</span>}
+            {sello && <span className={`sello !bottom-[37cqw] ${estampar ? 'se-estampa' : ''}`}>{sello}</span>}
             <img src="/images/muro/chincheta.webp" width={84} height={99} alt="" loading="lazy" decoding="async" className="chincheta" />
         </div>
     );
@@ -169,11 +172,11 @@ const Cuerda = ({ hasta = 84 }: { hasta?: number }) => (
     </svg>
 );
 
-export function Anuncio({ l, mio, alAbrir }: { l: Listing; mio?: boolean; alAbrir?: () => void }) {
+export function Anuncio({ l, mio, enFicha, cual = 0, alAbrir }: { l: Listing; mio?: boolean; enFicha?: boolean; /** Qué foto se ve */ cual?: number; alAbrir?: () => void }) {
     const [rota, setRota] = useState(false);
-    const foto = rota ? undefined : l.images?.[0], [cifra, nota] = precioDe(l), titulo = l.title.replace(/\s+/g, ' ').trim();
-    return (
-        <Link to={`/market/${l.id}`} onClick={alAbrir} aria-label={[titulo, cifra, nota, ciudadCorta(l.userLocation)].filter(Boolean).join(', ')} className="colgado anuncio-muro" style={giros(l.id, 1.6)}>
+    const foto = rota ? undefined : l.images?.[cual], [cifra, nota] = precioDe(l), titulo = l.title.replace(/\s+/g, ' ').trim();
+    const dentro = (
+        <>
             {foto ? (
                 <>
                     <span aria-hidden className="colgado-sombra" />
@@ -186,8 +189,11 @@ export function Anuncio({ l, mio, alAbrir }: { l: Listing; mio?: boolean; alAbri
             <Cuerda hasta={foto ? 84 : 68} />
             <Etiqueta cifra={cifra} nota={nota} cuelga={giroDe(`${l.id}e`, 8)} />
             {(mio || l.urgent) && <span className="pegatina !bottom-auto !top-[21cqw]">{mio ? 'Es tuyo' : 'Urge'}</span>}
-        </Link>
+        </>
     );
+    return enFicha
+        ? <div className="colgado anuncio-muro es-ficha" style={giros(l.id, 1.6)}>{dentro}</div>
+        : <Link to={`/market/${l.id}`} onClick={alAbrir} aria-label={[titulo, cifra, nota, ciudadCorta(l.userLocation)].filter(Boolean).join(', ')} className="colgado anuncio-muro" style={giros(l.id, 1.6)}>{dentro}</Link>;
 }
 
 // ─── Los huecos, para colgar algo ────────────────────────────────────────────
