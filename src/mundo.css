@@ -1,0 +1,79 @@
+/* El mundo de la furgoneta (src/components/mundo/Mundo.tsx). Lo usan la portada de la web y «Ruta» en
+   la app, cada una con sus medidas. Todo va en u: la altura del mundo partida entre --alto; así la
+   escena es la misma en un móvil y en un monitor grande. Las cosas se colocan desde el suelo. */
+
+.mundo {
+  --alto: 900;          /* cuántas u mide de alto */
+  --furgo: 460;         /* ancho de la furgoneta */
+  --parada: 1;          /* escala de las paradas (cada una tiene su ancho) */
+  --carretera: 1890;    /* ancho de la tira que se repite; su alto sale de ahí */
+  --colinas: 1560;
+  --cerca: 1700;
+  --hunde: 62;          /* cuánto de la carretera queda por debajo del borde */
+  --suelo: calc(238 - var(--hunde));    /* donde apoyan las paradas */
+  --ruedas: calc(82 - var(--hunde));    /* donde apoyan las ruedas */
+  --horizonte: 392;
+  --baja-cerca: -82;
+  --furgo-x: 31%;
+  --parada-x: 63%;
+  container-type: size;
+  position: relative; isolation: isolate; overflow: clip;
+  background: #FCE0BC;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  cursor: grab;
+  transition: background-color 1.8s ease;
+}
+.mundo[data-arrastra] { cursor: grabbing; }
+.mundo.es-noche { background: #0A0E26; }
+.mundo > * { --u: calc(100cqh / var(--alto)); }
+.mundo img { pointer-events: none; -webkit-user-drag: none; }
+.mundo-capa { position: absolute; will-change: transform; }
+
+/* De día y de noche: las dos imágenes van juntas y una tapa a la otra */
+.mundo .de-noche { opacity: 0; transition: opacity 1.7s ease 0.15s; }
+.mundo .de-dia { transition: opacity 0.12s linear; }
+.mundo.es-noche .de-noche { opacity: 1; transition: opacity 1.8s ease; }
+/* Cuando la noche ya la tapa, la de día se quita: si no, asoma por los bordes */
+.mundo.es-noche .de-dia { opacity: 0; transition: opacity 0.5s linear 1.7s; }
+.mundo.sin-fundido .de-dia, .mundo.sin-fundido .de-noche, .mundo.sin-fundido { transition: none; }
+
+.mundo-cielo { --w: max(124cqw, calc(var(--u) * 1560)); left: calc(var(--parada-x) - var(--w) * 0.61); width: var(--w); aspect-ratio: 2000 / 1131; bottom: calc(var(--u) * var(--horizonte) - var(--w) * 0.5655 * 0.3885); }
+.mundo-cielo > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Por arriba el cielo sigue hasta donde haga falta */
+.mundo-cielo::before, .mundo-cielo::after { content: ''; position: absolute; inset: auto 0 calc(100% - 1px); height: 60cqh; background: #FCDEBA; transition: opacity 1.8s ease; }
+.mundo-cielo::after { background: #0A0E26; opacity: 0; }
+.mundo.es-noche .mundo-cielo::after { opacity: 1; }
+.mundo-cielo > .funde { position: absolute; inset: 0 0 auto; height: 26%; background: linear-gradient(to bottom, #FCDEBA, transparent); }
+
+.mundo-nube { left: 50%; top: calc(var(--u) * var(--y)); width: calc(var(--u) * var(--w)); }
+.mundo.es-noche .mundo-nube { opacity: 0.1; }
+.mundo-nube { transition: opacity 1.8s ease; }
+
+.mundo-tira { left: 0; background-repeat: repeat-x; }
+.mundo-tira > i { position: absolute; inset: 0; background-repeat: repeat-x; background-position: 0 100%; background-size: 100% 100%; }
+.mundo-colinas { --t: calc(var(--u) * var(--colinas)); bottom: calc(var(--u) * (var(--suelo) + 2)); width: calc(100cqw + var(--t) * 1); height: calc(var(--t) * 0.1216); }
+.mundo-carretera { --t: calc(var(--u) * var(--carretera)); bottom: calc(var(--u) * var(--hunde) * -1); width: calc(100cqw + var(--t)); height: calc(var(--t) * 0.1648); }
+.mundo-cerca { --t: calc(var(--u) * var(--cerca)); bottom: calc(var(--u) * var(--baja-cerca)); width: calc(100cqw + var(--t)); height: calc(var(--t) * 0.12706); pointer-events: none; }
+.mundo-tira > i { background-size: var(--t) 100%; }
+/* Entre las colinas y el arcén: hierba, por si asoma */
+.mundo-hierba { left: 0; right: 0; bottom: 0; height: calc(var(--u) * (var(--suelo) + 8)); background: #A98236; }
+.mundo-hierba > .de-noche { position: absolute; inset: 0; background: #1D1C2C; }
+
+.mundo-arbol { left: var(--parada-x); bottom: calc(var(--u) * (var(--suelo) - 6 + var(--sube, 0))); width: calc(var(--u) * var(--w)); margin-left: calc(var(--u) * var(--w) / -2); }
+.mundo-arbol > img { width: 100%; height: auto; transition: filter 1.8s ease; }
+.mundo.es-noche .mundo-arbol > img { filter: brightness(0.26) saturate(0.7) hue-rotate(20deg); }
+
+.mundo-parada { --a: calc(var(--u) * var(--w) * var(--parada)); left: var(--parada-x); bottom: calc(var(--u) * (var(--suelo) - 34)); width: var(--a); margin-left: calc(var(--a) / -2); }
+.mundo-parada .foto { position: relative; }
+.mundo-parada .foto > img { width: 100%; height: auto; }
+.mundo-parada .foto > img + img { position: absolute; inset: 0; height: 100%; }
+
+.mundo-furgo { --a: min(calc(var(--u) * var(--furgo)), var(--furgo-max, 100cqw)); left: var(--furgo-x); bottom: calc(var(--u) * var(--ruedas)); width: var(--a); margin-left: calc(var(--a) / -2); pointer-events: none; }
+.mundo-furgo > .cuerpo { position: relative; transform-origin: 30% 92%; will-change: transform; }
+.mundo-furgo > .cuerpo > img { width: 100%; height: auto; }
+.mundo-furgo > .cuerpo > img + img { position: absolute; inset: 0; height: 100%; }
+.mundo-llanta { position: absolute; width: 8.535%; aspect-ratio: 1; margin: -4.267% 0 0 -4.267%; will-change: transform; }
+.mundo-llanta > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mundo-furgo > .sombra { position: absolute; left: 1%; right: -1%; bottom: -5%; height: 15%; background: radial-gradient(closest-side, rgba(42, 24, 10, 0.62), rgba(42, 24, 10, 0.34) 55%, transparent); }
+.mundo-furgo > .faros { position: absolute; left: 97%; bottom: -10%; width: 92%; height: 58%; background: radial-gradient(120% 90% at 0 42%, rgba(255, 224, 150, 0.62), rgba(255, 210, 120, 0.2) 45%, transparent 72%); clip-path: polygon(0 34%, 100% 4%, 100% 100%, 0 52%); opacity: 0; transition: opacity 1.4s ease; mix-blend-mode: screen; }
+.mundo.es-noche .mundo-furgo > .faros { opacity: 1; }

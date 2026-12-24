@@ -5,7 +5,7 @@ import base from './tailwind.config.js';
  *  @type {import('tailwindcss').Config} */
 export default {
     presets: [base],
-    content: ['./web.html', './src/web.tsx', './src/pages/web/**/*.tsx', './src/components/web/**/*.{ts,tsx}'],
+    content: ['./web.html', './src/web.tsx', './src/pages/web/**/*.tsx', './src/components/web/**/*.{ts,tsx}', './src/components/mundo/**/*.tsx'],
     theme: {
         extend: {
             colors: {

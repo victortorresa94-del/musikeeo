@@ -39,10 +39,10 @@ function Cabecera({ ruta }: { ruta: string }) {
     }, []);
 
     return (
-        <header className={`fixed inset-x-0 top-0 z-50 h-cab transition-[transform,background-color,box-shadow] duration-300 focus-within:translate-y-0 ${escondida ? '-translate-y-full' : ''} ${bajada ? 'bg-papel shadow-[0_1px_0_var(--hilo)]' : ''}`}>
-            <div className="ancho flex h-full items-center gap-6">
+        <header className={`fixed inset-x-0 top-0 z-50 h-cab transition-[transform,background-color,box-shadow] duration-300 focus-within:translate-y-0 ${escondida ? '-translate-y-full' : ''} ${bajada ? 'bg-papel shadow-[0_1px_0_var(--hilo)]' : 'cabecera-alta'}`}>
+            <div className="ancho flex h-full items-center gap-3 sm:gap-6">
                 <Marca />
-                <nav aria-label="Principal" className="ml-6 hidden items-center gap-1 lg:flex xl:ml-12">
+                <nav aria-label="Principal" className="ml-2 hidden items-center gap-1 whitespace-nowrap lg:flex xl:ml-12">
                     {MENU.map(p => (
                         <a key={p.ruta} href={p.ruta} aria-current={p.ruta === ruta ? 'page' : undefined}
                             className="relative rounded-lg px-3.5 py-2.5 text-[16px] font-medium after:absolute after:inset-x-3.5 after:bottom-1.5 after:h-[3px] after:origin-left after:scale-x-0 after:rounded-full after:bg-amarillo after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:font-semibold aria-[current=page]:after:scale-x-100">
@@ -50,7 +50,7 @@ function Cabecera({ ruta }: { ruta: string }) {
                         </a>
                     ))}
                 </nav>
-                <div className="ml-auto flex items-center gap-2">
+                <div className="ml-auto flex items-center gap-2 whitespace-nowrap">
                     <a href="/login" className={`${sinSesion} hidden h-11 items-center rounded-xl px-4 text-[16px] font-medium sm:inline-flex hover:bg-papel-hondo`}>Entrar</a>
                     <a href="/register" className={`${sinSesion} inline-flex h-10 items-center rounded-xl bg-tinta px-4 text-[15px] font-semibold text-papel lg:h-11 lg:px-5 lg:text-[16px]`}>Crear cuenta</a>
                     <a href="/app" className={`${conSesion} h-10 items-center gap-1.5 rounded-xl bg-tinta px-4 text-[15px] font-semibold text-papel lg:h-11 lg:px-5 lg:text-[16px]`}>Abrir la app</a>
@@ -139,7 +139,7 @@ export function Marco({ ruta, children }: { ruta: string; children: ReactNode })
 
     return (
         <>
-            <a href="#contenido" className="fixed left-3 top-3 z-[60] -translate-y-20 rounded-xl bg-tinta px-4 py-3 font-semibold text-papel focus:translate-y-0">Ir al contenido</a>
+            <a href="#contenido" className="fixed left-3 top-3 z-[60] -translate-y-20 rounded-xl bg-tinta px-4 py-3 font-semibold text-papel opacity-0 focus:translate-y-0 focus:opacity-100">Ir al contenido</a>
             <Cabecera ruta={ruta} />
             <main id="contenido">{children}</main>
             <Pie />

@@ -1,3 +1,4 @@
+@import './mundo.css';
 @config "../tailwind.web.config.js";
 
 /* La hoja de la web pública (la portada y las páginas de cada perfil). La app usa src/index.css */
@@ -154,6 +155,67 @@
 .menu-movil::backdrop { background: transparent; }
 .menu-movil[open] .fila-menu { animation: sube 0.5s var(--salida) both; animation-delay: calc(60ms + var(--orden) * 45ms); }
 @keyframes menu-abre { from { opacity: 0; transform: translateY(-12px); } }
+
+/* ── La portada: la ruta de la furgoneta ────────────────────────────────── */
+
+.mundo-portada { --furgo-x: 32%; --parada-x: 70%; --parada: 0.96; --furgo-max: 62cqw; transition: background-color 1.8s ease, color 1.1s ease; }
+.titular-ruta { font-size: min(10.4vw, 10.4cqh, 7.4rem); line-height: 1.06; letter-spacing: -0.05em; text-wrap: nowrap; }
+.renglon-ruta { display: flex; align-items: center; justify-content: center; column-gap: 0.2em; }
+.renglon-ruta + .renglon-ruta { margin-top: 0.03em; }
+/* De pie (móvil y tableta): la parada en el centro y la furgoneta delante */
+@media (max-aspect-ratio: 9/10) {
+  .mundo-portada { --furgo-x: 41%; --parada-x: 50%; --parada: 0.94; }
+}
+@media (max-width: 639px) { .titular-ruta { font-size: min(10.7vw, 7.4cqh); } }
+
+/* La cabecera va sobre el cielo: si se hace de noche, letra clara */
+.cabecera-alta { transition: color 1.1s ease; }
+.cabecera-alta .bg-tinta { transition: background-color 1.1s ease, color 1.1s ease; }
+.portada-noche .cabecera-alta { color: var(--papel); }
+.portada-noche .cabecera-alta .bg-tinta { background: var(--papel); color: var(--tinta); }
+.portada-noche .cabecera-alta .menu-movil { color: var(--tinta); }
+
+/* La palabra en su tira de papel: la tira se estira y la frase se recoloca */
+.pegada { position: relative; display: inline-block; height: 1.06em; color: var(--tinta); transition: width 0.5s var(--salida); }
+.pegada > span:not(.pegada-regla) { position: absolute; left: 50%; top: 0; isolation: isolate; white-space: nowrap; padding: 0 0 0.04em; }
+.pegada-esta, .pegada-entra { transform: translateX(-50%) rotate(-1.3deg); }
+.renglon-ruta + .renglon-ruta .pegada-esta, .renglon-ruta + .renglon-ruta .pegada-entra { transform: translateX(-50%) rotate(1.1deg); }
+.pegada .papel-rasgado { inset: 0.05em 0 -0.03em; }
+.pegada-regla { position: absolute; visibility: hidden; pointer-events: none; display: block; }
+.pegada-regla > span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.pegada-entra { animation: pegada-entra 0.52s cubic-bezier(0.2, 0.9, 0.3, 1) 0.1s both; }
+@keyframes pegada-entra {
+  from { opacity: 0; transform: translate(-46%, -58%) rotate(9deg) scale(1.16); }
+  30% { opacity: 1; }
+}
+.pegada-sale { animation: pegada-sale 0.44s cubic-bezier(0.55, 0, 0.9, 0.5) both; }
+@keyframes pegada-sale { from { transform: translateX(-50%) rotate(-1.3deg); } to { opacity: 0; transform: translate(-38%, 82%) rotate(17deg); } }
+
+/* Lo que faltaba aparece en su sitio cuando la furgoneta frena delante */
+.aparece { position: absolute; transform: translateX(-50%) scale(0.2, 0); transform-origin: 50% 100%; opacity: 0; transition: transform 0.24s cubic-bezier(0.6, 0, 0.9, 0.4), opacity 0.2s ease 0.06s; }
+.aparece > img { position: relative; width: 100%; height: 100%; }
+.aparece > .sombra-pies { position: absolute; left: 6%; right: 6%; bottom: -4%; height: 11%; }
+.aparece.esta { opacity: 1; transform: translateX(-50%); transition: none; animation: aparece 0.68s linear; }
+@keyframes aparece {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.5, 0.1); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  38% { opacity: 1; transform: translateX(-50%) translateY(-9%) scale(0.93, 1.1); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  62% { transform: translateX(-50%) scale(1.07, 0.92); }
+  82% { transform: translateX(-50%) scale(0.985, 1.02); }
+  100% { transform: translateX(-50%); }
+}
+html:not(.js) .aparece { opacity: 0; }
+
+/* La barra de paradas: una carretera con la furgoneta en miniatura */
+.barra-ruta { box-shadow: 0 -1px 0 rgba(14, 14, 17, 0.08); }
+.barra-paradas { position: relative; display: grid; flex: 1; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding-top: 14px; }
+.barra-paradas::before { content: ''; position: absolute; left: calc(50% / var(--n)); right: calc(50% / var(--n)); top: 24px; height: 2px; background: repeating-linear-gradient(to right, rgba(14, 14, 17, 0.3) 0 9px, transparent 9px 17px); }
+.barra-paradas button { position: relative; width: 100%; height: 56px; padding-top: 18px; font-size: 15px; font-weight: 550; color: var(--tinta-suave); transition: color 0.3s ease; }
+.barra-paradas button::before { content: ''; position: absolute; left: 50%; top: 5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--papel); border: 2.5px solid rgba(14, 14, 17, 0.42); transition: border-color 0.3s ease, background-color 0.3s ease; }
+.barra-paradas button[aria-current] { color: var(--tinta); font-weight: 750; }
+.barra-paradas button[aria-current]::before { background: var(--amarillo); border-color: var(--tinta); }
+.barra-furgo { position: absolute; top: -9px; left: calc((var(--i) + 0.5) * 100% / var(--n)); width: 58px; margin-left: -29px; transition: left 1.9s cubic-bezier(0.45, 0.05, 0.3, 1); pointer-events: none; filter: drop-shadow(0 2px 1px rgba(60, 45, 20, 0.35)); }
+.barra-furgo > img { width: 100%; height: auto; }
+@media (max-width: 639px) { .barra-paradas button { font-size: 13px; } .barra-furgo { width: 46px; margin-left: -23px; top: -5px; } }
 
 /* La palabra que cambia en el titular */
 .rodillo { position: relative; display: inline-grid; vertical-align: bottom; overflow: clip; overflow-clip-margin: 0.08em; padding: 0.12em 0.06em 0.16em 0; margin: -0.12em 0 -0.16em; }

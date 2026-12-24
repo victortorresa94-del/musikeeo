@@ -6,9 +6,9 @@ import { Comanda } from './Comanda';
 import { Mas } from './Iconos';
 import { Rodillo } from './Rodillo';
 
-/** La portada: «Pide una banda como pides sushi», y la cinta pasa de verdad. Se arrastra, se cogen
+/** La carta: «Pide un bajista como pides sushi», y la cinta pasa de verdad. Se arrastra, se cogen
  *  platos y cae la comanda. Sin 3D (o con menos movimiento) queda la misma escena quieta. */
-export function HeroCinta() {
+export function Carta() {
     const lienzo = useRef<HTMLCanvasElement>(null);
     const etiqueta = useRef<HTMLButtonElement>(null);
     const seccion = useRef<HTMLElement>(null);
@@ -48,14 +48,17 @@ export function HeroCinta() {
             limpia = () => document.removeEventListener('visibilitychange', mira);
         };
         let limpia = () => {};
-        const deja = cuandoHayaCalma(() => void monta());
+        // El 3D se pide cuando la cinta está cerca, no al abrir la página
+        let deja = () => {};
+        const cerca = new IntersectionObserver(([e]) => { if (e.isIntersecting) { cerca.disconnect(); deja = cuandoHayaCalma(() => void monta()); } }, { rootMargin: '900px 0px' });
+        cerca.observe(s);
         // De móvil a tableta (o al girar) cambia el encuadre: se monta otra vez
         const gira = () => {
             if ((window.innerWidth < 640) === alto || !cinta.current) return;
             alto = !alto; ojo?.disconnect(); limpia(); cinta.current.destruye(); cinta.current = null; setViva(false); void monta();
         };
         window.addEventListener('resize', gira);
-        return () => { fuera = true; deja(); limpia(); ojo?.disconnect(); window.removeEventListener('resize', gira); cinta.current?.destruye(); cinta.current = null; };
+        return () => { fuera = true; cerca.disconnect(); deja(); limpia(); ojo?.disconnect(); window.removeEventListener('resize', gira); cinta.current?.destruye(); cinta.current = null; };
     }, []);
 
     const coge = (i: number) => {
@@ -121,28 +124,23 @@ export function HeroCinta() {
     const comanda = cogidos.map(id => PLATOS.find(p => p.id === id)!);
 
     return (
-        <section ref={seccion} aria-labelledby="titular" className="relative isolate h-[100svh] min-h-[640px] overflow-clip md:max-h-[1100px]">
-            {/* La misma escena, quieta: es lo primero que se ve y lo que queda si no hay 3D */}
+        <section ref={seccion} id="carta" aria-labelledby="t-carta" className="relative isolate h-[100svh] min-h-[640px] overflow-clip bg-papel md:max-h-[1000px]">
+            {/* La misma escena, quieta: lo que se ve hasta que llega el 3D, y lo que queda si no lo hay */}
             <picture>
                 <source media="(max-width: 639px)" srcSet="/images/web/cinta-movil.webp" width={780} height={1560} />
-                <img src="/images/web/cinta.webp" width={2592} height={1080} alt="" fetchPriority="high"
+                <img src="/images/web/cinta.webp" width={2592} height={1080} alt="" loading="lazy"
                     className={`absolute inset-0 -z-10 h-full w-full object-cover object-left-bottom transition-opacity duration-500 ${viva ? 'opacity-0' : ''}`} />
             </picture>
             <canvas ref={lienzo} aria-hidden onPointerDown={baja} onPointerMove={mueve} onPointerUp={sube} onPointerCancel={deja} onPointerLeave={deja}
                 className={`absolute inset-0 h-full w-full touch-pan-y select-none transition-opacity duration-500 ${viva ? 'opacity-100' : 'opacity-0'}`} />
 
-            <div className="ancho pointer-events-none relative pt-[calc(var(--cab)+min(4.4svh,44px))]">
-                <h1 id="titular" className="titular titular-heroe">
-                    <span className="sr-only">Pide una banda como pides sushi</span>
+            <div className="ancho pointer-events-none relative pt-[clamp(56px,9svh,104px)]">
+                <h2 id="t-carta" className="titular titular-heroe">
+                    <span className="sr-only">Pide un bajista como pides sushi</span>
                     <span aria-hidden className="block whitespace-nowrap">Pide <Rodillo texto={enfocado.pide} /></span>
                     <span aria-hidden className="block">como pides sushi.</span>
-                </h1>
-                <p className="bajada bajada-heroe mt-[min(20px,2.4svh)] max-w-[19em] text-tinta-suave sm:max-w-none">Músicos, técnicos, salas y equipo. Eliges, escuchas y hablas directo.</p>
-                {/* Con platos cogidos, el botón amarillo es el de la comanda; en el móvil, además, le deja el sitio */}
-                <div className={`pointer-events-auto mt-[min(28px,3.2svh)] flex w-fit flex-wrap items-center gap-x-4 gap-y-2 transition-opacity duration-300 sm:gap-x-6 ${hay ? 'max-sm:invisible max-sm:opacity-0' : ''}`}>
-                    <a href="/explorar" className={`boton max-sm:px-5 ${hay ? 'boton-negro' : 'boton-amarillo'}`}>Ver qué hay cerca</a>
-                    <a href="/publicar" className="enlace py-2 max-sm:text-[16px]">Publicar mi fecha</a>
-                </div>
+                </h2>
+                <p className="bajada mt-[min(20px,2.4svh)] max-w-[19em] text-tinta-suave sm:max-w-[24em]">Músicos, técnicos, salas y equipo pasan por delante. Coge lo que te haga falta.</p>
             </div>
 
             {/* La etiqueta de papel, atada al plato que tienes delante */}
