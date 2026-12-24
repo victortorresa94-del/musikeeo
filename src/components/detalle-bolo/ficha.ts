@@ -1,9 +1,9 @@
-// Lo que sabe un bolo, ordenado para su página: las cuatro tarjetas de arriba (concepto B) y las
-// secciones con filas de abajo (concepto A). Solo sale lo que hay: una fila sin dato no se crea,
-// y una tarjeta o una sección sin filas tampoco.
+// Lo que sabe un bolo, ordenado para su página: los cuatro datos de arriba (día, hora, sitio y
+// caché) y las secciones con filas de abajo. Solo sale lo que hay: una fila sin dato no se crea,
+// y una sección sin filas tampoco.
 import type { Event } from '../../types';
-import { OBJETO_3D } from '../../config/objetos3d';
-import { PALABRAS_CATEGORIA, esUrgente, norm, palabras, precioBolo, raiz } from '../bolos/tablon';
+import { diasHasta } from '../../lib/portada';
+import { PALABRAS_CATEGORIA, diaSemana, esUrgente, fechaDe, horaDe, mesCorto, norm, palabras, precioBolo, raiz } from '../bolos/tablon';
 import {
     DESPLAZAMIENTO_BOLO, ESPACIO_BOLO, ETIQUETA_NEGOCIABLE, SONIDO_BOLO, TODAS_NECESIDADES, limpiaDetalles, miles,
 } from '../../pages/events/publish/opciones';
@@ -27,12 +27,12 @@ const TIPO: Record<string, string> = {
 };
 
 export interface Fila { etiqueta: string; valor: string }
-export interface Tarjeta { id: 'buscan' | 'sonido' | 'dinero' | 'sitio'; titulo: string; objeto: string; lineas: string[] }
+export interface Dato { id: 'dia' | 'hora' | 'sitio' | 'cache'; que: string; valor: string; nota?: string }
 export interface Seccion { id: 'buscan' | 'logistica' | 'dinero'; titulo: string; filas: Fila[]; parrafo?: string }
 export interface Sitio { principal: string; lineas: string[]; mapa: string }
 
 export interface Ficha {
-    tarjetas: Tarjeta[];
+    datos: Dato[];
     secciones: Seccion[];
     sitio: Sitio | null;
     plazo: Plazo | null;
@@ -57,8 +57,17 @@ export function plazoDe(cierra?: string): Plazo | null {
 const conMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const fila = (etiqueta: string, valor?: string): Fila[] => (valor ? [{ etiqueta, valor }] : []);
 
-/** `asoma` es el objeto que ya asoma por la foto: si es el micrófono, «Qué buscan» lleva el cantante */
-export function fichaDe(e: Event, asoma?: string): Ficha {
+/** «Hoy», «Mañana», «En 5 días», «En 3 semanas», «En 2 meses» o «Ya pasó» */
+export function faltan(hoy: Date, fecha: string): string {
+    const n = diasHasta(hoy, fecha);
+    if (n < 0) return 'Ya pasó';
+    if (n < 2) return n === 0 ? 'Hoy' : 'Mañana';
+    if (n < 14) return `En ${n} días`;
+    if (n < 60) return `En ${Math.round(n / 7)} semanas`;
+    return `En ${Math.round(n / 30)} meses`;
+}
+
+export function fichaDe(e: Event, hoy = new Date()): Ficha {
     const d = limpiaDetalles(e.detalles) ?? {};
     const tags = e.tags || [];
     const negociable = tags.some(t => norm(t) === norm(ETIQUETA_NEGOCIABLE));
@@ -71,56 +80,37 @@ export function fichaDe(e: Event, asoma?: string): Ficha {
         if (esQuien(t) || n === norm(ETIQUETA_NEGOCIABLE) || n === 'urgente' || SONIDO.test(n) || n.includes('incluid')) return false;
         return !palabras(t).map(raiz).some(w => PALABRAS_CATEGORIA.has(w));
     });
-    const formato = d.formato || quien;
-    const tipo = TIPO[norm(e.type || '')];
-
     const sonido = SONIDO_BOLO.find(o => o.valor === d.sonido)?.texto
         ?? (SONIDO.test(norm([...tags, e.description || ''].join(' '))) ? 'Incluido' : undefined);
     const desplazamiento = DESPLAZAMIENTO_BOLO.find(o => o.valor === d.desplazamiento);
-    const espacio = ESPACIO_BOLO.find(o => o.valor === d.espacio)?.texto;
-
-    const precio = precioBolo(e.price);
-    const conPrecio = precio !== 'A convenir';
-    const precioLinea = conPrecio && negociable ? `${precio} · negociable` : precio;
 
     // Invitados en una boda o una fiesta; en una sala o un bar, aforo
     const deFiesta = /boda|social|privad/.test(norm(e.type || ''));
     const gente = d.invitados ? (deFiesta ? `${miles(d.invitados)} invitados` : `Aforo de ${miles(d.invitados)}`) : undefined;
+    const espacio = ESPACIO_BOLO.find(o => o.valor === d.espacio)?.texto;
 
-    // ── Arriba: cuatro tarjetas con su objeto ──
-    const tarjetas: Tarjeta[] = [];
-    const buscan = [[formato, estilos.join(', ')].filter(Boolean).join(' · '), d.duracion].filter((x): x is string => !!x);
-    const objetoBuscan = asoma === OBJETO_3D.microfono ? OBJETO_3D.cantante : OBJETO_3D.microfono;
-    if (buscan.length) tarjetas.push({ id: 'buscan', titulo: 'Qué buscan', objeto: objetoBuscan, lineas: buscan });
-    if (sonido) {
-        tarjetas.push({
-            id: 'sonido', titulo: 'Sonido', objeto: OBJETO_3D.altavoz,
-            lineas: [sonido, d.llegada && `Llegada a las ${d.llegada}`].filter((x): x is string => !!x),
-        });
-    }
-    const segundaDinero = d.pago
-        || (desplazamiento?.valor === 'incluido' ? 'Desplazamiento incluido' : desplazamiento?.valor === 'aparte' ? 'Desplazamiento aparte' : undefined);
-    tarjetas.push({ id: 'dinero', titulo: 'El dinero', objeto: OBJETO_3D.moneda, lineas: [precioLinea, segundaDinero].filter((x): x is string => !!x) });
-    // El sitio, solo si se sabe algo más que la ciudad (la ciudad ya va en la pastilla)
-    const extraSitio = [gente, espacio?.toLowerCase()].filter(Boolean).join(' · ');
-    if (d.lugar || extraSitio) {
-        const primera = d.lugar || e.location;
-        tarjetas.push({
-            id: 'sitio', titulo: 'El sitio', objeto: OBJETO_3D.escenario,
-            lineas: (primera ? [primera, extraSitio] : [conMayuscula(extraSitio)]).filter(Boolean),
-        });
-    }
+    // ── Arriba: cuándo, a qué hora, dónde y cuánto, cada uno con su línea ──
+    const f = fechaDe(e.date);
+    const anyo = f && Math.abs(diasHasta(hoy, e.date)) > 300 ? ` ${f.d.getFullYear()}` : '';
+    const location = (e.location || '').trim();
+    const [primero, ...resto] = location.split(',').map(x => x.trim()).filter(Boolean);
+    const precio = precioBolo(e.price);
+    const datos: Dato[] = [
+        { id: 'dia', que: 'Día', valor: f ? `${conMayuscula(diaSemana(f.d))} ${f.d.getDate()} ${mesCorto(f.d)}${anyo}` : 'Por fijar', nota: f ? faltan(hoy, e.date) : 'La fecha se acuerda' },
+        { id: 'hora', que: 'Hora', valor: horaDe(f) || 'Por fijar', nota: d.duracion },
+        { id: 'sitio', que: 'Sitio', valor: primero || 'Por fijar', nota: d.lugar && norm(d.lugar) !== norm(primero || '') ? d.lugar : resto.join(', ') || undefined },
+        { id: 'cache', que: 'Caché', valor: precio, nota: precio !== 'A convenir' && negociable ? 'Negociable' : desplazamiento?.valor === 'incluido' ? 'Con desplazamiento' : desplazamiento?.valor === 'aparte' ? 'Más desplazamiento' : undefined },
+    ];
 
     // ── Abajo: secciones con filas ──
     const secciones: Seccion[] = ([
         {
             id: 'buscan', titulo: 'Lo que buscan',
             filas: [
-                ...fila('Formato', formato),
+                ...fila('Formato', d.formato || quien),
                 ...fila('Estilos', estilos.join(', ')),
-                ...fila('Duración', d.duracion),
                 ...fila('Repertorio', d.repertorio),
-                ...fila('Evento', tipo),
+                ...fila('Evento', TIPO[norm(e.type || '')]),
             ],
             parrafo: e.description?.trim() || undefined,
         },
@@ -130,29 +120,25 @@ export function fichaDe(e: Event, asoma?: string): Ficha {
                 ...fila('Llegada y prueba', d.llegada),
                 ...fila('Sonido', sonido),
                 ...fila('Escenario', d.escenario),
+                ...fila('Espacio', [espacio, gente].filter(Boolean).join(', ')),
                 ...fila('Parking y carga', d.parking),
                 ...fila('Comida', d.comida),
             ],
         },
         {
-            id: 'dinero', titulo: 'El dinero',
-            filas: [
-                ...fila('Presupuesto', conPrecio && negociable ? `${precio}, negociable` : precio),
-                ...fila('Pago', d.pago),
-                ...fila('Desplazamiento', desplazamiento?.texto),
-            ],
+            id: 'dinero', titulo: 'El pago',
+            filas: [...fila('Cómo se paga', d.pago), ...fila('Desplazamiento', desplazamiento?.texto)],
         },
     ] satisfies Seccion[]).filter(s => s.filas.length > 0 || !!s.parrafo);
 
-    const location = (e.location || '').trim();
     const principal = d.lugar || location;
     const sitio: Sitio | null = principal
         ? {
             principal,
-            lineas: [d.lugar && location, [gente, espacio].filter(Boolean).join(' · ')].filter((x): x is string => !!x),
+            lineas: d.lugar && location ? [location] : [],
             mapa: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([d.lugar, location].filter(Boolean).join(', '))}`,
         }
         : null;
 
-    return { tarjetas, secciones, sitio, plazo: plazoDe(d.cierra), urgente: esUrgente(e) };
+    return { datos, secciones, sitio, plazo: plazoDe(d.cierra), urgente: esUrgente(e) };
 }

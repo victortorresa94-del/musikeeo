@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { sinCabecera } from '../../lib/rutas';
 import { useAuth } from '../../context/AuthContext';
 import { useSinLeer } from '../../hooks/useSinLeer';
 import { BuscadorLupa } from './Buscador';
@@ -11,6 +12,7 @@ export const TopBar = () => {
     const sinLeer = useSinLeer();
     // Al volver del login, regresar a la página donde estaba
     const vuelta = { from: pathname + search };
+    if (sinCabecera(pathname)) return null;
 
     return (
         <header className="md:hidden sticky top-[env(safe-area-inset-top)] z-30 h-menu">

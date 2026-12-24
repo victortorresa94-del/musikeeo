@@ -73,6 +73,7 @@ export interface User {
     verified?: boolean;
     createdAt?: string;
     eventCreatorProfileId?: string;
+    guardados?: string[];   // lo que guardó para luego: «bolo_<id>»
 }
 
 export type UserProfile = User;
@@ -131,6 +132,7 @@ export interface Event {
     price?: number;
     createdAt?: string;
     detalles?: DetallesBolo; // lo opcional del paso 3 de Publicar; solo las claves rellenas
+    cubierto?: boolean;      // ya hay músico: deja de salir en el tablón
 }
 
 export interface MarketItem {

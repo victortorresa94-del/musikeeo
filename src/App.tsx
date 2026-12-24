@@ -31,8 +31,7 @@ const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Home = lazy(() => import('./pages/home/Home'));
 const Feed = lazy(() => import('./pages/feed/Feed'));
-const EventsV2 = lazy(() => import('./pages/events/EventsV2'));
-const EventDetail = lazy(() => import('./pages/events/EventDetail'));
+const Bolos = lazy(() => import('./pages/events/Bolos'));
 const PublishEventPage = lazy(() => import('./pages/events/publish/PublishEventPage'));
 const Messages = lazy(() => import('./pages/messages/Messages'));
 const ProductDetail = lazy(() => import('./pages/market/ProductDetail'));
@@ -252,8 +251,7 @@ function App() {
                 <Route path="/discover" element={<RedirigeExplorar />} />
                 <Route path="/artistas" element={<Navigate to="/explorar/bandas" replace />} />
                 <Route path="/sonido" element={<Navigate to="/explorar/tecnicos" replace />} />
-                <Route path="/eventos" element={<EventsV2 />} />
-                <Route path="/eventos/:id" element={<EventDetail />} />
+                <Route path="/eventos/:id?" element={<Bolos />} />
                 <Route path="/market" element={<RedirigeMercado />} />
                 <Route path="/market/:id" element={<ProductDetail />} />
                 <Route path="/profile/:id" element={<PublicProfile />} />
@@ -323,7 +321,8 @@ function App() {
           <Suspense fallback={null}>
             <EmailVerificationBanner />
           </Suspense>
-          <Toaster position="top-center" richColors />
+          {/* Bajo la barra de arriba, sin taparla; el aspecto, en index.css */}
+          <Toaster position="top-center" offset={{ top: 'calc(var(--menu) + 12px)' }} mobileOffset={{ top: 'calc(var(--menu) + env(safe-area-inset-top) + 8px)' }} />
           <AvisoPruebas />
           <DirectoEnVivo />
         </Router>

@@ -17,7 +17,7 @@ export function useDesplegable<T extends HTMLElement = HTMLDivElement>() {
                 return;
             }
             if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-            const opciones = [...(caja.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+            const opciones = [...(caja.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])];
             if (!opciones.length) return;
             e.preventDefault();
             const i = opciones.indexOf(document.activeElement as HTMLElement);

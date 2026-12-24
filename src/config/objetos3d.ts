@@ -70,3 +70,27 @@ const ESCENA: Record<Objeto3D, Escena> = {
     moneda: { objeto: OBJETO_3D.moneda, ...MANTEQUILLA },
 };
 export const escenaDeBolo = (e: Bolo): Escena => ESCENA[queObjeto(e)];
+
+// En la cabecera de un bolo abierto, el reparto entero: quién toca y con qué (figura y alto)
+const F = '/images/figuras/';
+const REPARTO: Record<Objeto3D, [string, string][]> = {
+    boda: [[ESCENA.boda.objeto, 'h-[74%]'], [`${F}novios.webp`, 'h-[88%]']],
+    mesa: [[`${F}tecnico.webp`, 'h-[88%]'], [`${F}altavoz.webp`, 'h-[76%]']],
+    altavoz: [[`${F}altavoz.webp`, 'h-[84%]'], [`${F}cable.webp`, 'h-[44%]']],
+    tocadiscos: [[`${F}dj.webp`, 'h-[90%]'], [`${F}altavoz.webp`, 'h-[76%]']],
+    dj: [[`${F}dj.webp`, 'h-[90%]'], [`${F}altavoz.webp`, 'h-[76%]']],
+    violinista: [[`${F}violinista.webp`, 'h-[88%]'], [`${F}piano.webp`, 'h-[54%]']],
+    microfono: [[`${F}cantante.webp`, 'h-[90%]'], [`${F}altavoz.webp`, 'h-[72%]']],
+    cantante: [[`${F}cantante.webp`, 'h-[90%]'], [`${F}altavoz.webp`, 'h-[72%]']],
+    escenario: [[OBJETO_3D.escenario, 'h-[94%]']],
+    banda: [[`${F}banda.webp`, 'h-[88%]'], [`${F}altavoz.webp`, 'h-[70%]']],
+    guitarra: [[`${F}rumbero.webp`, 'h-[82%]'], [`${F}micro.webp`, 'h-[56%]']],
+    calendario: [[OBJETO_3D.calendario, 'h-[70%]']],
+    moneda: [[OBJETO_3D.moneda, 'h-[64%]']],
+};
+export function repartoDeBolo(e: Bolo): [string, string][] {
+    const o = queObjeto(e);
+    // Un violín, un DJ o una voz para una boda: los novios también salen
+    const deBoda = /\b(boda|ceremonia|novi)/.test(norm([e.type, ...(e.tags || []), e.title].join(' ')));
+    return deBoda && o !== 'boda' ? [REPARTO[o][0], [`${F}novios.webp`, 'h-[84%]']] : REPARTO[o];
+}

@@ -65,6 +65,9 @@ export const diaSemana = (d: Date) => sinPunto(d.toLocaleDateString('es-ES', { w
 export const mesCorto = (d: Date) => sinPunto(d.toLocaleDateString('es-ES', { month: 'short' }));
 export const horaDe = (f: FechaBolo | null) => f?.conHora ? f.d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
 
+/** «Gràcia, Barcelona» → «Gràcia» */
+export const ciudadCorta = (loc?: string) => (loc || '').split(',')[0].trim();
+
 /** «Hoy», «Mañana» o «sáb 26 dic» */
 export function cuandoCorto(s: string) {
     if (!fechaDe(s)) return '';
@@ -97,13 +100,3 @@ export function etiquetasDe(e: Pick<Event, 'type' | 'tags'>, max = 3) {
     }
     return [...propias, ...categoria].slice(0, max);
 }
-
-/** Los filtros de antes (hoja de filtros): el tipo de encargo que se guarda en `type` */
-export const TIPOS_ENCARGO = [
-    { id: 'todos', nombre: 'Todos', tipos: [] },
-    { id: 'bolo', nombre: 'Bolo', tipos: ['gig'] },
-    { id: 'jam', nombre: 'Jam', tipos: ['jam'] },
-    { id: 'sesion', nombre: 'Sesión', tipos: ['session'] },
-    { id: 'colaboracion', nombre: 'Colaboración', tipos: ['collab'] },
-] as const;
-export type TipoEncargo = typeof TIPOS_ENCARGO[number]['id'];

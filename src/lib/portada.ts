@@ -10,7 +10,8 @@ export const enTexto = (d: Date) =>
 
 /** El día de un texto «2026-12-24» (o «2026-12-24T21:00»), a las 12 para que el cambio de hora no lo mueva */
 export const dia = (s: string) => new Date(`${s.slice(0, 10)}T12:00:00`);
-const diasHasta = (hoy: Date, s: string) => Math.round((dia(s).getTime() - dia(enTexto(hoy)).getTime()) / 86_400_000);
+/** Cuántos días faltan para el día de un texto (0 = hoy, negativo = ya pasó) */
+export const diasHasta = (hoy: Date, s: string) => Math.round((dia(s).getTime() - dia(enTexto(hoy)).getTime()) / 86_400_000);
 
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

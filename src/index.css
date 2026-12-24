@@ -374,6 +374,18 @@
   }
 }
 
+/* Los avisos («Guardado», «Enlace copiado»): una pastilla negra (blanca en oscuro), sin verdes ni rojos */
+[data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: hsl(var(--foreground));
+  --normal-border: transparent;
+  --normal-text: hsl(var(--background));
+  --border-radius: 22px;
+  font-family: inherit;
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] { box-shadow: var(--e2); padding: 13px 18px; width: fit-content; max-width: min(100%, 420px); inset-inline: 0; margin-inline: auto; font-size: 15px; }
+[data-sonner-toaster] [data-sonner-toast] [data-title] { font-weight: 600; }
+@media (max-width: 600px) { [data-sonner-toaster][data-sonner-theme] { width: auto; } }
+
 /* Teleprompter de Tocar («Línea a línea»): la línea de ahora en negrita (con trazo, para que no
    cambie el ancho ni se muevan las demás) y el resto apagado. Hueco abajo: la última llega a la guía */
 .teleprompter [data-hoja] { padding-bottom: 55dvh; }

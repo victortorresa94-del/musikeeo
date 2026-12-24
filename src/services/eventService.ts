@@ -1,4 +1,4 @@
-import { collection, getCountFromServer, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getCountFromServer, getDocs, limit, orderBy, query, updateDoc, where } from 'firebase/firestore';
 import { type Event } from '../types';
 import { db } from '../lib/firebase';
 import { firestoreService } from './firestoreService';
@@ -14,9 +14,13 @@ function hoyEnTexto() {
 let proximos: { en: number; lista: Promise<Event[]> } | null = null;
 
 export const eventService = {
-    /** Los bolos que no han pasado (los de hoy cuentan), el más cercano primero. Antes se pedían
+    /** Los bolos abiertos: los que no han pasado (los de hoy cuentan) y aún buscan a alguien */
+    getUpcomingEvents: async (max = 80): Promise<Event[]> =>
+        (await eventService.getUpcomingConCubiertos(max)).filter(e => !e.cubierto),
+
+    /** Los que no han pasado, también los ya cubiertos, el más cercano primero. Antes se pedían
      *  20 cualesquiera: con más de 20 en la base, los próximos podían no salir */
-    getUpcomingEvents: async (max = 80): Promise<Event[]> => {
+    getUpcomingConCubiertos: async (max = 80): Promise<Event[]> => {
         if (proximos && Date.now() - proximos.en < 60_000) return proximos.lista;
         const lista = getDocs(query(collection(db, 'events'), where('date', '>=', hoyEnTexto()), orderBy('date'), limit(max)))
             .then(s => s.docs.map(d => ({ id: d.id, ...d.data() }) as Event));
@@ -34,6 +38,17 @@ export const eventService = {
 
     /** Se ha publicado o borrado un bolo: la próxima lectura, de verdad */
     olvidar: () => { proximos = null; },
+
+    /** Ya hay músico (o se vuelve a buscar). Solo puede quien lo publicó */
+    marcarCubierto: async (id: string, cubierto: boolean): Promise<void> => {
+        await updateDoc(doc(db, 'events', id), { cubierto });
+        proximos = null;
+    },
+
+    borrar: async (id: string): Promise<void> => {
+        await deleteDoc(doc(db, 'events', id));
+        proximos = null;
+    },
 
     createEvent: async (eventData: Omit<Event, 'id'>): Promise<string> => {
         try {

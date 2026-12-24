@@ -62,11 +62,20 @@ export const applicationService = {
         return docRef.id;
     },
 
+    /** A qué bolos me he postulado y cómo va cada uno (el id del bolo → su estado) */
+    misPostulaciones: async (uid: string): Promise<Map<string, Application['status']>> => {
+        const s = await getDocs(query(collection(db, 'applications'), where('applicantId', '==', uid)));
+        return new Map(s.docs.map(d => { const a = d.data() as Application; return [a.eventId, a.status]; }));
+    },
+
     // Organizer reads all applications for one of their events,
     // joined client-side with the applicant's user profile.
-    getApplicationsForEvent: async (eventId: string): Promise<ApplicationWithApplicant[]> => {
+    // organizerId va en la consulta: las reglas solo dejan leer las propias y, sin él, Firestore
+    // rechaza la consulta entera (hasta dic-2026 quien publicaba un bolo no veía ninguna)
+    getApplicationsForEvent: async (eventId: string, organizerId: string): Promise<ApplicationWithApplicant[]> => {
         const q = query(
             collection(db, 'applications'),
+            where('organizerId', '==', organizerId),
             where('eventId', '==', eventId)
         );
         const snap = await getDocs(q);
