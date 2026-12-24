@@ -33,6 +33,7 @@ import type { Artist } from '../../types';
 import { ciudadCorta, precioBolo } from '../../components/bolos/tablon';
 import { HojaPreguntar } from '../../components/escenario/HojaPreguntar';
 import { Carta } from '../../components/ficha/Carta';
+import { Videos } from '../../components/ficha/Videos';
 import { VideoSolo } from '../../components/feed/VideoSolo';
 import ReportButton from '../../components/legal/ReportButton';
 import { Copias } from '../../components/muro/Copias';
@@ -202,12 +203,8 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
             {f.carta.length > 0 && <Carta platos={f.carta} elegido={plato} alElegir={mia || enviado ? undefined : p => pedirPlato(p.id)} />}
             {f.bio && <p className="mt-10 max-w-[58ch] whitespace-pre-line break-words text-[18px] leading-[1.55] text-foreground md:mt-12 md:text-[19px]">{f.bio}</p>}
             <Filas filas={f.filas} className="mt-9" />
-            {(f.videos.length > 0 || f.spotify) && (
-                <ul className="mt-6 flex flex-wrap gap-x-7">
-                    {f.videos.map(v => <li key={v.url}><a href={v.url} target="_blank" rel="noopener noreferrer" className={ENLACE}>{v.titulo}</a></li>)}
-                    {f.spotify && <li><a href={enlaceSpotify(f.spotify)} target="_blank" rel="noopener noreferrer" className={ENLACE}>Escuchar en Spotify</a></li>}
-                </ul>
-            )}
+            {f.videos.length > 0 && <Videos videos={f.videos} de={f.nombre} foto={f.fotos[0]} />}
+            {f.spotify && <p className="mt-6"><a href={enlaceSpotify(f.spotify)} target="_blank" rel="noopener noreferrer" className={ENLACE}>Escuchar en Spotify</a></p>}
             {!mia && <p className="mt-7 text-[15px] text-muted-foreground"><ReportButton targetType="user" targetId={f.uid} variant="text" /></p>}
 
             <Visor posts={suyo.posts} artistas={quien?.artista ? [quien.artista] : []} alQuitar={p => setSuyo(s => ({ ...s, posts: s.posts.filter(x => x.id !== p.id) }))} />

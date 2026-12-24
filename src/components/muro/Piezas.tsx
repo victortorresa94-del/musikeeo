@@ -133,7 +133,7 @@ function Tiras({ clave, texto, etiqueta, arrancada: ya, alArrancar }: { clave: s
     );
 }
 
-const primeraFrase = (s?: string) => (s || '').trim().split(/\n|(?<=[.!?])\s/)[0].trim();
+const primeraFrase = (s?: string) => { const l = (s || '').trim().split('\n')[0].trim(); return /^.+?[.!?](?=\s)/.exec(l)?.[0] ?? l; };
 
 /** «Se busca bajista»: papel blanco, letra de máquina y tiras para arrancar */
 export function Nota({ e, estado, mia, pegado, enFicha, estampar, alAbrir, alApuntarme }: { e: Event; estado?: EstadoApuntado; mia?: boolean; pegado?: string; enFicha?: boolean; estampar?: boolean; alAbrir?: () => void; alApuntarme?: () => void }) {

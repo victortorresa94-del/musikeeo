@@ -32,7 +32,7 @@ export interface Paquete {
     incluye: string[];
 }
 
-export function paquetesDe(a: Artist): Paquete[] {
+export function paquetesDe(a: Pick<Artist, 'packages'>): Paquete[] {
     const lista: unknown[] = Array.isArray(a.packages) ? a.packages : [];
     return lista.flatMap((raw, i) => {
         if (!raw || typeof raw !== 'object') return [];
@@ -51,7 +51,7 @@ export function paquetesDe(a: Artist): Paquete[] {
     });
 }
 
-export function precioDesde(a: Artist, paquetes: Paquete[]): number | null {
+export function precioDesde(a: Pick<Artist, 'priceFrom'>, paquetes: Paquete[]): number | null {
     const propio = numero(a.priceFrom);
     if (propio) return propio;
     const precios = paquetes.map(p => p.precio).filter((x): x is number => x !== null);
@@ -66,7 +66,7 @@ export const hoy = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return 
 export const masDias = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
 /** El estado de cada día que el artista ha marcado */
-export function estadosDe(a: Artist): Map<string, string> {
+export function estadosDe(a: Pick<Artist, 'availability'>): Map<string, string> {
     const m = new Map<string, string>();
     for (const d of Array.isArray(a.availability) ? a.availability : []) {
         if (d && typeof d.date === 'string' && typeof d.status === 'string') m.set(d.date.slice(0, 10), d.status);

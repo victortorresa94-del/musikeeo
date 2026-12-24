@@ -133,5 +133,15 @@ export function crearInteracciones(db: Firestore) {
                 tx.delete(c);
             });
         },
+
+        /** Quita de todas partes los me gusta y los comentarios de una persona (al borrar su cuenta) */
+        async olvidar(uid: string): Promise<void> {
+            for (const clave of await this.misMeGusta(uid, [])) {
+                const i = clave.indexOf('_');
+                await this.setMeGusta({ tipo: clave.slice(0, i) as TipoInteraccion, refId: clave.slice(i + 1), duenioId: '' }, uid, false);
+            }
+            const suyos = await getDocs(query(collectionGroup(db, 'comentarios'), where('autorId', '==', uid), limit(500)));
+            for (const c of suyos.docs) await this.borrarComentario(c.ref.parent.parent!.id, c.id);
+        },
     };
 }

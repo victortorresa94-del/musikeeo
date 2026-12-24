@@ -188,8 +188,10 @@
 .hoja-dia.es-otra input { position: absolute; inset: 0; width: 100%; height: 90px; opacity: 0; cursor: pointer; }
 .hoja-dia.es-otra input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .redondel { position: absolute; overflow: visible; pointer-events: none; fill: none; stroke: #14110D; stroke-width: 3.6px; stroke-linecap: round; stroke-linejoin: round; }
-.redondel path { stroke-dasharray: 1; animation: rodear 0.42s cubic-bezier(0.4, 0.1, 0.3, 1) both; }
-@keyframes rodear { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* La raya no se estira con el dibujo, así que en una palabra larga «1» no llega a dar la vuelta: se traza
+   con de sobra y al acabar se queda entera */
+.redondel path { animation: rodear 0.5s cubic-bezier(0.3, 0.1, 0.4, 1) backwards; }
+@keyframes rodear { from { stroke-dasharray: 2.6; stroke-dashoffset: 2.6; } to { stroke-dasharray: 2.6; stroke-dashoffset: 0; } }
 .hoja-papel .redondel { left: 7%; top: 25%; width: 86%; height: 56%; }
 @media (hover: hover) and (pointer: fine) { .hoja-dia:not(.es-no):hover .hoja-papel { transform: rotate(0deg) translateY(-3px); } }
 @media (min-width: 768px) {
@@ -288,3 +290,18 @@ button.plato { cursor: pointer; }
 .recien { display: grid; justify-items: center; gap: 22px; }
 .recien > :first-child { width: min(64vw, 270px); }
 @media (min-width: 768px) { .recien { grid-template-columns: clamp(220px, 21vw, 310px) minmax(0, 1fr); justify-items: start; align-items: center; gap: clamp(36px, 5vw, 84px); } .recien > :first-child { width: 100%; } }
+
+/* Sus vídeos, en papel y apaisados. Al darle, se ven ahí mismo */
+.videos-pared { display: grid; gap: 30px 26px; max-width: 680px; margin-top: 40px; }
+.video-pared .papel-foto { padding: 10px 10px; }
+.video-pared .foto { --hueco: 1.7778; background: #14110D; }
+.video-pared .papel-foto .pie { min-height: 46px; padding: 6px 4px 0; font-size: 24px; }
+.video-pared .celo { width: 96px; }
+.video-pared .foto > :is(button, a) { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+.video-pared .foto > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-pared .dale { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; transform: translate(-50%, -50%); transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.5); }
+.video-pared .dale circle { fill: #FFD60A; }
+.video-pared .dale path { fill: #14110D; }
+.video-pared[data-viendo] { transform: none; }
+@media (min-width: 768px) { .videos-pared { margin-top: 52px; } .videos-pared.son-varios { grid-template-columns: 1fr 1fr; } .videos-pared.son-varios .dale { width: 60px; height: 60px; } }
+@media (hover: hover) and (pointer: fine) { .video-pared:hover .dale { transform: translate(-50%, -50%) scale(1.1); } }

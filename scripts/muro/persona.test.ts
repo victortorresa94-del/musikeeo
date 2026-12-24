@@ -46,6 +46,10 @@ prueba('un técnico, una tienda y una sala', () => {
     assert.equal(cordes.clase, 'tienda'); assert.equal(cordes.frase, 'Tienda de guitarras y luthería.'); assert.equal(cordes.trato, 'Cordes del Raval');
     assert.equal(perfil({ displayName: 'Marc', primaryMode: 'provider', location: 'Girona' }).frase, 'Sonido para directos en Girona.');
     assert.equal(fichaDe({}), null);
+    // Lo que rodea en su ficha manda sobre lo que parezca por el nombre
+    const org = (x: Partial<PublicUserProfile>) => perfil({ displayName: 'La Fragua', primaryMode: 'organizer', location: 'Barcelona', ...x });
+    assert.equal(org({ skills: ['Bar con música'] }).clase, 'sala'); assert.equal(org({ skills: ['Festival'] }).frase, 'Un festival en Barcelona.');
+    assert.equal(org({ displayName: 'Laia', skills: ['Boda'] }).frase, 'Busca música para una boda en Barcelona.');
 });
 prueba('el botón y el mensaje, de tú o de vosotros', () => {
     const rumba = de({ tags: ['banda'] }), lucia = de({ artistName: 'Lucía Ferrer', tags: ['cantautora'] }), sala = perfil({ displayName: 'Sala La Fragua', primaryMode: 'organizer' });

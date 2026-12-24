@@ -255,7 +255,7 @@ function MasDelBolo({ clase, x, hoy, sitio, ponSitio, cambia }: { clase: 'bolo' 
                         {clase === 'bolo' && <>
                             <Filita que="Foto del sitio" sinCampo>
                                 {sitio ? <span className="flex items-center gap-4 py-2.5"><img src={sitio.url} alt="" className="h-14 w-20 rounded-[4px] border-[3px] border-[#FCFBF7] object-cover shadow-e2" /><button type="button" onClick={() => ponSitio(null)} className={ENLACE}>Quitarla</button></span>
-                                    : <PonerFoto alElegir={([f]) => ponSitio(f)} className={`${ENLACE} justify-self-start`}>Poner una</PonerFoto>}
+                                    : <PonerFoto alElegir={([f]) => ponSitio(f)} className={`${ENLACE} my-1.5 justify-self-start`}>Poner una</PonerFoto>}
                             </Filita>
                             <Detalles d={x.detalles} dia={x.dia} hoy={hoy} alCambiar={detalles => cambia({ detalles })} />
                         </>}

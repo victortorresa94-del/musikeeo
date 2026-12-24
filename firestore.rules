@@ -231,6 +231,8 @@ service cloud.firestore {
             || isOwner(resource.data.organizerId);
         // Only the organizer can accept / reject
         allow update: if isOwner(resource.data.organizerId);
+        // Quien se apuntó puede retirarla (y se va con su cuenta si la borra)
+        allow delete: if isOwner(resource.data.applicantId);
     }
     
 
@@ -353,6 +355,10 @@ service cloud.firestore {
 
     // «Qué me ha gustado a mí»: una consulta sobre todos los meGusta (collection group)
     match /{ruta=**}/meGusta/{likerId} {
+      allow read: if true;
+    }
+    // Lo mismo con los comentarios: hace falta para encontrar los de quien borra su cuenta
+    match /{ruta=**}/comentarios/{comentarioId} {
       allow read: if true;
     }
 

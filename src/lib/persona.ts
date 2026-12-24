@@ -57,6 +57,8 @@ const NOMBRES: Record<string, string> = {
     cantautora: 'Cantautora', cantautor: 'Cantautor', cantante: 'Cantante', pianista: 'Pianista', violonchelo: 'Violonchelo', contrabajo: 'Contrabajo', guitarrista: 'Guitarrista',
 };
 const DE_PAPEL: Partial<Record<string, string>> = { voz: 'Cantante', guitarra: 'Guitarrista', bajo: 'Bajista', bateria: 'Batería', teclas: 'Teclista', percusion: 'Percusionista', violin: 'Violinista', saxo: 'Saxofonista', trompeta: 'Trompetista', dj: 'DJ' };
+// Quien busca música para lo suyo, con las palabras de su pase (lib/miPase)
+const PARA_QUE: Record<string, string> = { boda: 'una boda', 'fiesta privada': 'una fiesta', 'evento de empresa': 'su empresa', 'mi local': 'su local' };
 // Lo que alguien puso como estilo y no lo es
 const NO_ESTILO = new Set(['dj', 'djs', 'boda', 'bodas', 'evento', 'eventos', 'fiesta', 'fiestas', 'banda', 'musica']);
 
@@ -132,12 +134,13 @@ function deProveedor(t: ProviderConFoto, perfil: PublicUserProfile | null): Fich
     const tienda = ns.some(s => s.includes('tienda')), varios = tienda || t.providerType === 'empresa' || esNegocio(t.businessName), bio = texto(t.bio) || texto(perfil?.bio);
     const suena = ns.some(s => /sonido|pa\b|backline|monitor|foh/.test(s)), luces = ns.some(s => /luces|iluminacion/.test(s)), graba = ns.some(s => /graba|estudio|mezcla|master|produc/.test(s));
     const hace = [suena && 'sonido', luces && 'luces'].filter((x): x is string => !!x), por = zonas.length ? ` en ${enLista(zonas.slice(0, 4))}` : en(ciudad);
+    const carta = paquetesDe({ packages: t.packages ?? [] });
     const oficios = tienda ? 'Tienda de instrumentos' : hace.length ? `${mayus(enLista(hace))} para directos` : graba ? 'Graba y mezcla' : servicios.length ? mayus(enLista(servicios.slice(0, 3).map(minus))) : 'Sonido y directos';
     return {
         uid: t.userId, clase: tienda ? 'tienda' : 'tecnico', nombre: t.businessName, varios, trato: tratoDe(t.businessName, varios), ciudad,
         frase: `${oficios}${tienda ? en(ciudad) : por}.`, bio,
         fotos: unicas([t.photoURL, entera(perfil?.photoURL)]), dibujo: tienda ? '/images/figuras/guitarra.webp' : graba && !suena ? '/images/figuras/micro.webp' : '/images/figuras/tecnico.webp',
-        precio: t.priceFrom && t.priceFrom > 0 ? t.priceFrom : null, carta: [], estados: new Map(), falta: tienda ? undefined : graba && !suena ? 'estudio' : 'tecnico',
+        precio: precioDesde(t, carta), carta, estados: estadosDe({ availability: t.availability ?? [] }), falta: tienda ? undefined : graba && !suena ? 'estudio' : 'tecnico',
         filas: [{ etiqueta: varios ? 'Hacen' : 'Hace', valor: mayus(enLista(servicios.filter(s => !/^(tienda|sonido)$/i.test(s)).map(minus))) }, { etiqueta: tienda ? 'Tienen' : varios ? 'Llevan' : 'Lleva', valor: mayus(enLista(lista(t.equipmentTypes).map(minus))) }].filter(x => x.valor),
         videos: [], resenas: '', revisada: !!perfil?.verified, publica: t.isPublic !== false,
     };
@@ -145,12 +148,14 @@ function deProveedor(t: ProviderConFoto, perfil: PublicUserProfile | null): Fich
 
 function dePerfil(p: PublicUserProfile): Ficha {
     const nombre = texto(p.displayName) || 'Alguien de Musikeeo', n = norm(nombre), bio = texto(p.bio), ciudad = ciudadCorta(p.location), organiza = p.primaryMode === 'organizer';
-    const sala = organiza && /\b(sala|club|teatro|auditorio)\b/.test(n) || organiza && /^sala\b/.test(norm(bio)), bar = organiza && /\b(bar|cafe|cafeteria|pub|restaurante|hotel|terraza)\b/.test(n);
-    const clase: Clase = sala || bar ? 'sala' : organiza ? 'organizador' : 'persona', bodas = /bodas?|wedding/.test(norm(`${nombre} ${bio}`));
+    // Lo que ha rodeado en su ficha («un bar con música») manda; si no ha dicho nada, por el nombre
+    const dicho = organiza ? norm(lista(p.skills).join(' ')) : '', donde = dicho || n;
+    const sala = organiza && /\b(sala|club|teatro|auditorio)\b/.test(donde) || organiza && !dicho && /^sala\b/.test(norm(bio)), bar = organiza && /\b(bar|cafe|cafeteria|pub|restaurante|hotel|terraza)\b/.test(donde);
+    const clase: Clase = sala || bar ? 'sala' : organiza ? 'organizador' : 'persona', bodas = /bodas?|wedding/.test(norm(`${nombre} ${dicho} ${bio}`)), busca = organiza ? lista(p.skills).map(x => PARA_QUE[norm(x)]).filter(Boolean) : [], festival = /\bfestival\b/.test(`${n} ${dicho}`);
     // Dijo que pone equipo o sonido, pero aún no ha rellenado su ficha
     if (p.primaryMode === 'provider') return deProveedor({ id: '', userId: p.uid, businessName: nombre, providerType: 'freelance', services: /\b(tienda|luthier\w*|instrumentos)\b/.test(`${n} ${norm(bio)}`) ? ['Tienda'] : ['Sonido'], equipmentTypes: [], coverageAreas: [], isPublic: true, createdAt: '', city: ciudad, bio }, p);
     const varios = clase === 'sala' || esNegocio(nombre), estilos = lista(p.genres).filter(g => !NO_ESTILO.has(norm(g))).slice(0, 3).map(minus), desde = mesDe(p.createdAt);
-    const es = sala ? `Sala de conciertos${en(ciudad)}.` : bar ? `Un sitio donde tocar${en(ciudad)}.` : organiza ? `${bodas ? 'Bodas y eventos' : varios ? 'Organizan bolos' : 'Organiza bolos'}${en(ciudad)}.`
+    const es = sala ? `Sala de conciertos${en(ciudad)}.` : bar ? `Un sitio donde tocar${en(ciudad)}.` : busca.length ? `Busca música para ${enLista(busca)}${en(ciudad)}.` : organiza ? `${bodas ? 'Bodas y eventos' : festival ? 'Un festival' : varios ? 'Organizan bolos' : 'Organiza bolos'}${en(ciudad)}.`
         : estilos.length ? `Toca ${enLista(estilos)}${en(ciudad)}.` : [ciudad && `De ${ciudad}.`, desde && `En Musikeeo desde ${desde}.`].filter(Boolean).join(' ');
     return {
         uid: p.uid, clase, nombre, varios, trato: tratoDe(nombre, varios), ciudad, bio, frase: es, fotos: unicas([entera(p.photoURL)]),

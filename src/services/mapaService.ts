@@ -1,6 +1,6 @@
 import {
     Timestamp, collection, deleteDoc, doc, endAt, getDoc, getDocs, limit, orderBy, query,
-    serverTimestamp, setDoc, startAt, where,
+    serverTimestamp, setDoc, startAt,
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { finDeRango } from '../lib/geohash';
@@ -8,6 +8,7 @@ import {
     MAX_NOMBRE, etiquetasDe, fotoSegura, leerPunto, papelDe,
     type DatosPerfil, type Papel, type PuntoMapa,
 } from '../lib/mapa';
+import { getArtistByUserId } from './artistService';
 import { getProviderByUserId } from './providerService';
 import { getOrganizerByUserId } from './organizerService';
 import type { User } from '../types';
@@ -67,9 +68,7 @@ export const mapaService = {
      */
     async fichaDePerfil(uid: string, perfil: User | null, fotoCuenta?: string | null): Promise<Ficha> {
         const [art, prov, org] = await Promise.allSettled([
-            // Directo y no getArtistByUserId: ese da un artista de mentira si Firestore tarda
-            getDocs(query(collection(db, 'artists'), where('userId', '==', uid), limit(1)))
-                .then(s => (s.empty ? null : (s.docs[0].data() as Record<string, unknown>))),
+            getArtistByUserId(uid) as Promise<unknown> as Promise<Record<string, unknown> | null>,
             getProviderByUserId(uid),
             getOrganizerByUserId(uid),
         ]);

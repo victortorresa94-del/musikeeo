@@ -23,7 +23,7 @@ export const Trazo = ({ n, className, lleno }: { n: keyof typeof TRAZOS; classNa
 
 /** Una cosa del muro, descolgada: el papel en grande y al lado lo que hay que saber, escrito en la
  *  misma pared. En el móvil, el papel arriba y la acción siempre a mano */
-export function Descolgado({ ruta, papel, arriba, barra, abajo, ocupado, children }: {
+export function Descolgado({ ruta, papel, arriba, barra, abajo, ocupado, vuelve = '/muro', children }: {
     /** Su dirección: con ella se reconoce el papel que viaja desde el muro (lib/descolgar) */
     ruta: string;
     papel: ReactNode;
@@ -34,13 +34,15 @@ export function Descolgado({ ruta, papel, arriba, barra, abajo, ocupado, childre
     /** Lo que sigue en la pared, a todo lo ancho */
     abajo?: ReactNode;
     ocupado?: boolean;
+    /** A dónde se vuelve si se ha entrado por un enlace */
+    vuelve?: string;
     children: ReactNode;
 }) {
     const navigate = useNavigate();
-    // Si se entró por un enlace (sin historial), «volver» lleva al muro y no fuera de la app
+    // Si se entró por un enlace (sin historial), «volver» lleva a `vuelve` y no fuera de la app
     const volver = () => {
         const i = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-        if (i > 0) colgarDeNuevo(ruta, () => navigate(-1)); else navigate('/muro');
+        if (i > 0) colgarDeNuevo(ruta, () => navigate(-1)); else navigate(vuelve);
     };
     return (
         <article aria-busy={ocupado} className={cn('lado md:pb-20', barra ? 'pb-[calc(7.5rem+env(safe-area-inset-bottom))]' : 'pb-16')}>

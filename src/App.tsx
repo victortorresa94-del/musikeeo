@@ -19,7 +19,6 @@ function ThemeInit() {
   }, []);
   return null;
 }
-import { PanelLayout } from './layouts/PanelLayout';
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { Toaster } from 'sonner';
 import AvisoPruebas from './components/AvisoPruebas';
@@ -69,14 +68,10 @@ const CookieBanner = lazy(() => import('./components/CookieBanner'));
 const VisorDiagramas = lazy(() => import('./components/cancionero/VisorDiagramas'));
 const Analytics = lazy(() => import('./components/Analytics'));
 
-// Artist/Panel Lazy Imports
-const PanelProfilePage = lazy(() => import('./pages/panel/PanelProfilePage'));
-const PanelOrganizerProfilePage = lazy(() => import('./pages/panel/PanelOrganizerProfilePage'));
-const PanelProviderProfilePage = lazy(() => import('./pages/panel/PanelProviderProfilePage'));
-const PanelCalendarPage = lazy(() => import('./pages/panel/PanelCalendarPage'));
-const PanelMultimediaPage = lazy(() => import('./pages/panel/PanelMultimediaPage'));
-const PanelServicesPage = lazy(() => import('./pages/panel/PanelServicesPage'));
-const PanelSettingsPage = lazy(() => import('./pages/panel/PanelSettingsPage'));
+// Tu ficha, tu calendario y los ajustes
+const MiFicha = lazy(() => import('./pages/panel/MiFicha'));
+const MiCalendario = lazy(() => import('./pages/panel/MiCalendario'));
+const Ajustes = lazy(() => import('./pages/panel/Ajustes'));
 
 // Guard: Requires Auth only (for Onboarding)
 const RequireAuthSimple = () => {
@@ -103,39 +98,11 @@ const RequireAuthCompleted = () => {
   return <Outlet />;
 };
 
-// Guard for Panel routes
-const RequirePanelAuth = () => {
-  const { user, userProfile, loading, profileLoading } = useAuth();
-  const location = useLocation(), state = { from: location.pathname + location.search };
-
-  if (loading || profileLoading) {
-    return (
-      <div className="h-screen w-full flex items-center justify-center bg-background text-primary-ink">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
-  if (!user) return <Navigate to="/login" replace state={state} />;
-  if (!userProfile?.onboardingCompleted) return <Navigate to="/onboarding" replace state={state} />;
-
-  return <PanelLayout />;
-};
-
-// Intelligent Redirect for /panel
+// Tu ficha: una por lo que haces. /panel abre la de tu modo
+const TU_FICHA: Record<string, string> = { organizer: '/panel/perfil-organizador', provider: '/panel/perfil-tecnico' };
 const PanelGateway = () => {
-  const { userProfile, loading, profileLoading } = useAuth();
-
-  if (loading || profileLoading) return <div className="h-full w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
-
-  // Redirect based on primary mode
-  const mode = userProfile?.primaryMode || 'musician';
-
-  if (mode === 'organizer') return <Navigate to="/panel/perfil-organizador" replace />;
-  if (mode === 'provider') return <Navigate to="/panel/servicios-tecnicos" replace />;
-
-  // Default to musician
-  return <Navigate to="/panel/perfil" replace />;
+  const { userProfile } = useAuth();
+  return <Navigate to={TU_FICHA[userProfile?.primaryMode ?? ''] ?? '/panel/perfil'} replace />;
 };
 
 // Las direcciones de antes (Feed, Explorar, Mercado, la lista de bolos) van al muro con lo que se
@@ -282,32 +249,18 @@ function App() {
                   {/* Quién hay cerca para escribirle. Solo con cuenta: nadie sale sin haberlo activado */}
                   <Route path="/mapa" element={<Mapa />} />
                   <Route path="/profile" element={<Profile />} />
+                  {/* Tu ficha, retocada donde se lee. Las fotos, los vídeos y los precios van dentro */}
+                  <Route path="/panel" element={<PanelGateway />} />
+                  <Route path="/panel/perfil" element={<MiFicha key="musico" cara="musico" />} />
+                  <Route path="/panel/perfil-tecnico" element={<MiFicha key="tecnico" cara="tecnico" />} />
+                  <Route path="/panel/perfil-organizador" element={<MiFicha key="sala" cara="sala" />} />
+                  <Route path="/panel/multimedia" element={<Navigate to="/panel/perfil" replace />} />
+                  <Route path="/panel/servicios" element={<Navigate to="/panel/perfil" replace />} />
+                  <Route path="/panel/servicios-tecnicos" element={<Navigate to="/panel/perfil-tecnico" replace />} />
+                  <Route path="/panel/eventos" element={<Navigate to="/ruta" replace />} />
+                  <Route path="/panel/calendario" element={<MiCalendario />} />
+                  <Route path="/panel/ajustes" element={<Ajustes />} />
                 </Route>
-              </Route>
-
-              {/* Panel Routes */}
-              {/* Panel Routes (Dynamic based on role) */}
-              <Route element={<RequirePanelAuth />}>
-                {/* Dashboard Gateway - Redirects to primary mode dashboard */}
-                <Route path="/panel" element={<PanelGateway />} />
-
-                {/* Musician Routes */}
-                <Route path="/panel/perfil" element={<PanelProfilePage />} />
-                <Route path="/panel/multimedia" element={<PanelMultimediaPage />} />
-                <Route path="/panel/servicios" element={<PanelServicesPage />} />
-
-                {/* Organizer Routes */}
-                {/* Tus bolos son las fechas de tu ruta */}
-                <Route path="/panel/eventos" element={<Navigate to="/ruta" replace />} />
-                <Route path="/panel/perfil-organizador" element={<PanelOrganizerProfilePage />} />
-
-                {/* Provider Routes */}
-                <Route path="/panel/servicios-tecnicos" element={<PanelServicesPage />} />
-                <Route path="/panel/perfil-tecnico" element={<PanelProviderProfilePage />} />
-
-                {/* Common Routes */}
-                <Route path="/panel/calendario" element={<PanelCalendarPage />} />
-                <Route path="/panel/ajustes" element={<PanelSettingsPage />} />
               </Route>
 
               {/* Fallback */}
@@ -320,8 +273,6 @@ function App() {
           </Suspense>
           <Suspense fallback={null}>
             <Analytics />
-          </Suspense>
-          <Suspense fallback={null}>
           </Suspense>
           {/* Bajo la barra de arriba, sin taparla; el aspecto, en index.css */}
           <Toaster position="top-center" offset={{ top: 'calc(var(--menu) + 12px)' }} mobileOffset={{ top: 'calc(var(--menu) + env(safe-area-inset-top) + 8px)' }} />

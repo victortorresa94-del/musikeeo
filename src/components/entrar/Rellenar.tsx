@@ -1,16 +1,15 @@
-import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { ponPase, useMiPase } from '../../hooks/useMiPase';
 import { useMedia } from '../../hooks/useMedia';
 import { alternar, falta, MAX_PALABRAS, rolDe, ROLES, uneDe, type Rol } from '../../lib/miPase';
 import type { PropuestaPerfil } from '../../lib/leerPerfil';
-import { rasgado } from '../../lib/rasgado';
 import { cn } from '../../lib/utils';
 import { Hoja } from '../cancionero/Hoja';
 import { PonerFoto } from '../colgar/Extras';
 import { Titular } from '../muro/Descolgado';
-import { Redondel } from '../muro/Redondel';
 import RellenarConWeb from '../perfil/RellenarConWeb';
 import { AMARILLO, ENLACE, GRIS } from '../ruta/piezas';
+import { Palabras, TiraCampo } from './Huecos';
 
 /** «¿Qué haces tú?»: cinco cosas en su balda. Se toca una y cae el pase */
 export function QueHaces({ alElegir }: { alElegir: (r: Rol) => void }) {
@@ -33,29 +32,16 @@ export function QueHaces({ alElegir }: { alElegir: (r: Rol) => void }) {
     );
 }
 
-const FORMAS = [5, 23].map(s => rasgado(s, { arriba: 5, abajo: 6, izquierda: 7, derecha: 8 }, { ancho: 30, alto: 7 }));
-/** Un hueco de la frase en el que se escribe directamente: una tira de papel */
-function Tira({ que, corta, valor, ejemplo, forma, giro, ahora, max, primero, autoComplete, alEscribir }: { que: string; corta?: boolean; valor: string; ejemplo: string; forma: number; giro: number; ahora?: boolean; max: number; primero?: boolean; autoComplete: string; alEscribir: (t: string) => void }) {
-    return (
-        <span className={cn('tira-campo', corta && 'es-corta', ahora && 'es-ahora')} style={{ '--giro': `${giro}deg` } as CSSProperties}>
-            <span aria-hidden className="trozo"><span style={{ clipPath: FORMAS[forma] }} /></span>
-            <input aria-label={que} value={valor} onChange={e => alEscribir(e.target.value.slice(0, max))} placeholder={ejemplo} autoFocus={primero} autoComplete={autoComplete} autoCorrect="off" spellCheck={false} enterKeyHint="next" />
-        </span>
-    );
-}
-
 const CIUDADES = ['Barcelona', 'Girona', 'Madrid', 'Valencia', 'Sevilla'];
 const cuantos = (n: number, uno: string, varios: string) => n === 1 ? uno : `${n} ${varios}`;
 
 /** «Me llamo [Nuria] y soy [bajista] en [Girona]»: según se escribe, se imprime en el pase */
 export function RellenarPase({ boton, pie, alSeguir }: { boton: string; pie: ReactNode; alSeguir: () => void }) {
     const x = useMiPase(), r = rolDe(x.rol) ?? ROLES[0], [une, y, en] = uneDe(r, x), grande = useMedia('(min-width: 768px)');
-    const [otra, setOtra] = useState<string | null>(null), [web, setWeb] = useState(false), [avisa, setAvisa] = useState(false);
+    const [web, setWeb] = useState(false), [avisa, setAvisa] = useState(false);
     const faltan = falta(x), propias = x.que.filter(q => !r.palabras.some(p => p.guarda === q));
-    const ponOtra = () => { const t = (otra ?? '').trim(); if (t) ponPase({ que: x.que.includes(t) ? x.que : alternar(x.que, t) }); setOtra(null); };
     const sigue = (e: FormEvent) => {
         e.preventDefault();
-        if (otra !== null && otra.trim()) { ponOtra(); return; }
         if (!faltan.length) { alSeguir(); return; }
         setAvisa(true);
         (document.querySelector<HTMLElement>(faltan[0] === 'nombre' ? '.tira-campo input' : '.palabra') as HTMLElement | null)?.focus();
@@ -72,19 +58,12 @@ export function RellenarPase({ boton, pie, alSeguir }: { boton: string; pie: Rea
             <h1 className="font-mano text-[30px] font-normal leading-none text-foreground md:text-[38px]">Rellena tu pase</h1>
             <div className="frase-pase">
                 <div className="renglon-pase"><span className="une">{une}</span>
-                <Tira que="Tu nombre" valor={x.nombre} ejemplo={r.ejemplo} forma={0} giro={-0.8} ahora={!x.nombre.trim()} max={60} primero={grande} autoComplete={r.id === 'musico' || r.id === 'cliente' ? 'name' : 'organization'} alEscribir={nombre => ponPase({ nombre })} /></div>
+                <TiraCampo que="Tu nombre" valor={x.nombre} ejemplo={r.ejemplo} forma={0} giro={-0.8} ahora={!x.nombre.trim()} max={60} primero={grande} autoComplete={r.id === 'musico' || r.id === 'cliente' ? 'name' : 'organization'} alEscribir={nombre => ponPase({ nombre })} /></div>
                 <div role="group" aria-label={`${y}: hasta ${MAX_PALABRAS}`} className={cn('renglon-pase', x.que.length > 0 && 'hay')}><span className="une">{y}</span>
-                    {r.palabras.map(p => {
-                        const on = x.que.includes(p.guarda);
-                        return <button key={p.guarda} type="button" aria-pressed={on} onClick={() => ponPase({ que: alternar(x.que, p.guarda) })} className="palabra">{p.dice}{on && <Redondel />}</button>;
-                    })}
-                    {propias.map(q => <button key={q} type="button" aria-pressed onClick={() => ponPase({ que: alternar(x.que, q) })} className="palabra">{q}<Redondel /></button>)}
-                    {r.otra && (otra === null
-                        ? <button type="button" onClick={() => setOtra('')} className="palabra es-otra">{r.otra}</button>
-                        : <input autoFocus aria-label="Qué otra cosa" value={otra} onChange={e => setOtra(e.target.value.slice(0, 28))} onBlur={ponOtra} onKeyDown={e => { if (e.key === 'Escape') setOtra(null); }} enterKeyHint="done" placeholder={r.id === 'musico' ? 'gaitero' : 'vídeo'} className="palabra-campo" />)}
+                    <Palabras opciones={[...r.palabras, ...propias.map(q => ({ dice: q, guarda: q }))]} puestas={x.que} otra={r.otra} ejemplo={r.id === 'musico' ? 'gaitero' : 'vídeo'} alTocar={q => ponPase({ que: alternar(x.que, q) })} />
                 </div>
                 <div><div className="renglon-pase"><span className="une">{en}</span>
-                    <Tira corta que="Tu ciudad" valor={x.ciudad} ejemplo="Girona" forma={1} giro={0.7} ahora={!!x.nombre.trim() && x.que.length > 0 && !x.ciudad.trim()} max={60} autoComplete="address-level2" alEscribir={ciudad => ponPase({ ciudad })} /></div>
+                    <TiraCampo corta que="Tu ciudad" valor={x.ciudad} ejemplo="Girona" forma={1} giro={0.7} ahora={!!x.nombre.trim() && x.que.length > 0 && !x.ciudad.trim()} max={60} autoComplete="address-level2" alEscribir={ciudad => ponPase({ ciudad })} /></div>
                     <span className="ciudades">{CIUDADES.map(c => <button key={c} type="button" aria-pressed={x.ciudad === c} onClick={() => ponPase({ ciudad: c })}>{c}</button>)}</span>
                 </div>
             </div>

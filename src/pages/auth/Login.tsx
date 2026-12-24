@@ -10,11 +10,13 @@ import { razonDe } from '../../lib/miPase';
 
 /** Entrar. Al saberse quién es, App lleva a donde iba (RequireAnon) */
 export default function Login() {
-    const from = (useLocation().state as { from?: string } | null)?.from, razon = razonDe(from), { loginWithDev } = useAuth();
+    const { state, search } = useLocation(), from = (state as { from?: string } | null)?.from, { loginWithDev } = useAuth();
+    // Recién borrada la cuenta (components/perfil/BorrarCuenta): se dice que ya está
+    const adios = new URLSearchParams(search).has('adios'), razon = adios ? 'No queda nada tuyo aquí. Si un día vuelves, te hacemos otro pase.' : razonDe(from);
     useTitulo('Entrar');
     return (
         <>
-            <Titular>Hola otra vez.</Titular>
+            <Titular>{adios ? 'Tu cuenta está borrada.' : 'Hola otra vez.'}</Titular>
             {razon && <p className="mt-3 max-w-[34ch] text-[18px] leading-snug text-foreground/80 md:text-[20px]">{razon}</p>}
             <ConQue boton="Entrar" alSeguir={async (correo, clave) => { await signInWithEmailAndPassword(auth, correo, clave); }} pie={
                 <>

@@ -74,9 +74,10 @@ export function PonerFoto({ varias, className, children, alElegir }: { varias?: 
 /** Lo que se rellena, fila a fila: igual que saldrá en su ficha */
 export const Filitas = ({ children }: { children: ReactNode }) => <div className="max-w-[680px] border-t border-hairline-strong">{children}</div>;
 export const Filita = ({ que, children, sinCampo }: { que: string; children: ReactNode; sinCampo?: boolean }) => {
-    const dentro = <><span className="text-[16px] leading-snug text-muted-foreground md:text-[17px]">{que}</span>{children}</>;
-    const clase = 'grid min-h-[56px] grid-cols-[112px_minmax(0,1fr)] items-center gap-x-4 border-b border-hairline-strong md:grid-cols-[168px_minmax(0,1fr)]';
-    return sinCampo ? <div role="group" aria-label={que} className={clase}>{dentro}</div> : <label className={`${clase} focus-within:border-foreground`}>{dentro}</label>;
+    const nombre = 'text-[16px] leading-snug text-muted-foreground md:text-[17px]', clase = 'grid min-h-[56px] grid-cols-[112px_minmax(0,1fr)] gap-x-4 border-b border-hairline-strong md:grid-cols-[168px_minmax(0,1fr)]';
+    // Lo que puede ocupar varias líneas lleva su nombre arriba, a la altura de la primera
+    return sinCampo ? <div role="group" aria-label={que} className={clase}><span className={`${nombre} pt-[17px]`}>{que}</span>{children}</div>
+        : <label className={`${clase} items-center focus-within:border-foreground`}><span className={nombre}>{que}</span>{children}</label>;
 };
 export const CAMPO_FILA = 'h-[54px] w-full min-w-0 bg-transparent text-[17px] text-foreground placeholder:text-muted-foreground/65 focus:outline-none';
 export const Entre = <T extends string>({ puesta, opciones, alElegir }: { puesta?: T; opciones: { valor: T; pastilla: string }[]; alElegir: (v?: T) => void }) => (

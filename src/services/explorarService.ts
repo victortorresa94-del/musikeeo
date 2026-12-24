@@ -1,6 +1,6 @@
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import type { Artist, Listing, ProviderProfile } from '../types';
+import type { Artist, DayAvailability, Listing, ProviderProfile, ServicePackage } from '../types';
 import type { Categoria } from '../config/categorias';
 import { cuantosCambios, recuerda } from '../lib/vistos';
 
@@ -15,7 +15,7 @@ export interface Sala {
     bio?: string;
 }
 
-export type ProviderConFoto = ProviderProfile & { photoURL?: string; city?: string; bio?: string; priceFrom?: number };
+export type ProviderConFoto = ProviderProfile & { photoURL?: string; city?: string; bio?: string; priceFrom?: number; packages?: ServicePackage[]; availability?: DayAvailability[] };
 
 const cache = new Map<string, { at: number; cambios: number; data: unknown }>();
 const TTL = 60_000;
