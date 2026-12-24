@@ -34,10 +34,39 @@ const REGLAS: { objeto: Objeto3D; palabras: string[] }[] = [
     { objeto: 'banda', palabras: ['banda', 'orquesta', 'grupo', 'versiones'] },
 ];
 
-/** El objeto 3D que representa un bolo; la guitarra si no se sabe */
-export function objeto3dDeBolo(e: Pick<Event, 'type' | 'tags' | 'title'>): string {
+type Bolo = Pick<Event, 'type' | 'tags' | 'title'>;
+
+/** Qué objeto representa un bolo; la guitarra si no se sabe */
+function queObjeto(e: Bolo): Objeto3D {
     // Por palabras (que empiecen igual), no por trozos: «bar» no debe casar con «Barcelona»
     const palabras = norm([e.type, ...(e.tags || []), e.title].filter(Boolean).join(' ')).split(/[^a-z0-9ñ]+/);
-    const r = REGLAS.find(x => x.palabras.some(p => palabras.some(w => w.startsWith(p))));
-    return OBJETO_3D[r?.objeto ?? 'guitarra'];
+    return REGLAS.find(x => x.palabras.some(p => palabras.some(w => w.startsWith(p))))?.objeto ?? 'guitarra';
 }
+
+/** El objeto 3D de un bolo */
+export const objeto3dDeBolo = (e: Bolo): string => OBJETO_3D[queObjeto(e)];
+
+// La escena de un bolo en grande (baldosa del feed, cabecera del bolo): objeto y color de fondo
+export interface Escena { objeto: string; fondo: string; tinta: string }
+const MANTEQUILLA = { fondo: 'bg-pastel-mantequilla', tinta: 'text-pastel-mantequilla-ink' };
+const CIELO = { fondo: 'bg-pastel-cielo', tinta: 'text-pastel-cielo-ink' };
+const MENTA = { fondo: 'bg-pastel-menta', tinta: 'text-pastel-menta-ink' };
+const LAVANDA = { fondo: 'bg-pastel-lavanda', tinta: 'text-pastel-lavanda-ink' };
+const MELOCOTON = { fondo: 'bg-pastel-melocoton', tinta: 'text-pastel-melocoton-ink' };
+const ROSA = { fondo: 'bg-pastel-rosa', tinta: 'text-pastel-rosa-ink' };
+const ESCENA: Record<Objeto3D, Escena> = {
+    boda: { objeto: '/images/categorias/momento-boda-3d.webp', ...MANTEQUILLA },
+    mesa: { objeto: '/images/categorias/momento-tecnico-hoy-3d.webp', ...CIELO },
+    altavoz: { objeto: OBJETO_3D.altavoz, ...CIELO },
+    tocadiscos: { objeto: OBJETO_3D.tocadiscos, ...CIELO },
+    dj: { objeto: OBJETO_3D.dj, ...CIELO },
+    violinista: { objeto: OBJETO_3D.violinista, ...LAVANDA },
+    microfono: { objeto: OBJETO_3D.microfono, ...ROSA },
+    cantante: { objeto: OBJETO_3D.cantante, ...ROSA },
+    escenario: { objeto: OBJETO_3D.escenario, ...MELOCOTON },
+    banda: { objeto: OBJETO_3D.banda, ...MENTA },
+    guitarra: { objeto: OBJETO_3D.guitarra, ...MENTA },
+    calendario: { objeto: OBJETO_3D.calendario, ...MELOCOTON },
+    moneda: { objeto: OBJETO_3D.moneda, ...MANTEQUILLA },
+};
+export const escenaDeBolo = (e: Bolo): Escena => ESCENA[queObjeto(e)];
