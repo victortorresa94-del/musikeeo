@@ -64,25 +64,32 @@ export function guardarBorradores(b: Borradores) {
 // ─── Lo que se escribe a mano ────────────────────────────────────────────────
 const ARTICULO = /^(un|una|unos|unas|el|la|los|las|mi|mis|nuestro|nuestra|algo de) /i;
 export const sinArticulo = (s: string) => s.trim().replace(ARTICULO, '');
-/** «banda de rumba» → «una banda de rumba»; «altavoces» se queda igual */
+/** «banda de rumba» → «una banda de rumba»; «altavoces» y «guitarra y cajón» se quedan igual */
 function conArticulo(s: string, que?: Falta): string {
-    if (ARTICULO.test(s)) return minuscula(s);
+    if (ARTICULO.test(s) || / y /.test(s)) return minuscula(s);
     const suyo = que && /^(un|una) /.exec(que.nombre)?.[1], w = norm(s.split(' ')[0]);
     if (suyo) return `${suyo} ${minuscula(s)}`;
     if (/s$/.test(w)) return minuscula(s);
     return `${/(cion|sion|dad|tad|umbre|noche|voz)$|a$/.test(w) && !/(ema|ama|dia|mapa)$/.test(w) ? 'una' : 'un'} ${minuscula(s)}`;
 }
-/** «Inauguración» → «una inauguración»; «mi bar» y «Nochevieja» se quedan igual */
-export const decirMotivo = (t: string) => { const s = t.trim().replace(/\s+/g, ' ').replace(/^para /i, ''); return !s || /^(nochevieja|san |sant |navidad|reyes|carnaval)/i.test(s) ? s : conArticulo(s); };
+/** «Inauguración» → «una inauguración»; «mi bar», «Nochevieja», «grabar un disco» y «esta noche» se quedan igual */
+export function decirMotivo(t: string): string {
+    const s = t.trim().replace(/\s+/g, ' ').replace(/^para /i, '');
+    if (!s || /^(nochevieja|san |sant |navidad|reyes|carnaval)/i.test(s)) return s;
+    const verbo = /^[a-zñ]{2,}(ar|er|ir)(se)?\b/.test(norm(s)) && !/^(taller|hogar|lugar|altar|bazar|alquiler|mujer)\b/.test(norm(s));
+    return verbo || /^(est[eao]s? |hoy|mañana|dentro de)/i.test(s) ? minuscula(s) : conArticulo(s);
+}
 
+/** Para una boda, «guitarra» es quien la toca */
+const QUIEN_LO_TOCA: Record<string, string> = { guitarra: 'guitarrista', teclado: 'teclista', bateria: 'baterista', cuerdas: 'violinista' };
 /** «bajista el sábado en Girona» → qué se busca y, si lo dice, qué día y dónde */
-export function leerPide(texto: string, hoy: Date, ciudades: string[] = []): Partial<Borrador> {
+export function leerPide(texto: string, hoy: Date, ciudades: string[] = [], clase: Clase = 'grupo'): Partial<Borrador> {
     const t = texto.trim().replace(/\s+/g, ' ').replace(/[.!]+$/, '').replace(/^(se busca|busco|buscamos|necesito|necesitamos|me falta|nos falta|quiero) /i, '');
     if (!t) return {};
-    const f = leerFrase(t, hoy, ciudades), que = faltaDe(f.falta), conDia = /^\d{4}-\d{2}-\d{2}$/.test(f.cuando);
+    const f = leerFrase(t, hoy, ciudades), falta = (clase === 'bolo' && QUIEN_LO_TOCA[f.falta]) || f.falta, que = faltaDe(falta), conDia = /^\d{4}-\d{2}-\d{2}$/.test(f.cuando);
     // Con el día o el sitio dentro, se queda solo lo que se pide
     const pide = conDia || f.donde ? [que?.nombre, f.q].filter(Boolean).join(' ') || t : t;
-    return { falta: f.falta, pide: conArticulo(pide, que), ...(conDia ? { dia: f.cuando, sinDia: false } : {}), ...(f.donde ? { donde: f.donde } : {}) };
+    return { falta, pide: conArticulo(pide, f.falta === falta ? que : undefined), ...(conDia ? { dia: f.cuando, sinDia: false } : {}), ...(f.donde ? { donde: f.donde } : {}) };
 }
 
 /** Para qué suele ser, y así sale en la frase */
@@ -212,9 +219,10 @@ export function conParametros(b: Borradores, clase: Clase, p: URLSearchParams, h
         const cambio: Partial<BorradorEquipo> = { ...(cosa ? { cosa: mayuscula(sinArticulo(cosa)), categoria: '' } : {}), ...(trato ? { trato } : {}), ...(donde ? { donde } : {}) };
         return Object.keys(cambio).length ? { ...b, equipo: { ...b.equipo, ...cambio } } : b;
     }
-    const papel = de('papel'), que = faltaDe(de('falta')) ?? (papel ? faltaDePapel(papel as Papel) : undefined), d = de('dia');
+    const papel = de('papel'), que = faltaDe(de('falta')) ?? (papel ? faltaDePapel(papel as Papel) : undefined), d = de('dia'), motivo = decirMotivo(de('motivo'));
     const cambio: Partial<Borrador> = {
-        ...(de('pide') ? { ...leerPide(de('pide'), hoy), titulo: '' } : que ? { falta: que.id, pide: que.nombre, titulo: '' } : {}), ...(de('motivo') ? { motivo: decirMotivo(de('motivo')) } : {}),
+        ...(de('pide') ? { ...leerPide(de('pide'), hoy, [], clase), ...(que ? { falta: que.id } : {}), titulo: '' } : que ? { falta: que.id, pide: que.nombre, titulo: '' } : {}),
+        ...(motivo ? { motivo, ...(motivo === 'esta noche' ? { dia: enTexto(hoy), sinDia: false } : {}) } : {}),
         ...(/^\d{4}-\d{2}-\d{2}$/.test(d) && diasHasta(hoy, d) >= 0 ? { dia: d, sinDia: false } : {}), ...(donde ? { donde } : {}),
         ...(de('color') in PAPELES_COLOR ? { color: de('color') as ColorPapel } : {}),
     };

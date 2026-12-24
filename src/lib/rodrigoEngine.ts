@@ -151,7 +151,7 @@ function parseArtists(content: string): ArtistRecommendation[] {
             estilo: extractField(block, 'Estilo') || '',
             porQueEncaja: extractField(block, 'Por qué encaja') || '',
             precio: extractField(block, 'Precio orientativo') || '',
-            link: extractField(block, 'Link') || '/discover',
+            link: extractField(block, 'Link') || '/muro',
         };
         artists.push(artist);
     }
@@ -172,7 +172,7 @@ function parseBolos(content: string): BoloOpportunity[] {
             ubicacion: extractField(block, 'Ubicación') || '',
             formatoBuscado: extractField(block, 'Formato buscado') || '',
             cache: extractField(block, 'Caché') || '',
-            link: extractField(block, 'Link') || '/eventos',
+            link: extractField(block, 'Link') || '/muro/bolo',
         };
         bolos.push(bolo);
     }

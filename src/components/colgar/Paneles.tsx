@@ -26,7 +26,7 @@ const SALE: Record<'bolo' | 'grupo', (f: Falta) => boolean> = {
 export function QueBuscas({ clase, b, hoy, ciudades, pone }: { clase: 'bolo' | 'grupo'; b: Borrador; hoy: Date; ciudades: string[]; pone: Pone<Borrador> }) {
     return (
         <>
-            <Campo primero listo valor={b.pide} placeholder={clase === 'bolo' ? 'Una banda de rumba, un mariachi…' : 'Un bajista, una correa para hoy…'} alEnviar={t => pone({ ...leerPide(t, hoy, ciudades), titulo: '' }, true)} />
+            <Campo primero listo valor={b.pide} placeholder={clase === 'bolo' ? 'Una banda de rumba, un mariachi…' : 'Un bajista, una correa para hoy…'} alEnviar={t => pone({ ...leerPide(t, hoy, ciudades, clase), titulo: '' }, true)} />
             <RejaFaltas puesta={b.falta} vale={SALE[clase]} alElegir={f => pone({ falta: f.id, pide: f.nombre, titulo: '' }, true)} />
         </>
     );

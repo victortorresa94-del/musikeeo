@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { anuncioDe, borradorDe, BORRADORES, categoriaDe, conParametros, decirDia, EN_BLANCO, eventoDe, faltaDecir, leerPide, otroColor, tituloDe, type Borrador } from '../../src/lib/colgar';
+import { anuncioDe, borradorDe, BORRADORES, categoriaDe, conParametros, decirDia, decirMotivo, EN_BLANCO, eventoDe, faltaDecir, leerPide, otroColor, tituloDe, type Borrador } from '../../src/lib/colgar';
 import { titularDe, contestar } from '../../src/components/detalle-bolo/ficha';
 import type { Event } from '../../src/types';
 
@@ -16,6 +16,14 @@ prueba('lo que se escribe se queda como se ha dicho', () => {
     assert.deepEqual(leerPide('una correa de guitarra', HOY), { falta: 'alquiler', pide: 'una correa de guitarra' });
     assert.deepEqual(leerPide('gaitero', HOY), { falta: '', pide: 'un gaitero' });
     assert.deepEqual(leerPide('altavoces', HOY), { falta: 'altavoces', pide: 'altavoces' });
+});
+prueba('para una boda, una guitarra es quien la toca; para el grupo puede ser la cosa', () => {
+    assert.deepEqual(leerPide('guitarra y cajón', HOY, [], 'bolo'), { falta: 'guitarrista', pide: 'guitarra y cajón' });
+    assert.deepEqual(leerPide('piano', HOY, [], 'bolo'), { falta: 'teclista', pide: 'un piano' });
+    assert.equal(leerPide('guitarra', HOY, [], 'grupo').falta, 'guitarra');
+});
+prueba('para qué es, dicho como se dice', () => {
+    for (const [a, b] of [['inauguración', 'una inauguración'], ['Mi bar', 'mi bar'], ['Nochevieja', 'Nochevieja'], ['grabar un disco', 'grabar un disco'], ['ensayar', 'ensayar'], ['esta noche', 'esta noche'], ['bar de copas', 'un bar de copas'], ['taller de rumba', 'un taller de rumba'], ['para el vermut', 'el vermut'], ['', '']]) assert.equal(decirMotivo(a), b);
 });
 prueba('si dice el día y el sitio, se ponen en su hueco', () => {
     assert.deepEqual(leerPide('bajista el sábado en Girona', HOY, ['Girona']), { falta: 'bajista', pide: 'un bajista', dia: '2026-12-26', sinDia: false, donde: 'Girona' });
@@ -74,6 +82,8 @@ prueba('el muro y el escenario mandan lo que ya se sabe', () => {
 prueba('la web manda la frase entera en la dirección', () => {
     const b = conParametros(BORRADORES, 'bolo', new URLSearchParams({ pide: 'una banda de rumba', motivo: 'mi boda', donde: 'Sitges' }), HOY).bolo;
     assert.deepEqual([b.falta, b.pide, b.motivo, b.donde], ['banda', 'una banda de rumba', 'mi boda', 'Sitges']);
+    const n = conParametros(BORRADORES, 'grupo', new URLSearchParams({ falta: 'alquiler', pide: 'una correa', motivo: 'esta noche', donde: 'Sitges' }), HOY).grupo;
+    assert.deepEqual([n.falta, n.pide, n.motivo, n.dia, n.sinDia], ['alquiler', 'una correa', 'esta noche', '2026-12-24', false]);
     const e = conParametros(BORRADORES, 'equipo', new URLSearchParams({ cosa: 'mi ampli', trato: 'alquiler', donde: 'Reus' }), HOY).equipo;
     assert.deepEqual([e.cosa, e.trato, e.donde], ['Ampli', 'alquiler', 'Reus']);
 });

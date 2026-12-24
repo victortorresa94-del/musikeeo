@@ -75,7 +75,7 @@ function Cabecera({ ruta }: { ruta: string }) {
                             </a>
                         ))}
                         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-[16px] font-medium">
-                            <a href="/explorar">Explorar</a><a href="/eventos">Bolos</a><a href="/cancionero">Cancionero</a><a href="/preguntas">Preguntas</a><a href="/historia">La historia</a>
+                            <a href="/muro">El muro</a><a href="/muro/bolo">Bolos</a><a href="/cancionero">Cancionero</a><a href="/preguntas">Preguntas</a><a href="/historia">La historia</a>
                         </div>
                     </nav>
                     <div className={`${sinSesion} grid grid-cols-2 gap-3`}>
@@ -91,7 +91,7 @@ function Cabecera({ ruta }: { ruta: string }) {
 
 const PIE: [string, [string, string][]][] = [
     ['Quién eres', MENU.map((p): [string, string] => [p.menu!, p.ruta])],
-    ['La app', [['Explorar', '/explorar'], ['Bolos abiertos', '/eventos'], ['Cancionero', '/cancionero'], ['Vídeos', '/reels'], ['Rodrigo', '/rodrigo']]],
+    ['La app', [['El muro', '/muro'], ['Bolos abiertos', '/muro/bolo'], ['Tu ruta', '/ruta'], ['Cancionero', '/cancionero'], ['Vídeos', '/reels'], ['Rodrigo', '/rodrigo']]],
     ['Musikeeo', [['La historia', '/historia'], ['Preguntas', '/preguntas'], ['Escríbenos', 'mailto:hola@musikeeo.com'], ['Instagram', 'https://instagram.com/musikeeo']]],
     ['Letra pequeña', [['Aviso legal', '/aviso-legal'], ['Privacidad', '/privacidad'], ['Cookies', '/cookies'], ['Condiciones', '/terminos'], ['Avisos de derechos', '/avisos-derechos']]],
 ];

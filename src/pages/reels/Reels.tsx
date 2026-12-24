@@ -56,7 +56,7 @@ export default function Reels() {
         const from = (location.state as { from?: string } | null)?.from;
         if (from) navigate(from);
         else if (location.key !== 'default') navigate(-1);
-        else navigate('/feed');
+        else navigate('/muro');
     };
 
     const toggleLike = async (reel: Reel, liked: boolean) => {

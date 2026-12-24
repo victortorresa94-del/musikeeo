@@ -18,7 +18,7 @@ export default function Portada() {
             <Noche />
             <Tique />
             <Preguntas preguntas={PREGUNTAS['/']} />
-            <Cierre titulo="¿Quién toca el sábado?" accion={['Ver qué hay cerca', '/explorar']} segunda={['Publicar mi fecha', '/publicar']} />
+            <Cierre titulo="¿Quién toca el sábado?" accion={['Ver qué hay cerca', '/muro']} segunda={['Publicar lo mío', '/publicar']} />
         </>
     );
 }

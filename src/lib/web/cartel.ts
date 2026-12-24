@@ -1,4 +1,6 @@
 // El cartel de la portada: «Busco … en … para …». Lo que se elige aquí llega puesto a /publicar.
+// Es lo que el directo necesita, no solo bandas: cada cosa trae para qué suele hacer falta.
+import { faltaDe } from '../../config/faltas';
 
 export interface Quien {
     texto: string;
@@ -6,39 +8,39 @@ export interface Quien {
     corto: string;
     figura: string;
     medida: [number, number];
-    /** Las etiquetas con las que se publica: la primera es la necesidad de /publicar (opciones.ts) */
-    etiquetas: string[];
-    ver: string;
+    /** Lo alta que sale la figura: una correa no mide como una persona */
+    talla?: number;
+    para: string[];
+    /** Su sitio en el muro (config/faltas) */
+    falta: string;
+    /** Le falta a un grupo, no a una fiesta: se cuelga como «se busca» */
+    grupo?: boolean;
 }
 
 export const QUIEN: Quien[] = [
-    { texto: 'una banda de rumba', corto: 'Banda de rumba', figura: 'banda', medida: [877, 860], etiquetas: ['Banda', 'Rumba'], ver: '/explorar/bandas?q=rumba' },
-    { texto: 'un DJ', corto: 'DJ', figura: 'dj', medida: [525, 860], etiquetas: ['DJ'], ver: '/explorar/djs' },
-    { texto: 'una voz', corto: 'Una voz', figura: 'cantante', medida: [414, 860], etiquetas: ['Cantante'], ver: '/explorar/musicos' },
-    { texto: 'un violín', corto: 'Un violín', figura: 'violinista', medida: [450, 860], etiquetas: ['Música para ceremonia', 'Violín'], ver: '/explorar/musicos' },
-    { texto: 'guitarra y cajón', corto: 'Guitarra y cajón', figura: 'rumbero', medida: [570, 860], etiquetas: ['Banda', 'Acústico'], ver: '/explorar/musicos' },
-    { texto: 'un técnico', corto: 'Un técnico', figura: 'tecnico', medida: [518, 840], etiquetas: ['Técnico de sonido'], ver: '/explorar/tecnicos' },
+    { texto: 'una banda de rumba', corto: 'Banda de rumba', figura: 'banda', medida: [877, 860], falta: 'banda', para: ['mi boda', 'la fiesta mayor', 'la cena de empresa', 'mi cumple'] },
+    { texto: 'un bajista', corto: 'Un bajista', figura: 'bajista', medida: [504, 860], falta: 'bajista', grupo: true, para: ['mi grupo', 'grabar un disco', 'una gira'] },
+    { texto: 'un bolo', corto: 'Un bolo', figura: 'guitarrista', medida: [515, 860], falta: 'bolo', para: ['mi trío', 'mi grupo', 'este finde'] },
+    { texto: 'un técnico', corto: 'Un técnico', figura: 'tecnico', medida: [518, 840], falta: 'tecnico', para: ['mi bolo', 'mi sala', 'la fiesta mayor'] },
+    { texto: 'un DJ', corto: 'DJ', figura: 'dj', medida: [525, 860], falta: 'dj', para: ['mi cumple', 'mi boda', 'mi bar'] },
+    { texto: 'un estudio', corto: 'Un estudio', figura: 'micro', medida: [270, 580], talla: 0.86, falta: 'estudio', grupo: true, para: ['grabar un disco', 'ensayar'] },
+    { texto: 'una correa', corto: 'Una correa', figura: 'correa', medida: [482, 440], talla: 0.62, falta: 'alquiler', grupo: true, para: ['esta noche'] },
+    { texto: 'guitarra y cajón', corto: 'Guitarra y cajón', figura: 'rumbero', medida: [570, 860], falta: 'guitarrista', para: ['el vermut', 'mi bar', 'la ceremonia'] },
+    { texto: 'un violín', corto: 'Un violín', figura: 'violinista', medida: [450, 860], falta: 'violinista', para: ['la ceremonia', 'grabar un disco'] },
 ];
 
-export const DONDE = ['Sitges', 'Barcelona', 'Girona', 'Tarragona', 'Madrid', 'Valencia', 'Zaragoza', 'Sevilla', 'mi pueblo'];
+export const PUEBLO = 'mi pueblo';
+export const DONDE = ['Sitges', 'Barcelona', 'Girona', 'Tarragona', 'Madrid', 'Valencia', 'Zaragoza', 'Sevilla', PUEBLO];
 
-/** Para qué es, con el tipo de evento que guarda /publicar */
-export const PARA: { texto: string; tipo: string }[] = [
-    { texto: 'mi boda', tipo: 'Boda / Social' },
-    { texto: 'el vermut', tipo: 'Residencia / Bar' },
-    { texto: 'mi bar', tipo: 'Residencia / Bar' },
-    { texto: 'la cena de empresa', tipo: 'Evento Privado' },
-    { texto: 'mi cumple', tipo: 'Evento Privado' },
-    { texto: 'la fiesta mayor', tipo: 'Festival' },
-];
+const sitio = (donde: string): Record<string, string> => (donde === PUEBLO ? {} : { donde });
 
-const CLAVE = 'musikeeo_event_draft';       // la misma que lee /publicar (PublishEventPage)
+/** Los que ya están en el muro, con el sitio puesto */
+export const verEnElMuro = (q: Quien, donde: string) => { const p = new URLSearchParams(sitio(donde)).toString(); return `/muro/${q.falta}${p ? `?${p}` : ''}`; };
 
-/** Deja el cartel a medio publicar: /publicar lo abre con esto puesto. Si había otro bolo a medias,
- *  solo cambia lo que dice la frase */
-export function guardaCartel(quien: Quien, donde: string, tipo: string) {
-    try {
-        const antes = JSON.parse(localStorage.getItem(CLAVE) || '{}');
-        localStorage.setItem(CLAVE, JSON.stringify({ ...antes, artistType: quien.etiquetas, type: tipo, location: donde === 'mi pueblo' ? '' : donde, step: 2 }));
-    } catch { /* sin almacenamiento: /publicar empieza de cero */ }
+export interface Accion { texto: string; destino: string }
+/** Lo principal y lo otro. Quien busca un bolo no cuelga un cartel: mira los que hay y deja su ficha */
+export function acciones(q: Quien, donde: string, para: string): [Accion, Accion] {
+    if (q.falta === 'bolo') return [{ texto: 'Ver los bolos', destino: verEnElMuro(q, donde) }, { texto: 'Crear mi ficha', destino: '/register' }];
+    const p = new URLSearchParams({ ...(q.grupo ? { para: 'grupo' } : {}), falta: q.falta, pide: q.texto, motivo: para, ...sitio(donde), color: 'amarillo' });
+    return [{ texto: 'Colgar mi cartel', destino: `/publicar?${p}` }, { texto: faltaDe(q.falta)?.tipo === 'gente' && q.falta !== 'estudio' ? 'Ver quién puede' : 'Ver lo que hay', destino: verEnElMuro(q, donde) }];
 }

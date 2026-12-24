@@ -17,12 +17,12 @@ export interface ParadaRuta {
 }
 
 export const RUTA_WEB: ParadaRuta[] = [
-    { id: 'boda', tipo: 'boda', que: 'banda', para: 'tu boda', corto: 'Banda', destino: '/explorar/bandas', figura: { n: 'banda', m: [877, 860], x: 47, y: 21, alto: 47 } },
-    { id: 'bar', tipo: 'bar', que: 'bolo', para: 'el viernes', corto: 'Bolo', destino: '/eventos', figura: { n: 'rumbero', m: [570, 860], x: 50, y: 14, alto: 47 } },
-    { id: 'local', tipo: 'local', que: 'bajista', para: 'tu grupo', corto: 'Bajista', destino: '/explorar/musicos', figura: { n: 'bajista', m: [504, 860], x: 50, y: 13, alto: 47 } },
-    { id: 'tienda', tipo: 'tienda', que: 'ampli', para: 'esta noche', corto: 'Equipo', destino: '/explorar/altavoces', figura: { n: 'altavoz', m: [336, 640], x: 57, y: 10, alto: 38 } },
-    { id: 'estudio', tipo: 'estudio', que: 'estudio', para: 'tu disco', corto: 'Estudio', destino: '/explorar/musicos', figura: { n: 'cantante', m: [414, 860], x: 73, y: 12, alto: 50 } },
-    { id: 'plaza', tipo: 'plaza', que: 'sonido', para: 'la plaza', corto: 'Sonido', destino: '/explorar/tecnicos', figura: { n: 'tecnico', m: [518, 840], x: 41, y: 12, alto: 42 } },
+    { id: 'boda', tipo: 'boda', que: 'banda', para: 'tu boda', corto: 'Banda', destino: '/muro/banda', figura: { n: 'banda', m: [877, 860], x: 47, y: 21, alto: 47 } },
+    { id: 'bar', tipo: 'bar', que: 'bolo', para: 'el viernes', corto: 'Bolo', destino: '/muro/bolo', figura: { n: 'rumbero', m: [570, 860], x: 50, y: 14, alto: 47 } },
+    { id: 'local', tipo: 'local', que: 'bajista', para: 'tu grupo', corto: 'Bajista', destino: '/muro/bajista', figura: { n: 'bajista', m: [504, 860], x: 50, y: 13, alto: 47 } },
+    { id: 'tienda', tipo: 'tienda', que: 'ampli', para: 'esta noche', corto: 'Equipo', destino: '/muro/altavoces', figura: { n: 'altavoz', m: [336, 640], x: 57, y: 10, alto: 38 } },
+    { id: 'estudio', tipo: 'estudio', que: 'estudio', para: 'tu disco', corto: 'Estudio', destino: '/muro/estudio', figura: { n: 'cantante', m: [414, 860], x: 73, y: 12, alto: 50 } },
+    { id: 'plaza', tipo: 'plaza', que: 'sonido', para: 'la plaza', corto: 'Sonido', destino: '/muro/tecnico', figura: { n: 'tecnico', m: [518, 840], x: 41, y: 12, alto: 42 } },
 ];
 
 /** Lo mismo, dicho de una vez: es lo que leen Google y un lector de pantalla */

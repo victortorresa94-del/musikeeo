@@ -37,7 +37,7 @@ export function Comanda({ platos, alVaciar }: { platos: Plato[]; alVaciar: () =>
                         <dd className="text-[20px] font-bold">0 €</dd>
                     </dl>
                 </div>
-                <a href={cuantos === 1 ? platos[0].destino : '/explorar'} className="boton boton-amarillo mt-3 h-12 w-full">Ver quién puede</a>
+                <a href={cuantos === 1 ? platos[0].destino : '/muro'} className="boton boton-amarillo mt-3 h-12 w-full">Ver quién puede</a>
                 <button type="button" onClick={alVaciar} className="mx-auto mt-1 hidden px-3 py-2 text-[14px] text-tinta-suave underline-offset-4 hover:underline sm:block">Devolver los platos</button>
             </div>
         </aside>

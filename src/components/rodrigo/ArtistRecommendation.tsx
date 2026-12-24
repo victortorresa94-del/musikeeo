@@ -48,7 +48,7 @@ export function ArtistCard({ artist }: ArtistCardProps) {
                         )}
 
                         <Link
-                            to={artist.link || '/discover'}
+                            to={artist.link || '/muro'}
                             className="flex items-center gap-1.5 text-sm text-[#FFD84D] hover:text-[#ffe066] font-medium transition-colors"
                         >
                             Ver perfil
@@ -107,7 +107,7 @@ export function BoloCard({ bolo }: BoloCardProps) {
 
                 {/* Action */}
                 <Link
-                    to={bolo.link || '/eventos'}
+                    to={bolo.link || '/muro/bolo'}
                     className="block w-full text-center py-2 mt-2 rounded-lg bg-primary/10 text-[#FFD84D] hover:bg-primary/20 font-medium text-sm transition-colors"
                 >
                     Ver detalles y postular

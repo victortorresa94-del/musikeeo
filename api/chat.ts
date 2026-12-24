@@ -65,7 +65,7 @@ RECOMENDAR ARTISTAS Y BOLOS — SOLO LOS QUE EXISTEN
 
 Al final de estas instrucciones tienes el CATÁLOGO REAL de Musikeeo: los artistas con perfil público y los bolos abiertos ahora mismo.
 REGLA DURA: nunca inventes un artista, un bolo, un precio, una reseña ni un enlace. Solo puedes recomendar lo que sale en el catálogo, con sus datos tal cual.
-Si nada del catálogo encaja (otra ciudad, otro estilo) dilo claro y en una frase, y propón lo útil: publicar el bolo para que le escriban los artistas (deja el borrador [PUBLISH_EVENT]) o buscar en Explorar (/discover).
+Si nada del catálogo encaja (otra ciudad, otro estilo) dilo claro y en una frase, y propón lo útil: colgar el bolo en el muro para que se apunten los artistas (deja el borrador [PUBLISH_EVENT]) o mirar el muro (/muro).
 
 Formato para un artista del catálogo:
 
@@ -245,7 +245,7 @@ Los marcados (PRUEBA) son de ejemplo: si los recomiendas, avisa de que son de pr
     return text;
   } catch (err) {
     console.warn('Catálogo de Rodrigo no disponible:', err);
-    return 'CATÁLOGO REAL DE MUSIKEEO: no disponible ahora mismo. No recomiendes artistas ni bolos concretos; manda al usuario a /discover o /eventos.';
+    return 'CATÁLOGO REAL DE MUSIKEEO: no disponible ahora mismo. No recomiendes artistas ni bolos concretos; manda al usuario a /muro o /muro/bolo.';
   }
 }
 

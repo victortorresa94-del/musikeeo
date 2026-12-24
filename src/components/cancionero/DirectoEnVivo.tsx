@@ -23,7 +23,7 @@ export default function DirectoEnVivo() {
         if (!volvio) return;
         toast('Seguías aquí', {
             description: 'La app se había cerrado: vuelves a donde estabas.',
-            action: { label: 'Ir al inicio', onClick: () => { olvidarDirecto(); navigate('/feed'); } },
+            action: { label: 'Ir al inicio', onClick: () => { olvidarDirecto(); navigate('/ruta'); } },
             duration: 6000,
         });
     }, [navigate]);
