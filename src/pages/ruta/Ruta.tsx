@@ -3,11 +3,14 @@ import { useSearchParams } from 'react-router-dom';
 import { useCancionero } from '../../hooks/useCancionero';
 import { useRuta } from '../../hooks/useRuta';
 import { useTheme } from '../../hooks/useTheme';
+import { esElDia, paseDeHoy } from '../../lib/pase';
 import { esDeNoche, paradaDeHoy, titularDe, type Fecha } from '../../lib/ruta';
 import { diasHasta } from '../../lib/portada';
 import { Carretera, TiraFechas } from '../../components/ruta/Carretera';
 import { NuevaFecha } from '../../components/ruta/NuevaFecha';
 import { PanelFecha } from '../../components/ruta/PanelFecha';
+import { Pase } from '../../components/ruta/pase/Pase';
+import { AMARILLO, ENLACE } from '../../components/ruta/piezas';
 import '../../mundo.css';
 import '../../muro.css';
 import '../../escenario.css';
@@ -30,13 +33,13 @@ export default function Ruta() {
     const { isDark } = useTheme();
     const [params, setParams] = useSearchParams();
     const [ahora, setAhora] = useState(() => new Date());
-    useEffect(() => { const t = window.setInterval(() => setAhora(new Date()), 300_000); return () => window.clearInterval(t); }, []);
+    useEffect(() => { const t = window.setInterval(() => setAhora(new Date()), 60_000); return () => window.clearInterval(t); }, []);
     const esNoche = isDark || esDeNoche(ahora);
 
     const pedida = ruta.findIndex(f => f.id === params.get('d'));
-    const i = pedida >= 0 ? pedida : paradaDeHoy(ruta);
+    const pase = paseDeHoy(ruta, ahora), i = pedida >= 0 ? pedida : pase >= 0 ? pase : paradaDeHoy(ruta);
     const f = ruta[i];
-    const alElegir = useCallback((x: Fecha) => setParams(p => { const n = new URLSearchParams(p); n.set('d', x.id); return n; }, { replace: true, preventScrollReset: true }), [setParams]);
+    const alElegir = useCallback((x: Fecha) => setParams(p => { const n = new URLSearchParams(p); n.set('d', x.id); n.delete('ver'); return n; }, { replace: true, preventScrollReset: true }), [setParams]);
 
     // Mientras la escena está arriba del todo, la cabecera del móvil va sin fondo y la barra de estado, del color del cielo
     const escena = useRef<HTMLDivElement>(null);
@@ -50,6 +53,16 @@ export default function Ruta() {
 
     const cerrarNueva = useCallback(() => setParams(p => { const n = new URLSearchParams(p); n.delete('nueva'); n.delete('dia'); return n; }, { replace: true }), [setParams]);
     if (!f) return null;
+    // El día del bolo, lo primero es el pase; la carretera sigue ahí, a un toque
+    if (esElDia(f, ahora) && params.get('ver') !== 'carretera') return (
+        <Pase key={f.id} f={f}>
+            <section className="mt-16 md:mt-24">
+                <h2 className="text-[22px] md:text-[25px] font-bold leading-tight tracking-[-0.025em] text-foreground">Tus fechas</h2>
+                <TiraFechas ruta={ruta} i={i} hoy={hoy} alElegir={alElegir} suelta />
+                <button type="button" onClick={() => setParams({ d: f.id, ver: 'carretera' })} className={ENLACE}>Ver la carretera</button>
+            </section>
+        </Pase>
+    );
     const [cuando, que] = [titularDe(f, hoy).split(/, (.*)/s)[0], titularDe(f, hoy).split(/, (.*)/s)[1]];
     return (
         <>
@@ -62,6 +75,7 @@ export default function Ruta() {
                 </Carretera>
             </div>
             <TiraFechas ruta={ruta} i={i} hoy={hoy} alElegir={alElegir} />
+            {esElDia(f, ahora) && <div className="lado pt-6 md:pt-8 -mb-1"><button type="button" onClick={() => alElegir(f)} className={AMARILLO}>Ver el pase de hoy</button></div>}
             <PanelFecha key={f.id} f={f} hoy={hoy} apunte={apunte(f, hoy)} />
             <NuevaFecha abierta={params.get('nueva') === '1'} dia={params.get('dia') ?? (f.clase === 'libre' ? f.dia : undefined)} onCerrar={cerrarNueva} alCrear={id => setParams({ d: `bolo_${id}` }, { replace: true })} />
         </>

@@ -57,14 +57,14 @@ export function Carretera({ ruta, i, hoy, esNoche, escenarios, alElegir, childre
 }
 
 /** En el móvil solo cabe una parada: las demás fechas, en una tira que se desliza */
-export function TiraFechas({ ruta, i, hoy, alElegir }: { ruta: Fecha[]; i: number; hoy: Date; alElegir: (f: Fecha) => void }) {
+export function TiraFechas({ ruta, i, hoy, alElegir, suelta }: { ruta: Fecha[]; i: number; hoy: Date; alElegir: (f: Fecha) => void; /** Sin la carretera encima: también en el ordenador */ suelta?: boolean }) {
     const caja = useRef<HTMLOListElement>(null);
     useEffect(() => {
         const c = caja.current, e = c?.children[i] as HTMLElement | undefined;
         if (c && e) c.scrollTo({ left: e.offsetLeft - c.clientWidth / 2 + e.offsetWidth / 2, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }, [i, ruta.length]);
     return (
-        <ol ref={caja} aria-label="Todas tus fechas" className="md:hidden relative flex gap-1 overflow-x-auto scrollbar-hide px-3 pt-2.5 pb-1">
+        <ol ref={caja} aria-label="Todas tus fechas" className={`relative flex gap-1 overflow-x-auto scrollbar-hide pt-2.5 pb-1 ${suelta ? '-mx-2 px-0' : 'px-3 md:hidden'}`}>
             {ruta.map((f, n) => {
                 const [semana, dia, mes] = rotuloDe(f, hoy).split(' ');
                 return (

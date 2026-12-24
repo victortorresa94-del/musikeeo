@@ -162,6 +162,7 @@ export interface Puesto {
     nombre?: string;            // «Dani», escrito a mano o el de su ficha
     uid?: string;               // si está en Musikeeo
     preguntados?: string[];     // a quién se le ha preguntado ya (uid)
+    aqui?: boolean;             // el día del bolo: ya ha llegado
 }
 export interface Escenario {
     id: string;

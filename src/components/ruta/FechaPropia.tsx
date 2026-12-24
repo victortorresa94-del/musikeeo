@@ -133,7 +133,7 @@ function LaGente({ f, puestos, sets, canciones }: { f: Fecha; puestos: Puesto[];
 }
 
 // ─── Por hacer ───────────────────────────────────────────────────────────────
-function PorHacer({ f, className }: { f: Fecha; className?: string }) {
+export function PorHacer({ f, className }: { f: Fecha; className?: string }) {
     const { tareas, canciones, repertorios, bolos, crearTarea, guardarTarea } = useCancionero();
     const [texto, setTexto] = useState('');
     const de = f.bolo ? `b:${f.bolo.id}` : `r:${f.set?.id}`;

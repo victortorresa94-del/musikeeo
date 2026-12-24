@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -6,17 +6,29 @@ type Theme = 'light' | 'dark';
 // «dark» a todo el mundo aunque nadie lo hubiera elegido.
 export const THEME_KEY = 'musikeeo-theme-v3';
 
+const guardado = (): Theme => {
+  if (typeof window === 'undefined') return 'light';
+  try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
+};
+
+// Cuántas pantallas piden estar a oscuras, elija lo que elija la persona (el pase del día del bolo)
+let aOscuras = 0;
 export function applyTheme(theme: Theme) {
-  const root = document.documentElement;
-  root.classList.toggle('dark', theme === 'dark');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0A0A0A' : '#FCF9F2');
+  const root = document.documentElement, oscuro = aOscuras > 0 || theme === 'dark';
+  root.classList.toggle('dark', oscuro);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro ? '#0A0A0A' : '#FCF9F2');
+}
+/** Mientras esta pantalla está puesta, la app va a oscuras; al irse, vuelve a como estaba */
+export function useAOscuras() {
+  useLayoutEffect(() => {
+    aOscuras++;
+    applyTheme(guardado());
+    return () => { aOscuras--; applyTheme(guardado()); };
+  }, []);
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window === 'undefined') return 'light';
-    try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
-  });
+  const [theme, setTheme] = useState<Theme>(guardado);
 
   useEffect(() => { applyTheme(theme); }, [theme]);
 
