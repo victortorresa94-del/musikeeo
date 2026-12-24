@@ -127,6 +127,9 @@ export function mezclar(piezas: Pieza[]): Pieza[] {
     return sale;
 }
 
+/** Lo que tiene colgado una sola persona */
+export const piezasDe = ({ bolos, posts, anuncios }: Pick<DatosMuro, 'bolos' | 'posts' | 'anuncios'>): Pieza[] => mezclar([...bolos.map(deBolo), ...posts.map(dePost), ...anuncios.map(deAnuncio)]);
+
 // ─── Lo que se ve con cada frase ─────────────────────────────────────────────
 export interface Seccion {
     id: string; titulo: string; piezas: Pieza[];

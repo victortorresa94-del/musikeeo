@@ -38,9 +38,9 @@ const FichaBolo = lazy(fichas.bolo);
 const PublishEventPage = lazy(() => import('./pages/events/publish/PublishEventPage'));
 const Messages = lazy(() => import('./pages/messages/Messages'));
 const FichaAnuncio = lazy(fichas.anuncio);
+const FichaPersona = lazy(fichas.persona);
 const CreateListing = lazy(() => import('./pages/market/CreateListing'));
 const Profile = lazy(() => import('./pages/profile/Profile'));
-const PublicProfile = lazy(() => import('./pages/profile/PublicProfile'));
 const Onboarding = lazy(() => import('./pages/onboarding/Onboarding'));
 const Reels = lazy(() => import('./pages/reels/Reels'));
 const RodrigoPage = lazy(() => import('./pages/rodrigo/RodrigoPage'));
@@ -71,7 +71,6 @@ const Analytics = lazy(() => import('./components/Analytics'));
 const EmailVerificationBanner = lazy(() => import('./components/EmailVerificationBanner'));
 
 // Artist/Panel Lazy Imports
-const ArtistProfilePage = lazy(() => import('./pages/artist/ArtistProfilePage'));
 const PanelProfilePage = lazy(() => import('./pages/panel/PanelProfilePage'));
 const PanelOrganizerProfilePage = lazy(() => import('./pages/panel/PanelOrganizerProfilePage'));
 const PanelProviderProfilePage = lazy(() => import('./pages/panel/PanelProviderProfilePage'));
@@ -251,7 +250,7 @@ function App() {
 
               <Route element={<MainLayout />}>
                 {/* Con la barra de la app (antes tenían la de la web: se cortaba bajo la barra de estado del iPhone) */}
-                <Route path="/artist/:slug" element={<ArtistProfilePage />} />
+                <Route path="/artist/:slug" element={<FichaPersona />} />
                 <Route path="/rodrigo" element={<RodrigoPage />} />
                 {/* Tus fechas en la carretera: el inicio. Sin cuenta también (lo del móvil) */}
                 <Route path="/ruta" element={<Ruta />} />
@@ -269,7 +268,7 @@ function App() {
                 <Route path="/eventos/:id" element={<FichaBolo />} />
                 <Route path="/market" element={<AlMuro falta="equipo" />} />
                 <Route path="/market/:id" element={<FichaAnuncio />} />
-                <Route path="/profile/:id" element={<PublicProfile />} />
+                <Route path="/profile/:id" element={<FichaPersona />} />
                 <Route path="/reels" element={<Reels />} />
                 <Route path="/reels/:id" element={<Reels />} />
                 {/* Cancionero: letras y acordes pegados de cualquier web, limpios. Sin cuenta se guarda en

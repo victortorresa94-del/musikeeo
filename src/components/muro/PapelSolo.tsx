@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 export const PapelSolo = ({ texto = '' }: { texto?: string }) => (
     <div aria-hidden className={`colgado cartel-muro es-ficha ${texto ? '' : 'en-blanco'}`} style={{ '--giro': '-1.4deg', '--papel-color': '#F6EDDA' } as CSSProperties}>
         <span className="colgado-sombra" /><span className="cartel-papel" />
-        <span className="cartel-tinta"><span className="cartel-titulo" style={{ fontSize: '31cqw' }}>{texto.split(' ').map((l, i) => <span key={i}>{l}</span>)}</span></span>
+        <span className="cartel-tinta"><span className="cartel-titulo" style={{ fontSize: texto.split(' ').length > 3 ? '23.5cqw' : '31cqw' }}>{texto.split(' ').map((l, i) => <span key={i}>{l}</span>)}</span></span>
         <img src="/images/muro/celo-crema.webp" width={300} height={99} alt="" className="celo" />
     </div>
 );

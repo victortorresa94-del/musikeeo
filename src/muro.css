@@ -163,7 +163,7 @@
 .copias > [aria-pressed='true'] { opacity: 0.45; }
 
 /* Las hojas del calendario: se rodea un día con el rotulador */
-.hojas { display: flex; gap: 13px; margin: 8px -16px 0; padding: 8px 16px 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: 16px; }
+.hojas { display: flex; align-items: flex-start; gap: 13px; margin: 8px -16px 0; padding: 8px 16px 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: 16px; }
 .hojas::-webkit-scrollbar { display: none; }
 .hoja-dia { position: relative; flex: none; width: 74px; scroll-snap-align: start; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hoja-papel { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; aspect-ratio: 74 / 90; padding-top: 7px; border-radius: 2px; color: #14110D; background: radial-gradient(circle, rgba(20, 17, 13, 0.55) 1.1px, transparent 1.5px) 3px 2px / 8.5px 7px repeat-x, linear-gradient(#EFE9DA 0 11px, transparent 11px), #FCFBF7; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.3), 0 7px 13px -3px rgba(40, 28, 10, 0.32); transform: rotate(var(--giro, 0deg)); transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.4); font-size: 14px; font-weight: 600; line-height: 1.1; }
@@ -212,3 +212,32 @@
   .sello.se-estampa, .colgado.se-hunde { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* La carta: lo que ofrece un artista y a cuánto (components/ficha/Carta.tsx) */
+.carta { position: relative; max-width: 620px; margin-top: 52px; padding: 30px 22px 20px; border-radius: 2px; color: #14110D; background: #FBF1DA url('/images/muro/papel.webp') 46% 50% / 178% auto; background-blend-mode: multiply; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.3), 0 10px 18px -3px rgba(40, 28, 10, 0.26), 0 26px 38px -16px rgba(40, 28, 10, 0.34); transform: rotate(-0.5deg); }
+.dark .carta { filter: brightness(0.92); }
+.carta-celo { position: absolute; left: 50%; top: -19px; width: 124px; height: auto; transform: translateX(-50%) rotate(-2.4deg); pointer-events: none; }
+.carta h2 { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 40px; line-height: 1.05; letter-spacing: 0; text-transform: uppercase; }
+.carta ul { margin-top: 8px; }
+.plato { display: block; width: 100%; padding: 12px 0; text-align: left; border-radius: 6px; }
+button.plato { cursor: pointer; }
+.plato:focus-visible { outline: 3px solid #14110D; outline-offset: 6px; }
+.plato-linea { display: flex; align-items: baseline; gap: 9px; font-size: 19px; line-height: 1.25; }
+.plato-linea b { font-weight: 700; letter-spacing: -0.012em; }
+.plato-linea i { flex: 1; min-width: 18px; height: 0; border-bottom: 2.5px dotted rgba(20, 17, 13, 0.42); transform: translateY(-3px); }
+.plato-precio { position: relative; flex: none; font-family: Anton, Impact, sans-serif; font-size: 25px; line-height: 1; }
+.plato-precio .redondel { left: -17%; top: -34%; width: 134%; height: 168%; }
+.plato-nota { display: block; margin-top: 3px; max-width: 46ch; font-size: 16px; line-height: 1.4; color: #574F43; }
+@media (hover: hover) and (pointer: fine) { button.plato:hover .plato-linea i { border-color: #14110D; } button.plato:hover .plato-precio { transform: rotate(-3deg) scale(1.06); } }
+.plato-precio { transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1.4); }
+@media (min-width: 768px) {
+  .carta { padding: 38px 42px 26px; }
+  .carta h2 { font-size: 48px; }
+  .plato-linea { font-size: 21px; }
+  .plato-precio { font-size: 30px; }
+}
+
+/* La foto de alguien, en grande, con su vídeo dentro */
+.retrato-grande .foto > button { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+.retrato-grande .etiqueta { right: -4cqw; top: auto; bottom: 4cqw; }
+.retrato-grande .suena { position: absolute; left: 4cqw; bottom: 4cqw; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 9px 16px 9px 13px; border-radius: 999px; font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1; color: #14110D; background: #FCF9F2; pointer-events: none; }

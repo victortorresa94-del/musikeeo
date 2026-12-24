@@ -10,7 +10,7 @@ const TRAZOS = {
     atras: 'M19.5 12H5M11 5.5 4.5 12l6.5 6.5',
     guardar: 'M6.5 4h11A1.5 1.5 0 0 1 19 5.5v15l-7-4.6-7 4.6v-15A1.5 1.5 0 0 1 6.5 4Z',
     compartir: 'M12 14.5v-11M8 7l4-3.8L16 7M6 11H5v9.5h14V11h-1',
-    mas: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
+    corazon: 'M12 20.200C7.900 17.300 3.500 13.700 3.500 9.200 3.500 6.500 5.500 4.600 7.900 4.600c1.700 0 3.200.9 4.100 2.500.9-1.600 2.400-2.500 4.100-2.500 2.400 0 4.400 1.900 4.400 4.600 0 4.500-4.400 8.100-8.500 11Z',
 } as const;
 
 /** Un botón redondo sobre la pared (solo en el móvil) */
@@ -18,7 +18,7 @@ export const Redondo = ({ children, onClick, etiqueta, activo }: { children: Rea
     <button type="button" onClick={onClick} aria-label={etiqueta} aria-pressed={activo} className="pulsable flex h-11 w-11 items-center justify-center rounded-full bg-sheet text-foreground shadow-e2">{children}</button>
 );
 export const Trazo = ({ n, className, lleno }: { n: keyof typeof TRAZOS; className?: string; lleno?: boolean }) => (
-    <svg viewBox="0 0 24 24" aria-hidden className={cn('h-[21px] w-[21px]', className)} fill={lleno ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={TRAZOS[n]} /></svg>
+    <svg viewBox="0 0 24 24" aria-hidden className={cn('h-[21px] w-[21px]', lleno && n === 'corazon' && 'text-[#E5383B]', className)} fill={lleno ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={TRAZOS[n]} /></svg>
 );
 
 /** Una cosa del muro, descolgada: el papel en grande y al lado lo que hay que saber, escrito en la
