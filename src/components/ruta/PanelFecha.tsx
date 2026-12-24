@@ -10,7 +10,7 @@ import { Propia } from './FechaPropia';
 export function PanelFecha({ f, hoy, apunte }: { f: Fecha; hoy: Date; apunte: string }) {
     const titular = <Titular f={f} hoy={hoy} apunte={apunte} />;
     return (
-        <div className="mx-auto w-full max-w-[1520px] px-5 md:px-10 xl:px-14 pt-7 md:pt-9 pb-16 md:pb-24">
+        <div className="lado pt-7 md:pt-9 pb-16 md:pb-24">
             {f.clase === 'libre' ? <Libre f={f} hoy={hoy} titular={titular} />
                 : f.clase === 'publicado' ? <Colgada f={f} titular={titular} />
                     : f.clase === 'apuntado' ? <Apuntada f={f} hoy={hoy} titular={titular} />

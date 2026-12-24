@@ -23,7 +23,7 @@ export function MenuArriba() {
     return (
         <header className="cabecera hidden md:block sticky top-0 z-40 h-menu">
             <span aria-hidden className="cristal absolute inset-0" />
-            <div className="relative mx-auto h-full max-w-[1560px] px-6 lg:px-10 flex items-center gap-6 lg:gap-9">
+            <div className="lado relative h-full flex items-center gap-6 lg:gap-9">
                 <Marca a={user ? INICIO : '/'} />
                 <nav aria-label="Principal" className="h-full flex gap-1 lg:gap-3">
                     {destinosDe(!!user).map(d => {

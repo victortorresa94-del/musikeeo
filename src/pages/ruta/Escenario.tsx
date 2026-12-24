@@ -98,7 +98,7 @@ export default function Escenario() {
         </p>
     );
     return (
-        <div className="mx-auto w-full max-w-[1520px] px-5 md:px-10 xl:px-14 pt-3 md:pt-8 pb-10 md:pb-16">
+        <div className="lado pt-3 md:pt-8 pb-10 md:pb-16">
             <div className="grid gap-x-14 xl:gap-x-20 lg:grid-cols-[minmax(0,1.48fr)_minmax(0,1fr)]">
                 <div className="min-w-0">
                     <p className="text-[16px] font-semibold text-muted-foreground md:hidden">{sitio}{f.hora ? `, a las ${f.hora}` : ''}</p>

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-    ChevronDown, ChevronLeft, ChevronUp, Heart, BadgeCheck, MessageCircle, Music2, Send, Volume2, VolumeX, Play, X,
+    ChevronDown, ChevronLeft, ChevronUp, Heart, BadgeCheck, MessageCircle, MoreHorizontal, Music2, Send, Volume2, VolumeX, Play, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { type Reel } from '../../types/reels';
@@ -25,6 +25,8 @@ interface ReelsViewerProps {
     onLike?: (reel: Reel, liked: boolean) => void;
     /** Abrir los comentarios de este vídeo */
     onComentar?: (reel: Reel) => void;
+    /** Quitarlo si es tuyo o denunciarlo (solo en las publicaciones) */
+    onMas?: (reel: Reel) => void;
     /** Gestos para el algoritmo: impresión, visto entero, saltado */
     onSenal?: (reel: Reel, s: Senal) => void;
 }
@@ -40,7 +42,7 @@ const textoPresupuesto = (nombre: string) =>
 
 // ─── Un reel ─────────────────────────────────────────────────────────────────
 const ReelItem = ({
-    reel, isActive, isNear, muted, onToggleMute, liked, onLike, onComentar, onSenal, onPedirPresupuesto,
+    reel, isActive, isNear, muted, onToggleMute, liked, onLike, onComentar, onMas, onSenal, onPedirPresupuesto,
 }: {
     reel: Reel;
     isActive: boolean;
@@ -50,6 +52,7 @@ const ReelItem = ({
     liked: boolean;
     onLike?: (liked: boolean) => void;
     onComentar?: () => void;
+    onMas?: () => void;
     onSenal?: (s: Senal) => void;
     onPedirPresupuesto: () => void;
 }) => {
@@ -203,6 +206,11 @@ const ReelItem = ({
                 <button onClick={share} aria-label={esArtista ? `Compartir el perfil de ${reel.authorName}` : 'Compartir'} className="w-14 flex justify-center active:opacity-70">
                     <Send className="h-7 w-7 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]" />
                 </button>
+                {onMas && !esArtista && (
+                    <button onClick={onMas} aria-label="Más" aria-haspopup="dialog" className="flex h-9 w-14 items-center justify-center active:opacity-70">
+                        <MoreHorizontal className="h-7 w-7 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]" />
+                    </button>
+                )}
             </div>
 
             {/* Quién es y qué hacer */}
@@ -256,7 +264,7 @@ const ReelItem = ({
 };
 
 // ─── Visor ───────────────────────────────────────────────────────────────────
-export default function ReelsViewer({ reels, initialIndex = 0, onClose, likedIds, onLike, onComentar, onSenal }: ReelsViewerProps) {
+export default function ReelsViewer({ reels, initialIndex = 0, onClose, likedIds, onLike, onComentar, onMas, onSenal }: ReelsViewerProps) {
     const navigate = useNavigate();
     const { user } = useAuth();
     const rootRef = useRef<HTMLDivElement>(null);
@@ -386,6 +394,7 @@ export default function ReelsViewer({ reels, initialIndex = 0, onClose, likedIds
                                     liked={!!likedIds?.has(reel.id)}
                                     onLike={onLike ? (on) => onLike(reel, on) : undefined}
                                     onComentar={onComentar ? () => onComentar(reel) : undefined}
+                                    onMas={onMas ? () => onMas(reel) : undefined}
                                     onSenal={onSenal ? (x) => onSenal(reel, x) : undefined}
                                     onPedirPresupuesto={() => pedirPresupuesto(reel)}
                                 />

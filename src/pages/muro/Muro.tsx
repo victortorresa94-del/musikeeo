@@ -11,6 +11,7 @@ import { afinar, cuantosPuestos, escribirAfinado, facetasDe, leerAfinado, sePued
 import { aMuro, decirCuando, deMuro, type Frase } from '../../lib/frase';
 import { ciudadesDe, componer, mensajeDe, type Hueco, type Persona, type Pieza } from '../../lib/muro';
 import { cn } from '../../lib/utils';
+import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
 import { HojaPreguntar } from '../../components/escenario/HojaPreguntar';
 import { HojaComentarios, type DestinoComentarios } from '../../components/feed/HojaComentarios';
 import { NewPostSheet } from '../../components/feed/NewPostSheet';
@@ -22,6 +23,7 @@ import { Pared } from '../../components/muro/Pared';
 import { PiezaEnBlanco, PiezaMuro, type Acciones } from '../../components/muro/Piezas';
 import { claveDe, type Objetivo } from '../../services/interaccionService';
 import { claveDeReel, idReelArtista, objetivoDeReel, reelsDe } from '../../services/reelsReales';
+import type { Post } from '../../types';
 import type { Reel } from '../../types/reels';
 import ReelsViewer from '../reels/ReelsViewer';
 import { useMuro } from './useMuro';
@@ -44,7 +46,7 @@ export default function Muro() {
     const { que } = useParams(), [params, setParams] = useSearchParams();
     const navigate = useNavigate(), location = useLocation(), hoy = useHoy();
     const { user, loading } = useAuth();
-    const { uid, cargando, datos, senal, meGusta, mueve, cuelga, quita, cuenta, gusta } = useMuro();
+    const { uid, cargando, datos, senal, meGusta, mueve, cuelga, quita, denuncia, cuenta, gusta } = useMuro();
     const postulaciones = useMisPostulaciones();
 
     const f = useMemo(() => deMuro(que, params), [que, params]);
@@ -95,6 +97,9 @@ export default function Muro() {
     const laFoto = foto ? datos.posts.find(p => p.id === foto) : undefined;
     const [comentarios, setComentarios] = useState<DestinoComentarios | null>(null);
     const cerrarComentarios = useCallback(() => setComentarios(null), []);
+    const [mas, setMas] = useState<{ p: Post; seguro?: boolean } | null>(null);
+    const cerrarMas = useCallback(() => setMas(null), []);
+    const masDe = useCallback((r: Reel) => { const p = datos.posts.find(x => x.id === r.id); if (p) setMas({ p }); }, [datos.posts]);
 
     const acciones = useMemo<Acciones>(() => ({
         ver: p => {
@@ -127,7 +132,7 @@ export default function Muro() {
     ), [cargando, acciones, cuenta, gusta, f, hoy, colgarEn, uid, postulaciones, deGente, van]);
 
     return (
-        <div className="mx-auto max-w-[1760px] px-4 pb-8 md:px-9 md:pb-10">
+        <div className="lado pb-8 md:pb-10">
             <div aria-hidden className="pared" />
             <div ref={arriba} aria-hidden className="absolute left-0 top-0 h-6 w-px" />
             <header className="pt-2 md:pt-7">
@@ -164,13 +169,22 @@ export default function Muro() {
             <NewPostSheet open={pideSubir && !!user} onClose={() => setParams(p => { const n = new URLSearchParams(p); n.delete('subir'); return n; }, { replace: true })} onPosted={cuelga} />
             <FotoGrande post={laFoto} gusta={!!laFoto && gusta(`post_${laFoto.id}`)} cuenta={cuenta(`post_${foto}`)} mia={!!laFoto && laFoto.authorId === uid} onCerrar={() => quitaParam('foto')}
                 onGustar={(p, on) => void meGusta({ tipo: 'post', refId: p.id, duenioId: p.authorId }, on)} onComentar={p => setComentarios({ objetivo: { tipo: 'post', refId: p.id, duenioId: p.authorId }, titulo: p.authorName })}
-                onQuitar={p => { quitaParam('foto'); void quita(p); }} />
+                onQuitar={p => { quitaParam('foto'); void quita(p); }} onDenunciar={p => void denuncia(p)} />
+            <Hoja abierta={!!mas} onCerrar={cerrarMas} titulo={mas ? `Vídeo de ${mas.p.authorName}` : ''} derecha={<BotonHoja onClick={cerrarMas}>Cerrar</BotonHoja>}>
+                {mas && (
+                    <div className="px-4 pb-6 pt-2">
+                        <button type="button" className="pulsable h-[52px] w-full rounded-[14px] bg-fill text-[17px] font-semibold text-destructive" onClick={() => {
+                            if (mas.p.authorId !== uid) { void denuncia(mas.p); cerrarMas(); } else if (!mas.seguro) setMas({ ...mas, seguro: true }); else { cerrarMas(); quitaParam('reel'); void quita(mas.p); }
+                        }}>{mas.p.authorId !== uid ? 'Denunciar este vídeo' : mas.seguro ? 'Sí, quitarlo para siempre' : 'Quitar este vídeo'}</button>
+                    </div>
+                )}
+            </Hoja>
             <HojaComentarios destino={comentarios} onCerrar={cerrarComentarios} onComentado={d => { const c = claveDe(d.objetivo); mueve(c, 'comentarios', 1); senal(c, 'comentar'); }} onBorrado={d => mueve(claveDe(d.objetivo), 'comentarios', -1)} />
             {createPortal(
                 <AnimatePresence>
                     {reel && cual >= 0 && (
                         <ReelsViewer key="visor" reels={reels} initialIndex={cual} onClose={() => quitaParam('reel')} likedIds={gustanReels}
-                            onLike={(r: Reel, on: boolean) => void meGusta(objetivoDeReel(r), on)} onComentar={(r: Reel) => setComentarios({ objetivo: objetivoDeReel(r), titulo: r.authorName })}
+                            onLike={(r: Reel, on: boolean) => void meGusta(objetivoDeReel(r), on)} onComentar={(r: Reel) => setComentarios({ objetivo: objetivoDeReel(r), titulo: r.authorName })} onMas={masDe}
                             onSenal={(r: Reel, s) => senal(claveDeReel(r), s)} />
                     )}
                 </AnimatePresence>, document.body)}

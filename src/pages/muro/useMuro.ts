@@ -102,8 +102,13 @@ export function useMuro() {
         } catch { toast.error('No se ha podido quitar. Prueba otra vez.'); }
     }, [cambia]);
 
+    const denuncia = useCallback(async (p: Post) => {
+        if (!uid) { navigate('/login', { state: { from: pathname + search } }); return; }
+        try { await postService.report(p.id, uid, 'contenido inapropiado'); toast.success('Gracias. Lo revisamos.'); } catch { toast.error('No se ha podido enviar. Prueba otra vez.'); }
+    }, [uid, navigate, pathname, search]);
+
     return {
-        uid, listo, cargando: !estado, datos, senal, meGusta, mueve, cuelga, quita,
+        uid, listo, cargando: !estado, datos, senal, meGusta, mueve, cuelga, quita, denuncia,
         cuenta: useCallback((clave: string) => estado?.cuentas.get(clave) ?? SIN_CUENTA, [estado]),
         gusta: useCallback((clave: string) => !!estado?.gustan.has(clave), [estado]),
     };

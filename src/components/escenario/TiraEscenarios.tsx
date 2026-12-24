@@ -15,7 +15,7 @@ export function TiraEscenarios({ ruta, actual, hoy, escenarios }: { ruta: Fecha[
     const fechas = ruta.filter(f => !f.pasada && f.clase !== 'apuntado').slice(0, 9);
     if (fechas.length < 2) return null;
     return (
-        <nav ref={tira} aria-label="Tus fechas" className="-mx-5 md:mx-0 mt-10 md:mt-8 flex gap-5 md:gap-9 overflow-x-auto scrollbar-hide px-5 md:px-0 pb-1">
+        <nav ref={tira} aria-label="Tus fechas" className="-mx-4 md:mx-0 mt-10 md:mt-8 flex gap-5 md:gap-9 overflow-x-auto scrollbar-hide px-4 md:px-0 pb-1">
             {fechas.map(f => {
                 const puestos = escenarios.find(e => e.id === f.id)?.puestos ?? [], libre = f.clase === 'libre';
                 const como = libre ? 'libre' : !puestos.length ? 'sin montar' : queFalta(puestos).length > 1 ? `faltan ${queFalta(puestos).length}` : fraseFalta(puestos).replace(/^Te falta /, 'falta ').replace(/^(Estáis todos|Lo tienes)$/, 'completo');

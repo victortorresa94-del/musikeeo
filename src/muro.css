@@ -24,7 +24,7 @@
 .cartel-pie > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Un sello de caucho: «apuntado», «ya está» */
-.sello { position: absolute; right: 4cqw; bottom: 7cqw; padding: 0.12em 0.42em; border: 0.09em solid currentColor; border-radius: 0.16em; color: #B3261E; font-family: Anton, Impact, sans-serif; font-size: 10.4cqw; line-height: 1.1; text-transform: uppercase; transform: rotate(-8deg); mix-blend-mode: multiply; opacity: 0.88; }
+.sello { position: absolute; right: 5cqw; bottom: 8cqw; width: min-content; padding: 0.14em 0.4em; text-align: center; border: 0.09em solid currentColor; border-radius: 0.16em; color: #B3261E; font-family: Anton, Impact, sans-serif; font-size: 10.4cqw; line-height: 1.1; text-transform: uppercase; transform: rotate(-8deg); mix-blend-mode: multiply; opacity: 0.88; }
 
 /* La foto pegada: el papel blanco, la foto y el nombre a mano debajo */
 .papel-foto { position: relative; display: block; padding: 4.4cqw 4.4cqw 0; border-radius: 2px; background: #FCFBF7; color: #14110D; overflow: hidden; }

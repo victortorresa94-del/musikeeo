@@ -4,16 +4,14 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Heart, MessageCircle, Share2, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { useAuth } from '../../context/AuthContext';
 import { cn } from '../../lib/utils';
 import type { Contador } from '../../services/interaccionService';
-import { postService } from '../../services/postService';
 import type { Post } from '../../types';
 import { haceCuanto } from '../bolos/tablon';
 
 interface Props {
     post?: Post; gusta: boolean; cuenta: Contador; mia: boolean;
-    onCerrar: () => void; onGustar: (p: Post, on: boolean) => void; onComentar: (p: Post) => void; onQuitar: (p: Post) => void;
+    onCerrar: () => void; onGustar: (p: Post, on: boolean) => void; onComentar: (p: Post) => void; onQuitar: (p: Post) => void; onDenunciar: (p: Post) => void;
 }
 
 /** Una foto del muro, descolgada para verla de cerca */
@@ -21,8 +19,7 @@ export function FotoGrande({ post, ...resto }: Props) {
     return createPortal(<AnimatePresence>{post && <Descolgada key={post.id} post={post} {...resto} />}</AnimatePresence>, document.body);
 }
 
-function Descolgada({ post: p, gusta, cuenta, mia, onCerrar, onGustar, onComentar, onQuitar }: Props & { post: Post }) {
-    const { user } = useAuth();
+function Descolgada({ post: p, gusta, cuenta, mia, onCerrar, onGustar, onComentar, onQuitar, onDenunciar }: Props & { post: Post }) {
     const cierra = useRef<HTMLButtonElement>(null);
     const [seguro, setSeguro] = useState(false);
     useEffect(() => {
@@ -39,10 +36,6 @@ function Descolgada({ post: p, gusta, cuenta, mia, onCerrar, onGustar, onComenta
     const compartir = async () => {
         const url = `${window.location.origin}/muro?foto=${p.id}`;
         try { if (navigator.share) await navigator.share({ title: p.authorName, text: p.caption || undefined, url }); else { await navigator.clipboard.writeText(url); toast.success('Enlace copiado'); } } catch { /* cancelado */ }
-    };
-    const denunciar = async () => {
-        if (!user) { toast('Entra para denunciar una foto'); return; }
-        try { await postService.report(p.id, user.uid, 'contenido inapropiado'); toast.success('Gracias. Lo revisamos.'); } catch { toast.error('No se ha podido enviar. Prueba otra vez.'); }
     };
     const accion = 'pulsable flex h-12 items-center gap-2 rounded-full bg-white/15 px-4 text-[16px] font-semibold text-white';
     return (
@@ -64,7 +57,7 @@ function Descolgada({ post: p, gusta, cuenta, mia, onCerrar, onGustar, onComenta
                 <button type="button" onClick={() => onComentar(p)} className={accion}><MessageCircle className="h-5 w-5" />{cuenta.comentarios > 0 ? cuenta.comentarios : 'Comentar'}</button>
                 <button type="button" onClick={() => void compartir()} aria-label="Compartir" className={cn(accion, 'w-12 justify-center px-0')}><Share2 className="h-5 w-5" /></button>
                 {mia ? <button type="button" onClick={() => seguro ? onQuitar(p) : setSeguro(true)} className={cn(accion, seguro && 'bg-destructive')}>{seguro ? 'Sí, quitarla' : 'Quitarla'}</button>
-                    : <button type="button" onClick={() => void denunciar()} className={accion}>Denunciar</button>}
+                    : <button type="button" onClick={() => onDenunciar(p)} className={accion}>Denunciar</button>}
             </div>
         </motion.div>
     );
