@@ -1,7 +1,7 @@
 // La ruta (tus fechas en la carretera). Se prueba sola:
 //   node_modules/.bin/esbuild scripts/ruta/ruta.test.ts --bundle --platform=node '--define:import.meta.env={"MODE":"test"}' | node
 import assert from 'node:assert/strict';
-import { diaDe, esDeNoche, horarioDe, paradaDeHoy, rotuloDe, sitioDe, titularDe, tuRuta } from '../../src/lib/ruta';
+import { diaDe, esDeNoche, horarioDe, paradaDeHoy, pueblo, rotuloDe, sitioDe, titularDe, tuRuta } from '../../src/lib/ruta';
 import type { Event } from '../../src/types';
 import type { Bolo, Repertorio } from '../../src/types/cancionero';
 
@@ -50,6 +50,14 @@ prueba('los bolos de otros: aceptado y pendiente sí, rechazado no', () => {
 });
 prueba('qué sitio es cada fecha', () => {
     assert.deepEqual([sitioDe('Boda en el Hotel Casa Fuster'), sitioDe('Vermut en la terraza'), sitioDe('Fiesta', 'Plaza Mayor'), sitioDe('Ensayo'), sitioDe('Grabación del disco'), sitioDe('Los de siempre')], ['boda', 'bar', 'plaza', 'local', 'estudio', 'bar']);
+});
+prueba('el pueblo de un bolo, y si no se sabe, no se inventa', () => {
+    assert.deepEqual([pueblo('Masía Can Ribes, Sitges'), pueblo('Plaça del Sol, Barcelona'), pueblo('Sala Apolo', 'Carrer Nou de la Rambla 113, 08004 Barcelona, España'), pueblo('Can Roca', '', 'Boda en Sitges'), pueblo('', '', "Fiesta en L'Hospitalet"), pueblo('La Fragua', '', 'Jazz en la terraza'), pueblo('La Fragua')],
+        ['Sitges', 'Barcelona', 'Barcelona', 'Sitges', "L'Hospitalet", '', '']);
+});
+prueba('lo que ya has pasado a tus bolos no sale dos veces', () => {
+    const r = tuRuta({ hoy, bolos: [bolo({ titulo: 'Rumba para la verbena', fecha: '2027-01-02' })], apuntados: [{ evento: ev({}), estado: 'accepted' }] });
+    assert.equal(r.filter(f => f.dia === '2027-01-02').length, 1);
 });
 prueba('cómo se dice', () => {
     const [sab] = tuRuta({ hoy, bolos: [bolo({ horario: [{ hora: '17:00', que: 'Llegada' }], sets: [{ repertorioId: 'x', hora: '21:00' }] })] });

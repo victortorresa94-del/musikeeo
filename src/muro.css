@@ -26,4 +26,19 @@
 /* Un sello de caucho: «apuntado», «ya está» */
 .sello { position: absolute; right: 5cqw; top: 55%; padding: 0.12em 0.42em; border: 0.09em solid currentColor; border-radius: 0.16em; color: #B3261E; font-family: Anton, Impact, sans-serif; font-size: 12cqw; line-height: 1.1; text-transform: uppercase; transform: rotate(-9deg); mix-blend-mode: multiply; opacity: 0.88; }
 
+/* La foto pegada: el papel blanco, la foto y el nombre a mano debajo */
+.papel-foto { position: relative; display: block; padding: 4.4cqw 4.4cqw 0; border-radius: 2px; background: #FCFBF7; color: #14110D; overflow: hidden; }
+.papel-foto .foto { position: relative; display: block; width: 100%; aspect-ratio: var(--hueco, 1); overflow: hidden; background: #E7DFCF; }
+.papel-foto .foto > img, .papel-foto .foto > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.papel-foto .foto > img.es-figura { object-fit: contain; object-position: 50% 100%; padding: 7% 12% 0; }
+.papel-foto .pie { display: flex; align-items: center; gap: 2.4cqw; min-height: 16cqw; padding: 1.6cqw 1cqw 2.4cqw; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: clamp(17px, 9.6cqw, 34px); line-height: 1; letter-spacing: 0; }
+.papel-foto .pie > .nombre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0.1em 0; }
+
+/* La etiqueta de cartón con su cuerda: el precio. Cuelga de algo, así que gira desde arriba */
+.etiqueta { position: absolute; z-index: 3; width: var(--etiqueta, 34cqw); aspect-ratio: 240 / 462; container-type: inline-size; background: url('/images/muro/etiqueta.webp') 50% 0 / 100% auto no-repeat; border-radius: 0 0 4% 4%; transform-origin: 52% 3%; transform: rotate(var(--cuelga, 5deg)); transition: transform 0.7s cubic-bezier(0.3, 1.9, 0.5, 0.9); filter: drop-shadow(0 2px 2px rgba(40, 28, 10, 0.32)) drop-shadow(0 6px 7px rgba(40, 28, 10, 0.2)); color: #17120A; pointer-events: none; }
+.etiqueta > span { position: absolute; inset: 65% 6% 2.5% 5%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.02; letter-spacing: -0.03em; }
+.etiqueta b { font-weight: 800; font-size: var(--letra, 26cqw); white-space: nowrap; }
+.etiqueta small { font-weight: 600; font-size: 15cqw; letter-spacing: -0.01em; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .colgado:hover .etiqueta { transform: rotate(calc(var(--cuelga, 5deg) * -0.7)); } }
+
 .dark .cartel-papel, .dark .papel-foto, .dark .papel-nota { filter: brightness(0.92); }

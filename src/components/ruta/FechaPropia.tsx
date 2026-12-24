@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Check, Plus } from 'lucide-react';
 import { useCancionero } from '../../hooks/useCancionero';
 import { duracionDe, textoDuracion, tonoMostrado } from '../../lib/biblioteca';
-import { FORMACIONES, fraseFalta, fraseListos, papelDe, queFalta, vocesDelSet } from '../../lib/escenario';
+import { FORMACIONES, fraseFalta, fraseListos, montar as ponerlos, papelDe, queFalta, vocesDelSet } from '../../lib/escenario';
 import { diasHasta } from '../../lib/portada';
 import type { Fecha } from '../../lib/ruta';
 import { ordenTareas, tareaEnContexto } from '../../lib/tareas';
@@ -105,10 +105,8 @@ function LaGente({ f, puestos, sets, canciones }: { f: Fecha; puestos: Puesto[];
     const a = `/ruta/${f.id}`, faltan = queFalta(puestos);
     // Las voces ya las dice el repertorio («canta: Mafe»): no se vuelven a escribir
     const montar = (papeles: Puesto['papel'][]) => {
-        const ids = new Set(sets.flatMap(s => s.canciones)), voces = vocesDelSet(canciones.filter(c => ids.has(c.id)));
-        const cantan = papeles.includes('voz') && voces.length > 1 ? voces.slice(1).map((): 'voz' => 'voz') : [];
-        let v = 0;
-        ponerEscenario(f.id, [...papeles, ...cantan].map(papel => ({ papel, estado: 'listo', ...(papel === 'voz' && voces[v] ? { nombre: voces[v++] } : {}) })));
+        const ids = new Set(sets.flatMap(s => s.canciones));
+        ponerEscenario(f.id, ponerlos(papeles, vocesDelSet(canciones.filter(c => ids.has(c.id)))));
     };
     if (!puestos.length) {
         return (
@@ -127,7 +125,7 @@ function LaGente({ f, puestos, sets, canciones }: { f: Fecha; puestos: Puesto[];
             <Link to={a} aria-label="Abrir el escenario" className="block -mt-1 max-w-[440px]"><Tarima puestos={puestos} mini /></Link>
             <p className="mt-4 text-[17px] leading-snug text-muted-foreground">{fraseListos(puestos)}</p>
             <p className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
-                {uno && <Link to={`${a}?falta=${puestos.indexOf(faltan[0])}`} className={AMARILLO}>Buscar {uno.nombre === 'DJ' ? 'DJ' : uno.nombre.toLowerCase()}</Link>}
+                {uno && <Link to={`${a}?puesto=${puestos.indexOf(faltan[0])}`} className={AMARILLO}>Buscar {uno.nombre === 'DJ' ? 'DJ' : uno.nombre.toLowerCase()}</Link>}
                 <Ir a={a}>{uno ? 'Ver el escenario' : 'Cambiar a alguien'}</Ir>
             </p>
         </Columna>

@@ -33,6 +33,9 @@ export interface ChatPreview {
     };
 }
 
+/** La conversación de dos personas tiene siempre el mismo id, la abra quien la abra */
+export const idDeChat = (a: string, b: string) => [a, b].sort().join('_');
+
 export const chatService = {
     // Listen to user's chats
     subscribeToChats: (userId: string, callback: (chats: ChatPreview[]) => void) => {
@@ -109,7 +112,7 @@ export const chatService = {
             throw new Error("Cannot create a chat with yourself");
         }
 
-        const chatId = [currentUserId, targetUserId].sort().join('_');
+        const chatId = idDeChat(currentUserId, targetUserId);
         const chatRef = doc(db, 'chats', chatId);
 
         // Try to read first; if exists, return its ID directly (cheap, one read)

@@ -60,9 +60,18 @@ export function horaDeTocar(b: Bolo): string {
     return (horario.find(h => /concierto|toca|empez|actua|show|pase/i.test(norm(h.que))) || horario[horario.length - 1])?.hora ?? '';
 }
 
+/** El pueblo de un bolo: «Masía Can Ribes, Sitges» → «Sitges»; si solo pone el sitio, lo que diga el
+ *  título («Boda en Sitges»). Si no se sabe, '' (y no se dice que algo está cerca de una masía) */
+export function pueblo(lugar?: string, direccion?: string, titulo?: string): string {
+    const trozos = [lugar, direccion].filter(Boolean).join(', ').split(',').map(t => t.replace(/\b\d{5}\b/, '').trim()).filter(Boolean);
+    const vale = trozos.filter(t => !/\d/.test(t) && !/^(espa[nñ]a|spain|catalunya|catalu[nñ]a|(c\/|calle|carrer|av|avda|avenida|avinguda|pla[cç]a|plaza|passeig|paseo|ctra|carretera)([\s.]|$))/i.test(t));
+    if (trozos.length > 1 && vale.length) return vale[vale.length - 1];
+    return (titulo || '').match(/ (?:en|a) ((?:(?:La |El |L'|Les |Los )?\p{Lu}[\p{L}'·-]+(?: (?:de|del|dels|d') ?)?)(?: ?\p{Lu}[\p{L}'·-]+){0,3})$/u)?.[1] ?? '';
+}
+
 export const deBolo = (b: Bolo, hoy: Date): Fecha => ({
     ...vacia, id: `bolo_${b.id}`, clase: 'bolo', dia: b.fecha.slice(0, 10), hora: horaDeTocar(b), titulo: b.titulo || 'Bolo',
-    lugar: [b.lugar, b.direccion].filter(Boolean).join(', '), ciudad: ciudadCorta(b.lugar), tipo: sitioDe(b.titulo, b.lugar, b.notas?.slice(0, 200)),
+    lugar: [b.lugar, b.direccion].filter(Boolean).join(', '), ciudad: pueblo(b.lugar, b.direccion, b.titulo), tipo: sitioDe(b.titulo, b.lugar, b.notas?.slice(0, 200)),
     pasada: diasHasta(hoy, b.fecha) < 0, bolo: b,
 });
 
@@ -72,7 +81,7 @@ export const deSet = (r: Repertorio, hoy: Date): Fecha => {
     const m = horaDelNombre(r.nombre);
     return {
         ...vacia, id: `set_${r.id}`, clase: 'set', dia: r.fecha.slice(0, 10), hora: m === null ? '' : deMinutos(m), titulo: m === null ? r.nombre : sinHora(r.nombre),
-        lugar: '', ciudad: '', tipo: sitioDe(r.nombre), pasada: diasHasta(hoy, r.fecha) < 0, set: r,
+        lugar: '', ciudad: pueblo('', '', m === null ? r.nombre : sinHora(r.nombre)), tipo: sitioDe(r.nombre), pasada: diasHasta(hoy, r.fecha) < 0, set: r,
     };
 };
 

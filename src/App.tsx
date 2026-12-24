@@ -30,6 +30,7 @@ const Register = lazy(() => import('./pages/auth/Register'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Ruta = lazy(() => import('./pages/ruta/Ruta'));
+const Escenario = lazy(() => import('./pages/ruta/Escenario'));
 const Feed = lazy(() => import('./pages/feed/Feed'));
 const Bolos = lazy(() => import('./pages/events/Bolos'));
 const PublishEventPage = lazy(() => import('./pages/events/publish/PublishEventPage'));
@@ -244,6 +245,7 @@ function App() {
                 <Route path="/rodrigo" element={<RodrigoPage />} />
                 {/* Tus fechas en la carretera: el inicio. Sin cuenta también (lo del móvil) */}
                 <Route path="/ruta" element={<Ruta />} />
+                <Route path="/ruta/:id" element={<Escenario />} />
                 {/* Públicas: todo se puede VER sin cuenta */}
                 <Route path="/feed" element={<Feed />} />
                 {/* El marketplace: Explorar y el Mercado son lo mismo */}

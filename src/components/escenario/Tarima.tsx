@@ -25,7 +25,7 @@ export function Tarima({ puestos, mini, alTocar, marcado, className = '' }: { pu
                             </>
                         )}
                         {!listo && <span aria-hidden className="papelito">{c.puesto.estado === 'preguntado' ? '¿Viene?' : `Falta ${p.nombre === 'DJ' ? 'DJ' : p.nombre.toLowerCase()}`}</span>}
-                        {listo && nombre && !mini && <span aria-hidden className="nombre-figura">{nombre}</span>}
+                        {listo && nombre && !mini && <span aria-hidden className={`nombre-figura ${c.y < 460 ? 'arriba' : ''}`}>{nombre.split(' ')[0]}</span>}
                     </>
                 );
                 const clase = `en-tarima ${listo ? '' : 'falta'} ${marcado === c.i ? 'marcado' : ''}`;
@@ -41,7 +41,7 @@ export function Tarima({ puestos, mini, alTocar, marcado, className = '' }: { pu
 const Foco = () => (
     <svg aria-hidden viewBox="0 0 200 400" preserveAspectRatio="none" className="foco">
         <defs>
-            <linearGradient id="foco-haz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFE9A8" stopOpacity="0.05" /><stop offset="0.3" stopColor="#FFDF8A" stopOpacity="0.42" /><stop offset="1" stopColor="#FFD35C" stopOpacity="0.62" /></linearGradient>
+            <linearGradient id="foco-haz" x1="0" y1="0" x2="0" y2="1"><stop offset="0.12" stopColor="#FFE9A8" stopOpacity="0" /><stop offset="0.42" stopColor="#FFDF8A" stopOpacity="0.4" /><stop offset="1" stopColor="#FFD35C" stopOpacity="0.62" /></linearGradient>
             <radialGradient id="foco-suelo"><stop offset="0" stopColor="#FFF3C9" stopOpacity="0.95" /><stop offset="0.62" stopColor="#FFDC7C" stopOpacity="0.72" /><stop offset="1" stopColor="#FFC94A" stopOpacity="0" /></radialGradient>
         </defs>
         <path d="M92 0h16l84 372a92 24 0 0 1-184 0Z" fill="url(#foco-haz)" />

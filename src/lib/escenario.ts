@@ -54,6 +54,13 @@ export const FORMACIONES: { id: string; nombre: string; papeles: Papel[] }[] = [
     { id: 'dj', nombre: 'DJ', papeles: ['dj'] },
 ];
 
+/** El escenario de salida: la formación elegida, con las voces que ya dice el repertorio puestas en su sitio */
+export function montar(papeles: Papel[], voces: string[] = []): Puesto[] {
+    const cantan = papeles.includes('voz') ? voces.slice(1).map((): Papel => 'voz') : [];
+    let v = 0;
+    return [...papeles, ...cantan].map((papel): Puesto => ({ papel, estado: 'listo', ...(papel === 'voz' && voces[v] ? { nombre: voces[v++] } : {}) }));
+}
+
 // ─── La tarima ───────────────────────────────────────────────────────────────
 export interface Colocado { i: number; puesto: Puesto; x: number; y: number; alto: number; ancho: number; figura: string; medida: [number, number]; capa: number }
 
@@ -143,6 +150,12 @@ export function candidatos(papel: Papel, { artistas, tecnicos, donde = '', fuera
     });
     return [...deArtistas, ...deTecnicos].sort((a, b) => b.puntos - a.puntos || a.nombre.localeCompare(b.nombre, 'es'));
 }
+
+/** «Bajistas», «Técnicos de sonido»: la gente que cubre un papel, en plural */
+export const VARIOS: Record<Papel, string> = {
+    voz: 'Cantantes', guitarra: 'Guitarristas', bajo: 'Bajistas', bateria: 'Baterías', teclas: 'Teclistas', percusion: 'Percusionistas',
+    violin: 'Violinistas', saxo: 'Saxofonistas', trompeta: 'Trompetistas', dj: 'DJs', sonido: 'Técnicos de sonido',
+};
 
 /** Lo que se le escribe, para que la persona lo cambie antes de enviarlo */
 export function mensajePara(papel: Papel, { cuando, hora, donde, titulo }: { cuando: string; hora?: string; donde?: string; titulo?: string }): string {

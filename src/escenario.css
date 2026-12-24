@@ -11,9 +11,31 @@
 @keyframes foco-late { 50% { opacity: 0.8; } }
 .papelito { position: absolute; left: 50%; bottom: -7%; translate: -50% 0; rotate: -3deg; padding: 0.22em 0.6em 0.28em; background: #FBF7EC; color: #14110D; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: clamp(14px, 2.5cqw, 26px); line-height: 1; white-space: nowrap; box-shadow: 0 1px 1px rgba(40, 24, 6, 0.4), 0 5px 9px -2px rgba(40, 24, 6, 0.42); }
 .nombre-figura { position: absolute; left: 50%; bottom: -8.5%; translate: -50% 0; padding: 0.2em 0.62em; border-radius: 99px; background: rgba(20, 17, 13, 0.82); color: #FCF9F2; font-size: clamp(12px, 1.5cqw, 15px); font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.nombre-figura.arriba { bottom: auto; top: -7%; }
 button.en-tarima { cursor: pointer; }
 button.en-tarima:focus-visible { outline: 3px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 12px; }
 @media (hover: hover) and (pointer: fine) { button.en-tarima:hover .figura { transform: scale(1.035); } button.en-tarima:hover .papelito { rotate: 0deg; } }
 button.en-tarima.marcado .papelito { background: #FFD60A; }
 .es-mini .papelito { font-size: clamp(14px, 5cqw, 20px); }
 @media (prefers-reduced-motion: reduce) { .en-tarima .foco { animation: none; } .en-tarima .figura { transition: none; } }
+
+/* Miniatura muy pequeña (la tira de fechas): sin letras, solo quién está y dónde hay luz */
+.es-chica .papelito, .es-chica .nombre-figura { display: none; }
+
+/* La balda con los que pueden venir: sus fotos, de pie sobre la madera */
+.elenco { position: relative; }
+.elenco-fotos { position: relative; z-index: 1; display: flex; align-items: flex-end; }
+.balda { position: relative; margin-top: -11px; height: 46px; background: url('/images/muro/balda.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 12px 14px rgba(50, 26, 8, 0.24)); }
+.retrato { transform-origin: 50% 100%; }
+.retrato .colgado-sombra { inset: 4% 1% 0; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.3), 0 6px 12px -2px rgba(40, 28, 10, 0.3), 0 2px 5px rgba(20, 8, 0, 0.4); }
+.retrato.es-fuera .papel-foto { filter: saturate(0.25) brightness(0.96) opacity(0.62); }
+@media (max-width: 767px) {
+  .elenco-fotos { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 14px; padding: 14px calc(50% - var(--foto) / 2) 2px; margin-top: -14px; }
+  .elenco-fotos::-webkit-scrollbar { display: none; }
+  .elenco-fotos > * { scroll-snap-align: center; flex: 0 0 var(--foto); transition: opacity 0.3s ease; }
+  .balda { margin-inline: -24px; height: 42px; background-size: max(100%, 640px) 100%; }
+}
+
+.tira-escenario { padding-bottom: 9px; border-bottom: 3px solid transparent; opacity: 0.82; transition: opacity 0.2s ease; }
+.tira-escenario[aria-current] { border-color: hsl(var(--foreground)); opacity: 1; }
+.tira-escenario:hover { opacity: 1; }

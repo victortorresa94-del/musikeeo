@@ -1,0 +1,63 @@
+import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { useAuth } from '../../context/AuthContext';
+import type { Candidato } from '../../lib/escenario';
+import { chatService } from '../../services/chatService';
+import { BotonHoja, Hoja } from '../cancionero/Hoja';
+import { Avatar } from '../ui/Avatar';
+
+const enLista = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`;
+
+/** Lo que se les va a decir, para retocarlo antes de enviarlo. A cada uno le llega en su propia
+ *  conversación: nadie ve que has preguntado a otros */
+export function HojaPreguntar({ gente, texto, onCerrar, alPreguntar }: { gente: Candidato[] | null; texto: string; onCerrar: () => void; alPreguntar: (uids: string[]) => void }) {
+    return (
+        <Hoja abierta={!!gente} onCerrar={onCerrar} titulo="Preguntar" izquierda={<BotonHoja onClick={onCerrar}>Cancelar</BotonHoja>}>
+            {gente && <Escribir gente={gente} texto={texto} alPreguntar={alPreguntar} />}
+        </Hoja>
+    );
+}
+
+function Escribir({ gente, texto, alPreguntar }: { gente: Candidato[]; texto: string; alPreguntar: (uids: string[]) => void }) {
+    const navigate = useNavigate();
+    const { pathname, search } = useLocation();
+    const { user } = useAuth();
+    const [mensaje, setMensaje] = useState(texto);
+    const [enviando, setEnviando] = useState(false);
+    const nombres = enLista(gente.map(c => c.nombre));
+
+    const enviar = async () => {
+        if (!user) { navigate('/login', { state: { from: pathname + search } }); return; }
+        setEnviando(true);
+        const van = await Promise.all(gente.map(async c => {
+            try {
+                await chatService.sendMessage(await chatService.createChat(user.uid, c.uid), mensaje.trim(), user.uid);
+                return c.uid;
+            } catch (e) { console.error('No se ha podido preguntar:', e); return ''; }
+        }));
+        setEnviando(false);
+        const bien = van.filter(Boolean);
+        if (bien.length < gente.length) toast.error(bien.length ? `No le ha llegado a ${enLista(gente.filter(c => !bien.includes(c.uid)).map(c => c.nombre))}. Prueba otra vez.` : 'No se ha podido enviar. Prueba otra vez.');
+        if (bien.length) alPreguntar(bien);
+    };
+    return (
+        <div className="px-5 pb-5 pt-2">
+            <div className="flex items-center gap-3">
+                <span className="flex shrink-0 -space-x-3">{gente.map(c => <Avatar key={c.uid} src={c.foto} name={c.nombre} className="h-12 w-12 text-[18px] ring-2 ring-sheet" />)}</span>
+                <p className="min-w-0 text-[16px] font-semibold leading-snug text-foreground text-balance">{nombres}</p>
+            </div>
+            <label className="mt-4 block">
+                <span className="sr-only">Mensaje</span>
+                <textarea value={mensaje} onChange={e => setMensaje(e.target.value.slice(0, 900))} rows={6}
+                    className="w-full resize-none rounded-[18px] bg-fill p-4 text-[17px] leading-relaxed text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/15" />
+            </label>
+            {gente.length > 1 && <p className="mt-2 text-[15px] text-muted-foreground">A cada uno le llega por separado.</p>}
+            <button type="button" onClick={enviar} disabled={enviando || !mensaje.trim()} aria-busy={enviando}
+                className="pulsable mt-4 flex h-[52px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-semibold text-primary-foreground disabled:opacity-60">
+                {enviando ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Enviando" /> : user ? 'Enviar' : 'Entrar y enviar'}
+            </button>
+        </div>
+    );
+}
