@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 // Una hoja que sube desde abajo (en el ordenador, centrada), como las de iOS: título en medio,
@@ -16,6 +16,8 @@ export function Hoja({ abierta, onCerrar, titulo, izquierda, derecha, children, 
     encima?: boolean;        // sobre otra hoja ya abierta
     pie?: ReactNode;         // fijo abajo
 }) {
+    // Tirar de la cabecera hacia abajo la cierra (o un golpe de dedo); a medias, vuelve a su sitio
+    const tirar = useDragControls();
     // En el ordenador, Escape la cierra (antes que cualquier otro atajo de la página, como salir de Tocar)
     useEffect(() => {
         if (!abierta) return;
@@ -31,9 +33,11 @@ export function Hoja({ abierta, onCerrar, titulo, izquierda, derecha, children, 
                     <button aria-label="Cerrar" className="absolute inset-0 bg-black/50" onClick={onCerrar} />
                     <motion.div role="dialog" aria-modal="true" aria-label={titulo}
                         initial={{ y: 40 }} animate={{ y: 0 }} exit={{ y: 40 }} transition={{ type: 'spring', damping: 30, stiffness: 320 }}
+                        drag="y" dragControls={tirar} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.7 }}
+                        onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) onCerrar(); }}
                         className={cn('relative w-full md:max-w-md flex flex-col bg-sheet rounded-t-[22px] md:rounded-[22px] border border-hairline shadow-e3 pb-[env(safe-area-inset-bottom)]',
                             alta ? 'h-[88dvh] md:h-[75vh]' : 'max-h-[85dvh]')}>
-                        <div className="shrink-0 px-4 pt-2 pb-2">
+                        <div className="shrink-0 px-4 pt-2 pb-2 touch-none" onPointerDown={e => { if (e.pointerType !== 'mouse') tirar.start(e); }}>
                             <div className="mx-auto h-1 w-9 rounded-full bg-fill-strong md:hidden" />
                             <div className="mt-2 flex items-center justify-between gap-2">
                                 <span className="w-[76px] text-left">{izquierda}</span>

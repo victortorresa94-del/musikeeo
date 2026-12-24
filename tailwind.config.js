@@ -97,6 +97,10 @@ export default {
             padding: {
                 safe: "env(safe-area-inset-bottom)",
             },
+            // La altura de la barra de arriba de la app (--menu en index.css): top-menu, h-menu, scroll-mt-menu
+            spacing: {
+                menu: "var(--menu)",
+            },
             // Tres alturas, una sola luz (skill uiux-app-premium): reposo, flota, hoja
             boxShadow: {
                 e1: "var(--rim), var(--e1)",

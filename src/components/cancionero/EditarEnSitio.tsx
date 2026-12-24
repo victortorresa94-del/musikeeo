@@ -89,7 +89,7 @@ export function EditarEnSitio({ cancion, onGuardar, onCerrar, lineaInicial, yIni
     return (
         <div className={cn('relative', className)} data-editar-en-sitio>
             {/* Arriba y pegada mientras se desliza: formato · ⋯ · Listo */}
-            <div className={cn('sticky z-10 -mx-1 mb-2', barraArriba ?? 'top-[calc(env(safe-area-inset-top)+56px)] md:top-16')}>
+            <div className={cn('sticky z-10 -mx-1 mb-2', barraArriba ?? 'top-[calc(env(safe-area-inset-top)+var(--menu))] md:top-[calc(var(--menu)+0.5rem)]')}>
                 <div className="flex items-center gap-1 rounded-full bg-sheet border border-hairline shadow-e2 p-1">
                     <div className="flex-1 min-w-0 flex items-center gap-0.5 overflow-x-auto hide-scrollbar" role="toolbar" aria-label="Formato">
                         <button onMouseDown={ev => ev.preventDefault()} onClick={() => e()?.chain().focus().undo().run()} aria-label="Deshacer" className={boton}><Undo2 className="h-4 w-4" /></button>

@@ -65,7 +65,7 @@ export function ConMenu({ children, activo, onLista, onVer, onOpcionesLista, cla
         <HuecoCtx.Provider value={ctx}>
         <div className="lg:flex lg:items-start lg:gap-8 lg:max-w-[1360px] lg:mx-auto lg:px-6">
             {listo && (
-                <aside aria-label="Menú del cancionero" className="hidden lg:block w-[240px] shrink-0 sticky top-20 pt-6 pb-10 max-h-[calc(100vh-5rem)] overflow-y-auto hide-scrollbar">
+                <aside aria-label="Menú del cancionero" className="hidden lg:block w-[240px] shrink-0 sticky top-menu pt-6 pb-10 max-h-[calc(100vh-var(--menu))] overflow-y-auto hide-scrollbar">
                     {/* Las tres vistas grandes */}
                     <nav className="space-y-0.5" aria-label="Vistas">
                         {([

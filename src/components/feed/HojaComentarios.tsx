@@ -9,7 +9,7 @@ import { cn } from '../../lib/utils';
 import {
     MAX_COMENTARIO, claveDe, interaccionService, type Comentario, type Objetivo,
 } from '../../services/interaccionService';
-import { Avatar } from './TarjetasFeed';
+import { Avatar } from '../ui/Avatar';
 
 // Hoja de comentarios de una publicación o del vídeo de un artista. Leer es público;
 // escribir pide cuenta. Se ve en directo: lo que escriben otros aparece solo.

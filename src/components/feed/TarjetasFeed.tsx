@@ -10,6 +10,7 @@ import { cn } from '../../lib/utils';
 import { objeto3dDeBolo } from '../../config/objetos3d';
 import { postService } from '../../services/postService';
 import { Foto, TarjetaAnuncio } from '../explorar/Tarjetas';
+import { Avatar } from '../ui/Avatar';
 import type { Artist, Event, Listing, Post } from '../../types';
 
 // Piezas del Feed «Para ti»: tarjeta grande (publicación o artista), bolo abierto y fila del Mercado
@@ -28,18 +29,6 @@ function haceCuanto(iso: string) {
     if (m < 60) return `hace ${Math.max(1, m)} min`;
     if (m < 1440) return `hace ${Math.floor(m / 60)} h`;
     return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
-}
-
-// ─── Avatar con inicial si no hay foto (nunca una cara inventada) ────────────
-export function Avatar({ src, name, className }: { src?: string; name: string; className?: string }) {
-    const [roto, setRoto] = useState(!src);
-    return roto ? (
-        <span className={cn('rounded-full bg-fill-strong flex items-center justify-center font-semibold text-foreground', className)}>
-            {(name || '·').slice(0, 1).toUpperCase()}
-        </span>
-    ) : (
-        <img src={src} alt="" loading="lazy" onError={() => setRoto(true)} className={cn('rounded-full object-cover', className)} />
-    );
 }
 
 // ─── Vídeo que se reproduce solo cuando está en pantalla ────────────────────

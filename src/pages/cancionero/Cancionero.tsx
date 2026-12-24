@@ -489,7 +489,7 @@ export default function Cancionero() {
                 dentro de la página, el «animate-fade-in-up» de MainLayout deja un transform puesto y la
                 barra salía al final de la lista en vez de abajo de la pantalla */}
             {elegidas && elegidas.length > 0 && createPortal(
-                <div className="fixed inset-x-0 md:left-64 bottom-[calc(52px+env(safe-area-inset-bottom))] md:bottom-0 z-[45] px-4 py-3 bg-chrome backdrop-blur-2xl border-t border-hairline">
+                <div className="fixed inset-x-0 bottom-[calc(52px+env(safe-area-inset-bottom))] md:bottom-0 z-[45] px-4 py-3 bg-chrome backdrop-blur-2xl border-t border-hairline">
                     {/* En el móvil, dos filas: lo de las elegidas arriba y el repertorio, grande, abajo */}
                     <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                         <div className="flex items-center gap-2 sm:gap-3 min-w-0">

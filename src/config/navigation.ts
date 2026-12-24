@@ -1,34 +1,27 @@
-import {
-    User, Calendar, PlayCircle, CreditCard, LayoutDashboard, Briefcase, Zap, Settings
-} from 'lucide-react';
+import { CalendarDays, CalendarPlus, Clapperboard, Settings, SlidersHorizontal, Speaker, Tag, type LucideIcon } from 'lucide-react';
 import type { UserMode } from '../types';
 
-export interface NavItem {
-    icon: any; // Lucide icon type
-    label: string;
-    href: string;
-}
+export interface NavItem { icon: LucideIcon; label: string; href: string }
 
+// Las secciones de «Mi cuenta» según lo que haces: a la izquierda en el ordenador y en una fila
+// de pestañas en el móvil (layouts/PanelLayout.tsx)
 export const NAVIGATION_CONFIG: Record<UserMode, NavItem[]> = {
     musician: [
-        { icon: User, label: 'Mi Perfil Artístico', href: '/panel/perfil' },
-        { icon: Calendar, label: 'Calendario', href: '/panel/calendario' },
-        { icon: PlayCircle, label: 'Multimedia', href: '/panel/multimedia' },
-        { icon: CreditCard, label: 'Servicios y Precios', href: '/panel/servicios' },
+        { icon: SlidersHorizontal, label: 'Mi ficha', href: '/panel/perfil' },
+        { icon: CalendarDays, label: 'Calendario', href: '/panel/calendario' },
+        { icon: Clapperboard, label: 'Fotos y vídeos', href: '/panel/multimedia' },
+        { icon: Tag, label: 'Servicios y precios', href: '/panel/servicios' },
     ],
     organizer: [
-        { icon: LayoutDashboard, label: 'Mis Eventos', href: '/panel/eventos' },
-        { icon: User, label: 'Perfil Organizador', href: '/panel/perfil-organizador' },
-        { icon: Zap, label: 'Crear Evento', href: '/eventos/crear' },
-        { icon: Calendar, label: 'Calendario', href: '/panel/calendario' },
+        { icon: SlidersHorizontal, label: 'Mi ficha', href: '/panel/perfil-organizador' },
+        { icon: CalendarDays, label: 'Calendario', href: '/panel/calendario' },
+        { icon: CalendarPlus, label: 'Publicar un bolo', href: '/publicar' },
     ],
     provider: [
-        { icon: Briefcase, label: 'Mis Servicios', href: '/panel/servicios-tecnicos' },
-        { icon: User, label: 'Perfil Técnico', href: '/panel/perfil-tecnico' },
-        { icon: Calendar, label: 'Disponibilidad', href: '/panel/calendario' },
-    ]
+        { icon: Speaker, label: 'Mis servicios', href: '/panel/servicios-tecnicos' },
+        { icon: SlidersHorizontal, label: 'Mi ficha', href: '/panel/perfil-tecnico' },
+        { icon: CalendarDays, label: 'Calendario', href: '/panel/calendario' },
+    ],
 };
 
-export const COMMON_LINKS = [
-    { icon: Settings, label: 'Ajustes de Cuenta', href: '/panel/ajustes' }
-];
+export const COMMON_LINKS: NavItem[] = [{ icon: Settings, label: 'Ajustes', href: '/panel/ajustes' }];

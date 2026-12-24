@@ -104,6 +104,13 @@
     --border-hi: rgba(14, 14, 20, 0.14);
     --primary-dim: rgba(255, 214, 10, 0.18);
     --primary-glow: rgba(255, 214, 10, 0.30);
+
+    /* La altura de la barra de arriba (móvil y ordenador). Todo lo que se queda pegado debajo
+       (filtros, columnas, barras de una pantalla) la lee de aquí: clases top-menu, h-menu… */
+    --menu: 3.5rem;
+  }
+  @media (min-width: 768px) {
+    :root { --menu: 4rem; }
   }
 
   /* ===== TEMA OSCURO (opcional: class="dark" en <html>) =====
@@ -174,9 +181,14 @@
     @apply border-border;
   }
 
-  /* Smooth theme transitions */
-  body, body * {
-    transition: background-color 0.2s ease, border-color 0.15s ease, color 0.1s ease;
+  /* Lo que se toca cambia de color con un fundido corto. El resto solo se funde mientras se
+     cambia de tema (useTheme pone la clase): una transición en cada elemento de la página
+     costaba un recálculo de estilos con cada gesto */
+  a, button, input, textarea, select, [role="button"], [role="option"] {
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.12s ease;
+  }
+  html.cambiando-tema, html.cambiando-tema * {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.15s ease !important;
   }
 
   /* But NOT animations — don't slow down motion components */
@@ -251,20 +263,20 @@
     display: none;
   }
 
-  /* Entrance animation */
+  /* La entrada de cada pantalla. «backwards»: al acabar no queda ningún transform puesto, que
+     dejaba los «fixed» de dentro pegados a la página y no a la ventana */
   .animate-fade-in-up {
-    animation: fadeInUp 0.5s ease-out forwards;
+    animation: fadeInUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 
   @keyframes fadeInUp {
     from {
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(12px);
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-in-up { animation: none; }
   }
 
   /* Tracking utilities */
@@ -342,6 +354,23 @@
   @media (prefers-reduced-motion: reduce) {
     .pulsable { transition: box-shadow 150ms ease-out, background-color 160ms ease, color 160ms ease; }
     .pulsable:active { transform: none; }
+  }
+}
+
+/* ── El cristal de las barras (skill uiux-app-premium). Va en un hijo de la barra, nunca en la
+   barra: un menú que cuelga de un elemento con filtro se quedaría sin su propio cristal y sin
+   su «fixed». Sin soporte, o si la persona pide menos transparencia, fondo entero. ── */
+@layer components {
+  .cristal { background: hsl(var(--background)); }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .cristal {
+      background: var(--chrome);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+              backdrop-filter: blur(20px) saturate(180%);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .cristal { background: hsl(var(--background)); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
 }
 

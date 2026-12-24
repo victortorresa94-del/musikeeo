@@ -22,7 +22,7 @@ export function Bloque({ id, titulo, ayuda, resumen, icono: Icono, pastel, abier
 }) {
     return (
         <section id={`bloque-${id}`} aria-labelledby={`bloque-${id}-titulo`}
-            className="scroll-mt-[calc(env(safe-area-inset-top)+7.5rem)] md:scroll-mt-32 rounded-[22px] border border-hairline bg-sheet">
+            className="scroll-mt-[calc(env(safe-area-inset-top)+var(--menu)+4rem)] md:scroll-mt-32 rounded-[22px] border border-hairline bg-sheet">
             <h2 className="m-0">
                 <button type="button" onClick={onAlternar} aria-expanded={abierto} aria-controls={`bloque-${id}-cuerpo`}
                     className="pulsable w-full flex items-center gap-3 rounded-[22px] p-3.5 md:p-4 text-left">

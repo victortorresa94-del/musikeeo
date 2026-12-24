@@ -1,84 +1,74 @@
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, ChevronLeft } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { PanelSidebar } from '../components/panel/PanelSidebar';
+import { useEffect, useRef } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { ChevronLeft } from 'lucide-react';
+import { cn } from '../lib/utils';
+import { useAuth } from '../context/AuthContext';
+import { COMMON_LINKS, NAVIGATION_CONFIG } from '../config/navigation';
+import { MenuArriba } from '../components/layout/MenuArriba';
 import { BottomNav } from '../components/layout/BottomNav';
 
-// Nombre de cada sección para la cabecera móvil
-const SECTION_TITLES: Record<string, string> = {
-    '/panel/perfil': 'Mi perfil',
-    '/panel/calendario': 'Calendario',
-    '/panel/multimedia': 'Multimedia',
-    '/panel/servicios': 'Servicios y precios',
-    '/panel/eventos': 'Mis eventos',
-    '/panel/perfil-organizador': 'Perfil organizador',
-    '/panel/servicios-tecnicos': 'Mis servicios',
-    '/panel/perfil-tecnico': 'Perfil técnico',
-    '/panel/ajustes': 'Ajustes',
-};
-
+// «Mi cuenta»: la ficha, el calendario, los vídeos, los precios y los ajustes. En el ordenador va
+// bajo el menú de arriba, con sus secciones a la izquierda; en el móvil, atrás y una fila de pestañas.
 export const PanelLayout = () => {
-    const location = useLocation();
+    const { pathname } = useLocation();
     const navigate = useNavigate();
-    const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-    const title = SECTION_TITLES[location.pathname] || 'Mi panel';
+    const { userProfile } = useAuth();
+    const secciones = [...NAVIGATION_CONFIG[userProfile?.primaryMode || 'musician'], ...COMMON_LINKS];
 
-    // En la app instalada no hay botón «atrás» del navegador: si hay historial
-    // dentro de la app se vuelve, si se entró directo se va a la home
-    const goBack = () => {
+    // En la app instalada no hay botón «atrás» del navegador: si hay historial dentro de la app
+    // se vuelve; si se entró directo, a tu perfil
+    const volver = () => {
         const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
         if (idx > 0) navigate(-1);
-        else navigate('/home');
+        else navigate('/profile');
     };
 
-    // Close mobile nav on route change
-    useEffect(() => {
-        setIsMobileNavOpen(false);
-    }, [location.pathname]);
+    // La pestaña donde estás, siempre a la vista
+    const fila = useRef<HTMLDivElement>(null);
+    useEffect(() => { fila.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [pathname]);
 
     return (
-        <div className="flex min-h-screen w-full bg-background text-foreground font-sans">
-            {/* Desktop Sidebar */}
-            <aside className="w-[280px] flex-shrink-0 flex-col border-r border-border bg-background h-screen sticky top-0 hidden md:flex">
-                <PanelSidebar />
-            </aside>
-
-            {/* Mobile Nav Overlay */}
-            {isMobileNavOpen && (
-                <div className="fixed inset-0 z-50 flex md:hidden">
-                    <div
-                        className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
-                        onClick={() => setIsMobileNavOpen(false)}
-                    />
-                    <aside className="relative flex flex-col w-[85%] max-w-[300px] h-full bg-background border-r border-border shadow-2xl animate-in slide-in-from-left duration-300">
-                        <button
-                            onClick={() => setIsMobileNavOpen(false)}
-                            className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground z-50 bg-muted rounded-full"
-                        >
-                            <X size={20} />
-                        </button>
-                        <PanelSidebar />
-                    </aside>
-                </div>
-            )}
-
-            {/* Main Content */}
-            <main className="flex-1 flex flex-col h-screen overflow-y-auto relative pb-[calc(56px+env(safe-area-inset-bottom))] md:pb-0">
-                {/* Cabecera móvil: atrás · sección · menú */}
-                <div className="md:hidden sticky top-0 z-40 h-14 px-2 grid grid-cols-[44px_1fr_44px] items-center bg-background/85 backdrop-blur-2xl backdrop-saturate-150 border-b border-hairline">
-                    <button onClick={goBack} aria-label="Volver" className="h-11 w-11 flex items-center justify-center text-foreground active:opacity-60">
+        <div className="min-h-screen bg-background text-foreground overflow-x-clip">
+            <MenuArriba />
+            {/* Móvil: atrás y las secciones, en una sola barra */}
+            <header className="md:hidden sticky top-[env(safe-area-inset-top)] z-30">
+                <span aria-hidden className="cristal absolute inset-0 border-b border-hairline" />
+                <div className="relative h-menu flex items-center">
+                    <button onClick={volver} aria-label="Volver" className="h-11 w-11 shrink-0 flex items-center justify-center text-foreground active:opacity-60">
                         <ChevronLeft className="h-7 w-7" />
                     </button>
-                    <span className="text-center font-semibold text-[17px] text-foreground truncate">{title}</span>
-                    <button onClick={() => setIsMobileNavOpen(true)} aria-label="Menú del panel" className="h-11 w-11 flex items-center justify-center text-foreground active:opacity-60">
-                        <Menu className="h-6 w-6" />
-                    </button>
+                    <nav ref={fila} aria-label="Mi cuenta" className="flex-1 min-w-0 flex gap-1.5 overflow-x-auto hide-scrollbar pr-4">
+                        {secciones.map(s => (
+                            <Link key={s.href} to={s.href} replace aria-current={pathname === s.href ? 'page' : undefined}
+                                className={cn('pulsable shrink-0 h-9 px-3.5 rounded-full text-[14px] font-semibold flex items-center', pathname === s.href ? 'bg-foreground text-background' : 'bg-fill text-foreground')}>
+                                {s.label}
+                            </Link>
+                        ))}
+                    </nav>
                 </div>
+            </header>
 
-                <Outlet />
-            </main>
+            <div className="mx-auto max-w-[1240px] md:px-6 lg:px-8 md:flex md:items-start md:gap-8 lg:gap-12">
+                <aside className="hidden md:block w-[210px] shrink-0 sticky top-menu pt-9">
+                    <p className="px-3 mb-3 text-[20px] font-bold text-foreground">Mi cuenta</p>
+                    <nav aria-label="Mi cuenta" className="space-y-0.5">
+                        {secciones.map(s => {
+                            const activa = pathname === s.href;
+                            return (
+                                <Link key={s.href} to={s.href} aria-current={activa ? 'page' : undefined}
+                                    className={cn('h-11 px-3 rounded-xl flex items-center gap-3 text-[15px]', activa ? 'bg-fill font-semibold text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-fill')}>
+                                    <s.icon className="h-[19px] w-[19px] shrink-0" strokeWidth={activa ? 2.1 : 1.8} /> {s.label}
+                                </Link>
+                            );
+                        })}
+                    </nav>
+                </aside>
+                <main className="flex-1 min-w-0 pb-28 md:pb-16">
+                    <Outlet />
+                </main>
+            </div>
 
-            {/* La misma barra de la app: siempre se puede salir del panel */}
+            {/* La misma barra de la app: siempre se puede salir */}
             <BottomNav />
         </div>
     );

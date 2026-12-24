@@ -272,7 +272,7 @@ export default function Mapa() {
     const mioAhora = !!mio.punto?.ahora && !!mio.punto.caduca;
 
     return (
-        <div className="relative flex flex-col h-[calc(100dvh-env(safe-area-inset-top)-3.5rem-52px-env(safe-area-inset-bottom))] -mb-24 md:h-[calc(100dvh-3.5rem)] md:-mb-6">
+        <div className="relative flex flex-col h-[calc(100dvh-env(safe-area-inset-top)-var(--menu)-52px-env(safe-area-inset-bottom))] -mb-24 md:h-[calc(100dvh-var(--menu))] md:-mb-6">
             {/* Cabecera compacta: recuento y filtros */}
             <header className="shrink-0 z-10 px-4 pt-3 pb-2.5 bg-background border-b border-hairline">
                 <h1 className="font-heading text-[22px] font-bold leading-tight text-foreground">Musikeers cerca</h1>

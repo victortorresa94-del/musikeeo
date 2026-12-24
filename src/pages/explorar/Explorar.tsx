@@ -135,8 +135,8 @@ export default function Explorar() {
                             <Link key={m.slug} to={m.destino}
                                 className={cn('pulsable snap-start', m.fondo, 'shrink-0 w-[300px] h-[128px] rounded-[22px] relative flex shadow-e1')}>
                                 <span className="relative z-10 flex flex-col justify-center pl-4 pr-1 w-[54%]">
-                                    <span className="font-heading text-[18px] font-bold leading-[1.15] text-[#141414]">{m.titulo}</span>
-                                    <span className="mt-1 text-[12.5px] leading-snug text-[#141414]/70">{m.bajada}</span>
+                                    <span className="font-heading text-[18px] font-bold leading-[1.15] text-foreground">{m.titulo}</span>
+                                    <span className="mt-1 text-[12.5px] leading-snug text-foreground/70">{m.bajada}</span>
                                 </span>
                                 <img src={m.imagen} alt="" loading="lazy" decoding="async"
                                     className="pointer-events-none absolute bottom-2 right-1 h-[150px] w-[52%] object-contain object-bottom drop-shadow-[0_10px_12px_rgba(0,0,0,0.18)]" />

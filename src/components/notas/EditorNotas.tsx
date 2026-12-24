@@ -204,7 +204,7 @@ export default function EditorNotas({ valor, onCambio, placeholder, className, a
 // Ordenador: la barra va encima del texto, siempre a la vista
 function BarraEscritorio({ editor, menu, setMenu, elegir }: { editor: Editor; menu: null | 'bloques' | 'resaltar' | 'tinta'; setMenu: (m: null | 'bloques' | 'resaltar' | 'tinta') => void; elegir: (b: Bloque) => void }) {
     return (
-        <div className="hidden md:block sticky top-14 z-20 mb-2 rounded-2xl bg-fill" onMouseDown={e => { if ((e.target as HTMLElement).closest('button')) e.preventDefault(); }}>
+        <div className="hidden md:block sticky top-menu z-20 mb-2 rounded-2xl bg-fill" onMouseDown={e => { if ((e.target as HTMLElement).closest('button')) e.preventDefault(); }}>
             <Botones editor={editor} menu={menu} setMenu={setMenu} />
             {menu && <Submenu editor={editor} menu={menu} elegir={elegir} cerrar={() => setMenu(null)} />}
         </div>

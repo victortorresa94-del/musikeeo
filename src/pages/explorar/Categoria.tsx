@@ -228,7 +228,7 @@ export default function Categoria() {
 
             <div className="md:mt-6 md:grid md:grid-cols-[272px_minmax(0,1fr)] md:gap-8 md:items-start">
                 {/* PC: los filtros en una columna fija a la izquierda */}
-                <aside className="hidden md:block sticky top-[72px] max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain rounded-[20px] bg-card border border-hairline shadow-e1 px-4 pt-3 pb-2" aria-label="Filtros">
+                <aside className="hidden md:block sticky top-[calc(var(--menu)+1rem)] max-h-[calc(100dvh-var(--menu)-2rem)] overflow-y-auto overscroll-contain rounded-[20px] bg-card border border-hairline shadow-e1 px-4 pt-3 pb-2" aria-label="Filtros">
                     <div className="flex items-center justify-between">
                         <h2 className="text-[20px] font-bold text-foreground">Filtros</h2>
                         {puestos > 0 && (

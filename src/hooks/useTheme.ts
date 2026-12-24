@@ -21,6 +21,10 @@ export function useTheme() {
   useEffect(() => { applyTheme(theme); }, [theme]);
 
   const choose = (t: Theme) => {
+    // El fundido, solo mientras se cambia (index.css, html.cambiando-tema)
+    const raiz = document.documentElement;
+    raiz.classList.add('cambiando-tema');
+    window.setTimeout(() => raiz.classList.remove('cambiando-tema'), 260);
     setTheme(t);
     try { localStorage.setItem(THEME_KEY, t); } catch { /* sin almacenamiento */ }
   };

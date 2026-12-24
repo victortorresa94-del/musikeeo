@@ -1,22 +1,44 @@
-import { collection, getCountFromServer, query, where } from 'firebase/firestore';
+import { collection, getCountFromServer, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { type Event } from '../types';
 import { db } from '../lib/firebase';
 import { firestoreService } from './firestoreService';
 
+// Hoy, escrito como la fecha de un bolo («2026-12-24»). Las fechas se guardan en texto
+// («2026-12-24T21:00» o «2026-12-24»), así que comparar el texto es comparar el día
+function hoyEnTexto() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Lo mismo lo piden el feed, los bolos y el buscador: se lee una vez por minuto
+let proximos: { en: number; lista: Promise<Event[]> } | null = null;
+
 export const eventService = {
-    getUpcomingEvents: async (): Promise<Event[]> => {
-        try {
-            const realEvents = await firestoreService.getAll<Event>('events', 20);
-            return realEvents || [];
-        } catch (error) {
-            console.error("Error fetching events:", error);
-            return [];
-        }
+    /** Los bolos que no han pasado (los de hoy cuentan), el más cercano primero. Antes se pedían
+     *  20 cualesquiera: con más de 20 en la base, los próximos podían no salir */
+    getUpcomingEvents: async (max = 80): Promise<Event[]> => {
+        if (proximos && Date.now() - proximos.en < 60_000) return proximos.lista;
+        const lista = getDocs(query(collection(db, 'events'), where('date', '>=', hoyEnTexto()), orderBy('date'), limit(max)))
+            .then(s => s.docs.map(d => ({ id: d.id, ...d.data() }) as Event));
+        proximos = { en: Date.now(), lista };
+        // Si falla no se guarda: la próxima pantalla lo vuelve a pedir
+        lista.catch(() => { proximos = null; });
+        return lista;
     },
+
+    /** Los que ya pasaron, el último primero */
+    getPastEvents: async (max = 12): Promise<Event[]> => {
+        const s = await getDocs(query(collection(db, 'events'), where('date', '<', hoyEnTexto()), orderBy('date', 'desc'), limit(max)));
+        return s.docs.map(d => ({ id: d.id, ...d.data() }) as Event);
+    },
+
+    /** Se ha publicado o borrado un bolo: la próxima lectura, de verdad */
+    olvidar: () => { proximos = null; },
 
     createEvent: async (eventData: Omit<Event, 'id'>): Promise<string> => {
         try {
             const id = await firestoreService.add('events', eventData);
+            proximos = null;
             return id;
         } catch (error) {
             console.error("Error creating event:", error);

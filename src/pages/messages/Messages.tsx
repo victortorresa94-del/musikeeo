@@ -5,6 +5,7 @@ import { Search, ChevronLeft, ArrowUp, MessageCircle, X, CalendarPlus } from 'lu
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { chatService, type ChatPreview } from '../../services/chatService';
+import { leerVistos, chatSinLeer, marcarChatVisto } from '../../hooks/useSinLeer';
 import { userService } from '../../services/userService';
 import { type ChatMessage, type PropuestaBolo } from '../../types';
 import { taparContacto, tieneContacto } from '../../lib/fuga';
@@ -259,6 +260,12 @@ export default function Messages() {
         return chatService.subscribeToMessages(selected.id, setMessages);
     }, [selected?.id]);
 
+    // Con el chat abierto, lo que llega queda visto (el aviso del menú se apaga)
+    const uid = user?.uid;
+    useEffect(() => {
+        if (uid && selected?.id) marcarChatVisto(uid, selected.id);
+    }, [uid, selected?.id, messages.length]);
+
     // Móvil: el chat ocupa toda la pantalla. Bloquea el scroll de detrás y sigue
     // al teclado de iOS con visualViewport.
     const mobileOpen = !!selected;
@@ -344,6 +351,7 @@ export default function Messages() {
         else navigate('/messages', { replace: true });
     };
 
+    const vistos = uid ? leerVistos(uid) : {};
     const q = query.trim().toLowerCase();
     const visible = q
         ? chats.filter(c => {
@@ -372,7 +380,7 @@ export default function Messages() {
     );
 
     return (
-        <div className="flex md:h-[calc(100dvh-3.5rem-1.5rem)] md:border-b md:border-hairline">
+        <div className="flex md:h-[calc(100dvh-var(--menu)-1.5rem)] md:border-b md:border-hairline">
             {/* Lista */}
             <section className="w-full md:w-[340px] md:border-r md:border-hairline flex flex-col min-h-0">
                 <div className="px-4 pt-3 pb-2">
@@ -411,8 +419,8 @@ export default function Messages() {
                             <p className="mt-3 font-semibold text-foreground">Aún no tienes conversaciones</p>
                             <p className="mt-1 text-[14px] text-muted-foreground">Escribe a un artista, a un técnico o a quien vende algo en el Mercado.</p>
                             <div className="mt-5 flex justify-center gap-2">
-                                <Link to="/discover" className="h-9 px-4 rounded-full bg-foreground text-background text-[14px] font-semibold flex items-center">Explorar</Link>
-                                <Link to="/market" className="h-9 px-4 rounded-full bg-fill-strong text-foreground text-[14px] font-semibold flex items-center">Mercado</Link>
+                                <Link to="/explorar" className="h-9 px-4 rounded-full bg-foreground text-background text-[14px] font-semibold flex items-center">Explorar</Link>
+                                <Link to="/explorar/segunda-mano" className="h-9 px-4 rounded-full bg-fill-strong text-foreground text-[14px] font-semibold flex items-center">Mercado</Link>
                             </div>
                         </div>
                     )}
@@ -424,7 +432,7 @@ export default function Messages() {
                     {visible.map(chat => {
                         const other = otherOf(chat);
                         const person = other ? people[other] : undefined;
-                        const unread = chat.lastMessage && chat.lastMessage.senderId !== user?.uid && chat.id !== selectedId;
+                        const unread = !!uid && chat.id !== selectedId && chatSinLeer(chat, uid, vistos);
                         return (
                             <button
                                 key={chat.id}
@@ -437,8 +445,11 @@ export default function Messages() {
                                 <Avatar person={person} />
                                 <span className="flex-1 min-w-0 border-b border-hairline pb-2.5 pt-0.5">
                                     <span className="flex items-baseline justify-between gap-2">
-                                        <span className="font-semibold text-[15px] text-foreground truncate">{person?.displayName || ' '}</span>
-                                        <span className="text-[12px] text-muted-foreground shrink-0">{shortWhen(chat.lastMessage?.timestamp || chat.updatedAt)}</span>
+                                        <span className={cn('text-[15px] text-foreground truncate', unread ? 'font-bold' : 'font-semibold')}>{person?.displayName || ' '}</span>
+                                        <span className={cn('text-[12px] shrink-0 flex items-center gap-1.5', unread ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+                                            {shortWhen(chat.lastMessage?.timestamp || chat.updatedAt)}
+                                            {unread && <span role="img" aria-label="Sin leer" className="h-2.5 w-2.5 rounded-full bg-destructive" />}
+                                        </span>
                                     </span>
                                     <span className={cn('block text-[14px] truncate', unread ? 'text-foreground font-medium' : 'text-muted-foreground')}>
                                         {chat.lastMessage

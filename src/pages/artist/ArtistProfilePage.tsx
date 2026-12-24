@@ -382,7 +382,7 @@ export default function ArtistProfilePage() {
 
                 {/* PC: el precio, los paquetes y la acción, a mano mientras se lee */}
                 <aside className="hidden md:block">
-                    <div className="sticky top-20 rounded-[22px] bg-card border border-hairline shadow-e1 p-5">
+                    <div className="sticky top-[calc(var(--menu)+1.5rem)] rounded-[22px] bg-card border border-hairline shadow-e1 p-5">
                         {d.desde ? (
                             <>
                                 <p className="text-[13px] text-muted-foreground">Desde</p>
