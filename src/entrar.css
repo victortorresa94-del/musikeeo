@@ -1,0 +1,126 @@
+/* La entrada: entrar, hacerse la cuenta y el primer día (src/components/entrar) */
+.entrada { position: relative; min-height: 100svh; overflow-x: clip; color: hsl(var(--foreground)); }
+.entrada-menu { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; height: calc(var(--menu) + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
+.entrada-muro { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 600; text-decoration: underline; text-decoration-color: hsl(var(--foreground) / 0.25); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.entrada-dos { position: relative; padding-bottom: calc(2.5rem + env(safe-area-inset-bottom)); }
+.entrada[data-paso='datos'] .entrada-dos { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+.entrada-atras { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 4px; font-size: 16px; font-weight: 600; color: hsl(var(--foreground) / 0.75); }
+.entrada-texto { position: relative; min-width: 0; }
+
+/* El pase: cae desde arriba y se queda colgando, por detrás de la cabecera */
+.entrada-pase { display: flex; justify-content: center; margin-top: calc(-1 * (var(--menu) + env(safe-area-inset-top))); pointer-events: none; }
+.entrada-pase > .pase-ancla { pointer-events: auto; margin-bottom: 26px; animation: cae-pase 0.8s cubic-bezier(0.2, 1.15, 0.36, 1) both; }
+@keyframes cae-pase { from { transform: translateY(-108%); } }
+.pase-ancla.es-mio { --ancho: min(47vw, 25svh); transition: width 0.45s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.pase-ancla.es-mio:is([data-paso='cuenta'], [data-paso='entrar'], [data-paso='olvido']) { --ancho: min(36vw, 18svh); }
+.es-mio .pase-cinta { height: calc(var(--menu) + env(safe-area-inset-top) + 30px); }
+.es-mio .pase-cara { background: linear-gradient(150deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.34) 45%, rgba(255, 255, 255, 0.6)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 0 0 1px rgba(60, 44, 18, 0.09), 0 22px 34px -10px rgba(60, 42, 14, 0.4), 0 5px 10px rgba(60, 42, 14, 0.18); }
+.es-mio .pase-cara::before { background: color-mix(in srgb, var(--pared) 88%, black); box-shadow: inset 0 1px 2px rgba(60, 42, 14, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.7); }
+.dark .es-mio .pase-cara { background: linear-gradient(150deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.13) 45%, rgba(255, 255, 255, 0.24)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34), 0 26px 40px -10px rgba(0, 0, 0, 0.7), 0 6px 12px rgba(0, 0, 0, 0.4); }
+.es-mio .pase-papel { padding-bottom: 14cqw; }
+.pase-foto { position: relative; display: block; flex: 1 1 0; min-height: 0; margin: 3.6cqw 4cqw 0; overflow: hidden; border-radius: 1.6cqw; }
+label.pase-foto { cursor: pointer; }
+.pase-hueco { position: absolute; inset: 0; background: var(--fondo); transition: background-color 0.4s ease; }
+.pase-hueco .es-foto { width: 100%; height: 100%; object-fit: cover; animation: figura-llega 0.4s ease both; }
+.pase-hueco .es-figura { position: absolute; left: 0; right: 0; bottom: -2.5cqw; width: 100%; height: 97%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 2px 3px rgba(60, 42, 14, 0.3)); animation: figura-salta 0.46s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+@keyframes figura-salta { from { opacity: 0; transform: translateY(-26%) rotate(5deg); } 45% { opacity: 1; } }
+@keyframes figura-llega { from { opacity: 0; } }
+.pase-pon { position: absolute; left: 50%; bottom: 3cqw; z-index: 1; width: max-content; padding: 1.2cqw 5cqw 1.6cqw; background: url('/images/muro/celo-crema.webp') center / 100% 100%; color: #14110D; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-size: 9.6cqw; line-height: 1; white-space: nowrap; transform: translateX(-50%) rotate(-2deg); filter: drop-shadow(0 1px 1px rgba(40, 28, 10, 0.3)); }
+.pase-nombre { padding: 3.6cqw 5cqw 0; font-family: Anton, Impact, sans-serif; font-weight: 400; line-height: 1.08; text-transform: uppercase; transition: font-size 0.18s ease; }
+.pase-nombre > span { display: block; white-space: nowrap; }
+.pase-que { min-height: 19.5cqw; padding: 0.8cqw 5cqw 0; font-size: 6.7cqw; font-weight: 600; line-height: 1.16; letter-spacing: -0.02em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+:is(.pase-nombre, .pase-que).es-falta { opacity: 0.27; }
+/* A la luz del día el plástico brilla menos: si no, se come la letra */
+.es-mio .pase-cara::after { background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, 0.2) 45%, rgba(255, 255, 255, 0.06) 53%, transparent 58%); }
+/* Se plastifica: un brillo de lado a lado y ya es tuyo */
+.es-mio.se-plastifica .pase-cara::after { background: linear-gradient(112deg, transparent 34%, rgba(255, 255, 255, 0.85) 46%, rgba(255, 255, 255, 0.4) 54%, transparent 62%); animation: plastificar 1.15s cubic-bezier(0.5, 0, 0.3, 1) 0.2s 2 both; }
+@keyframes plastificar { from { transform: translateX(-52%); } to { transform: translateX(52%); } }
+.se-plastifica .pase-tarjeta { animation: late-pase 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) 1.3s; }
+@keyframes late-pase { 40% { transform: rotate(var(--rezaga, 0deg)) scale(1.05); } }
+
+/* La frase que lo rellena */
+.frase-pase { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(31px, 9vw, 38px); line-height: 1.1; }
+.renglon-pase { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 0.34em; min-width: 0; }
+.renglon-pase .une { white-space: nowrap; }
+.tira-campo { position: relative; isolation: isolate; display: flex; flex: 1 1 5.6em; min-width: 0; max-width: 100%; transform: rotate(var(--giro, 0deg)); }
+.tira-campo.es-corta { flex: 0 1 7.4em; }
+.tira-campo > .trozo { position: absolute; inset: 0; z-index: -1; filter: drop-shadow(0 1px 1px rgba(40, 28, 10, 0.32)) drop-shadow(0 6px 8px rgba(40, 28, 10, 0.2)); }
+.tira-campo > .trozo > span { position: absolute; inset: 0; background: #FDFBF6 url('/images/muro/papel.webp') 30% 45% / 760px auto; background-blend-mode: multiply; transition: background-color 0.35s ease; }
+.tira-campo.es-ahora > .trozo > span { background-color: #FFD60A; }
+.tira-campo input { width: 100%; min-width: 0; padding: 0.13em 0.36em 0.19em; border: 0; outline: none; background: transparent; font: inherit; color: #14110D; caret-color: #14110D; }
+.tira-campo input::placeholder { color: #14110D; opacity: 0.3; }
+.tira-campo:focus-within { outline: 3px solid hsl(var(--foreground)); outline-offset: 4px; border-radius: 4px; }
+.palabra { position: relative; min-height: 44px; padding: 0 0.34em; margin-left: -0.1em; font-size: 0.74em; line-height: 1.1; white-space: nowrap; cursor: pointer; transition: color 0.25s ease; -webkit-tap-highlight-color: transparent; }
+.hay > .palabra[aria-pressed='false'], .palabra.es-otra { color: hsl(var(--foreground) / 0.58); }
+.palabra.es-otra { font-family: 'Gochi Hand', 'Bradley Hand', cursive; }
+.palabra > .redondel { left: -5px; top: -1px; width: calc(100% + 10px); height: calc(100% + 2px); stroke: currentColor; }
+.palabra:focus-visible { outline: 3px solid hsl(var(--foreground)); outline-offset: 1px; border-radius: 10px; }
+.palabra-campo { width: 6em; height: 44px; padding: 0 0.2em; border: 0; border-bottom: 3px solid hsl(var(--foreground)); outline: none; background: transparent; font: inherit; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-size: 0.8em; color: inherit; }
+.palabra-campo::placeholder { color: hsl(var(--foreground) / 0.35); }
+@media (max-width: 767px) { .ciudades > :nth-child(5) { display: none; } .tira-campo input { font-size: inherit !important; } .palabra-campo { font-size: 26px !important; } }
+.ciudades { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 4px 0 0 -9px; }
+.ciudades > button { min-height: 42px; padding: 0 9px; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif; font-size: 16px; font-weight: 600; color: hsl(var(--foreground) / 0.66); }
+.ciudades > button[aria-pressed='true'] { color: hsl(var(--foreground)); text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: hsl(var(--primary)); text-underline-offset: 6px; }
+.entrada-accion { display: flex; align-items: center; gap: 22px; margin-top: 28px; }
+@media (max-width: 767px) {
+  .entrada-accion { position: fixed; inset: auto 0 0; z-index: 45; margin: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--chrome); border-top: 1px solid var(--hairline); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+}
+
+/* Correo y contraseña */
+.campo { position: relative; margin-top: 14px; }
+.campo-que { display: block; margin-bottom: 6px; font-size: 16px; font-weight: 600; }
+.campo input { width: 100%; height: 56px; padding: 0 18px; border: 0; border-radius: 14px; outline: none; background: var(--sheet); box-shadow: 0 0 0 1px var(--hairline-strong), var(--e1); font-size: 18px !important; color: hsl(var(--foreground)); }
+.campo input::placeholder { color: hsl(var(--muted-foreground) / 0.8); }
+.campo input:focus-visible { box-shadow: 0 0 0 2.5px hsl(var(--foreground)); }
+.campo input[name='password'] { padding-right: 92px; }
+.campo-ver { position: absolute; right: 4px; bottom: 4px; height: 48px; padding: 0 14px; font-size: 15px; font-weight: 600; color: hsl(var(--foreground) / 0.72); }
+.acepto { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; margin-top: 18px; font-size: 15px; line-height: 1.42; color: hsl(var(--muted-foreground)); cursor: pointer; }
+.acepto input { position: absolute; width: 30px; height: 30px; opacity: 0; cursor: pointer; }
+.casilla { width: 30px; height: 30px; border-radius: 8px; background: var(--sheet); box-shadow: 0 0 0 1.5px hsl(var(--foreground) / 0.42); }
+.casilla svg { display: block; width: 36px; height: 36px; margin: -6px 0 0 -1px; overflow: visible; fill: none; stroke: hsl(var(--foreground)); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.casilla path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.28s ease; }
+.acepto input:checked + .casilla path { stroke-dashoffset: 0; opacity: 1; }
+.acepto input:focus-visible + .casilla { outline: 3px solid hsl(var(--foreground)); outline-offset: 3px; }
+
+/* «¿Qué haces tú?»: cinco figuras en su balda */
+.roles { display: grid; margin-top: 14px; }
+.rol { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 14px; align-items: end; width: 100%; padding-bottom: 26px; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rol::after { content: ''; position: absolute; left: -24px; right: -24px; bottom: 2px; height: 28px; background: url('/images/muro/balda.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 8px 9px rgba(50, 26, 8, 0.22)); }
+.rol-hueco { grid-row: span 2; position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: center; height: clamp(74px, 11.4svh, 96px); }
+.rol-hueco img { width: auto; height: 100%; max-width: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 3px 3px rgba(40, 20, 4, 0.34)); transform-origin: 50% 100%; transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.5); }
+.rol-dice { align-self: end; font-size: 21px; font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; }
+.rol-bajada { align-self: start; padding: 2px 0 9px; font-size: 15px; line-height: 1.25; color: hsl(var(--muted-foreground)); }
+.rol:active .rol-hueco img { transform: scale(0.94) rotate(-3deg); }
+.rol:focus-visible { outline: 3px solid hsl(var(--foreground)); outline-offset: 4px; border-radius: 12px; }
+
+@media (min-width: 768px) {
+  .entrada-dos { display: grid; grid-template-columns: minmax(270px, 36%) minmax(0, 1fr); column-gap: clamp(36px, 5.5vw, 104px); min-height: calc(100svh - var(--menu)); padding-bottom: 0 !important; }
+  .entrada[data-paso='rol'] .entrada-dos { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .entrada-pase { position: sticky; top: 0; height: 100svh; margin-top: calc(-1 * var(--menu)); }
+  .pase-ancla.es-mio, .pase-ancla.es-mio:is([data-paso='cuenta'], [data-paso='entrar'], [data-paso='olvido']) { --ancho: clamp(236px, min(25vw, 43svh), 372px); }
+  .es-mio .pase-cinta { height: calc((100svh - var(--ancho) / 0.64) / 2 + 6px); }
+  .entrada-texto { align-self: center; max-width: 760px; padding-block: 12px 64px; }
+  .entrada[data-paso='rol'] .entrada-texto { max-width: none; }
+  .frase-pase { gap: 18px; margin-top: 20px; font-size: clamp(36px, 3.5vw, 52px); }
+  .renglon-pase { gap: 6px 0.34em; }
+  .palabra { font-size: 0.68em; min-height: 46px; }
+  .roles { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: clamp(30px, 6svh, 70px); position: relative; }
+  .roles::before { content: ''; position: absolute; left: -10px; right: -10px; top: calc(var(--alto-rol) - 10px); height: 52px; background: url('/images/muro/balda.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 14px 16px rgba(50, 26, 8, 0.24)); }
+  .roles { --alto-rol: clamp(150px, min(34svh, 19.5vw), 330px); }
+  .rol { display: flex; flex-direction: column; align-items: center; height: 100%; padding: 0 10px 10px; text-align: center; }
+  .rol::after { display: none; }
+  .rol-hueco { height: var(--alto-rol); width: 100%; }
+  .rol-hueco img { max-width: 94%; }
+  .rol-dice { align-self: center; margin-top: 62px; font-size: clamp(20px, 1.75vw, 27px); text-wrap: balance; }
+  .rol-bajada { align-self: center; padding: 7px 0 0; font-size: 16px; line-height: 1.35; text-wrap: balance; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .rol:hover .rol-hueco img { transform: translateY(-9px) rotate(-2.5deg) scale(1.03); }
+  .rol:hover .rol-dice { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: hsl(var(--primary)); text-underline-offset: 6px; }
+  .palabra:hover, .ciudades > button:hover, .campo-ver:hover, .entrada-atras:hover { color: hsl(var(--foreground)) !important; }
+  .entrada-muro:hover { text-decoration-color: currentColor; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrada-pase > .pase-ancla, .pase-hueco img, .se-plastifica .pase-cara::after, .se-plastifica .pase-tarjeta { animation: none; }
+  .pase-ancla.es-mio, .rol-hueco img, .casilla path { transition: none; }
+}

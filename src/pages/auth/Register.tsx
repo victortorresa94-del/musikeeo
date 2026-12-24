@@ -1,170 +1,39 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
-import { auth, db } from '../../lib/firebase';
-import { doc, setDoc } from 'firebase/firestore';
-import { AuthLayout } from '../../layouts/AuthLayout';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { AlertCircle, Loader2 } from 'lucide-react';
-import type { User } from '../../types';
-import { userService } from '../../services/userService';
+import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ConQue } from '../../components/entrar/Cuenta';
+import { QueHaces, RellenarPase } from '../../components/entrar/Rellenar';
+import { Titular } from '../../components/muro/Descolgado';
+import { ENLACE } from '../../components/ruta/piezas';
+import { ponPase, useMiPase } from '../../hooks/useMiPase';
+import { useTitulo } from '../../hooks/useTitulo';
+import { auth } from '../../lib/firebase';
+import { pasoDe, type Paso } from '../../lib/miPase';
 
-const Label = ({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) => (
-    <label htmlFor={htmlFor} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2 block">
-        {children}
-    </label>
-);
-
-const registerSchema = z.object({
-    name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
-    email: z.string().email('Introduce un email válido'),
-    password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
-    acceptTerms: z.boolean().refine(v => v === true, {
-        message: 'Debes aceptar los términos y la política de privacidad'
-    })
-});
-
-type RegisterForm = z.infer<typeof registerSchema>;
-
+/** Hacerse la cuenta: primero el pase, que se ve crecer, y al final dónde guardarlo. Con la cuenta
+ *  hecha, App pasa a /onboarding y allí el pase se guarda solo */
 export default function Register() {
-    const navigate = useNavigate();
-    const [error, setError] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
+    const x = useMiPase(), { search, state } = useLocation(), navigate = useNavigate(), paso = pasoDe('/register', search, x);
+    const from = (state as { from?: string } | null)?.from;
+    const a = (p: Paso) => navigate({ pathname: '/register', search: `?paso=${p}` }, { state });
+    useTitulo('Hazte tu pase');
 
-    const { register, handleSubmit, formState: { errors } } = useForm<RegisterForm>({
-        resolver: zodResolver(registerSchema)
-    });
-
-    const onSubmit = async (data: RegisterForm) => {
-        setIsLoading(true);
-        setError(null);
-        try {
-            // Create auth user
-            const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-            const firebaseUser = userCredential.user;
-
-            // Update profile
-            await updateProfile(firebaseUser, {
-                displayName: data.name,
-            });
-
-            // Create initial user document in Firestore (No roles yet)
-            const newUser: User = {
-                uid: firebaseUser.uid,
-                displayName: data.name,
-                email: data.email,
-                createdAt: new Date().toISOString(),
-                onboardingCompleted: false, // Critical: sends them to onboarding
-                primaryMode: 'musician', // Default
-                activeModes: {
-                    musician: false,
-                    organizer: false,
-                    provider: false
-                }
-            };
-
-            await setDoc(doc(db, 'users', firebaseUser.uid), newUser);
-            await userService.syncPublicProfile(firebaseUser.uid, newUser);
-
-            // Email de verificación (no bloqueante: si falla, seguimos al onboarding)
-            try {
-                await sendEmailVerification(firebaseUser, {
-                    url: `${window.location.origin}/home`,
-                    handleCodeInApp: false,
-                });
-            } catch (e) {
-                console.warn('sendEmailVerification failed:', e);
-            }
-
-            // Navigate to onboarding
-            navigate('/onboarding');
-        } catch (err: any) {
-            console.error(err);
-            setError('Error al crear la cuenta. Inténtalo de nuevo.');
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
+    if (paso === 'rol') return (
+        <>
+            <QueHaces alElegir={rol => { ponPase(rol === x.rol ? {} : { rol, que: [], web: null }); a('datos'); }} />
+            <p className="mt-7 text-[17px] text-muted-foreground md:mt-12 md:text-center">¿Ya tienes cuenta? <Link to="/login" state={{ from }} className={ENLACE}>Entrar</Link></p>
+        </>
+    );
+    if (paso === 'datos') return <RellenarPase boton="Guardar mi pase" pie="Es gratis. Lo puedes cambiar cuando quieras." alSeguir={() => { ponPase({ listo: true }); a('cuenta'); }} />;
     return (
-        <AuthLayout title="Crear Cuenta" subtitle="Únete al ecosistema musical">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                {error && (
-                    <div className="bg-destructive/15 text-destructive text-sm p-3 rounded-md flex items-center gap-2">
-                        <AlertCircle size={16} />
-                        {error}
-                    </div>
-                )}
-
-                <div className="space-y-2">
-                    <Label htmlFor="name">Nombre Completo</Label>
-                    <Input
-                        id="name"
-                        placeholder="Tu nombre artístico o real"
-                        {...register('name')}
-                        className={errors.name ? 'border-destructive' : ''}
-                    />
-                    {errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
-                </div>
-
-                <div className="space-y-2">
-                    <Label htmlFor="email">Correo Electrónico</Label>
-                    <Input
-                        id="email"
-                        type="email"
-                        placeholder="nombre@ejemplo.com"
-                        {...register('email')}
-                        className={errors.email ? 'border-destructive' : ''}
-                    />
-                    {errors.email && <p className="text-destructive text-xs">{errors.email.message}</p>}
-                </div>
-
-                <div className="space-y-2">
-                    <Label htmlFor="password">Contraseña</Label>
-                    <Input
-                        id="password"
-                        type="password"
-                        placeholder="Mínimo 6 caracteres"
-                        {...register('password')}
-                        className={errors.password ? 'border-destructive' : ''}
-                    />
-                    {errors.password && <p className="text-destructive text-xs">{errors.password.message}</p>}
-                </div>
-
-                <div className="pt-1">
-                    <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
-                        <input
-                            type="checkbox"
-                            {...register('acceptTerms')}
-                            className="mt-0.5 h-4 w-4 rounded border-border bg-muted accent-primary cursor-pointer"
-                        />
-                        <span>
-                            He leído y acepto los{' '}
-                            <Link to="/terminos" target="_blank" className="text-primary-ink underline">términos</Link>{' '}
-                            y la{' '}
-                            <Link to="/privacidad" target="_blank" className="text-primary-ink underline">política de privacidad</Link>.
-                            Confirmo que tengo al menos 14 años.
-                        </span>
-                    </label>
-                    {errors.acceptTerms && <p className="text-destructive text-xs mt-1">{errors.acceptTerms.message}</p>}
-                </div>
-
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Continuar a Onboarding
-                </Button>
-            </form>
-
-            <div className="mt-6 text-center text-sm">
-                ¿Ya tienes cuenta?{' '}
-                <Link to="/login" className="font-medium text-primary-ink hover:underline">
-                    Inicia Sesión
-                </Link>
-            </div>
-        </AuthLayout>
+        <>
+            <Titular>¿Dónde te lo guardamos?</Titular>
+            <p className="mt-3 max-w-[40ch] text-[18px] leading-snug text-foreground/80 md:text-[20px]">Con tu correo entras desde cualquier sitio. Es gratis.</p>
+            <ConQue nueva boton="Guardar mi pase" alSeguir={async (correo, clave) => {
+                const { user } = await createUserWithEmailAndPassword(auth, correo, clave);
+                // Ni el nombre ni el correo de confirmación hacen esperar a nadie
+                void updateProfile(user, { displayName: x.nombre.trim() }).catch(e => console.warn('El nombre de la cuenta:', e));
+                void sendEmailVerification(user, { url: `${window.location.origin}/app`, handleCodeInApp: false }).catch(e => console.warn('El correo de confirmación:', e));
+            }} pie={<p className="mt-4 text-[17px] text-muted-foreground">¿Ya tienes cuenta? <Link to="/login" state={{ from }} className={ENLACE}>Entrar</Link></p>} />
+        </>
     );
 }

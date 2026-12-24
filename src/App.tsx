@@ -27,6 +27,7 @@ import DirectoEnVivo from './components/cancionero/DirectoEnVivo';
 import { fichas } from './lib/fichas';
 
 // Lazy Imports
+const Entrada = lazy(() => import('./components/entrar/Entrada'));
 const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
@@ -81,7 +82,7 @@ const PanelSettingsPage = lazy(() => import('./pages/panel/PanelSettingsPage'));
 const RequireAuthSimple = () => {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <div className="h-screen w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  if (loading) return <div className="min-h-[50vh]" />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return <Outlet />;
 };
@@ -105,6 +106,7 @@ const RequireAuthCompleted = () => {
 // Guard for Panel routes
 const RequirePanelAuth = () => {
   const { user, userProfile, loading, profileLoading } = useAuth();
+  const location = useLocation(), state = { from: location.pathname + location.search };
 
   if (loading || profileLoading) {
     return (
@@ -114,16 +116,8 @@ const RequirePanelAuth = () => {
     );
   }
 
-  if (!user) return <Navigate to="/login" replace />;
-
-  if (!userProfile) {
-    console.warn("RequirePanelAuth: User exists but no profile. Redirecting.");
-    return <Navigate to="/onboarding" replace />;
-  }
-
-  if (!userProfile.onboardingCompleted) {
-    return <Navigate to="/onboarding" replace />;
-  }
+  if (!user) return <Navigate to="/login" replace state={state} />;
+  if (!userProfile?.onboardingCompleted) return <Navigate to="/onboarding" replace state={state} />;
 
   return <PanelLayout />;
 };
@@ -221,11 +215,16 @@ function App() {
               <Route path="/cookies" element={<CookiePolicy />} />
               <Route path="/avisos-derechos" element={<AvisosDerechos />} />
 
-
-              <Route element={<RequireAnon />}>
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
+              {/* Entrar, hacerse la cuenta y el primer día: el mismo sitio, con el mismo pase colgado */}
+              <Route element={<Entrada />}>
+                <Route element={<RequireAnon />}>
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register" element={<Register />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                </Route>
+                <Route element={<RequireAuthSimple />}>
+                  <Route path="/onboarding" element={<Onboarding />} />
+                </Route>
               </Route>
 
               {/* El bolo: el repertorio a pantalla completa, sin barras de la app */}
@@ -239,11 +238,6 @@ function App() {
               <Route path="/taller" element={<Taller />} />
               {/* La vuelta de Spotify: crea la playlist del repertorio (fuera del layout) */}
               <Route path="/spotify" element={<SpotifyVuelta />} />
-
-              {/* Onboarding - Protected but no layout */}
-              <Route element={<RequireAuthSimple />}>
-                <Route path="/onboarding" element={<Onboarding />} />
-              </Route>
 
               <Route element={<MainLayout />}>
                 {/* Con la barra de la app (antes tenían la de la web: se cortaba bajo la barra de estado del iPhone) */}
