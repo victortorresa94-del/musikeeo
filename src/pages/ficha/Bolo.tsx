@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import { useGuardados } from '../../hooks/useGuardados';
 import { useHoy } from '../../hooks/useRuta';
@@ -10,13 +9,14 @@ import { cuelgaDe } from '../../lib/carteles';
 import { enlacesMapa } from '../../lib/compartirBolo';
 import { aMuro } from '../../lib/frase';
 import { esNota } from '../../lib/muro';
+import { pasar } from '../../lib/pasar';
 import { diasHasta } from '../../lib/portada';
 import { visto } from '../../lib/vistos';
 import { eventService } from '../../services/eventService';
 import type { Event } from '../../types';
 import { ciudadCorta, cuandoCorto, haceCuanto, precioBolo } from '../../components/bolos/tablon';
 import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
-import { fichaDe, filasDe, queBusca, resumenDe, titularDe } from '../../components/detalle-bolo/ficha';
+import { contestar, fichaDe, filasDe, queBusca, resumenDe, titularDe } from '../../components/detalle-bolo/ficha';
 import { HojaApuntarme } from '../../components/detalle-bolo/HojaApuntarme';
 import { Postulaciones } from '../../components/detalle-bolo/Postulaciones';
 import { useBolo } from '../../components/detalle-bolo/useBolo';
@@ -94,24 +94,18 @@ function Ficha({ id }: { id: string }) {
         reloj.current = window.setTimeout(() => { setSello('cae'); window.setTimeout(() => navigator.vibrate?.(18), 220); }, 260);
         return true;
     };
-    const compartir = async () => {
-        const url = `${window.location.origin}${ruta}`;
-        try {
-            if (navigator.share) await navigator.share({ title: bolo.title, text: titularDe(bolo, { hoy }), url });
-            else { await navigator.clipboard.writeText(url); toast.success('Enlace copiado'); }
-        } catch { /* cancelado */ }
-    };
+    const compartir = () => void pasar({ titulo: bolo.title, texto: titularDe(bolo, { hoy }), ruta });
     const guardar = () => { alternar(id); };
     const alMuro = aMuro({ falta: busca ?? 'banda', cuando: bolo.sinDia ? '' : bolo.date.slice(0, 10), donde: ciudadCorta(bolo.location) });
-    const marca = sello === 'espera' ? undefined : estado;
+    const marca = sello === 'espera' ? undefined : estado, dice = contestar(bolo);
 
     // ── La acción: una, y dice en qué punto estás ──
     const escribir = (clase: string) => <button type="button" onClick={() => b.escribirA(bolo.organizerId)} className={clase}>Escribir a {corto}</button>;
     const otros = <Link to="/muro/bolo" className={`${GRIS} max-md:flex-1`}>Ver otros bolos</Link>;
     const accion = mio ? (cerrado && !bolo.cubierto ? null : <button type="button" onClick={compartir} className={`${n ? GRIS : AMARILLO} max-md:flex-1`}>Compartir</button>)
         : marca === 'accepted' ? escribir(`${AMARILLO} max-md:flex-1`) : marca === 'pending' ? escribir(`${GRIS} max-md:flex-1`)
-            : marca === 'rejected' || cerrado ? otros : <button type="button" onClick={apuntarme} className={`${AMARILLO} max-md:flex-1`}>Apuntarme</button>;
-    const comoVa = mio ? '' : marca === 'accepted' ? 'Estás dentro.' : marca === 'pending' ? `Te has apuntado. Ahora le toca a ${corto}.` : marca === 'rejected' ? 'Esta vez no ha sido.' : cerrado;
+            : marca === 'rejected' || cerrado ? otros : <button type="button" onClick={apuntarme} className={`${AMARILLO} max-md:flex-1`}>{dice.boton}</button>;
+    const comoVa = mio ? '' : marca === 'accepted' ? 'Estás dentro.' : marca === 'pending' ? `${dice.hecho}. Ahora le toca a ${corto}.` : marca === 'rejected' ? 'Esta vez no ha sido.' : cerrado;
 
     const titulo = titularDe(bolo, { mio, hoy }), resumen = resumenDe(bolo, { mio, hoy });
     const direccion = [bolo.detalles?.lugar, bolo.location].filter(Boolean).join(', '), mapa = bolo.detalles?.lugar || bolo.location?.includes(',') ? enlacesMapa(direccion) : null;
@@ -154,6 +148,7 @@ function Ficha({ id }: { id: string }) {
                 {mio && (
                     <span className="flex flex-wrap items-center gap-x-6 max-md:mt-4">
                         {!bolo.cubierto && !pasado && <Link to={alMuro} className={ENLACE}>Buscar por mi cuenta</Link>}
+                        {!pasado && <Link to={`/publicar?editar=${id}`} className={ENLACE}>Retocarlo</Link>}
                         {!pasado && <button type="button" onClick={() => b.cubrir(!bolo.cubierto)} className={ENLACE}>{bolo.cubierto ? 'Volver a buscar' : 'Ya está cubierto'}</button>}
                         <button type="button" onClick={() => setBorrando(true)} className={`${ENLACE} !text-muted-foreground`}>Descolgarlo</button>
                     </span>
@@ -182,7 +177,7 @@ function Ficha({ id }: { id: string }) {
                 {!mio && <ReportButton targetType="event" targetId={id} variant="text" />}
             </p>
 
-            <HojaApuntarme abierta={hojaAbierta} onCerrar={cerrarHoja} quien={quien} onEnviar={enviar} />
+            <HojaApuntarme abierta={hojaAbierta} onCerrar={cerrarHoja} quien={quien} dice={dice} onEnviar={enviar} />
             <Hoja abierta={borrando} onCerrar={() => setBorrando(false)} titulo="Descolgarlo" izquierda={<BotonHoja onClick={() => setBorrando(false)}>Cancelar</BotonHoja>}>
                 <div className="px-5 pb-5 pt-1">
                     <p className="text-[17px] leading-relaxed text-muted-foreground">Se borra «{bolo.title}» para todos y no se puede recuperar. Si ya tienes a alguien, basta con marcarlo como cubierto.</p>

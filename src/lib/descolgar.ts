@@ -35,14 +35,15 @@ export function descolgar(papel: HTMLElement, ruta: string, ir: () => void) {
     t.ready.catch(() => { /* la saltó el navegador: la página ya es la nueva */ });
 }
 
-/** De su ficha a su sitio en el muro, si se le ve */
-export function colgarDeNuevo(ruta: string, volver: () => void) {
+/** De su ficha a su sitio en el muro, si se le ve. Lo recién colgado sale de la pantalla de colgar
+ *  (`ruta`) y cae en el sitio de `cual` */
+export function colgarDeNuevo(ruta: string, volver: () => void, cual = ruta) {
     const e = grande(ruta);
     if (quieto() || !e) { volver(); return; }
     let sitio: HTMLElement | null = null;
     const t = (document as Doc).startViewTransition!(async () => {
         volver();
-        const a = await hasta(() => grande(ruta) ? null : document.querySelector<HTMLElement>(`.colgado[href="${CSS.escape(ruta)}"], .colgado a[href="${CSS.escape(ruta)}"]`), 360);
+        const a = await hasta(() => grande(ruta) ? null : document.querySelector<HTMLElement>(`.colgado[href="${CSS.escape(cual)}"], .colgado a[href="${CSS.escape(cual)}"]`), 360);
         const y = alturas.get(entrada());
         if (y !== undefined) window.scrollTo(0, y);
         sitio = a?.closest<HTMLElement>('.colgado') ?? null;

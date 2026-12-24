@@ -20,6 +20,7 @@ import { Afinar } from '../../components/muro/Afinar';
 import { FraseMuro } from '../../components/muro/Frase';
 import { Pared } from '../../components/muro/Pared';
 import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
+import { Recien, type RecienColgado } from '../../components/muro/Recien';
 import { PiezaEnBlanco, PiezaMuro, type Acciones } from '../../components/muro/Piezas';
 import { Visor } from '../../components/muro/Visor';
 import { claveDe, type Objetivo } from '../../services/interaccionService';
@@ -55,7 +56,9 @@ export default function Muro() {
     const compon = useCallback((a: Afinado) => componer(f, afinar(datos, a, falta), hoy, a.orden !== 'encaja'), [f, datos, falta, hoy]);
     const pared = useMemo(() => compon(af), [compon, af]);
     // Lo que se ha encontrado, escrito a mano encima de lo primero
-    const secciones = useMemo(() => cargando ? BLANCO : pared.secciones.map((s, i) => i ? s : { ...s, titulo: s.titulo && pared.resumen ? pared.resumen : s.titulo || pared.resumen }), [pared, cargando]);
+    // Lo que acabas de colgar va arriba, no repetido entre lo demás
+    const recien = (location.state as { recien?: RecienColgado } | null)?.recien, repe = recien && `${recien.tipo}_${recien.id}`;
+    const secciones = useMemo(() => cargando ? BLANCO : pared.secciones.map((s, i) => ({ ...s, piezas: s.piezas.filter(p => p.clave !== repe), ...(i ? {} : { titulo: s.titulo && pared.resumen ? pared.resumen : s.titulo || pared.resumen }) })), [pared, cargando, repe]);
     // Lo afinado se queda mientras se busque lo mismo
     const pide = useCallback((x: Frase) => {
         const a = aMuro(x), [ruta, p] = a.split('?');
@@ -129,7 +132,8 @@ export default function Muro() {
                 </div>
             </header>
             <p className="sr-only" role="status">{cargando ? 'Mirando qué hay colgado' : pared.resumen}</p>
-            <div className="pt-7 md:pt-10"><Pared secciones={secciones} pieza={pieza} visita={location.key} alVer={cargando ? undefined : alVer} /></div>
+            {recien && <div className="pt-9 md:pt-14"><Recien {...recien} hoy={hoy} /></div>}
+            <div className={recien ? 'pt-14 md:pt-24' : 'pt-7 md:pt-10'}><Pared secciones={secciones} pieza={pieza} visita={location.key} alVer={cargando ? undefined : alVer} /></div>
             {!cargando && <PieLegal className="mt-16 md:mt-24" />}
 
             {van.length > 0 && !preguntando && (

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Heart, MessageCircle, Share2, X } from 'lucide-react';
-import { toast } from 'sonner';
+import { pasar } from '../../lib/pasar';
 import { cn } from '../../lib/utils';
 import type { Contador } from '../../services/interaccionService';
 import type { Post } from '../../types';
@@ -33,10 +33,7 @@ function Descolgada({ post: p, gusta, cuenta, mia, onCerrar, onGustar, onComenta
         window.addEventListener('keydown', tecla);
         return () => window.removeEventListener('keydown', tecla);
     }, [onCerrar]);
-    const compartir = async () => {
-        const url = `${window.location.origin}/muro?foto=${p.id}`;
-        try { if (navigator.share) await navigator.share({ title: p.authorName, text: p.caption || undefined, url }); else { await navigator.clipboard.writeText(url); toast.success('Enlace copiado'); } } catch { /* cancelado */ }
-    };
+    const compartir = () => pasar({ titulo: p.authorName, texto: p.caption || undefined, ruta: `/muro?foto=${p.id}` });
     const accion = 'pulsable flex h-12 items-center gap-2 rounded-full bg-white/15 px-4 text-[16px] font-semibold text-white';
     return (
         <motion.div role="dialog" aria-modal="true" aria-label={`Foto de ${p.authorName}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}

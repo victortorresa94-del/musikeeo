@@ -7,14 +7,17 @@ import { ciudadCorta, diaSemana, fechaDe, mesCorto, precioBolo } from '../bolos/
 const CELOS = ['amarillo', 'crema', 'amarillo', 'negro'] as const;
 
 /** Un bolo abierto, en su cartel de calle: el titular a toda la letra que cabe, el día y lo que pagan */
-export function Cartel({ e, a, estado, aviso, estampar, onAbrir, className = '' }: {
+export function Cartel({ e, a, estado, aviso, estampar, pie, onAbrir, className = '' }: {
     e: Event;
     /** A dónde lleva; `null`, ya se está en su ficha */
     a?: To | null; estado?: 'pending' | 'accepted' | 'rejected';
     /** Un sello que manda si no hay otro: «Hoy», «Es tuyo» */
     aviso?: string;
     /** El sello acaba de caer */
-    estampar?: boolean; onAbrir?: () => void; className?: string;
+    estampar?: boolean;
+    /** Mientras se pinta: lo que ya se sabe y, a media tinta, lo que falta por decir */
+    pie?: { texto: string; falta?: boolean }[];
+    onAbrir?: () => void; className?: string;
 }) {
     const { lineas, talla } = enRenglones(e.title), f = fechaDe(e.date), n = semillaDe(e.id), ciudad = ciudadCorta(e.location);
     const sello = e.cubierto ? 'Cubierto' : estado === 'accepted' ? 'Estás dentro' : estado === 'pending' ? 'Apuntado' : aviso ?? '';
@@ -24,11 +27,13 @@ export function Cartel({ e, a, estado, aviso, estampar, onAbrir, className = '' 
             <span aria-hidden className="colgado-sombra" />
             <span aria-hidden className="cartel-papel" />
             <span className="cartel-tinta">
-                <span className="cartel-titulo" style={{ fontSize: `${talla}cqw` }}>{lineas.map((l, i) => <span key={i}>{l}{i < lineas.length - 1 ? ' ' : ''}</span>)}</span>
+                <span key={pie && `${e.pide}${e.motivo}`} className="cartel-titulo" style={{ fontSize: `${talla}cqw` }}>{lineas.map((l, i) => <span key={i}>{l}{i < lineas.length - 1 ? ' ' : ''}</span>)}</span>
                 <span className="cartel-pie">
-                    <span>{f && !e.sinDia ? `${diaSemana(f.d)} ${f.d.getDate()} ${mesCorto(f.d)}` : 'Fecha por fijar'}</span>
-                    {!yaDice(e.title, ciudad) && <span>{ciudad}</span>}
-                    <span>{precioBolo(e.price)}</span>
+                    {pie ? pie.map((x, i) => <span key={`${i}${!!x.falta}`} className={x.falta ? 'es-falta' : undefined}>{x.texto}</span>) : <>
+                        <span>{f && !e.sinDia ? `${diaSemana(f.d)} ${f.d.getDate()} ${mesCorto(f.d)}` : 'Fecha por fijar'}</span>
+                        {!yaDice(e.title, ciudad) && <span>{ciudad}</span>}
+                        <span>{precioBolo(e.price)}</span>
+                    </>}
                 </span>
             </span>
             {sello && <span key={sello} className={`sello ${estampar ? 'se-estampa' : ''}`}>{sello}</span>}
@@ -36,6 +41,6 @@ export function Cartel({ e, a, estado, aviso, estampar, onAbrir, className = '' 
         </>
     );
     return a === null
-        ? <div className={`colgado cartel-muro es-ficha ${className}`} style={estilo}>{dentro}</div>
+        ? <div className={`colgado cartel-muro es-ficha ${pie ? 'se-pinta' : ''} ${className}`} style={estilo}>{dentro}</div>
         : <Link to={a ?? `/eventos/${e.id}`} onClick={onAbrir} className={`colgado cartel-muro ${className}`} style={estilo}>{dentro}</Link>;
 }

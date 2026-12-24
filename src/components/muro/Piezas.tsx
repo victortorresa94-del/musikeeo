@@ -5,8 +5,10 @@ import { faltaDe } from '../../config/faltas';
 import { aMaquina, cuelgaDe, giroDe, semillaDe } from '../../lib/carteles';
 import { decirCuando, type Frase } from '../../lib/frase';
 import { huecoDe, type Hueco, type Persona, type Pieza } from '../../lib/muro';
+import { minuscula } from '../../lib/texto';
 import type { Event, Listing, ListingCategory } from '../../types';
 import { ciudadCorta, cuandoCorto, diaSemana, etiquetasDe, fechaDe, horaDe, mesCorto, norm, precioBolo } from '../bolos/tablon';
+import { contestar } from '../detalle-bolo/ficha';
 import { VideoSolo } from '../feed/VideoSolo';
 import { Cartel } from './Cartel';
 import { Etiqueta } from './Foto';
@@ -130,12 +132,11 @@ function Tiras({ clave, texto, etiqueta, arrancada: ya, alArrancar }: { clave: s
 }
 
 const primeraFrase = (s?: string) => (s || '').trim().split(/\n|(?<=[.!?])\s/)[0].trim();
-const minus = (s: string) => /^(DJ|PA)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
 
 /** «Se busca bajista»: papel blanco, letra de máquina y tiras para arrancar */
 export function Nota({ e, estado, mia, enFicha, estampar, alAbrir, alApuntarme }: { e: Event; estado?: EstadoApuntado; mia?: boolean; enFicha?: boolean; estampar?: boolean; alAbrir?: () => void; alApuntarme?: () => void }) {
-    const pide = /^(se )?(busc|necesit|falta)/.test(norm(e.title)) ? e.title : `Se busca ${minus(e.title)}`;
-    const { lineas, talla } = aMaquina(`${pide.replace(/[.\s]+$/, '')}.`), f = e.sinDia ? null : fechaDe(e.date), ciudad = ciudadCorta(e.location);
+    const pide = /^(se )?(busc|necesit|falta)/.test(norm(e.title)) ? e.title : `Se busca ${minuscula(e.title)}`, { tira, boton } = contestar(e);
+    const { lineas, talla } = aMaquina(/[…?!]$/.test(pide) ? pide : `${pide.replace(/[.\s]+$/, '')}.`), f = e.sinDia ? null : fechaDe(e.date), ciudad = ciudadCorta(e.location);
     const dia = f ? [`${diaSemana(f.d)} ${f.d.getDate()} ${mesCorto(f.d)}`, horaDe(f)].filter(Boolean).join(', ') : '';
     const cuenta = primeraFrase(e.description) || etiquetasDe(e).filter(t => !norm(e.title).includes(norm(t))).join(', ');
     const detalle = [cuenta, dia && ciudad ? `${dia}. ${ciudad}.` : dia ? `${dia}.` : ciudad ? `En ${ciudad}.` : '', e.price ? `${precioBolo(e.price)}.` : ''].filter(Boolean).slice(-(lineas.length > 2 ? 2 : 3));
@@ -150,7 +151,7 @@ export function Nota({ e, estado, mia, enFicha, estampar, alAbrir, alApuntarme }
         <div className={`colgado nota-muro ${enFicha ? 'es-ficha' : ''}`} style={giros(`nota${e.id}`, 1.8)}>
             <span aria-hidden className="colgado-sombra" />
             {enFicha ? <span className="papel-nota">{escrito}</span> : <Link to={`/eventos/${e.id}`} onClick={alAbrir} className="papel-nota">{escrito}</Link>}
-            <Tiras clave={e.id} texto="Me apunto" etiqueta={`Apuntarme: ${e.title}`} arrancada={!!estado} alArrancar={mia || estado || e.cubierto ? undefined : alApuntarme} />
+            <Tiras clave={e.id} texto={tira} etiqueta={`${boton}: ${e.title}`} arrancada={!!estado} alArrancar={mia || estado || e.cubierto ? undefined : alApuntarme} />
             {sello && <span className={`sello !bottom-[37cqw] ${estampar ? 'se-estampa' : ''}`}>{sello}</span>}
             <img src="/images/muro/chincheta.webp" width={84} height={99} alt="" loading="lazy" decoding="async" className="chincheta" />
         </div>
@@ -162,6 +163,9 @@ const BULTO: Partial<Record<ListingCategory, string>> = {
     guitarras: '3d/guitarra', bajos: '3d/guitarra', cuerdas: '3d/guitarra', teclados: 'figuras/piano', bateria: 'figuras/bateria', pa_sonido: '3d/altavoz', iluminacion: '3d/altavoz',
     recording: '3d/microfono', accesorios: 'figuras/cable', viento: '3d/microfono', partituras: 'figuras/cable', otros: '3d/mesa',
 };
+// Lo que dice el nombre manda sobre su familia: una mesa y un altavoz van las dos en «sonido»
+const POR_NOMBRE: [RegExp, string][] = [[/\bmesa|mezclador|x32/, '3d/mesa'], [/correa/, 'figuras/correa'], [/\bcables?\b|jack|xlr/, 'figuras/cable'], [/tocadiscos|technics|giradiscos/, '3d/tocadiscos'], [/\bmicro/, '3d/microfono'], [/altavo|\bpa\b|monitor/, '3d/altavoz']];
+const bultoDe = (l: Pick<Listing, 'title' | 'category'>) => { const t = norm(l.title); return POR_NOMBRE.find(([re]) => re.test(t))?.[1] ?? BULTO[l.category] ?? '3d/mesa'; };
 const LAPSO = { dia: 'al día', semana: 'la semana', total: 'el alquiler' } as const;
 const precioDe = (l: Listing): [string, string | undefined] => l.type === 'prestamo' ? ['Gratis', 'se presta'] : l.type === 'alquiler' ? [precioBolo(l.price), LAPSO[l.priceUnit ?? 'dia']] : [l.price ? precioBolo(l.price) : 'A hablar', undefined];
 
@@ -172,9 +176,15 @@ const Cuerda = ({ hasta = 84 }: { hasta?: number }) => (
     </svg>
 );
 
-export function Anuncio({ l, mio, enFicha, cual = 0, sello, estampar, alAbrir }: { l: Listing; mio?: boolean; enFicha?: boolean; /** Qué foto se ve */ cual?: number; sello?: string; estampar?: boolean; alAbrir?: () => void }) {
+export function Anuncio({ l, mio, enFicha, boceto, cual = 0, sello, estampar, alAbrir }: {
+    l: Listing; mio?: boolean; enFicha?: boolean;
+    /** Mientras se prepara: sin enlace, y con el precio que se lleve dicho */
+    boceto?: { cifra: string; nota?: string };
+    /** Qué foto se ve */
+    cual?: number; sello?: string; estampar?: boolean; alAbrir?: () => void;
+}) {
     const [rota, setRota] = useState('');
-    const src = l.images?.[cual], foto = src === rota ? undefined : src, [cifra, nota] = precioDe(l), titulo = l.title.replace(/\s+/g, ' ').trim();
+    const src = l.images?.[cual], foto = src === rota ? undefined : src, [cifra, nota] = boceto ? [boceto.cifra, boceto.nota] : precioDe(l), titulo = l.title.replace(/\s+/g, ' ').trim();
     const dentro = (
         <>
             {foto ? (
@@ -185,14 +195,14 @@ export function Anuncio({ l, mio, enFicha, cual = 0, sello, estampar, alAbrir }:
                         <span className="pie"><span className="nombre">{enFicha ? ciudadCorta(l.userLocation) : titulo}</span></span>
                     </span>
                 </>
-            ) : <><img src={`/images/${BULTO[l.category] ?? '3d/mesa'}.webp`} alt="" loading="lazy" decoding="async" className="bulto" />{(!enFicha || l.userLocation) && <span className="rotulo">{enFicha ? ciudadCorta(l.userLocation) : titulo}</span>}</>}
+            ) : <><img src={`/images/${bultoDe(l)}.webp`} alt="" loading="lazy" decoding="async" className="bulto" />{(!enFicha || l.userLocation) && <span className="rotulo">{enFicha ? ciudadCorta(l.userLocation) : titulo}</span>}</>}
             <Cuerda hasta={foto ? 84 : 68} />
             <Etiqueta cifra={cifra} nota={nota} cuelga={giroDe(`${l.id}e`, 8)} />
             {(mio || l.urgent) && !sello && <span className="pegatina !bottom-auto !top-[21cqw]">{mio ? 'Es tuyo' : 'Urge'}</span>}
             {sello && <span className={`sello es-grande ${estampar ? 'se-estampa' : ''}`}>{sello}</span>}
         </>
     );
-    return enFicha
+    return enFicha || boceto
         ? <div className={`colgado anuncio-muro es-ficha ${estampar ? 'se-hunde' : ''}`} style={giros(l.id, 1.6)}>{dentro}</div>
         : <Link to={`/market/${l.id}`} onClick={alAbrir} aria-label={[titulo, cifra, nota, ciudadCorta(l.userLocation)].filter(Boolean).join(', ')} className="colgado anuncio-muro" style={giros(l.id, 1.6)}>{dentro}</Link>;
 }

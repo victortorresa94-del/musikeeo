@@ -9,7 +9,8 @@ export function useDesplegable<T extends HTMLElement = HTMLDivElement>() {
 
     useEffect(() => {
         if (!abierto) return;
-        const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false); };
+        // Lo que en el móvil sale en una hoja no está dentro del botón, pero es suyo: la hoja ya se cierra sola
+        const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node) && !(e.target as Element).closest?.('[data-hoja]')) setAbierto(false); };
         const tecla = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
                 setAbierto(false);

@@ -22,6 +22,11 @@
 .cartel-titulo > span { display: block; white-space: nowrap; }
 .cartel-pie { display: block; font-size: 10.6cqw; line-height: 1.16; }
 .cartel-pie > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cartel-pie > .es-falta { opacity: 0.34; }
+/* Mientras se rellena la frase, el cartel se imprime: la tinta entra de un lado a otro */
+.se-pinta .cartel-papel { transition: background-color 0.45s ease; }
+.se-pinta :is(.cartel-titulo, .cartel-pie > span:not(.es-falta)) { animation: imprimir 0.5s cubic-bezier(0.6, 0, 0.2, 1) both; }
+@keyframes imprimir { from { clip-path: inset(-6% 100% -6% 0); } to { clip-path: inset(-6% -3% -6% 0); } }
 
 /* Un sello de caucho: «apuntado», «ya está» */
 .sello { position: absolute; right: 5cqw; bottom: 8cqw; width: min-content; padding: 0.14em 0.4em; text-align: center; border: 0.09em solid currentColor; border-radius: 0.16em; color: #B3261E; font-family: Anton, Impact, sans-serif; font-size: 10.4cqw; line-height: 1.1; text-transform: uppercase; transform: rotate(-8deg); mix-blend-mode: multiply; opacity: 0.88; }
@@ -86,7 +91,7 @@
 .anuncio-muro .colgado-sombra { inset: 22% 2% 12%; }
 .anuncio-muro .papel-foto { top: 19cqw; }
 .anuncio-muro .bulto { position: absolute; inset: 17cqw 4cqw 24cqw; width: 92cqw; height: 95cqw; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(40, 28, 10, 0.34)) drop-shadow(10px 18px 16px rgba(40, 28, 10, 0.3)); }
-.anuncio-muro .rotulo { position: absolute; left: 3cqw; bottom: 1cqw; max-width: 74cqw; padding: 1.6cqw 5cqw 1.8cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: clamp(17px, 9.4cqw, 34px); line-height: 1.1; background: url('/images/muro/celo-crema.webp') center / 100% 100%; }
+.anuncio-muro .rotulo { position: absolute; left: 3cqw; bottom: 1cqw; display: -webkit-box; max-width: 80cqw; padding: 1.6cqw 5cqw 1.8cqw; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: clamp(17px, 9.4cqw, 34px); line-height: 1.1; background: url('/images/muro/celo-crema.webp') center / 100% 100%; }
 .anuncio-muro .etiqueta { right: -3cqw; top: 29%; }
 
 /* Los sitios en blanco: para colgar algo tuyo */
@@ -129,6 +134,10 @@
 .tira-muro > svg { width: 0.3em; height: 0.3em; margin-top: 0.16em; flex: none; transition: transform 0.3s ease; }
 .tira-muro[aria-expanded='true'] > svg { transform: rotate(180deg); }
 .tira-muro.es-vacia { color: #6B6255; }
+.tira-muro.es-ahora { color: #14110D; }
+.tira-muro.es-ahora > .trozo > span { background-color: #FFD60A; }
+.tira-muro > .trozo > span { transition: background-color 0.35s ease; }
+.tira-muro.que-quepa { max-width: 100%; font-size: min(1em, calc(100cqw / var(--largo))); }
 .tira-muro:focus-visible { outline: 3px solid hsl(var(--foreground)); outline-offset: 3px; }
 .tira-muro:active { transform: rotate(var(--giro, 0deg)) scale(0.98); }
 @media (hover: hover) and (pointer: fine) { .tira-muro:hover { transform: rotate(calc(var(--giro, 0deg) * -0.5)) translateY(-3px); } }
@@ -241,3 +250,41 @@ button.plato { cursor: pointer; }
 .retrato-grande .foto > button { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
 .retrato-grande .etiqueta { right: -4cqw; top: auto; bottom: 4cqw; }
 .retrato-grande .suena { position: absolute; left: 4cqw; bottom: 4cqw; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 9px 16px 9px 13px; border-radius: 999px; font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1; color: #14110D; background: #FCF9F2; pointer-events: none; }
+
+/* ─── Colgar algo (src/pages/colgar): la frase que se rellena y el papel que se va pintando ─── */
+.colgar-dos { display: grid; row-gap: 36px; margin-top: 24px; }
+.colgar-frase { position: relative; z-index: 20; min-width: 0; }
+.colgar-papel { width: min(62vw, 270px); margin: 0 auto; }
+.colgar-mas { min-width: 0; }
+@media (min-width: 768px) {
+  .colgar-dos { grid-template-columns: clamp(236px, min(28vw, 54vh), 430px) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(36px, 5.4vw, 100px); row-gap: 52px; align-items: start; margin-top: 26px; }
+  .colgar-papel { grid-area: 1 / 1 / 3 / 2; position: sticky; top: calc(var(--menu) + 34px); width: auto; margin: 6px 0 0; }
+  .colgar-frase, .colgar-mas { grid-column: 2; }
+}
+.frase-colgar { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: center; gap: 0.14em 0.24em; font-family: Anton, Impact, sans-serif; font-weight: 400; letter-spacing: 0; line-height: 1.04; font-size: clamp(33px, 10.2vw, 46px); color: hsl(var(--foreground)); }
+@media (min-width: 768px) { .frase-colgar { font-size: clamp(40px, 4.5vw, 70px); } }
+.frase-trozo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1em 0.21em; max-width: 100%; }
+/* La hoja rayada */
+.cuartilla { position: relative; display: block; max-width: 680px; padding: 22px 24px 24px 24px; border-radius: 2px; color: #14110D; background: #FDFBF5 url('/images/muro/papel.webp') 46% 50% / 190% auto; background-blend-mode: multiply; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.28), 0 8px 16px -3px rgba(40, 28, 10, 0.22), 0 20px 30px -16px rgba(40, 28, 10, 0.3); transform: rotate(-0.35deg); cursor: text; }
+.dark .cuartilla { filter: brightness(0.92); }
+.cuartilla-titulo { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; color: #574F43; }
+.cuartilla textarea { display: block; width: 100%; min-height: 108px; margin-top: 4px; padding: 0; resize: none; overflow: hidden; border: 0; outline: none; background: repeating-linear-gradient(transparent 0 34px, rgba(72, 108, 160, 0.26) 34px 35px, transparent 35px 36px) 0 0 / 100% 36px local; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-size: 25px !important; line-height: 36px; color: #14110D; caret-color: #14110D; }
+.cuartilla textarea::placeholder { color: #7A7061; opacity: 1; }
+.cuartilla:focus-within { outline: 2px solid hsl(var(--foreground)); outline-offset: 4px; }
+/* De qué papel es */
+.papelito { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; -webkit-tap-highlight-color: transparent; }
+.papelito > span { width: 25px; height: 29px; border-radius: 1px; background: var(--papel-color) url('/images/muro/papel.webp') center / 180% auto; background-blend-mode: multiply; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.36), 0 4px 7px -1px rgba(40, 28, 10, 0.3); transform: rotate(var(--giro)); transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.4); }
+.papelito:active > span { transform: rotate(var(--giro)) scale(0.9); }
+.papelito .redondel { inset: 1px 0 0; width: 44px; height: 42px; stroke: hsl(var(--foreground)); stroke-width: 2.8px; }
+.papelito:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 1px; border-radius: 8px; }
+@media (hover: hover) and (pointer: fine) { .papelito:hover > span { transform: rotate(0deg) translateY(-2px); } }
+.quita-foto { position: absolute; right: -16px; top: -16px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
+.quita-foto > span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; color: #FCF9F2; background: #14110D; }
+.quita-foto svg { width: 12px; height: 12px; }
+.otra-foto { display: flex; align-items: center; justify-content: center; width: clamp(58px, 22%, 92px); aspect-ratio: 1; padding: 6px; text-align: center; color: hsl(var(--foreground)); border: 2px dashed hsl(var(--foreground) / 0.4); border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .se-pinta :is(.cartel-titulo, .cartel-pie > span) { animation: none; } }
+
+/* Recién colgado: el papel en grande y, al lado, qué se puede hacer mientras tanto */
+.recien { display: grid; justify-items: center; gap: 22px; }
+.recien > :first-child { width: min(64vw, 270px); }
+@media (min-width: 768px) { .recien { grid-template-columns: clamp(220px, 21vw, 310px) minmax(0, 1fr); justify-items: start; align-items: center; gap: clamp(36px, 5vw, 84px); } .recien > :first-child { width: 100%; } }

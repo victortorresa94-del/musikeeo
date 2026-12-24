@@ -152,6 +152,7 @@ const PIDE = FALTAS.filter(f => f.tipo === 'gente' && f.id !== 'musico').map(f =
 /** A quién se busca: el id de config/faltas (el muro se abre con él puesto). Manda el título; si no lo
  *  dice, las etiquetas. El que busca para su grupo no busca un grupo */
 export function queBusca(e: Event): string | undefined {
+    if (faltaDe(e.falta)) return e.falta;
     const pide = e.para === 'grupo' ? PIDE.filter(f => f.id !== 'banda') : PIDE;
     for (const textos of [[e.title], [e.detalles?.formato, ...(e.tags || []).filter(t => !norm(t).includes('incluid'))]]) {
         const bolsa = new Set(palabras(textos.filter(Boolean).join(' ')).map(raiz)), f = pide.find(x => x.claves.some(c => bolsa.has(c)));
@@ -174,13 +175,25 @@ export function titularDe(e: Event, { mio = false, hoy = new Date() }: { mio?: b
     const di = (tu: string, el: string, ellos: string, se: string) => mio ? tu : quien ? `${quien} ${varios ? ellos : el}` : se;
     const cierra = (...trozos: (string | false)[]) => `${trozos.filter(Boolean).join(' ')}.`;
 
-    if (!falta && /\bjam\b/.test(norm(`${e.type} ${e.title}`)))
+    if (!falta && !e.pide && /\bjam\b/.test(norm(`${e.type} ${e.title}`)))
         return cierra(paso ? di('Montaste', 'montó', 'montaron', 'Hubo') : di('Montas', 'monta', 'montan', 'Hay'), 'una jam', cuando || 'con fecha por fijar');
 
-    const que = falta?.nombre ?? 'músicos', suelto = que.replace(/^(un|una) /, '');
+    const que = e.pide || falta?.nombre || 'músicos', suelto = que.replace(/^(un|una) /, ''), uno = !!e.pide || !!falta;
+    // «para una boda», «para su grupo de rumba»: de «mi grupo» a «tu grupo» o «su grupo»
+    const motivo = (e.motivo || (grupo ? 'mi grupo' : '')).replace(/^(mi|mis) /, (_, m: string) => `${mio ? 'tu' : 'su'}${m.slice(2)} `);
     if (e.cubierto && !paso) return cierra(di('Ya tienes', 'ya tiene', 'ya tienen', 'Ya hay'), suelto, cuando && `para ${cuando}`);
-    return cierra(paso ? di('Buscabas', 'buscaba', 'buscaban', falta ? 'Se buscaba' : 'Se buscaban') : di('Buscas', 'busca', 'buscan', falta ? 'Se busca' : 'Se buscan'), que,
-        grupo && (mio ? 'para tu grupo' : 'para su grupo'), cuando && (grupo ? cuando : `para ${cuando}`));
+    // «para esta noche» ya dice cuándo
+    const yaDice = /noche$|^hoy|^mañana/.test(motivo);
+    return cierra(paso ? di('Buscabas', 'buscaba', 'buscaban', uno ? 'Se buscaba' : 'Se buscaban') : di('Buscas', 'busca', 'buscan', uno ? 'Se busca' : 'Se buscan'), que,
+        motivo && `para ${motivo}${cuando && !yaDice && !grupo ? ',' : ''}`, cuando && !yaDice && (motivo ? cuando : `para ${cuando}`));
+}
+
+/** Cómo se contesta: quien toca se apunta; una cosa se tiene. «Tengo una», para una correa */
+export function contestar(e: Pick<Event, 'falta' | 'pide'>): { tira: string; boton: string; hecho: string; cosa: boolean } {
+    const f = faltaDe(e.falta);
+    if (!f || (f.tipo === 'gente' && f.id !== 'estudio') || f.tipo === 'bolo') return { tira: 'Me apunto', boton: 'Apuntarme', hecho: 'Te has apuntado', cosa: false };
+    const pide = e.pide || f.nombre, tengo = /^una /.test(pide) ? 'Tengo una' : /^un /.test(pide) ? 'Tengo uno' : 'Yo tengo';
+    return { tira: tengo, boton: tengo, hecho: 'Ya sabe que lo tienes', cosa: true };
 }
 
 /** Lo demás que se mira antes de decidir: «A las 21:00 en Calafell. Pagan 900 €, negociable. Quedan 9 días.» */
@@ -198,10 +211,11 @@ export function resumenDe(e: Event, { mio = false, hoy = new Date() }: { mio?: b
 /** Lo que falta por saber, en filas: sin repetir lo que ya dicen el titular y el resumen */
 export function filasDe(e: Event, hoy = new Date()): Fila[] {
     const f = fichaDe(e, hoy), falta = faltaDe(queBusca(e)), dura = limpiaDetalles(e.detalles)?.duracion;
-    const yaDicho = norm(falta?.nombre ?? '').replace(/^(un|una) /, '');
+    // Lo que ya dice la frase («una banda de rumba para una boda») no se repite
+    const frase = norm(`${e.pide ?? falta?.nombre ?? ''} ${e.motivo ?? ''}`), dicha = (x: Fila) => x.valor.split(', ').every(v => frase.includes(norm(v)));
     return [
         ...fila('Dura', dura),
-        ...f.secciones.flatMap(s => s.filas).filter(x => !(x.etiqueta === 'Formato' && norm(x.valor) === yaDicho)),
+        ...f.secciones.flatMap(s => s.filas).filter(x => !(x.etiqueta === 'Evento' ? e.motivo : /^(Formato|Estilos)$/.test(x.etiqueta) && dicha(x))),
         ...fila('Plazo', f.plazo && !f.plazo.cerrado ? f.plazo.texto : undefined),
     ];
 }

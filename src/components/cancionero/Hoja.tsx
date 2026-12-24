@@ -28,7 +28,7 @@ export function Hoja({ abierta, onCerrar, titulo, izquierda, derecha, children, 
     return createPortal(
         <AnimatePresence>
             {abierta && (
-                <motion.div className={cn('fixed inset-0 flex items-end md:items-center justify-center', encima ? 'z-[100]' : 'z-[95]')}
+                <motion.div data-hoja className={cn('fixed inset-0 flex items-end md:items-center justify-center', encima ? 'z-[100]' : 'z-[95]')}
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                     <button aria-label="Cerrar" className="absolute inset-0 bg-black/50" onClick={onCerrar} />
                     <motion.div role="dialog" aria-modal="true" aria-label={titulo}

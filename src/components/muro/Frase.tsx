@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { faltaDe } from '../../config/faltas';
 import { useDesplegable } from '../../hooks/useDesplegable';
 import { useMedia } from '../../hooks/useMedia';
@@ -12,32 +12,46 @@ import { ElegirCuando, ElegirDonde, ElegirQue } from './Elegir';
 const FORMAS = [3, 17, 29].map(s => rasgado(s, { arriba: 6, abajo: 7, izquierda: 7, derecha: 8 }, { ancho: 30, alto: 7 }));
 
 /** Un trozo de papel con lo que has pedido: se toca y se cambia */
-function Tira({ que, texto, forma, giro, vacia, ancho, alLado, children }: {
+export function Tira({ id, que, texto, forma, giro, vacia, ahora, encaja, ancho, alLado, children }: {
+    /** El de su botón, para poder abrirla desde fuera */
+    id?: string;
     que: string; texto: string; forma: number; giro: number; vacia?: boolean;
+    /** La que toca rellenar: en papel amarillo */
+    ahora?: boolean;
+    /** Si el texto no cabe en un renglón, la letra se encoge */
+    encaja?: boolean;
     /** El ancho del panel en el ordenador */
     ancho: string; alLado?: boolean; children: (cerrar: () => void) => ReactNode;
 }) {
     const { abierto, cerrar, alternar, caja } = useDesplegable<HTMLSpanElement>();
     const grande = useMedia('(min-width: 768px)');
-    const panel = useRef<HTMLDivElement>(null), boton = useId();
+    const panel = useRef<HTMLDivElement>(null), suyo = useId(), boton = id ?? suyo;
     useEffect(() => {
         if (!abierto || !grande) return;
         const p = panel.current;
         (p?.querySelector<HTMLElement>('input[data-primero]') ?? p?.querySelector<HTMLElement>('[aria-selected=true]') ?? p?.querySelector<HTMLElement>('[role=option]'))?.focus({ preventScroll: true });
     }, [abierto, grande]);
+    // Que se vea entero: si se sale por la derecha se corre, y si queda por debajo se baja hasta él
+    useLayoutEffect(() => {
+        const p = panel.current;
+        if (!abierto || !grande || !p) return;
+        const sobra = p.getBoundingClientRect().right - (document.documentElement.clientWidth - 20);
+        if (sobra > 0) p.style.marginLeft = `${-sobra}px`;
+        p.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, [abierto, grande]);
     // Al elegir, el foco vuelve al papel que se ha tocado
     const elegido = () => { cerrar(); requestAnimationFrame(() => document.getElementById(boton)?.focus({ preventScroll: true })); };
     return (
-        <span ref={caja} className={cn('relative', abierto ? 'z-30' : 'z-10')}>
-            <button key={texto} id={boton} type="button" aria-haspopup="dialog" aria-expanded={abierto} aria-label={`${que}: ${texto}. Cambiar`} onClick={alternar}
-                className={cn('tira-muro', vacia && 'es-vacia')} style={{ '--giro': `${giro}deg` } as CSSProperties}>
-                <span aria-hidden className="trozo"><span style={{ clipPath: FORMAS[forma] }} /></span>
+        <span ref={caja} className={cn('relative', encaja && 'max-w-full', abierto ? 'z-30' : 'z-10')}>
+            <button key={encaja ? undefined : texto} id={boton} type="button" aria-haspopup="dialog" aria-expanded={abierto} aria-label={`${que}: ${texto}. Cambiar`} onClick={alternar}
+                className={cn('tira-muro', vacia && 'es-vacia', ahora && 'es-ahora', encaja && 'que-quepa')} style={{ '--giro': `${giro}deg`, ...(encaja ? { '--largo': ((anchoFrase(texto) + BORDE) * 1.03).toFixed(2) } : {}) } as CSSProperties}>
+                <span aria-hidden className="trozo"><span style={{ clipPath: FORMAS[forma % FORMAS.length] }} /></span>
                 {texto}
                 <svg viewBox="0 0 20 20" aria-hidden><path d="M3 7l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
             {abierto && grande && (
                 <div ref={panel} role="dialog" aria-label={que} onKeyDown={flechas}
-                    className={cn('absolute top-[calc(100%+12px)] z-30 whitespace-normal rounded-[26px] border border-hairline bg-sheet p-4 font-sans text-[16px] font-medium leading-normal text-foreground shadow-e3 max-h-[min(640px,calc(100vh-230px))] overflow-y-auto overscroll-contain', alLado ? 'right-0' : 'left-0')} style={{ width: ancho }}>
+                    className={cn('absolute top-[calc(100%+12px)] z-30 scroll-mb-6 whitespace-normal rounded-[26px] border border-hairline bg-sheet p-4 font-sans text-[16px] font-medium leading-normal text-foreground shadow-e3 max-h-[min(640px,calc(100vh-230px))] overflow-y-auto overscroll-contain', alLado ? 'right-0' : 'left-0')} style={{ width: ancho }}>
                     {children(elegido)}
                 </div>
             )}

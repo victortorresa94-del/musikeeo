@@ -35,11 +35,10 @@ const Ruta = lazy(() => import('./pages/ruta/Ruta'));
 const Escenario = lazy(() => import('./pages/ruta/Escenario'));
 const Muro = lazy(() => import('./pages/muro/Muro'));
 const FichaBolo = lazy(fichas.bolo);
-const PublishEventPage = lazy(() => import('./pages/events/publish/PublishEventPage'));
+const Colgar = lazy(() => import('./pages/colgar/Colgar'));
 const Messages = lazy(() => import('./pages/messages/Messages'));
 const FichaAnuncio = lazy(fichas.anuncio);
 const FichaPersona = lazy(fichas.persona);
-const CreateListing = lazy(() => import('./pages/market/CreateListing'));
 const Profile = lazy(() => import('./pages/profile/Profile'));
 const Onboarding = lazy(() => import('./pages/onboarding/Onboarding'));
 const Reels = lazy(() => import('./pages/reels/Reels'));
@@ -245,7 +244,6 @@ function App() {
               {/* Onboarding - Protected but no layout */}
               <Route element={<RequireAuthSimple />}>
                 <Route path="/onboarding" element={<Onboarding />} />
-                <Route path="/publicar" element={<PublishEventPage />} />
               </Route>
 
               <Route element={<MainLayout />}>
@@ -267,6 +265,10 @@ function App() {
                 <Route path="/eventos" element={<AlMuro falta="bolo" />} />
                 <Route path="/eventos/:id" element={<FichaBolo />} />
                 <Route path="/market" element={<AlMuro falta="equipo" />} />
+                {/* Colgar algo: se rellena sin cuenta y se pide entrar al colgarlo */}
+                <Route path="/publicar" element={<Colgar />} />
+                <Route path="/market/create" element={<Colgar />} />
+                <Route path="/eventos/crear" element={<Navigate to="/publicar" replace />} />
                 <Route path="/market/:id" element={<FichaAnuncio />} />
                 <Route path="/profile/:id" element={<FichaPersona />} />
                 <Route path="/reels" element={<Reels />} />
@@ -286,9 +288,6 @@ function App() {
                   <Route path="/messages" element={<Messages />} />
                   {/* Quién hay cerca para escribirle. Solo con cuenta: nadie sale sin haberlo activado */}
                   <Route path="/mapa" element={<Mapa />} />
-                  <Route path="/market/create" element={<CreateListing />} />
-                  {/* Un solo flujo para publicar bolos: /publicar (este tenía una «IA» de mentira) */}
-                  <Route path="/eventos/crear" element={<Navigate to="/publicar" replace />} />
                   <Route path="/profile" element={<Profile />} />
                 </Route>
               </Route>

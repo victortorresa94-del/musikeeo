@@ -54,7 +54,8 @@ const REGLAS: [ColorPapel[], string[]][] = [
 ];
 /** Un número fijo para cada cosa: el mismo cartel sale siempre igual de torcido y del mismo color */
 export const semillaDe = (id: string) => [...id].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7);
-export function colorDe(e: Pick<Event, 'id' | 'type' | 'tags' | 'title'>): ColorPapel {
+export function colorDe(e: Pick<Event, 'id' | 'type' | 'tags' | 'title' | 'papel'>): ColorPapel {
+    if (e.papel && e.papel in PAPELES_COLOR) return e.papel;
     const bolsa = new Set(palabras([e.title, ...(e.tags || []), e.type].join(' ')).flatMap(w => [w, raiz(w)]));
     const colores = REGLAS.find(([, ps]) => ps.some(p => bolsa.has(p)))?.[0] ?? Object.keys(PAPELES_COLOR) as ColorPapel[];
     return colores[semillaDe(`${e.id}color`) % colores.length];

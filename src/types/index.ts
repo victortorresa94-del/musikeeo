@@ -135,6 +135,12 @@ export interface Event {
     cubierto?: boolean;      // ya hay músico: deja de salir en el tablón
     para?: 'grupo';          // no es un bolo suelto: buscan a alguien para su grupo
     sinDia?: true;           // no hay un día concreto; `date` es hasta cuándo sigue colgado
+    // Lo que se dijo al colgarlo (lib/colgar): qué se busca (id de config/faltas y sus palabras, «una
+    // banda de rumba»), para qué («una boda») y el color del papel
+    falta?: string;
+    pide?: string;
+    motivo?: string;
+    papel?: 'amarillo' | 'azul' | 'coral' | 'verde' | 'crema' | 'rosa';
 }
 
 export interface MarketItem {

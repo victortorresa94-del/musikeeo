@@ -10,6 +10,7 @@ import { leerAgenda } from '../../lib/agenda';
 import { comoSale, preguntaPor, yaNoEsta } from '../../lib/anuncio';
 import { diasDe } from '../../lib/frase';
 import { elDiaDe, hojasPara } from '../../lib/hojas';
+import { pasar } from '../../lib/pasar';
 import { loPedido } from '../../lib/pedido';
 import { visto } from '../../lib/vistos';
 import { anuncioService } from '../../services/anuncioService';
@@ -89,10 +90,7 @@ function Ficha({ id }: { id: string }) {
     const fuera = l.available === false, guardado = ids.has(id), seAlquila = l.type !== 'venta', titulo = l.title.replace(/\s+/g, ' ').trim();
     const cita = dia ? agenda.citas.find(c => c.fecha === dia && c.tipo !== 'tarea') : undefined;
     const pide = params.has('preguntar') && !!uid && !mio && !fuera && !enviado;
-    const compartir = async () => {
-        const url = `${window.location.origin}${ruta}`;
-        try { if (navigator.share) await navigator.share({ title: titulo, text: comoSale(l), url }); else { await navigator.clipboard.writeText(url); toast.success('Enlace copiado'); } } catch { /* cancelado */ }
-    };
+    const compartir = () => void pasar({ titulo, texto: comoSale(l), ruta });
     const disponible = async (si: boolean) => {
         try {
             await anuncioService.ponerDisponible(id, si);

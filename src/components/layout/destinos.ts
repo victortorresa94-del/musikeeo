@@ -30,7 +30,7 @@ export const enMiCuenta = (pathname: string) => /^\/(panel|profile\/?$)/.test(pa
 export interface Colgable { id: string; titulo: string; bajada: string; a: string; objeto: string; fondo: string }
 export const COLGABLES: Colgable[] = [
     { id: 'bolo', titulo: 'Un bolo', bajada: 'Buscas banda, DJ o técnico para una fecha', a: '/publicar', objeto: '/images/3d/calendario.webp', fondo: 'bg-pastel-mantequilla' },
-    { id: 'grupo', titulo: 'Se busca músico', bajada: 'Te falta alguien en tu grupo o para grabar', a: '/publicar?para=grupo', objeto: '/images/figuras/bajista.webp', fondo: 'bg-pastel-lavanda' },
+    { id: 'grupo', titulo: 'Se busca', bajada: 'Un bajista para tu grupo, un estudio, una correa para hoy', a: '/publicar?para=grupo', objeto: '/images/figuras/bajista.webp', fondo: 'bg-pastel-lavanda' },
     { id: 'video', titulo: 'Un vídeo o una foto', bajada: 'Para que te vean tocar', a: '/muro?subir=1', objeto: '/images/3d/microfono.webp', fondo: 'bg-pastel-cielo' },
     { id: 'equipo', titulo: 'Equipo', bajada: 'Lo vendes, lo alquilas o lo prestas', a: '/market/create', objeto: '/images/3d/altavoz.webp', fondo: 'bg-pastel-menta' },
     { id: 'fecha', titulo: 'Una fecha tuya', bajada: 'Va a tu ruta y solo la ves tú', a: '/ruta?nueva=1', objeto: '/images/mundo/furgo-mini.webp', fondo: 'bg-pastel-melocoton' },

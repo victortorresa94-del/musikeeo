@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import { faltaDe } from '../../config/faltas';
 import { useAbrirVisor } from '../../hooks/useAbrirVisor';
@@ -14,6 +13,7 @@ import { descolgar } from '../../lib/descolgar';
 import { diasDe, FRASE_VACIA } from '../../lib/frase';
 import { hojasPara } from '../../lib/hojas';
 import { gentePara, MURO_VACIO, piezasDe, type DatosMuro, type Pieza } from '../../lib/muro';
+import { pasar } from '../../lib/pasar';
 import { loPedido } from '../../lib/pedido';
 import { comoSePide, esSala, fichaDe, mensajeA } from '../../lib/persona';
 import { diasHasta } from '../../lib/portada';
@@ -145,10 +145,7 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
     const clip = !sinClip && quien?.artista?.clipUrl, conDia = f.clase === 'musico' || f.clase === 'tecnico', foto = f.fotos[cual];
     const corazon: Objetivo | null = quien?.artista ? { tipo: 'artista', refId: quien.artista.id, duenioId: f.uid } : null, claveCorazon = corazon ? claveDe(corazon) : '', puesto = !!corazon && gusta(claveCorazon), cuantos = cuenta(claveCorazon).likes;
     const elPlato = f.carta.find(p => p.id === plato), cita = dia ? agenda.citas.find(c => c.fecha === dia && c.tipo !== 'tarea') : undefined;
-    const compartir = async () => {
-        const url = `${window.location.origin}${ruta}`;
-        try { if (navigator.share) await navigator.share({ title: f.nombre, text: f.frase, url }); else { await navigator.clipboard.writeText(url); toast.success('Enlace copiado'); } } catch { /* cancelado */ }
-    };
+    const compartir = () => void pasar({ titulo: f.nombre, texto: f.frase, ruta });
     const preguntar = () => setParams({ preguntar: '1', ...(dia ? { dia } : {}) }, { replace: true, preventScrollReset: true });
     const cierraPregunta = () => setParams(dia ? { dia } : {}, { replace: true, preventScrollReset: true });
     // Se rodea en la carta y, con el redondel puesto, sale la pregunta

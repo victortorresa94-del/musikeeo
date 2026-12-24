@@ -1,7 +1,7 @@
-import { collection, deleteDoc, doc, getCountFromServer, getDocs, limit, orderBy, query, updateDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, deleteField, doc, getCountFromServer, getDocs, limit, orderBy, query, updateDoc, where } from 'firebase/firestore';
 import { type Event } from '../types';
 import { db } from '../lib/firebase';
-import { haCambiado, recuerda } from '../lib/vistos';
+import { haCambiado, olvida, recuerda } from '../lib/vistos';
 import { firestoreService } from './firestoreService';
 
 const apunta = (l: Event[]) => recuerda('bolo', l, e => [e.id]);
@@ -51,6 +51,17 @@ export const eventService = {
 
     borrar: async (id: string): Promise<void> => {
         await deleteDoc(doc(db, 'events', id));
+        olvida('bolo', id);
+        alCambiar();
+    },
+
+    /** Retocarlo: lo que ya no lleva (el precio, la foto, un detalle) se quita también de la base */
+    cambiar: async (antes: Event, ahora: Omit<Event, 'id'>): Promise<void> => {
+        const quita = (['price', 'detalles', 'para', 'sinDia', 'falta', 'pide', 'motivo', 'papel', 'imageUrl'] as const).filter(k => k in antes && !(k in ahora));
+        await updateDoc(doc(db, 'events', antes.id), { ...ahora, ...Object.fromEntries(quita.map(k => [k, deleteField()])) });
+        const queda: Record<string, unknown> = { ...antes, ...ahora };
+        quita.forEach(k => delete queda[k]);
+        recuerda('bolo', [queda as unknown as Event], e => [e.id]);
         alCambiar();
     },
 
