@@ -5,15 +5,20 @@ import { taparContacto } from './fuga';
 export const fechaLarga = (f: string) => new Date(`${f}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
 export const euros = (n: number) => `${n.toLocaleString('es-ES')} €`;
 
-/** «Propuesta de bolo · sáb 31 oct · La Fragua · 600 €»: lo que sale en la lista de chats */
+const cuandoDe = (p: PropuestaBolo) => `${fechaLarga(p.fecha).replace(',', '')}${p.hora ? `, ${p.hora}` : ''}`;
+/** «Sáb 31 oct, 21:00. La Fragua. 600 €»: el trato en una línea */
 export function resumenPropuesta(p: PropuestaBolo): string {
-    return `Propuesta de bolo · ${fechaLarga(p.fecha)} · ${p.sitio} · ${euros(p.cache)}`;
+    const cuando = cuandoDe(p);
+    return [cuando.charAt(0).toUpperCase() + cuando.slice(1), p.sitio === 'Por decir' ? '' : p.sitio, p.cache ? euros(p.cache) : 'Gratis'].filter(Boolean).join('. ');
 }
+/** «sáb 31 oct, 21:00, 600 €»: lo mismo donde no cabe el sitio */
+export const enTira = (p: PropuestaBolo) => `${cuandoDe(p)}, ${p.cache ? euros(p.cache).replace(' ', '\u00a0') : 'gratis'}`;
 
 /** La propuesta con teléfonos y emails tapados en sitio, duración y notas (antes de aceptarse) */
 export function taparPropuesta(p: PropuestaBolo): PropuestaBolo {
     const t = (v: string) => taparContacto(v).texto;
     const out: PropuestaBolo = { ...p, sitio: t(p.sitio) };
+    if (p.que) out.que = t(p.que);
     if (p.duracion) out.duracion = t(p.duracion);
     if (p.notas) out.notas = t(p.notas);
     return out;

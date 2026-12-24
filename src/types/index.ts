@@ -165,7 +165,10 @@ export interface ChatMessage {
     isSystem?: boolean;
     read?: boolean;
     // Propuesta de bolo dentro del chat: se cierra el trato aquí y no por WhatsApp
-    tipo?: 'texto' | 'propuesta' | 'respuesta';
+    // «set»: se le pasa un repertorio del Cancionero, para abrirlo en /grupo
+    tipo?: 'texto' | 'propuesta' | 'respuesta' | 'set';
+    enlace?: { nombre: string; temas: number; url: string };
+    pendiente?: boolean;       // escrito sin cobertura: aún no ha salido (solo en este aparato)
     propuesta?: PropuestaBolo;
     propuestaId?: string;      // en una respuesta: a qué propuesta contesta
     aceptada?: boolean;        // en una respuesta
@@ -179,6 +182,19 @@ export interface PropuestaBolo {
     cache: number;             // euros
     duracion?: string;         // «2 h», «3 pases de 45 min»…
     notas?: string;
+    que?: string;              // «Boda en Sitges», «Mesa Behringer X32»
+    clase?: 'bolo' | 'equipo'; // sin poner, un bolo
+}
+
+// De qué se habla en una conversación: el papel del muro por el que se escribió, o una fecha
+export interface Sobre {
+    clase: 'bolo' | 'anuncio' | 'fecha';
+    id?: string;               // el bolo o el anuncio
+    titulo: string;
+    fecha?: string;            // AAAA-MM-DD
+    hora?: string;             // HH:MM
+    sitio?: string;
+    precio?: number;           // euros; 0, se presta
 }
 
 export type FeedPostType = 'post' | 'event_highlight' | 'market_highlight' | 'milestone' | 'announcement';

@@ -189,7 +189,7 @@ export function horarioDe(f: Fecha): HoraBolo[] {
         return horas.sort((a, b) => (esHora(a.hora) ? enMinutos(a.hora) : 0) - (esHora(b.hora) ? enMinutos(b.hora) : 0));
     }
     const llegada = f.evento?.detalles?.llegada;
-    return [...(llegada ? [{ hora: llegada, que: 'Llegada' }] : []), ...(f.hora ? [{ hora: f.hora, que: 'Concierto' }] : [])];
+    return [...(llegada && llegada.replace(/^0/, '') !== f.hora.replace(/^0/, '') ? [{ hora: llegada, que: 'Llegada' }] : []), ...(f.hora ? [{ hora: f.hora, que: 'Concierto' }] : [])];
 }
 
 /** ¿Es de noche? Con la hora a la que se pone el sol en Barcelona, mes a mes */

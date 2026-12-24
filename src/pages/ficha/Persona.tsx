@@ -18,6 +18,7 @@ import { loPedido } from '../../lib/pedido';
 import { comoSePide, esSala, fichaDe, mensajeA } from '../../lib/persona';
 import { diasHasta } from '../../lib/portada';
 import { visto } from '../../lib/vistos';
+import { sobreFecha } from '../../lib/trato';
 import { anuncioService } from '../../services/anuncioService';
 import { getArtistBySlug, getArtistByUserId } from '../../services/artistService';
 import { idDeChat } from '../../services/chatService';
@@ -211,6 +212,7 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
 
             <Visor posts={suyo.posts} artistas={quien?.artista ? [quien.artista] : []} alQuitar={p => setSuyo(s => ({ ...s, posts: s.posts.filter(x => x.id !== p.id) }))} />
             <HojaPreguntar gente={params.has('preguntar') && !mia && !enviado ? [{ uid: f.uid, nombre: f.nombre, foto: f.fotos[0] }] : null}
+                sobre={sobreFecha({ titulo: elPlato?.nombre ?? cita?.titulo ?? (f.clase === 'tecnico' ? 'Técnico' : 'Un bolo'), fecha: conDia ? dia : undefined, precio: elPlato?.precio ?? undefined })}
                 texto={mensajeA(f, { fecha: conDia ? dia : undefined, plato: elPlato, para: conDia ? cita?.titulo : undefined, organizo: userProfile?.primaryMode === 'organizer' })}
                 onCerrar={cierraPregunta} alPreguntar={() => { cierraPregunta(); setEnviado(true); }} />
         </Descolgado>

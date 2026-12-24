@@ -9,10 +9,12 @@ import { useHoy } from '../../hooks/useRuta';
 import { useTitulo } from '../../hooks/useTitulo';
 import { afinar, cuantosPuestos, escribirAfinado, facetasDe, leerAfinado, sePuedeAfinar, type Afinado } from '../../lib/afinar';
 import { descolgar } from '../../lib/descolgar';
-import { aMuro, decirCuando, deMuro, type Frase } from '../../lib/frase';
+import { aMuro, decirCuando, deMuro, diasDe, type Frase } from '../../lib/frase';
 import { ciudadesDe, componer, mensajeDe, type Hueco, type Persona, type Pieza } from '../../lib/muro';
 import { recuerdaPedido } from '../../lib/pedido';
 import { cn } from '../../lib/utils';
+import { mayuscula } from '../../lib/texto';
+import { sobreFecha } from '../../lib/trato';
 import { HojaPreguntar } from '../../components/escenario/HojaPreguntar';
 import { NewPostSheet } from '../../components/feed/NewPostSheet';
 import { PieLegal } from '../../components/layout/PieLegal';
@@ -144,7 +146,7 @@ export default function Muro() {
                     </button>
                 </div>
             )}
-            <HojaPreguntar gente={preguntando ? van : null} texto={mensajeDe(f, hoy)} onCerrar={() => setPreguntando(false)} alPreguntar={() => { setPreguntando(false); setElegidas({ para: '', gente: [] }); navigate('/messages'); }} />
+            <HojaPreguntar gente={preguntando ? van : null} texto={mensajeDe(f, hoy)} sobre={sobreFecha({ titulo: mayuscula((faltaDe(f.falta)?.nombre ?? 'Un bolo').replace(/^(un|una) /, '')), fecha: diasDe(f.cuando, hoy).length === 1 ? diasDe(f.cuando, hoy)[0] : undefined, sitio: f.donde })} onCerrar={() => setPreguntando(false)} alPreguntar={() => { setPreguntando(false); setElegidas({ para: '', gente: [] }); navigate('/messages'); }} />
 
             <NewPostSheet open={pideSubir && !!user} onClose={() => setParams(p => { const n = new URLSearchParams(p); n.delete('subir'); return n; }, { replace: true })} onPosted={cuelga} />
             <Visor posts={datos.posts} artistas={datos.artistas} senal={senal} alQuitar={descuelga} />

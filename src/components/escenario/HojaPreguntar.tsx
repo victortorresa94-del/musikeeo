@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import type { Candidato } from '../../lib/escenario';
 import { chatService } from '../../services/chatService';
+import type { Sobre } from '../../types';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
 import { Avatar } from '../ui/Avatar';
 
@@ -13,15 +14,15 @@ const enLista = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -
 
 /** Lo que se les va a decir, para retocarlo antes de enviarlo. A cada uno le llega en su propia
  *  conversación: nadie ve que has preguntado a otros */
-export function HojaPreguntar({ gente, texto, onCerrar, alPreguntar }: { gente: Quien[] | null; texto: string; onCerrar: () => void; alPreguntar: (uids: string[]) => void }) {
+export function HojaPreguntar({ gente, texto, sobre, onCerrar, alPreguntar }: { gente: Quien[] | null; texto: string; /** De qué se pregunta: queda arriba en la conversación y rellena el trato */ sobre?: Sobre; onCerrar: () => void; alPreguntar: (uids: string[]) => void }) {
     return (
         <Hoja abierta={!!gente} onCerrar={onCerrar} titulo="Preguntar" izquierda={<BotonHoja onClick={onCerrar}>Cancelar</BotonHoja>}>
-            {gente && <Escribir gente={gente} texto={texto} alPreguntar={alPreguntar} />}
+            {gente && <Escribir gente={gente} texto={texto} sobre={sobre} alPreguntar={alPreguntar} />}
         </Hoja>
     );
 }
 
-function Escribir({ gente, texto, alPreguntar }: { gente: Quien[]; texto: string; alPreguntar: (uids: string[]) => void }) {
+function Escribir({ gente, texto, sobre, alPreguntar }: { gente: Quien[]; texto: string; sobre?: Sobre; alPreguntar: (uids: string[]) => void }) {
     const navigate = useNavigate();
     const { pathname, search } = useLocation();
     const { user } = useAuth();
@@ -37,7 +38,7 @@ function Escribir({ gente, texto, alPreguntar }: { gente: Quien[]; texto: string
         setEnviando(true);
         const van = await Promise.all(gente.map(async c => {
             try {
-                await chatService.sendMessage(await chatService.createChat(user.uid, c.uid), mensaje.trim(), user.uid);
+                await chatService.sendMessage(await chatService.createChat(user.uid, c.uid, sobre), mensaje.trim(), user.uid);
                 return c.uid;
             } catch (e) { console.error('No se ha podido preguntar:', e); return ''; }
         }));

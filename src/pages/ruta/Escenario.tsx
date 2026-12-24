@@ -6,6 +6,7 @@ import { useCancionero } from '../../hooks/useCancionero';
 import { useRuta } from '../../hooks/useRuta';
 import { candidatos, fraseFalta, fraseListos, mensajePara, papelDe, vocesDelSet, type Candidato } from '../../lib/escenario';
 import { diaDe } from '../../lib/ruta';
+import { sobreFecha } from '../../lib/trato';
 import { explorarService, type ProviderConFoto } from '../../services/explorarService';
 import type { Artist } from '../../types';
 import type { Papel, Puesto } from '../../types/cancionero';
@@ -127,7 +128,7 @@ export default function Escenario() {
             <TiraEscenarios ruta={ruta} actual={f.id} hoy={hoy} escenarios={escenarios} />
 
             <HojaPapeles abierta={sube} onCerrar={() => setSube(false)} alElegir={subir} />
-            <HojaPreguntar gente={preguntar} texto={mensaje} onCerrar={() => setPreguntar(null)} alPreguntar={preguntado} />
+            <HojaPreguntar gente={preguntar} texto={mensaje} sobre={puesto ? sobreFecha({ titulo: `${papelDe(puesto.papel).nombre}${f.titulo && f.titulo !== 'Bolo' ? `, ${f.titulo}` : ''}`, fecha: f.dia, hora: f.hora, sitio: f.ciudad || f.lugar }) : undefined} onCerrar={() => setPreguntar(null)} alPreguntar={preguntado} />
             {f.bolo && <CompartirBolo abierta={compartir} onCerrar={() => setCompartir(false)} bolo={f.bolo} />}
         </div>
     );

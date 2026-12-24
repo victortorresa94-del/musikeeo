@@ -85,3 +85,11 @@
 .canal-buscar { align-self: center; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; border-radius: 99px; background: #FFD60A; color: #14110D; font-size: 15px; font-weight: 700; }
 .canal-cinta { display: block; min-width: 86px; margin-top: 16px; padding: 5px 12px 6px; background: url('/images/muro/celo-crema.webp') center / 100% 100%; color: #17130C; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-size: 19px; line-height: 1.1; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .pase-vuelta, .set-pegado { transition: none; } .parpadea, .canal-rojo, .esta-aqui .canal-luces i { animation: none; } }
+
+/* En un móvil bajito, «Tocar» tiene que verse sin bajar: el pase encoge y el sitio se lee en él */
+@media (max-width: 767px) and (max-height: 700px) {
+  .pase-arriba { gap: 16px; }
+  .pase-ancla { --ancho: 24svh; }
+  .pase-cinta { height: calc(var(--ancho) * 0.36); }
+  .pase-lugar { display: none; }
+}

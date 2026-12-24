@@ -1,0 +1,173 @@
+// El trato: lo que se va acordando en una conversación. Se rellena solo con lo que pone el papel del
+// que se habla y con lo que se va diciendo («el sábado a las nueve», «600 €»), y cuando los dos están
+// de acuerdo queda hecho. Sin React ni Firebase (scripts/mensajes/trato.test.ts).
+import type { ChatMessage, Event, Listing, PropuestaBolo, Sobre } from '../types';
+import { ciudadCorta, norm } from '../components/bolos/tablon';
+import { dia, diasHasta, enTexto } from './portada';
+import { conPuntos } from './texto';
+
+export type { Sobre };
+/** El trato mientras se escribe: todo es texto hasta que se propone */
+export interface Borrador { que: string; fecha: string; hora: string; sitio: string; cache: string; duracion: string; notas: string }
+export const EN_BLANCO: Borrador = { que: '', fecha: '', hora: '', sitio: '', cache: '', duracion: '', notas: '' };
+export type Campo = keyof Borrador;
+type Leido = Partial<Pick<Borrador, 'fecha' | 'hora' | 'cache'>>;
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const DIAS = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+const HORAS: Record<string, number> = { una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
+const mas = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dos = (n: number) => String(n).padStart(2, '0');
+/** Sin campos vacíos: Firestore no admite `undefined` */
+const limpio = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '')) as T;
+
+// ─── Lo que se va diciendo ───────────────────────────────────────────────────
+/** «el sábado», «26 de diciembre», «26/12», «Nochevieja», «mañana»: contado desde el día en que se
+ *  escribió. Lo que no está claro («por la mañana», «ya te digo») no se lee */
+export function leerFecha(texto: string, desde: Date): string {
+    const t = ` ${norm(texto).replace(/[^a-z0-9ñ/]+/g, ' ')} `, hoy = dia(enTexto(desde));
+    const proxima = (d: number, m: number) => { const x = new Date(hoy.getFullYear(), m, d, 12); if (x < hoy) x.setFullYear(x.getFullYear() + 1); return x.getMonth() === m && x.getDate() === d ? enTexto(x) : ''; };
+    let m = t.match(/ (\d{1,2})\/(\d{1,2})(?:\/\d{2,4})? /);
+    if (m) return proxima(+m[1], +m[2] - 1);
+    m = t.match(new RegExp(` (\\d{1,2})(?: de)? (${MESES.join('|')})[a-z]* `));
+    if (m) return proxima(+m[1], MESES.indexOf(m[2]));
+    if (/ (nochevieja|fin de ano) /.test(t)) return proxima(31, 11);
+    m = t.match(new RegExp(` (?:el|este|proximo) (${DIAS.join('|')})(?: dia)?(?: (\\d{1,2}) )?`));
+    if (m) {
+        const cerca = mas(hoy, (DIAS.indexOf(m[1]) - hoy.getDay() + 7) % 7);
+        if (!m[2]) return enTexto(cerca);
+        // «el sábado 9»: el primer día 9 que cae en sábado
+        for (let i = 0; i < 10; i++) { const d = mas(cerca, i * 7); if (d.getDate() === +m[2]) return enTexto(d); }
+        return '';
+    }
+    if (/ pasado manana /.test(t)) return enTexto(mas(hoy, 2));
+    if (/ manana /.test(t) && !/ (la|de|por la|esta) manana /.test(t)) return enTexto(mas(hoy, 1));
+    if (/ (hoy|esta noche|esta tarde) /.test(t)) return enTexto(hoy);
+    return '';
+}
+
+/** «a las 9 y media», «21:30», «a las nueve de la noche», «21h» → «21:30». Sin decir si es por la
+ *  mañana, se toma la tarde: es cuando se toca */
+export function leerHora(texto: string): string {
+    const t = norm(texto);
+    const pon = (h: number, m: number, cola = '') => {
+        const manana = /^\s*(?:h\s*)?(?:de|por) la manana/.test(cola), hora = h < 12 && !manana && h > 0 ? h + 12 : h;
+        return hora < 24 && m < 60 ? `${dos(hora)}:${dos(m)}` : '';
+    };
+    let m = t.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)(?!\s*(?:€|euros?|\d))(.{0,16})/);
+    if (m) return m[1].length > 1 || +m[1] > 11 ? pon(+m[1], +m[2], +m[1] < 12 ? ' de la manana' : '') : pon(+m[1], +m[2], m[3]);
+    m = t.match(new RegExp(`\\b(?:a|sobre|hacia|desde) las? (\\d{1,2}|${Object.keys(HORAS).join('|')})\\b(?!\\s*(?:€|euros))( y media| y cuarto| menos cuarto)?(.{0,16})`));
+    if (m) {
+        const h = HORAS[m[1]] ?? +m[1], y = m[2]?.trim();
+        if (h > 23) return '';
+        return y === 'menos cuarto' ? pon(h === 1 ? 12 : h - 1, 45, h === 1 ? ' de la manana' : m[3]) : pon(h, y === 'y media' ? 30 : y === 'y cuarto' ? 15 : 0, m[3]);
+    }
+    m = t.match(/\b(1[2-9]|2[0-3])\s?h\b/);
+    return m ? pon(+m[1], 0) : '';
+}
+
+/** «600 €», «1.200 euros», «600 pavos» → «600» */
+export function leerPrecio(texto: string): string {
+    const m = texto.match(/(?:^|[^\d.,])(\d{1,3}(?:[.\s]\d{3})+|\d{2,5})(?:,\d{1,2})?\s?(?:€|euros?\b|eur\b|pavos\b)/i);
+    return m ? String(Number(m[1].replace(/[.\s]/g, ''))) : '';
+}
+
+/** Lo último que se ha dicho de cada cosa, de atrás adelante */
+export function leerCharla(mensajes: Pick<ChatMessage, 'text' | 'timestamp' | 'tipo'>[]): Leido {
+    const l: Leido = {};
+    for (const m of [...mensajes].reverse()) {
+        if (m.tipo && m.tipo !== 'texto') continue;
+        l.cache ??= leerPrecio(m.text) || undefined;
+        l.hora ??= leerHora(m.text) || undefined;
+        l.fecha ??= leerFecha(m.text, new Date(m.timestamp)) || undefined;
+        if (l.cache && l.hora && l.fecha) break;
+    }
+    return limpio(l);
+}
+
+// ─── De qué se habla ─────────────────────────────────────────────────────────
+/** «Boda en Begur, busco banda» → «Boda en Begur»: entre los dos ya se sabe a quién se busca */
+const sinBusca = (t: string) => t.trim().replace(/\s*[,.:;·(–-]\s*(?:se )?(?:busc|necesit|falta)\p{L}*.*$/iu, '') || t.trim();
+export const sobreBolo = (e: Event): Sobre => limpio({
+    clase: 'bolo' as const, id: e.id, titulo: sinBusca(e.title),
+    fecha: e.sinDia ? undefined : e.date.slice(0, 10), hora: !e.sinDia && e.date.length > 10 && !e.date.includes('T00:00') ? e.date.slice(11, 16) : undefined,
+    sitio: [e.detalles?.lugar, ciudadCorta(e.location)].filter(Boolean).join(', '), precio: e.price || undefined,
+});
+export const sobreAnuncio = (l: Listing, fecha?: string): Sobre => limpio({
+    clase: 'anuncio' as const, id: l.id, titulo: l.title.replace(/\s+/g, ' ').trim(), fecha, sitio: ciudadCorta(l.userLocation), precio: l.type === 'prestamo' ? 0 : l.price || undefined,
+});
+/** Una fecha suelta: «Bajista para el sábado». Solo si dice algo */
+export const sobreFecha = (s: Omit<Sobre, 'clase' | 'id'>): Sobre | undefined => s.titulo && (s.fecha || s.precio !== undefined) ? limpio({ clase: 'fecha' as const, ...s }) : undefined;
+export const mismoSobre = (a?: Sobre, b?: Sobre) => JSON.stringify(a && limpio(a)) === JSON.stringify(b && limpio(b)) || (!!a?.id && a.id === b?.id && a.fecha === b?.fecha);
+
+/** El trato que se ve antes de tocarlo: el papel manda en el día y el sitio; lo hablado, en el precio */
+export function borradorDe(sobre: Sobre | undefined, dicho: Leido, hoy: Date): Borrador {
+    const vale = (f?: string) => f && diasHasta(hoy, f) >= 0 ? f : '';
+    return {
+        ...EN_BLANCO, que: sobre?.titulo ?? '', sitio: sobre?.sitio ?? '',
+        fecha: vale(sobre?.fecha) || vale(dicho.fecha), hora: sobre?.hora || dicho.hora || '',
+        cache: dicho.cache || (sobre?.precio !== undefined ? String(sobre.precio) : ''),
+    };
+}
+export const deEquipo = (sobre?: Sobre) => sobre?.clase === 'anuncio';
+
+const MAX = { que: 90, sitio: 120, duracion: 60, notas: 300, cache: 100_000 };
+export const importeDe = (s: string) => Number(s.replace(/\./g, '').replace(',', '.') || NaN);
+
+/** Lo que falta por decir para poder proponerlo, o '' */
+export function queFalta(b: Borrador, equipo: boolean, hoy: Date): Campo | '' {
+    if (!b.fecha || diasHasta(hoy, b.fecha) < 0) return 'fecha';
+    if (!equipo && b.sitio.trim().length < 2) return 'sitio';
+    const n = importeDe(b.cache);
+    return Number.isFinite(n) && n <= MAX.cache && (equipo ? n >= 0 : n > 0) ? '' : 'cache';
+}
+export const aPropuesta = (b: Borrador, equipo: boolean): PropuestaBolo => limpio({
+    fecha: b.fecha, sitio: b.sitio.trim().slice(0, MAX.sitio) || 'Por decir', cache: Math.round(importeDe(b.cache) * 100) / 100,
+    hora: b.hora || undefined, que: b.que.trim().slice(0, MAX.que) || undefined, duracion: b.duracion.trim().slice(0, MAX.duracion) || undefined, notas: b.notas.trim().slice(0, MAX.notas) || undefined,
+    ...(equipo ? { clase: 'equipo' as const } : {}),
+});
+/** Lo que ya está hablado, si da para un trato. Hace falta que la otra persona haya dicho algo */
+export function loHablado(sobre: Sobre | undefined, mensajes: ChatMessage[], yo: string, hoy: Date): PropuestaBolo | null {
+    if (!mensajes.some(m => m.senderId !== yo)) return null;
+    const b = borradorDe(sobre, leerCharla(mensajes), hoy), equipo = deEquipo(sobre);
+    return queFalta(b, equipo, hoy) ? null : aPropuesta(b, equipo);
+}
+export const aBorrador = (p: PropuestaBolo): Borrador => ({ que: p.que ?? '', fecha: p.fecha, hora: p.hora ?? '', sitio: p.sitio === 'Por decir' ? '' : p.sitio, cache: String(p.cache).replace('.', ','), duracion: p.duracion ?? '', notas: p.notas ?? '' });
+
+// ─── Cómo va ─────────────────────────────────────────────────────────────────
+export type Estado = 'nada' | 'espera-mia' | 'espera-suya' | 'hecho' | 'no';
+/** La última propuesta y su respuesta. Nadie cierra su propia propuesta: cuenta la primera
+ *  respuesta de la otra persona */
+export function comoVa(mensajes: ChatMessage[], yo: string): { estado: Estado; propuesta?: ChatMessage; respuesta?: ChatMessage } {
+    const propuesta = [...mensajes].reverse().find(m => m.tipo === 'propuesta' && m.propuesta);
+    if (!propuesta) return { estado: 'nada' };
+    const respuesta = mensajes.find(m => m.tipo === 'respuesta' && m.propuestaId === propuesta.id && m.senderId !== propuesta.senderId);
+    return { propuesta, respuesta, estado: respuesta ? respuesta.aceptada ? 'hecho' : 'no' : propuesta.senderId === yo ? 'espera-suya' : 'espera-mia' };
+}
+/** ¿Se ha cerrado algún trato? Desde entonces ya se pueden pasar el teléfono */
+export const huboTrato = (mensajes: ChatMessage[]) => mensajes.some(r => r.tipo === 'respuesta' && r.aceptada && mensajes.some(p => p.id === r.propuestaId && p.senderId !== r.senderId));
+
+// ─── A quién le toca ─────────────────────────────────────────────────────────
+export type Turno = 'toca' | 'hablando' | 'hecho';
+export interface ConUltimo { lastMessage?: { text: string; senderId: string; timestamp: number; tipo?: string }; contactoLibre?: boolean }
+/** Te toca si la otra persona ha dicho algo que no has visto, te ha preguntado algo o te ha propuesto
+ *  un trato. Un «perfecto, gracias» ya leído no pide nada */
+export function turnoDe(c: ConUltimo, yo: string, sinLeer: boolean): Turno {
+    const u = c.lastMessage;
+    if (u && u.senderId !== yo && (sinLeer || u.tipo === 'propuesta' || /^Propuesta de bolo/.test(u.text) || u.text.includes('?'))) return 'toca';
+    return c.contactoLibre ? 'hecho' : 'hablando';
+}
+
+// ─── Lo que se pregunta siempre ──────────────────────────────────────────────
+/** Tres preguntas a mano para no quedarse en blanco: según de qué va y de quién es el papel */
+export function preguntasDe(sobre: Sobre | undefined, esMio: boolean | undefined, conmigo: 'musician' | 'organizer' | 'provider', dichas: string[]): string[] {
+    const ya = dichas.map(norm);
+    const lista = sobre?.clase === 'anuncio'
+        ? esMio ? ['¿Para qué día lo necesitas?', '¿Cuándo pasas a recogerlo?', '¿Hasta cuándo lo quieres?'] : ['¿Sigue disponible?', '¿Dónde se recoge?', '¿Funciona todo bien?']
+        : esMio || (esMio === undefined && conmigo === 'organizer') ? ['¿Tienes libre ese día?', '¿Cuánto cobras?', '¿Tienes algún vídeo tocando?', '¿Necesitas algo de sonido?']
+            : conmigo === 'provider' ? ['¿Qué equipo hay en el sitio?', '¿A qué hora se monta?', '¿Cuántos músicos son?'] : ['¿Qué equipo hay en el sitio?', '¿A qué hora se monta?', '¿Cuánto rato hay que tocar?', '¿Se cobra ese mismo día?'];
+    return lista.filter(p => !ya.some(d => d.includes(norm(p)))).slice(0, 3);
+}
+
+/** «600 €», «Gratis» */
+export const dinero = (n: number) => n === 0 ? 'Gratis' : `${n % 1 ? n.toLocaleString('es-ES', { minimumFractionDigits: 2 }) : conPuntos(n)} €`;

@@ -13,6 +13,7 @@ import { elDiaDe, hojasPara } from '../../lib/hojas';
 import { pasar } from '../../lib/pasar';
 import { loPedido } from '../../lib/pedido';
 import { visto } from '../../lib/vistos';
+import { sobreAnuncio } from '../../lib/trato';
 import { anuncioService } from '../../services/anuncioService';
 import { idDeChat } from '../../services/chatService';
 import { explorarService } from '../../services/explorarService';
@@ -160,7 +161,7 @@ function Ficha({ id }: { id: string }) {
                 {!mio && <ReportButton targetType="listing" targetId={id} variant="text" />}
             </p>
 
-            <HojaPreguntar gente={hojaAbierta ? [{ uid: l.userId, nombre, foto: foto ?? undefined }] : null} texto={preguntaPor(l, { fecha: seAlquila ? dia : undefined, para: seAlquila ? cita?.titulo : undefined })}
+            <HojaPreguntar gente={hojaAbierta ? [{ uid: l.userId, nombre, foto: foto ?? undefined }] : null} sobre={sobreAnuncio(l, seAlquila && dia ? dia : undefined)} texto={preguntaPor(l, { fecha: seAlquila ? dia : undefined, para: seAlquila ? cita?.titulo : undefined })}
                 onCerrar={() => setParams({}, { replace: true })} alPreguntar={() => { setParams({}, { replace: true }); setEnviado(true); }} />
             <Hoja abierta={borrando} onCerrar={() => setBorrando(false)} titulo="Descolgarlo" izquierda={<BotonHoja onClick={() => setBorrando(false)}>Cancelar</BotonHoja>}>
                 <div className="px-5 pb-5 pt-1">

@@ -6,6 +6,7 @@ import { apuntarPostulacion, useMisPostulaciones } from '../../hooks/useMisPostu
 import { yaContestado } from '../../hooks/usePendientes';
 import { applicationService, type ApplicationWithApplicant } from '../../services/applicationService';
 import { chatService } from '../../services/chatService';
+import { sobreBolo } from '../../lib/trato';
 import { eventService } from '../../services/eventService';
 import { userService, type PublicUserProfile } from '../../services/userService';
 import type { Event } from '../../types';
@@ -76,13 +77,13 @@ export function useBolo(id: string, inicial?: Event, onCambio?: () => void) {
         if (!uid) { navigate('/login', { state: { from: `/eventos/${id}` } }); return; }
         if (!otro) { toast.error('Este bolo no dice quién lo organiza'); return; }
         try {
-            const chat = await chatService.createChat(uid, otro);
-            navigate('/messages', { state: { selectedChatId: chat } });
+            const chat = await chatService.createChat(uid, otro, bolo ? sobreBolo(bolo) : undefined);
+            navigate(`/messages?chat=${chat}`);
         } catch (e) {
             console.error(e);
             toast.error('No se ha podido abrir la conversación. Prueba otra vez.');
         }
-    }, [uid, id, navigate]);
+    }, [uid, id, bolo, navigate]);
 
     const responder = useCallback(async (app: string, status: 'accepted' | 'rejected') => {
         try {

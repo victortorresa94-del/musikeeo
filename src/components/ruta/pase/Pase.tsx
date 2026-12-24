@@ -46,7 +46,7 @@ export function Pase({ f, children }: { f: Fecha; children?: React.ReactNode }) 
                 <div className="min-w-0 md:pt-14">
                     <span className="reloj-caja"><RelojLed hora={`${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`} /></span>
                     <h1 className="text-[clamp(36px,10.4vw,44px)] md:mt-7 md:text-[clamp(44px,4.4vw,64px)] font-extrabold leading-[1] tracking-[-0.04em] text-foreground text-balance">{frase}</h1>
-                    <p className="mt-3 max-w-[30em] text-[18px] md:text-[21px] leading-snug text-foreground/80 text-balance">{[f.titulo, f.lugar].filter(Boolean).join('. ')}</p>
+                    <p className="mt-3 max-w-[30em] text-[18px] md:text-[21px] leading-snug text-foreground/80 text-balance">{f.titulo}{f.lugar && <span className="pase-lugar">. {f.lugar}</span>}</p>
                     <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                         {toca?.r.canciones.length ? <Link to={`/cancionero/repertorio/${toca.r.id}/tocar`} className={AMARILLO}>{fase === 'hecho' ? 'Abrir el set' : 'Tocar'}</Link>
                             : f.clase !== 'apuntado' && <Link to={f.bolo ? `/cancionero/bolo/${f.bolo.id}` : '/cancionero?ver=repertorios'} className={AMARILLO}>Elegir el set</Link>}
