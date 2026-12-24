@@ -4,6 +4,7 @@ import { auth, db } from "../lib/firebase";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import type { User } from "../types";
 import { userService } from '../services/userService';
+import { marcarSesion } from '../lib/sesion';
 
 interface AuthContextType {
     user: FirebaseUser | null;
@@ -151,6 +152,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const uidToClear = user?.uid;
         try {
             await signOut(auth);
+            marcarSesion(false);
             setUser(null);
             setUserProfile(null);
 
@@ -180,6 +182,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         try {
             unsubscribe = onAuthStateChanged(auth, async (authUser) => {
                 setUser(authUser);
+                marcarSesion(!!authUser);   // la web pública lo mira para saber si enseñar la portada
                 setLoading(false); // Auth state known — unblock navigation immediately
                 if (authUser) {
                     setProfileLoading(true);

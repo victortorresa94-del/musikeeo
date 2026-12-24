@@ -4,6 +4,7 @@ import { useEffect, Suspense, lazy } from 'react';
 import { MainLayout } from './layouts/MainLayout';
 import { useAutoUpdate } from './hooks/useAutoUpdate';
 import { THEME_KEY, applyTheme } from './hooks/useTheme';
+import { RUTAS_WEB } from './config/web';
 import { Loader2 } from 'lucide-react';
 
 // Apply saved theme before first render to prevent flash
@@ -29,7 +30,6 @@ const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const NotFound = lazy(() => import('./pages/NotFound'));
-const Home = lazy(() => import('./pages/home/Home'));
 const Feed = lazy(() => import('./pages/feed/Feed'));
 const Bolos = lazy(() => import('./pages/events/Bolos'));
 const PublishEventPage = lazy(() => import('./pages/events/publish/PublishEventPage'));
@@ -160,17 +160,15 @@ const RedirigeMercado = () => {
   return <Navigate to={cat && MERCADO_A_CATEGORIA[cat] ? `/explorar/${MERCADO_A_CATEGORIA[cat]}` : '/explorar/segunda-mano'} replace />;
 };
 
-// La home es el escaparate para quien llega sin cuenta. Con cuenta, se entra al feed.
-const RootRoute = () => {
-  const { user, loading } = useAuth();
-  if (loading) return <div className="h-screen w-full flex items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary-ink" /></div>;
-  return <Navigate to={user ? '/feed' : '/home'} replace />;
-};
-
-const HomeOrFeed = () => {
-  const { user, loading } = useAuth();
-  if (!loading && user) return <Navigate to="/feed" replace />;
-  return <Home />;
+// La portada y las páginas por perfil son la web (web.html), fuera de la app: desde aquí se sale a
+// ella cargando la página. Si este documento YA se abrió en esa dirección es que no hay red y el
+// service worker ha puesto la app en su sitio: entonces, al feed (y no se da vueltas)
+const ABIERTA_EN = window.location.pathname;
+const ALaWeb = () => {
+  const { pathname } = useLocation();
+  const sinRed = pathname === ABIERTA_EN;
+  useEffect(() => { if (!sinRed) window.location.assign(pathname); }, [sinRed, pathname]);
+  return sinRed ? <Navigate to="/feed" replace /> : null;
 };
 
 // Check if already logged in to redirect from auth pages
@@ -203,8 +201,9 @@ function App() {
             </div>
           }>
             <Routes>
-              {/* Root: authenticated → /home, else → landing */}
-              <Route path="/" element={<RootRoute />} />
+              {/* La app instalada y quien ya tiene sesión entran por aquí (web.html y manifest.json) */}
+              <Route path="/app" element={<Navigate to="/feed" replace />} />
+              {RUTAS_WEB.map(r => <Route key={r} path={r} element={<ALaWeb />} />)}
 
               {/* Legal — públicas, sin layout */}
               <Route path="/aviso-legal" element={<LegalNotice />} />
@@ -243,7 +242,6 @@ function App() {
                 <Route path="/artist/:slug" element={<ArtistProfilePage />} />
                 <Route path="/rodrigo" element={<RodrigoPage />} />
                 {/* Públicas: todo se puede VER sin cuenta */}
-                <Route path="/home" element={<HomeOrFeed />} />
                 <Route path="/feed" element={<Feed />} />
                 {/* El marketplace: Explorar y el Mercado son lo mismo */}
                 <Route path="/explorar" element={<Explorar />} />

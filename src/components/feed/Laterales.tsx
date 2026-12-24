@@ -152,7 +152,7 @@ export function PieLegal() {
     return (
         <footer className="border-t border-hairline pt-4 text-[13px] leading-6 text-muted-foreground">
             <p className="flex flex-wrap gap-x-3">
-                <Link to="/home" className={enlace}>Qué es Musikeeo</Link>
+                <a href="/home" className={enlace}>Qué es Musikeeo</a>
                 <Link to="/privacidad" className={enlace}>Privacidad</Link>
                 <Link to="/terminos" className={enlace}>Condiciones</Link>
                 <Link to="/cookies" className={enlace}>Cookies</Link>

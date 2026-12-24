@@ -7,8 +7,12 @@
 // Al publicar (vite.config.ts) se rellenan la versión y la lista de todo el código y las fuentes
 const VERSION = "/*VERSION*/dev";
 const CODIGO = [/*PRECACHE*/];
+// La portada y las páginas de la web (src/config/web.ts): cada una es su propio HTML, no la app
+const WEB = [/*WEB*/];
 const CACHE_NAME = `musikeeo-${VERSION}`;
-const PRECACHE = ["/", "/index.html", "/manifest.json", "/logo-musikeeo.png?v=6", "/icons/musikeeo-192.png", "/icons/musikeeo-512.png"];
+// La app entera es una sola página (dic-2026: antes era /index.html, que ahora es la portada de la web)
+const APP = "/app.html";
+const PRECACHE = [APP, "/manifest.json", "/logo-musikeeo.png?v=6", "/icons/musikeeo-192.png", "/icons/musikeeo-512.png"];
 
 self.addEventListener("install", (event) => {
     self.skipWaiting(); // Forzar activación inmediata del nuevo SW
@@ -60,19 +64,22 @@ const guardar = (req, res) => {
 };
 
 const ESPERA_RED = 2500;
-async function navegar(req) {
+// `web`: es una página de la web. No se guarda (la app guardada tiene que seguir siendo la app) y,
+// sin red, en su sitio sale la app, que es lo que se usa sin cobertura
+async function navegar(req, web) {
     const red = fetch(req).then((res) => {
-        if (res.ok) {
+        if (res.ok && !web) {
             const copia = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("/index.html", copia));
+            caches.open(CACHE_NAME).then((cache) => cache.put(APP, copia));
         }
         return res;
     });
     red.catch(() => {}); // si pierde la carrera y luego falla, que no salte un error suelto
     // La de ESTA versión primero (ahora se guardan dos versiones y la vieja no debe ganar)
+    // (las de antes de dic-2026 la guardaban como /index.html)
     const guardada = () => caches.open(CACHE_NAME)
-        .then((c) => c.match("/index.html").then((r) => r || c.match("/")))
-        .then((r) => r || caches.match("/index.html").then((x) => x || caches.match("/")));
+        .then((c) => c.match(APP))
+        .then((r) => r || caches.match(APP).then((x) => x || caches.match("/index.html")));
     let espera;
     try {
         const tarde = new Promise((res) => { espera = setTimeout(res, ESPERA_RED); });
@@ -91,11 +98,11 @@ self.addEventListener("fetch", (event) => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
-    // Navegación: red primero; la página que llega se guarda como index.html (es una SPA).
+    // Navegación: red primero; la página que llega se guarda como app.html (es una SPA).
     // Con «una rayita» la red no falla, se queda colgada (y la app en blanco): si no contesta
     // en ESPERA_RED, la última que se vio. La de la red sigue llegando y queda para la próxima
     if (req.mode === "navigate") {
-        event.respondWith(navegar(req));
+        event.respondWith(navegar(req, WEB.includes(url.pathname.replace(/(.)\/+$/, "$1"))));
         return;
     }
 

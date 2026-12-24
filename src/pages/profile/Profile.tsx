@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { collection, getDocs, limit, query, where } from 'firebase/firestore';
 import {
     MapPin, Share2, CalendarDays, LogOut, ChevronRight, ChevronLeft,
@@ -40,7 +40,6 @@ const dateOf = (iso: string) => {
 
 export default function Profile() {
     const { user, userProfile, logout } = useAuth();
-    const navigate = useNavigate();
     const [artist, setArtist] = useState<Artist | null>(null);
     const [provider, setProvider] = useState<ProviderProfile | null>(null);
     const [listings, setListings] = useState<Listing[]>([]);
@@ -123,7 +122,7 @@ export default function Profile() {
 
     const handleLogout = async () => {
         await logout();
-        navigate('/home', { replace: true });
+        window.location.replace('/');   // la portada es la web, fuera de la app
     };
 
     if (verBolos) {

@@ -18,7 +18,7 @@ export const TopBar = () => {
         <header className="md:hidden sticky top-[env(safe-area-inset-top)] z-30 h-menu">
             <span aria-hidden className="cristal absolute inset-0 border-b border-hairline" />
             <div className="relative h-full pl-4 pr-2 flex items-center justify-between">
-                <Link to={user ? '/feed' : '/home'} className="flex items-center gap-2">
+                <Link to={user ? '/feed' : '/'} className="flex items-center gap-2">
                     <img src="/logo-musikeeo.png?v=6" alt="" width={30} height={30} className="h-[30px] w-[30px] rounded-lg" />
                     <span className="font-heading font-bold text-[18px] tracking-tight text-foreground">Musikeeo</span>
                 </Link>

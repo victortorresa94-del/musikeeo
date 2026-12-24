@@ -40,12 +40,12 @@ export function esAppInstalada(): boolean {
     } catch { return false; }
 }
 
-// Al abrir la app instalada (siempre arranca en «/»): si el iPhone la cerró a mitad del bolo, se
+// Al abrir la app instalada (siempre arranca en «/», que pasa a «/app»: web.html): si el iPhone la cerró a mitad del bolo, se
 // vuelve a esa canción. Se llama ANTES de pintar nada (main.tsx), así el router ya nace ahí
 export const CLAVE_VOLVIO = 'musikeeo-volvio';
 export function volverSiHaceFalta() {
     try {
-        if (window.location.pathname !== '/' || !esAppInstalada()) return;
+        if (!/^\/(app)?$/.test(window.location.pathname) || !esAppInstalada()) return;
         const ruta = rutaParaVolver();
         if (!ruta) return;
         window.history.replaceState(null, '', ruta);

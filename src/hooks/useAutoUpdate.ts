@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { enDirecto } from '../lib/directo';
 
 // Una PWA en iPhone vuelve de segundo plano sin recargar y se queda con el
-// código viejo. Al volver a la app (y cada 5 min) comprobamos si el index.html
-// publicado apunta a otro bundle; si es así, recargamos para coger lo último.
+// código viejo. Al volver a la app (y cada 5 min) comprobamos si el app.html
+// publicado (la app; index.html es la portada de la web) apunta a otro bundle; si es así, recargamos para coger lo último.
 export function useAutoUpdate() {
     useEffect(() => {
         if (import.meta.env.DEV) return;
@@ -21,7 +21,7 @@ export function useAutoUpdate() {
             if (document.querySelector('[data-editar-en-sitio]')) return;
             checking = true;
             try {
-                const res = await fetch(`/index.html?v=${Date.now()}`, { cache: 'no-store' });
+                const res = await fetch(`/app.html?v=${Date.now()}`, { cache: 'no-store' });
                 if (res.ok) {
                     const html = await res.text();
                     if (html.includes('/assets/') && !html.includes(current)) window.location.reload();

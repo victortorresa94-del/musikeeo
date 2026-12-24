@@ -3,6 +3,9 @@ export default {
     content: [
         "./index.html",
         "./src/**/*.{js,ts,jsx,tsx}",
+        // La web pública lleva su propia hoja (tailwind.web.config.js)
+        "!./src/pages/web/**",
+        "!./src/components/web/**",
     ],
     darkMode: 'class',
     theme: {

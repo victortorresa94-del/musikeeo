@@ -8,8 +8,12 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/(.*)",
+      "source": "/home",
       "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/app.html"
     }
   ],
   "headers": [
@@ -53,7 +57,7 @@
       ]
     },
     {
-      "source": "/index.html",
+      "source": "/(index|app).html",
       "headers": [
         {
           "key": "Cache-Control",

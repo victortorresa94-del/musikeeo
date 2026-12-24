@@ -25,7 +25,7 @@ export function MenuArriba() {
         <header className="hidden md:block sticky top-0 z-40 h-menu">
             <span aria-hidden className="cristal absolute inset-0 border-b border-hairline" />
             <div className="relative mx-auto h-full max-w-[1440px] px-5 lg:px-8 flex items-center gap-3 lg:gap-5">
-                <Link to={user ? '/feed' : '/home'} aria-label="Musikeeo, inicio" className="pulsable shrink-0 flex items-center gap-2.5">
+                <Link to={user ? '/feed' : '/'} aria-label="Musikeeo, inicio" className="pulsable shrink-0 flex items-center gap-2.5">
                     <img src="/logo-musikeeo.png?v=6" alt="" width={38} height={38} className="h-[38px] w-[38px] rounded-[10px]" />
                     <span className="hidden xl:block text-[19px] font-bold tracking-tight text-foreground">Musikeeo</span>
                 </Link>

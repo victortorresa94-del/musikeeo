@@ -7,12 +7,10 @@ import { OnboardingGuide } from '../components/onboarding/OnboardingGuide';
 
 // La app: menú arriba en el ordenador; cabecera y barra de pestañas en el móvil
 export const MainLayout = () => {
-    // La home es siempre oscura (también su barra superior y la de navegación)
     const { pathname } = useLocation();
-    const forceDark = pathname === '/home' || pathname === '/';
 
     return (
-        <div className={`flex flex-col min-h-screen bg-background text-foreground overflow-x-clip ${forceDark ? 'dark' : ''}`}>
+        <div className="flex flex-col min-h-screen bg-background text-foreground overflow-x-clip">
             <MenuArriba />
             <TopBar />
             <main className={`flex-1 min-w-0 ${conBarraPropia(pathname) ? 'pb-0' : 'pb-24'} md:pb-6 relative z-0`}>
