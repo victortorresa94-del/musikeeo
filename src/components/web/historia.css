@@ -1,0 +1,146 @@
+/* La noche de la correa (src/pages/web/Historia.tsx) */
+
+html:has(.la-noche) .cabecera-alta { color: var(--papel); }
+html:has(.la-noche) .cabecera-alta .bg-tinta { background: var(--papel); color: var(--tinta); }
+.la-noche { --ancho: 28px; --camino: 0px; --correa: 0px; position: relative; isolation: isolate; overflow: clip; padding-bottom: 40px; color: var(--papel); background: linear-gradient(#171A36, #0F1229 26%, #0C0E20 66%, #1B140D 94%); }
+.lh-estrellas { position: absolute; inset: 0; z-index: -1; opacity: 0.75; background: radial-gradient(1.2px 1.2px at 12% 9%, #FFF3D0, transparent), radial-gradient(1px 1px at 78% 22%, #fff, transparent), radial-gradient(1.4px 1.4px at 44% 63%, #FFF3D0, transparent), radial-gradient(1px 1px at 91% 78%, #fff, transparent), radial-gradient(1px 1px at 27% 88%, #fff, transparent), radial-gradient(1px 1px at 62% 41%, #fff, transparent); background-size: 370px 410px; }
+
+.lh-paso { display: flex; flex-direction: column; justify-content: center; gap: 28px; min-height: 92svh; padding-block: 6svh; }
+.lh-primera { min-height: 100svh; padding-top: calc(var(--cab) + 20px); justify-content: flex-start; gap: clamp(14px, 4svh, 40px); }
+.lh-texto { position: relative; z-index: 5; }
+.lh-bajada { max-width: 25em; margin-top: 16px; color: #E8E3D9; }
+.lh-hora { margin-bottom: 10px; font-weight: 700; color: #FF8274; }
+.lh-dibujo { position: relative; z-index: 1; width: min(100%, 720px); margin-inline: auto; }
+.lh-dibujo > img { display: block; width: 100%; height: auto; }
+[data-hilo] { position: absolute; width: 0; height: 0; }
+
+/* El rastro de puntos y el cinturón: los dos se descubren por abajo, a la altura de la persona */
+.lh-trazo { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lh-trazo path { fill: none; }
+.lh-camino { clip-path: inset(0 0 var(--camino) 0); }
+.lh-camino path { stroke: #FFD60A; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 15; }
+.lh-correa { clip-path: inset(0 0 var(--correa) 0); }
+.lc-sombra { stroke: rgba(0, 0, 0, 0.42); stroke-width: calc(var(--ancho) + 12px); transform: translate(5px, 12px); }
+.lc-tela { stroke: #7B7C84; stroke-width: var(--ancho); }
+.lc-canto { stroke: #4B4C54; stroke-width: calc(var(--ancho) - 4px); }
+.lc-medio { stroke: #5C5D66; stroke-width: calc(var(--ancho) - 12px); }
+.lc-trama { stroke: rgba(0, 0, 0, 0.32); stroke-width: var(--ancho); stroke-dasharray: 1.6 3.4; }
+.lh-lengua { position: absolute; z-index: 3; left: 0; top: 0; width: 0; height: 0; visibility: hidden; }
+.lh-lengua > i { position: absolute; left: calc(var(--ancho) * -0.68); top: -12px; width: calc(var(--ancho) * 1.36); height: calc(var(--ancho) * 1.7); border-radius: 7px 7px 26% 26% / 7px 7px 20% 20%; background: linear-gradient(100deg, #8F8D87, #F4F3F0 26%, #B9B7B1 52%, #D8D6D0 74%, #8A8780); box-shadow: 0 7px 10px rgba(0, 0, 0, 0.5), inset 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
+.lh-lengua > i::before { content: ''; position: absolute; left: 9%; right: 9%; top: 9%; height: 15%; border-radius: 99px; background: #17171A; box-shadow: inset 0 2px 4px #000; }
+
+/* Él: corre mientras bajas y, si te paras, se encoge de hombros. En el coche se mete dentro */
+.lh-corre { --dir: 1; position: absolute; z-index: 4; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.lh-corre > span { position: absolute; left: 0; bottom: -6px; height: 104px; transform-origin: 0 100%; transition: opacity 0.35s ease, transform 0.35s ease; }
+.lh-corre img { position: absolute; left: 0; bottom: 0; width: auto; max-width: none; height: 100%; translate: -50% 0; visibility: hidden; filter: brightness(1.18) drop-shadow(0 5px 4px rgba(0, 0, 0, 0.55)); }
+.lh-corre img:not(:first-child) { translate: -60% 0; transform-origin: 60% 100%; transform: scaleX(var(--dir)); }
+.lh-corre[data-paso='0'] img:first-child, .lh-corre[data-paso='1'] img:nth-child(2), .lh-corre[data-paso='2'] img:nth-child(3) { visibility: visible; }
+.lh-corre[data-paso='0'] img:first-child { animation: lh-planta 0.3s ease-out; }
+.lh-corre[data-paso='1'] img:nth-child(2) { bottom: 9px; }
+@keyframes lh-planta { 0% { transform: translateY(-7px) scaleY(1.03); } 60% { transform: scaleY(0.96); } }
+.lh-corre.se-fue > span { opacity: 0; transform: translate(-60px, -46px) scale(0.35); }
+.la-noche:not(.con-hilo) .lh-corre, .la-noche:not(.con-hilo) .lh-lengua { display: none; }
+
+/* Las tres persianas y su cartel de cerrado */
+.lh-cerrado { position: absolute; z-index: 2; translate: -50% 0; transform-origin: 50% 0; }
+.lh-cerrado b { position: relative; display: block; padding: 5px 9px 4px; background: #F8F1DE; color: #B3261A; border: 2px solid #B3261A; font: 700 clamp(9px, 2.5vw, 15px) / 1.1 Inter, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; transform: rotate(var(--giro)); transform-origin: 50% -8px; box-shadow: 0 6px 9px rgba(0, 0, 0, 0.6); }
+.lh-cerrado b::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 18px; height: 12px; margin-left: -9px; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: #E9DDC4; opacity: 0.8; }
+.lh-cerrado:hover b { animation: lh-bate 0.9s ease-out; }
+@keyframes lh-bate { 20% { transform: rotate(16deg); } 45% { transform: rotate(-11deg); } 70% { transform: rotate(6deg); } }
+
+/* Lejos: la casa donde está la correa */
+.lh-alli { position: absolute; left: 60%; top: -5%; color: var(--amarillo); font-family: 'Gochi Hand', cursive; font-size: clamp(22px, 6vw, 32px); line-height: 1; white-space: nowrap; rotate: -3deg; }
+.lh-alli svg { position: absolute; right: calc(100% - 4px); top: 8px; width: clamp(30px, 8vw, 52px); fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* El cierre: el cinturón entra, hace clic y se enciende el escenario */
+.lh-final { display: flex; flex-direction: column; align-items: center; padding-top: 40svh; text-align: center; }
+.lh-cierre { position: relative; z-index: 4; display: block; width: calc(var(--ancho) * 2.1); height: calc(var(--ancho) * 2.5); margin-bottom: 22px; border-radius: 13px 13px 20px 20px; cursor: pointer; background: linear-gradient(100deg, #1B1B1F, #3C3C43 22%, #202024 60%, #0D0D10); box-shadow: 0 18px 26px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -3px 8px rgba(0, 0, 0, 0.7); -webkit-tap-highlight-color: transparent; }
+.lh-cierre::before { content: ''; position: absolute; left: 12%; right: 12%; top: 0; height: 9px; border-radius: 0 0 6px 6px; background: #050506; }
+.lh-cierre > span { position: absolute; left: 13%; right: 13%; bottom: 10%; height: 54%; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(170deg, #FF5A45, #D8281A 45%, #A81A10); color: rgba(255, 255, 255, 0.95); font: 700 calc(var(--ancho) * 0.3) / 1 Inter, sans-serif; letter-spacing: 0.06em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 4px rgba(0, 0, 0, 0.6); transition: transform 0.12s ease; }
+.lh-cierre:active > span { transform: scale(0.93); }
+.lh-bolo { width: min(100%, 92svh, 880px); }
+.con-clic .lh-cierre { animation: lh-clic 0.34s ease-out; }
+@keyframes lh-clic { 25% { transform: translateY(7px); } 55% { transform: translateY(-3px); } }
+.se-mueve .lh-bolo { transition: filter 0.12s ease 0.1s; }
+.se-mueve:not(.con-clic) .lh-bolo { filter: brightness(0.14) saturate(0.55); }
+.se-mueve .lh-final .titular { transition: opacity 0.2s ease 0.16s, transform 0.6s var(--salida) 0.16s; }
+.se-mueve:not(.con-clic) .lh-final .titular { opacity: 0; transform: translateY(18px) scale(0.96); }
+
+/* El reloj se queda abajo, corriendo */
+.lh-reloj { position: sticky; z-index: 6; bottom: calc(14px + env(safe-area-inset-bottom)); display: none; align-items: center; gap: 12px; width: max-content; margin-inline: auto; padding: 8px 16px 8px 10px; border-radius: 13px; background: #0B0908; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.13); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
+.lh-reloj .reloj-led { width: 78px; height: auto; }
+.se-mueve .lh-reloj { display: flex; }
+.se-mueve .lh-hora { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 1023px) {
+  .lh-vuelta .lh-dibujo { width: 108%; margin-inline: -4%; }
+  .lh-coche { width: 112%; margin-inline: -6%; }
+  .lh-primera .lh-dibujo { margin-top: auto; }
+}
+@media (min-width: 1024px) {
+  .la-noche { --ancho: 46px; padding-bottom: 60px; }
+  .lh-paso { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); align-items: center; gap: clamp(40px, 6vw, 110px); min-height: 100svh; }
+  .lh-vuelta { grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr); }
+  .lh-vuelta .lh-texto { order: 2; }
+  .lh-corre > span { height: 168px; bottom: -8px; }
+  .lh-corre[data-paso='1'] img:nth-child(2) { bottom: 15px; }
+  .lh-camino path { stroke-width: 6; stroke-dasharray: 1 21; }
+  .lh-final { padding-top: 46svh; }
+  .lh-reloj { padding: 12px 24px 12px 16px; gap: 18px; font-size: 19px; }
+  .lh-reloj .reloj-led { width: 116px; }
+}
+
+/* ── Había una correa cerca: la nota y el balcón ────────────────────────── */
+.habia-una { padding: clamp(72px, 10vw, 150px) 0 clamp(48px, 7vw, 110px); }
+.hu-escena { position: relative; display: grid; gap: 30px; margin-top: 40px; }
+.hu-nota { position: relative; z-index: 2; width: min(82%, 330px); rotate: -2.4deg; container-type: inline-size; }
+.hu-papel { display: block; position: relative; padding: 38px 7cqw 22px; background: #FCFAF3 url('/images/muro/papel.webp') 40% 20% / 170% auto; background-blend-mode: multiply; color: #14110D; box-shadow: 0 2px 3px rgba(40, 28, 10, 0.28), 0 18px 30px -8px rgba(40, 28, 10, 0.34); font-family: 'Courier Prime', 'Courier New', monospace; font-weight: 700; }
+.hu-papel b { display: block; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 16cqw; line-height: 1.06; text-transform: uppercase; }
+.hu-papel small { display: block; margin-top: 12px; font-size: clamp(13px, 5.2cqw, 18px); }
+.hu-cinta { position: absolute; z-index: 1; left: 50%; top: -14px; width: 118px; height: 38px; margin-left: -59px; background: url('/images/muro/celo-amarillo.webp') center / 100% 100%; rotate: 2deg; }
+.hu-tiras { display: flex; margin-top: -1px; }
+.hu-hueco { flex: 1; height: 96px; }
+.hu-tira { position: relative; display: grid; place-items: center; width: 100%; height: 100%; cursor: grab; transform-origin: 50% 0; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 8px 7px rgba(40, 28, 10, 0.2)); }
+.hu-tira > span { display: grid; place-items: center; width: 100%; height: 100%; writing-mode: vertical-rl; background: #F6F1E4; border-left: 1.5px dashed rgba(20, 17, 13, 0.26); font: 700 15.5px / 1 'Courier Prime', monospace; color: #14110D; transform-origin: 50% 0; transition: transform 0.35s var(--salida); }
+.hu-hueco:nth-child(odd) .hu-tira > span { transform: rotate(-1.6deg); }
+.hu-tira:hover > span { transform: rotate(4deg) translateY(4px); }
+.hu-tira.vuela { z-index: 9; pointer-events: none; }
+.hu-casa { position: relative; width: min(100%, 560px); margin-inline: auto; }
+.hu-casa > img { display: block; width: 100%; height: auto; }
+.hu-mano { position: absolute; left: 43%; top: 32%; width: 0; height: 0; }
+.hu-dice { position: absolute; z-index: 3; right: 1%; top: 41%; padding: 14px 18px 12px; background: #FFE98A url('/images/muro/papel.webp') 20% 60% / 700px auto; background-blend-mode: multiply; color: #14110D; font-family: 'Gochi Hand', cursive; font-size: clamp(22px, 6.6vw, 30px); line-height: 1.06; white-space: nowrap; rotate: 3deg; box-shadow: 0 10px 18px -4px rgba(40, 28, 10, 0.45); transform-origin: 0 0; transition: transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.15s ease; }
+.hu-escena:not(.dicho) .hu-dice { opacity: 0; transform: scale(0.3) rotate(-14deg); }
+/* Él, en la calle: se encoge de hombros hasta que le contestan y entonces corre a la puerta */
+.hu-el { position: absolute; left: 74%; bottom: 3%; height: 23%; transition: left 0.8s cubic-bezier(0.3, 0, 0.3, 1); }
+.hu-el img { position: absolute; left: 0; bottom: 0; width: auto; max-width: none; height: 100%; translate: -50% 0; filter: drop-shadow(0 6px 5px rgba(40, 28, 10, 0.4)); }
+.hu-el img:last-child { transform: scaleX(-1); }
+.dicho .hu-el { left: 52%; transition-delay: 0.5s; }
+.dicho .hu-el img:first-child, .hu-escena:not(.dicho) .hu-el img:last-child { visibility: hidden; }
+.dicho .hu-el img:last-child { animation: hu-bota 0.42s ease-in-out 0.5s 5 alternate; }
+@keyframes hu-bota { to { translate: -50% -13%; } }
+.hu-pie { margin-top: 18px; font-size: 15px; color: var(--tinta-suave); }
+@media (min-width: 1024px) {
+  .hu-caja { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); gap: 0 60px; margin-top: 46px; }
+  .hu-escena { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: 24px; margin-top: 0; align-items: start; }
+  .hu-nota { width: 100%; margin-top: 60px; }
+  .hu-casa { width: 100%; }
+  .hu-dice { font-size: clamp(22px, 2.2vw, 32px); }
+}
+
+/* ── Por eso es como es: un set pegado con cinta ────────────────────────── */
+.asi-es { padding: clamp(20px, 4vw, 60px) 0 clamp(90px, 11vw, 170px); }
+.ae-caja { position: relative; }
+.ae-hoja { position: relative; max-width: 900px; padding: clamp(44px, 5vw, 70px) clamp(22px, 6vw, 84px) clamp(34px, 4vw, 54px); background: #FFFEFA url('/images/muro/papel.webp') 60% 30% / 1500px auto; background-blend-mode: multiply; color: #14110D; rotate: -0.7deg; box-shadow: 0 2px 4px rgba(40, 28, 10, 0.24), 0 30px 50px -14px rgba(40, 28, 10, 0.34); }
+.ae-celo { position: absolute; width: clamp(84px, 11vw, 150px); height: clamp(30px, 4vw, 50px); background: url('/images/muro/celo-negro.webp') center / 100% 100%; }
+.ae-hoja h2 { font-family: 'Gochi Hand', cursive; font-weight: 400; font-size: clamp(24px, 2.6vw, 34px); color: #4F483D; }
+.ae-lista { margin-top: clamp(12px, 1.6vw, 22px); }
+.ae-lista li { display: grid; gap: 5px; padding: clamp(12px, 1.2vw, 17px) 0; }
+.ae-lista b { font-family: 'Gochi Hand', cursive; font-weight: 400; font-size: clamp(33px, 3.6vw, 52px); line-height: 1; letter-spacing: -0.01em; }
+.ae-lista b > span { background: linear-gradient(#FFD60A, #FFD60A) 0 88% / 100% 0.3em no-repeat; transition: background-size 0.8s var(--salida) 0.25s; }
+.js.vivo .ae-lista [data-entra]:not(.dentro) b > span { background-size: 0 0.3em; }
+.ae-lista p { font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem); line-height: 1.42; color: #4F483D; }
+.ae-firma { margin: 14px 0 0 auto; width: max-content; font-family: 'Gochi Hand', cursive; font-size: clamp(25px, 3vw, 36px); color: #1D3FA8; rotate: -3deg; }
+.ae-guitarra { position: absolute; right: clamp(20px, 3vw, 60px); bottom: -46px; width: auto; height: 640px; filter: drop-shadow(0 22px 18px rgba(40, 28, 10, 0.35)); }
+.ae-cable { position: absolute; right: clamp(230px, 20vw, 300px); bottom: -58px; width: 190px; height: auto; filter: drop-shadow(0 12px 10px rgba(40, 28, 10, 0.35)); }
+@media (max-width: 1199px) { .ae-guitarra, .ae-cable { display: none; } }
+@media (min-width: 1200px) { .ae-hoja { margin-left: 3%; } }
