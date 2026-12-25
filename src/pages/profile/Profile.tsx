@@ -109,7 +109,7 @@ export default function Profile() {
                     <Link to={pista.a} className={cn(pista.urge ? AMARILLO : 'pulsable inline-flex items-center justify-center rounded-full bg-foreground font-semibold text-background', 'shrink-0', !pista.urge && CORTO)}>{pista.boton}</Link>
                 </div>
             )}
-            {toca.length > 0 && <Contestados lista={toca} />}
+            {toca.length > 0 && <Contestados lista={toca} className="mt-9 max-w-[680px] md:mt-11" />}
 
             <nav aria-label="Tus cosas" className="mt-7 grid grid-cols-2 gap-x-3.5 gap-y-4 md:mt-9 md:grid-cols-5 md:gap-x-5 md:gap-y-5">
                 {/* El Cancionero, lo primero (13-nov, Víctor: «el cancionero en móvil quiero destacarlo más») */}

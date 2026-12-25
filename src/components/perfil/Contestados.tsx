@@ -2,14 +2,15 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { quienContesta, type Contestado } from '../../lib/perfil';
 import { Avatar } from '../ui/Avatar';
+import { SECCION } from '../ui/estilos';
 
 const cara = (g: Contestado['gente'][number]) => ({ src: g.applicant?.photoURL, nombre: g.applicant?.displayName || 'Alguien' });
 
 /** Quién espera respuesta, uno a uno: tocarlo lleva a contestarle */
-export function Contestados({ lista }: { lista: Contestado[] }) {
+export function Contestados({ lista, className }: { lista: Contestado[]; className?: string }) {
     return (
-        <section aria-label="Sin contestar" className="mt-9 max-w-[680px] md:mt-11">
-            <h2 className="text-[22px] font-bold leading-tight tracking-[-0.025em] text-foreground md:text-[25px]">Te toca contestar</h2>
+        <section aria-label="Sin contestar" className={className}>
+            <h2 className={SECCION}>Te toca contestar</h2>
             <ul className="mt-2 divide-y divide-hairline-strong border-y border-hairline-strong">
                 {lista.map(x => {
                     const mensaje = x.gente[0].message?.trim();

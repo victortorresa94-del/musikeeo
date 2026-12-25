@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { Cabecera } from '../../components/layout/Cabecera';
@@ -5,6 +6,7 @@ import { PieLegal } from '../../components/layout/PieLegal';
 import { Destacado } from '../../components/misbolos/Destacado';
 import { FilaFecha } from '../../components/misbolos/FilaFecha';
 import { NuevaFecha } from '../../components/misbolos/NuevaFecha';
+import { Contestados } from '../../components/perfil/Contestados';
 import { Segmentos, Vacio } from '../../components/tarjetas/Controles';
 import { FilaBolo, FilaSeBusca, TarjetaBolo, TarjetaSeBusca } from '../../components/tarjetas/Tarjetas';
 import { Tira } from '../../components/tarjetas/Tira';
@@ -19,6 +21,7 @@ import { dia } from '../../lib/dias';
 import { boloDeHoy } from '../../lib/elDia';
 import type { Fecha } from '../../lib/misBolos';
 import { esNota } from '../../lib/oferta';
+import { contestados } from '../../lib/perfil';
 import { mayuscula } from '../../lib/texto';
 import { cn } from '../../lib/utils';
 
@@ -40,7 +43,10 @@ export default function MisBolos() {
     const esHoy = boloDeHoy([...pasadas.slice(0, 2), ...vienen], ahora), primero = esHoy ?? vienen[0], lista = enPasados ? pasadas : vienen.filter(f => f !== primero);
     const meses = lista.reduce<{ mes: string; fechas: Fecha[] }[]>((ms, f) => { const mes = mesDe(f), u = ms[ms.length - 1]; if (u?.mes === mes) u.fechas.push(f); else ms.push({ mes, fechas: [f] }); return ms; }, []);
     const boton = (clase: string) => <button type="button" onClick={abrir} className={clase}><Plus aria-hidden className="h-5 w-5" strokeWidth={2.6} />{organiza ? 'Publicar un bolo' : 'Apuntar un bolo'}</button>;
-    const conLado = grande && paraTi.length > 0;
+    // En el ordenador, al lado: los bolos para tus días libres o, si organizas, quién espera que le contestes.
+    // Sin nada que poner ahí, las fechas ocupan el ancho en dos columnas
+    const toca = useMemo(() => contestados(vienen.flatMap(f => f.clase === 'publicado' && f.evento ? [f.evento] : []), esperan), [vienen, esperan]);
+    const conLado = grande && !enPasados && (paraTi.length > 0 || toca.length > 0);
 
     return (
         <div className="lado pb-10 md:pb-20">
@@ -53,15 +59,20 @@ export default function MisBolos() {
                     {meses.map(m => (
                         <section key={m.mes} aria-label={m.mes} className="mt-8 md:mt-11">
                             <h2 className={SECCION}>{m.mes}</h2>
-                            <ul className="mt-2 md:mt-3">{m.fechas.map(f => <li key={f.id}><FilaFecha f={f} puestos={puestosDe(f)} apuntados={apuntadosA(f)} /></li>)}</ul>
+                            <ul className={cn('mt-2 md:mt-3', !conLado && 'lg:grid lg:grid-cols-2 lg:gap-x-12')}>{m.fechas.map(f => <li key={f.id}><FilaFecha f={f} puestos={puestosDe(f)} apuntados={apuntadosA(f)} /></li>)}</ul>
                         </section>
                     ))}
                 </div>
-                {conLado && !enPasados && (
-                    <aside aria-label="Para tus días libres" className="mt-7">
-                        <h2 className={SECCION}>Para tus días libres</h2>
-                        <div className="mt-5 space-y-5">{paraTi.slice(0, 5).map(e => esNota(e) ? <FilaSeBusca key={e.id} e={e} /> : <FilaBolo key={e.id} e={e} />)}</div>
-                        <button type="button" onClick={() => navigate('/eventos')} className={cn(GRIS, 'mt-6 w-full')}>Ver todos los bolos</button>
+                {conLado && (
+                    <aside aria-label={toca.length ? 'Te toca contestar' : 'Para tus días libres'} className="mt-7 space-y-11">
+                        {toca.length > 0 && <Contestados lista={toca} />}
+                        {paraTi.length > 0 && (
+                            <div>
+                                <h2 className={SECCION}>Para tus días libres</h2>
+                                <div className="mt-5 space-y-5">{paraTi.slice(0, 5).map(e => esNota(e) ? <FilaSeBusca key={e.id} e={e} /> : <FilaBolo key={e.id} e={e} />)}</div>
+                                <button type="button" onClick={() => navigate('/eventos')} className={cn(GRIS, 'mt-6 w-full')}>Ver todos los bolos</button>
+                            </div>
+                        )}
                     </aside>
                 )}
             </div>

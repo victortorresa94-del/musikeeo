@@ -6,6 +6,7 @@ import { contestar } from '../components/detalle-bolo/ficha';
 import { deAnuncio, deBolo, dePost, type Pieza, type Seccion } from './oferta';
 import type { Ficha } from './persona';
 import { diasHasta } from './dias';
+import { segun } from './texto';
 
 // ─── Quién ha contestado ─────────────────────────────────────────────────────
 export interface Contestado { e: Event; gente: ApplicationWithApplicant[] }
@@ -22,7 +23,7 @@ export function contestados(bolos: Event[], apps: ApplicationWithApplicant[]): C
 export function quienContesta({ e, gente }: Contestado): string {
     const nombre = (i: number) => gente[i].applicant?.displayName, mas = gente.length - 1, { cosa, tira } = contestar(e);
     const quien = `${nombre(0) || 'Alguien'}${mas === 1 && nombre(1) ? ` y ${nombre(1)}` : mas ? ` y ${mas} más` : ''}`;
-    return cosa ? `${quien}: «${tira}»` : `${quien} ${mas ? 'se han' : 'se ha'} apuntado`;
+    return cosa ? `${quien}: «${tira}»` : `${quien} se ${mas ? 'han' : segun(quien, 'ha', 'han')} apuntado`;
 }
 /** Lo que se dice encima de su foto */
 export function cuantosContestan(e: Event, n: number): string | undefined {
