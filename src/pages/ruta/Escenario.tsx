@@ -16,7 +16,8 @@ import { HojaPreguntar } from '../../components/escenario/HojaPreguntar';
 import { ElegirFormacion, EstaisTodos, PanelPuesto } from '../../components/escenario/PanelPuesto';
 import { Tarima } from '../../components/escenario/Tarima';
 import { TiraEscenarios } from '../../components/escenario/TiraEscenarios';
-import { ENLACE, Ir } from '../../components/ruta/piezas';
+import { Ir } from '../../components/ruta/piezas';
+import { ENLACE } from '../../components/ui/estilos';
 import '../../muro.css';
 import '../../escenario.css';
 

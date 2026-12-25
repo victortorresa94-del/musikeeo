@@ -16,7 +16,7 @@ let aOscuras = 0;
 export function applyTheme(theme: Theme) {
   const root = document.documentElement, oscuro = aOscuras > 0 || theme === 'dark';
   root.classList.toggle('dark', oscuro);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro ? '#0A0A0A' : '#FCF9F2');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro ? '#0A0A0A' : '#FFFFFF');
 }
 /** Mientras esta pantalla está puesta, la app va a oscuras; al irse, vuelve a como estaba */
 export function useAOscuras() {

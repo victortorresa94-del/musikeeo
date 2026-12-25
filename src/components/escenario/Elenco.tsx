@@ -6,7 +6,7 @@ import { giroDe, laSuya } from '../../lib/carteles';
 import { useMedia } from '../../hooks/useMedia';
 import type { Papel } from '../../types/cancionero';
 import { Etiqueta, Foto } from '../muro/Foto';
-import { AMARILLO, ENLACE } from '../ruta/piezas';
+import { AMARILLO, ENLACE } from '../ui/estilos';
 
 const CUANTOS = ['', '', 'los dos', 'los tres'];
 const euros = (n: number) => `${n.toLocaleString('es-ES')} €`;

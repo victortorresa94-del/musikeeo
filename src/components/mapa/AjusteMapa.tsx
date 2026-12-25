@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { horaCorta } from '../../lib/mapa';
 import { useMiPuntoMapa } from '../../hooks/useMiPuntoMapa';
 import { Filita } from '../colgar/Extras';
-import { ENLACE } from '../ruta/piezas';
+import { ENLACE } from '../ui/estilos';
 import { HojaAparecer, TEXTO_PRIVACIDAD } from './HojaAparecer';
 
 /** «En el mapa» en los ajustes: el mismo interruptor que en el mapa. Encenderlo abre la hoja (zona,

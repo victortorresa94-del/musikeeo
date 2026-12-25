@@ -5,7 +5,7 @@ import { MainLayout } from './layouts/MainLayout';
 import { useAutoUpdate } from './hooks/useAutoUpdate';
 import { THEME_KEY, applyTheme } from './hooks/useTheme';
 import { RUTAS_WEB } from './config/web';
-import { DE_EXPLORAR } from './config/faltas';
+import { aDonde, deDireccion } from './lib/frase';
 import { INICIO } from './components/layout/destinos';
 import { MotionConfig } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
@@ -33,7 +33,13 @@ const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Ruta = lazy(() => import('./pages/ruta/Ruta'));
 const Escenario = lazy(() => import('./pages/ruta/Escenario'));
-const Muro = lazy(() => import('./pages/muro/Muro'));
+const Inicio = lazy(() => import('./pages/inicio/Inicio'));
+const Mercado = lazy(() => import('./pages/mercado/Mercado'));
+const Bolos = lazy(() => import('./pages/mercado/Bolos'));
+const SeBusca = lazy(() => import('./pages/mercado/SeBusca'));
+const Categoria = lazy(() => import('./pages/explorar/Categoria'));
+const Buscar = lazy(() => import('./pages/explorar/Buscar'));
+const Feed = lazy(() => import('./pages/feed/Feed'));
 const FichaBolo = lazy(fichas.bolo);
 const Colgar = lazy(() => import('./pages/colgar/Colgar'));
 const Messages = lazy(() => import('./pages/messages/Messages'));
@@ -105,20 +111,14 @@ const PanelGateway = () => {
   return <Navigate to={TU_FICHA[userProfile?.primaryMode ?? ''] ?? '/panel/perfil'} replace />;
 };
 
-// Las direcciones de antes (Feed, Explorar, Mercado, la lista de bolos) van al muro con lo que se
-// buscaba: /explorar/bandas?ciudad=Girona es «Me falta una banda en Girona»
-const DE_MERCADO: Record<string, string> = {
-  guitarras: 'guitarra', bajos: 'guitarra', teclados: 'teclado', bateria: 'bateria', cuerdas: 'cuerdas',
-  pa_sonido: 'altavoces', iluminacion: 'altavoces', recording: 'altavoces',
-};
-const AlMuro = ({ falta }: { falta?: string }) => {
-  const { slug } = useParams();
-  const p = new URLSearchParams(useLocation().search), n = new URLSearchParams();
-  for (const [de, a] of [['q', 'q'], ['reel', 'reel'], ['subir', 'subir'], ['ciudad', 'donde']]) if (p.get(de)) n.set(a, p.get(de)!);
-  const fecha = p.get('fecha');
-  if (fecha) n.set('cuando', /^\d{4}-/.test(fecha) ? fecha : 'finde');
-  const que = (slug && DE_EXPLORAR[slug]) || DE_MERCADO[p.get('category') ?? ''] || falta;
-  return <Navigate to={`/muro${que ? `/${que}` : ''}${n.size ? `?${n}` : ''}`} replace />;
+// Las direcciones que tuvo esto antes (/muro/bajista?donde=Girona, /discover, /artistas) van a la
+// pantalla que toca, con lo que se buscaba
+const DeAntes = ({ falta }: { falta?: string }) => {
+  const { que } = useParams(), p = new URLSearchParams(useLocation().search);
+  for (const k of ['reel', 'foto', 'subir']) if (p.get(k)) return <Navigate to={`/feed?${k}=${encodeURIComponent(p.get(k)!)}`} replace />;
+  if (p.get('ciudad')) p.set('donde', p.get('ciudad')!);
+  const f = deDireccion(que ?? falta, p);
+  return <Navigate to={f.falta || f.q || f.donde || f.cuando ? aDonde(f) : INICIO} replace />;
 };
 
 // Al ir a otra pantalla se empieza por arriba; al volver atrás, el navegador deja donde estabas
@@ -210,22 +210,24 @@ function App() {
                 {/* Con la barra de la app (antes tenían la de la web: se cortaba bajo la barra de estado del iPhone) */}
                 <Route path="/artist/:slug" element={<FichaPersona />} />
                 <Route path="/rodrigo" element={<Rodrigo />} />
-                {/* Tus fechas en la carretera: el inicio. Sin cuenta también (lo del móvil) */}
+                {/* Públicas: todo se puede VER sin cuenta */}
+                {/* El inicio: «¿Qué necesitas?», lo que te toca y lo que hay cerca */}
+                <Route path="/inicio" element={<Inicio />} />
+                <Route path="/market" element={<Mercado />} />
+                <Route path="/eventos" element={<Bolos />} />
+                <Route path="/se-busca" element={<SeBusca />} />
+                <Route path="/explorar" element={<Buscar />} />
+                <Route path="/explorar/:que" element={<Categoria />} />
+                <Route path="/feed" element={<Feed />} />
+                <Route path="/eventos/:id" element={<FichaBolo />} />
+                {/* Tus bolos. Sin cuenta también (lo del móvil) */}
                 <Route path="/ruta" element={<Ruta />} />
                 <Route path="/ruta/:id" element={<Escenario />} />
-                {/* Públicas: todo se puede VER sin cuenta */}
-                {/* El muro: todo lo que hay, y la frase que lo ordena («Me falta un bajista…») */}
-                <Route path="/muro/:que?" element={<Muro />} />
-                <Route path="/feed" element={<AlMuro />} />
-                <Route path="/explorar" element={<AlMuro />} />
-                <Route path="/explorar/:slug" element={<AlMuro />} />
-                <Route path="/discover" element={<AlMuro />} />
-                <Route path="/artistas" element={<AlMuro falta="banda" />} />
-                <Route path="/sonido" element={<AlMuro falta="tecnico" />} />
-                <Route path="/eventos" element={<AlMuro falta="bolo" />} />
-                <Route path="/eventos/:id" element={<FichaBolo />} />
-                <Route path="/market" element={<AlMuro falta="equipo" />} />
-                {/* Colgar algo: se rellena sin cuenta y se pide entrar al colgarlo */}
+                <Route path="/muro/:que?" element={<DeAntes />} />
+                <Route path="/discover" element={<DeAntes />} />
+                <Route path="/artistas" element={<DeAntes falta="banda" />} />
+                <Route path="/sonido" element={<DeAntes falta="tecnico" />} />
+                {/* Publicar algo: se rellena sin cuenta y se pide entrar al publicarlo */}
                 <Route path="/publicar" element={<Colgar />} />
                 <Route path="/market/create" element={<Colgar />} />
                 <Route path="/eventos/crear" element={<Navigate to="/publicar" replace />} />

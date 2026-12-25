@@ -7,7 +7,8 @@ import { useBolo } from '../detalle-bolo/useBolo';
 import { Cartel } from '../muro/Cartel';
 import { Avatar } from '../ui/Avatar';
 import { Columna } from './PanelFecha';
-import { AMARILLO, GRIS, HorarioYSitio, Ir } from './piezas';
+import { HorarioYSitio, Ir } from './piezas';
+import { AMARILLO, GRIS } from '../ui/estilos';
 
 /** El bolo de otra persona al que te has apuntado: esperando respuesta o ya dentro */
 export function Apuntada({ f, hoy, titular }: { f: Fecha; hoy: Date; titular: ReactNode }) {

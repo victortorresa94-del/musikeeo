@@ -6,7 +6,7 @@ import { proximosFindes } from '../../lib/tablonBolos';
 import { conPuntos, mayuscula } from '../../lib/texto';
 import { cn } from '../../lib/utils';
 import { norm } from '../bolos/tablon';
-import { Campo, Chip, Grupo, HojasDeFinde, Opcion, RejaFaltas } from '../muro/Elegir';
+import { Campo, Chip, Grupo, HojasDeFinde, Opcion, RejaFaltas } from '../tarjetas/Elegir';
 
 // Lo que sale al tocar cada hueco de la frase de colgar. Todos hacen lo mismo: cambian el borrador y,
 // si con eso el hueco queda dicho, lo cierran (y se abre el siguiente que falte).

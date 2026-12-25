@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { ciudadesDe } from '../lib/muro';
+import { ciudadesDe } from '../lib/oferta';
 import { conPapel, fraseDe, sinEl, tituloDe, type Turno } from '../lib/rodrigo';
 import { loQueHay, preguntarle, SinRespuesta, traer } from '../services/rodrigoService';
 

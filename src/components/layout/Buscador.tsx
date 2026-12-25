@@ -11,12 +11,12 @@ import { explorarService } from '../../services/explorarService';
 import { eventService } from '../../services/eventService';
 import { MOMENTOS } from '../../config/categorias';
 import { faltaDe } from '../../config/faltas';
-import { aMuro, decirFrase, leerFrase } from '../../lib/frase';
+import { aDonde, decirFrase, leerFrase } from '../../lib/frase';
 import { Icono } from './iconos';
 import { cancionesDeAqui, fichaDeAnuncio, fichaDeArtista, fichaDeBolo, fichaDeSala, fichaDeTecnico, FICHAS_FIJAS } from './fichas';
 
-// «Me falta…», el buscador de toda la app: entiende la frase («bajista el sábado en Girona») y la
-// lleva al muro, y debajo enseña músicos, bolos, equipo, salas, tus canciones y las pantallas. En el
+// El buscador de toda la app: entiende la frase («bajista el sábado en Girona») y la lleva a su
+// pantalla, y debajo enseña músicos, bolos, equipo, salas, tus canciones y las pantallas. En el
 // ordenador, en la barra de arriba (Ctrl K); en el móvil y la tableta, a pantalla completa.
 
 type Parte = 'artistas' | 'bolos' | 'anuncios' | 'tecnicos' | 'salas';
@@ -53,7 +53,7 @@ function useBuscador(activo: boolean, alElegir: () => void) {
     const { fichas, cargando } = useFichas(activo);
     const { recientes, apuntar, quitar } = useBusquedasRecientes('musikeeo-busquedas', q);
     const grupos = useMemo(() => buscarEnTodo(q, fichas), [q, fichas]);
-    // «bajista sábado girona» ya es una frase entera: va directa al muro
+    // «bajista sábado girona» ya es una frase entera: va directa a su pantalla
     const frase = useMemo(() => { const f = leerFrase(q, new Date()); return f.falta || f.cuando || f.donde ? f : null; }, [q]);
     const planos = useMemo(() => grupos.flatMap(g => g.items), [grupos]);
 
@@ -67,7 +67,7 @@ function useBuscador(activo: boolean, alElegir: () => void) {
             setMarcado(n < -1 ? planos.length - 1 : n >= planos.length ? -1 : n);
         } else if (e.key === 'Enter' && q.trim()) {
             e.preventDefault();
-            ir(planos[marcado]?.a ?? aMuro(frase ?? { q: q.trim() }));
+            ir(planos[marcado]?.a ?? aDonde(frase ?? { q: q.trim() }));
         }
     };
     return { q, escribir, frase, marcado, setMarcado, grupos, planos, cargando, recientes, quitar, ir, alTeclear, idLista };
@@ -157,7 +157,7 @@ function Resultados({ e, completa }: { e: Estado; completa?: boolean }) {
     return (
         <div className="p-2">
             {e.frase && (
-                <button onClick={() => e.ir(aMuro(e.frase!))} className="pulsable mb-1 w-full flex items-center gap-3 rounded-2xl bg-pastel-mantequilla p-2.5 text-left">
+                <button onClick={() => e.ir(aDonde(e.frase!))} className="pulsable mb-1 w-full flex items-center gap-3 rounded-2xl bg-pastel-mantequilla p-2.5 text-left">
                     <img src={objeto} alt="" decoding="async" className="h-14 w-14 shrink-0 object-contain" />
                     <span className="min-w-0 flex-1 text-[16px] font-bold leading-snug text-foreground">{decirFrase(e.frase, new Date())}</span>
                     <kbd aria-hidden className="max-lg:hidden mr-1 font-sans text-[13px] font-medium text-pastel-mantequilla-ink">Intro</kbd>
@@ -181,12 +181,12 @@ function Resultados({ e, completa }: { e: Estado; completa?: boolean }) {
             ) : !e.frase && (
                 <div className="px-4 py-8 text-center">
                     <p className="text-[17px] font-semibold text-foreground">Nada con «{escrito}»</p>
-                    <p className="mt-1 text-[15px] text-muted-foreground">Cuélgalo en el muro y te escriben a ti.</p>
-                    <button onClick={() => e.ir('/publicar')} className="pulsable mt-4 h-11 px-5 rounded-full bg-foreground text-background text-[15px] font-semibold">Colgar lo que buscas</button>
+                    <p className="mt-1 text-[15px] text-muted-foreground">Publica lo que buscas y te escriben a ti.</p>
+                    <button onClick={() => e.ir('/publicar?para=grupo')} className="pulsable mt-4 h-11 px-5 rounded-full bg-foreground text-background text-[15px] font-semibold">Publicarlo</button>
                 </div>
             ))}
             <div className="mt-1 pt-1 border-t border-hairline">
-                {!e.frase && e.grupos.length > 0 && <Salida onClick={() => e.ir(aMuro({ q: escrito }))}>Buscar «{escrito}» en el muro</Salida>}
+                {!e.frase && e.grupos.length > 0 && <Salida onClick={() => e.ir(aDonde({ q: escrito }))}>Ver todo lo que hay con «{escrito}»</Salida>}
                 <Salida onClick={() => e.ir(`/rodrigo?q=${encodeURIComponent(escrito)}`)}>Preguntárselo a Rodrigo</Salida>
             </div>
         </div>
@@ -194,7 +194,7 @@ function Resultados({ e, completa }: { e: Estado; completa?: boolean }) {
 }
 
 const esMac = () => typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
-const PISTA = 'Me falta…', PISTA_LARGA = 'Un bajista el sábado en Girona';
+const PISTA = 'Músicos, bolos, equipo…', PISTA_LARGA = 'Un bajista el sábado en Girona';
 
 // ─── Ordenador: el campo de la barra, con los resultados colgando ────────────
 export function BuscadorArriba({ className }: { className?: string }) {
@@ -250,8 +250,9 @@ export function BuscadorArriba({ className }: { className?: string }) {
     );
 }
 
-// ─── Móvil y tableta: la lupa abre el buscador a pantalla completa ───────────
-export function BuscadorLupa({ className }: { className?: string }) {
+// ─── Móvil y tableta: el buscador a pantalla completa ────────────────────────
+/** Lo que lo abre: la lupa de la barra o la pastilla del inicio */
+function AbreBuscador({ etiqueta, className, children }: { etiqueta: string; className?: string; children: ReactNode }) {
     const [abierto, setAbierto] = useState(false);
     const boton = useRef<HTMLButtonElement>(null);
     const campo = useRef<HTMLInputElement>(null);
@@ -282,9 +283,7 @@ export function BuscadorLupa({ className }: { className?: string }) {
 
     return (
         <>
-            <button ref={boton} onClick={abrir} aria-label="Buscar" className={cn('pulsable h-11 w-11 rounded-full flex items-center justify-center text-foreground', className)}>
-                <Icono n="buscar" className="h-6 w-6" />
-            </button>
+            <button ref={boton} onClick={abrir} aria-label={etiqueta} className={cn('pulsable', className)}>{children}</button>
             {createPortal(
                 <AnimatePresence>
                     {abierto && (
@@ -314,5 +313,32 @@ export function BuscadorLupa({ className }: { className?: string }) {
                 document.body,
             )}
         </>
+    );
+}
+
+export const BuscadorLupa = ({ className }: { className?: string }) => (
+    <AbreBuscador etiqueta="Buscar" className={cn('h-11 w-11 rounded-full flex items-center justify-center text-foreground', className)}><Icono n="buscar" className="h-6 w-6" /></AbreBuscador>
+);
+
+const EJEMPLOS = ['Bajista para el sábado', 'Banda para una boda', 'Altavoces de alquiler', 'Técnico para esta noche', 'Un sitio donde tocar'];
+/** La pastilla blanca del inicio, con lo que se puede pedir pasando dentro */
+export function BuscadorPastilla({ className, quieta }: { className?: string; /** Sin ejemplos: la de la barra que se queda arriba */ quieta?: boolean }) {
+    const [i, setI] = useState(0);
+    useEffect(() => {
+        if (quieta || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const t = window.setInterval(() => { if (!document.hidden) setI(n => (n + 1) % EJEMPLOS.length); }, 3200);
+        return () => window.clearInterval(t);
+    }, [quieta]);
+    return (
+        <AbreBuscador etiqueta="Buscar músicos, bolos o equipo" className={cn('flex w-full items-center gap-3 rounded-full px-[18px] text-left', className)}>
+            <Icono n="buscar" className="h-6 w-6 shrink-0" />
+            <span aria-hidden className="relative block h-6 min-w-0 flex-1 overflow-hidden text-[17px] font-medium leading-6">
+                {quieta ? '¿Qué necesitas?' : (
+                    <AnimatePresence initial={false}>
+                        <motion.span key={i} initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -18, opacity: 0 }} transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }} className="absolute inset-x-0 truncate">{EJEMPLOS[i]}</motion.span>
+                    </AnimatePresence>
+                )}
+            </span>
+        </AbreBuscador>
     );
 }

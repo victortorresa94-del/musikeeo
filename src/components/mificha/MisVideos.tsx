@@ -3,7 +3,7 @@ import type { ArtistMultimedia } from '../../types';
 import { caratulaDe, spotifyDe, videoDe } from '../../lib/miFicha';
 import { CAMPO_FILA, Filita, Filitas } from '../colgar/Extras';
 import { Caratula } from '../ficha/Videos';
-import { GRIS } from '../ruta/piezas';
+import { GRIS } from '../ui/estilos';
 
 /** Vídeos y música que ya tienes en otra parte: se pega el enlace */
 export function MisVideos({ m, alCambiar }: { m: ArtistMultimedia; alCambiar: (m: ArtistMultimedia) => void }) {

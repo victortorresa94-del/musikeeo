@@ -5,7 +5,7 @@
 
 import { BARRIOS, CIUDADES, type Lugar } from './barrios';
 import { caja, centro, esGeohash, PRECISION_MAPA } from './geohash';
-import { figuraMusico } from './muro';
+import { figuraMusico } from './oferta';
 
 export type Papel = 'musico' | 'tecnico' | 'sala' | 'tienda' | 'otro';
 export const PAPELES: Papel[] = ['musico', 'tecnico', 'sala', 'tienda', 'otro'];

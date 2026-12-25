@@ -1,5 +1,5 @@
 import { artistaNuevo } from '../lib/miFicha';
-import { deAnuncio, deBolo, deGente, deSala, MURO_VACIO, personaDe, personaDeTecnico, type DatosMuro, type Pieza } from '../lib/muro';
+import { deAnuncio, deBolo, deGente, deSala, OFERTA_VACIA, personaDe, personaDeTecnico, type DatosOferta, type Pieza } from '../lib/oferta';
 import { enTexto } from '../lib/dias';
 import { esSala } from '../lib/persona';
 import { leerRespuesta, loDicho, type FichaEscrita, type Hallazgo, type Respuesta, type Turno } from '../lib/rodrigo';
@@ -36,13 +36,13 @@ export async function preguntarle(mensaje: string, antes: Turno[], hoy: Date): P
 }
 
 /** Todo lo que hay colgado. Lo que no se pueda leer, falta y ya está */
-export async function loQueHay(): Promise<DatosMuro> {
+export async function loQueHay(): Promise<DatosOferta> {
     const nada = <T,>() => [] as T[];
     const [bolos, artistas, tecnicos, salas, anuncios] = await Promise.all([
-        eventService.getUpcomingEvents().catch(nada<DatosMuro['bolos'][number]>), explorarService.artistas().catch(nada<DatosMuro['artistas'][number]>), explorarService.tecnicos().catch(nada<DatosMuro['tecnicos'][number]>),
-        explorarService.salas().catch(nada<DatosMuro['salas'][number]>), explorarService.anuncios().catch(nada<DatosMuro['anuncios'][number]>),
+        eventService.getUpcomingEvents().catch(nada<DatosOferta['bolos'][number]>), explorarService.artistas().catch(nada<DatosOferta['artistas'][number]>), explorarService.tecnicos().catch(nada<DatosOferta['tecnicos'][number]>),
+        explorarService.salas().catch(nada<DatosOferta['salas'][number]>), explorarService.anuncios().catch(nada<DatosOferta['anuncios'][number]>),
     ]);
-    return { ...MURO_VACIO, bolos, artistas, tecnicos, salas: salas.filter(esSala), anuncios };
+    return { ...OFERTA_VACIA, bolos, artistas, tecnicos, salas: salas.filter(esSala), anuncios };
 }
 
 // ─── Lo que dice haber visto, de verdad ──────────────────────────────────────

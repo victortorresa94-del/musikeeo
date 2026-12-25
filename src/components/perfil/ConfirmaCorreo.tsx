@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { sendEmailVerification } from 'firebase/auth';
 import { useAuth } from '../../context/AuthContext';
-import { ENLACE } from '../ruta/piezas';
+import { ENLACE } from '../ui/estilos';
 
 /** Confirmar el correo: una línea al final de tu perfil. Si lo confirmas en otra pestaña, al volver ya no está */
 export function ConfirmaCorreo() {

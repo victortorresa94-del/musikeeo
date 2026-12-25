@@ -10,7 +10,7 @@ import { cn } from '../../lib/utils';
 import { mapaLocal, mapaService, type Ficha } from '../../services/mapaService';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
 import { Redondel } from '../muro/Redondel';
-import { AMARILLO, ENLACE } from '../ruta/piezas';
+import { AMARILLO, ENLACE } from '../ui/estilos';
 import { FotoVecino } from './Vecino';
 import '../../muro.css';
 import './mapa.css';

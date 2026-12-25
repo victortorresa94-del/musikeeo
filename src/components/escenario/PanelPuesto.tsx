@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { idDeChat } from '../../services/chatService';
 import type { Puesto } from '../../types/cancionero';
 import { Avatar } from '../ui/Avatar';
-import { AMARILLO, ENLACE, NEGRO } from '../ruta/piezas';
+import { AMARILLO, ENLACE, NEGRO } from '../ui/estilos';
 import { Elenco } from './Elenco';
 import { Tarima } from './Tarima';
 

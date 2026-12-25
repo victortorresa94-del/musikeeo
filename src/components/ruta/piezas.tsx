@@ -2,13 +2,8 @@ import { Link, type To } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { enlacesMapa } from '../../lib/compartirBolo';
 import { horarioDe, type Fecha } from '../../lib/ruta';
+import { ENLACE } from '../ui/estilos';
 
-export const BOTON = 'pulsable inline-flex h-[52px] items-center justify-center rounded-full px-7 text-[17px] font-semibold whitespace-nowrap';
-export const AMARILLO = `${BOTON} bg-primary text-primary-foreground`;
-export const NEGRO = `${BOTON} bg-foreground text-background`;
-export const GRIS = `${BOTON} bg-fill-strong text-foreground`;
-/** Lo que se puede hacer pero no es lo principal: letra subrayada, sin botón */
-export const ENLACE = 'inline-flex min-h-[44px] items-center text-[16px] font-semibold text-foreground underline decoration-foreground/25 decoration-2 underline-offset-[5px] hover:decoration-foreground';
 
 /** A qué hora es cada cosa y cómo se llega */
 export function HorarioYSitio({ f, children }: { f: Fecha; children?: ReactNode }) {

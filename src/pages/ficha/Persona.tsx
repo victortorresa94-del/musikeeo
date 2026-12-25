@@ -1,24 +1,40 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { ciudadCorta, precioBolo } from '../../components/bolos/tablon';
+import { HojaPreguntar } from '../../components/escenario/HojaPreguntar';
+import { Carta } from '../../components/ficha/Carta';
+import { FONDOS_CARTA, objetoDePlato } from '../../components/ficha/carta';
+import { Dias } from '../../components/ficha/Dias';
+import { Fotos } from '../../components/ficha/Fotos';
+import { ConNombre, Filas, Marco, MarcoEnBlanco, Nombre, Parte, Precio, Redondo } from '../../components/ficha/Marco';
+import { Videos } from '../../components/ficha/Videos';
+import { Visor } from '../../components/feed/Visor';
+import ReportButton from '../../components/legal/ReportButton';
+import { PieLegal } from '../../components/layout/PieLegal';
+import { Vacio } from '../../components/tarjetas/Controles';
+import { TarjetaPieza } from '../../components/tarjetas/TarjetaPieza';
+import { TarjetaAnuncio, TarjetaBolo, TarjetaGente, TarjetaSala, TarjetaSeBusca } from '../../components/tarjetas/Tarjetas';
+import { Tira } from '../../components/tarjetas/Tira';
+import { AMARILLO, ENLACE, GRIS } from '../../components/ui/estilos';
 import { faltaDe } from '../../config/faltas';
+import { useAuth } from '../../context/AuthContext';
 import { useAbrirVisor } from '../../hooks/useAbrirVisor';
 import { useMisPostulaciones } from '../../hooks/useMisPostulaciones';
 import { traerReacciones, useReacciones } from '../../hooks/useReacciones';
 import { useHoy } from '../../hooks/useRuta';
 import { useTitulo } from '../../hooks/useTitulo';
 import { leerAgenda } from '../../lib/agenda';
-import { cuelgaDe } from '../../lib/carteles';
-import { descolgar } from '../../lib/descolgar';
-import { diasDe, FRASE_VACIA } from '../../lib/frase';
-import { hojasPara } from '../../lib/hojas';
-import { gentePara, MURO_VACIO, piezasDe, type DatosMuro, type Pieza } from '../../lib/muro';
+import { diasHasta } from '../../lib/dias';
+import { diasDe } from '../../lib/frase';
+import { elDiaDe, hojasPara } from '../../lib/hojas';
+import { dePost, esNota, gentePara, OFERTA_VACIA, type DatosOferta } from '../../lib/oferta';
 import { pasar } from '../../lib/pasar';
 import { loPedido } from '../../lib/pedido';
 import { comoSePide, esSala, fichaDe, mensajeA } from '../../lib/persona';
-import { diasHasta } from '../../lib/dias';
-import { visto } from '../../lib/vistos';
+import { minuscula } from '../../lib/texto';
 import { sobreFecha } from '../../lib/trato';
+import { cn } from '../../lib/utils';
+import { visto } from '../../lib/vistos';
 import { anuncioService } from '../../services/anuncioService';
 import { getArtistBySlug, getArtistByUserId } from '../../services/artistService';
 import { idDeChat } from '../../services/chatService';
@@ -30,22 +46,6 @@ import { getProviderByUserId } from '../../services/providerService';
 import { idReelArtista } from '../../services/reelsReales';
 import { userService, type PublicUserProfile } from '../../services/userService';
 import type { Artist } from '../../types';
-import { ciudadCorta, precioBolo } from '../../components/bolos/tablon';
-import { HojaPreguntar } from '../../components/escenario/HojaPreguntar';
-import { Carta } from '../../components/ficha/Carta';
-import { Videos } from '../../components/ficha/Videos';
-import { VideoSolo } from '../../components/feed/VideoSolo';
-import ReportButton from '../../components/legal/ReportButton';
-import { Copias } from '../../components/muro/Copias';
-import { Descolgado, Filas, MasEnLaPared, Redondo, Titular, Trazo } from '../../components/muro/Descolgado';
-import { Etiqueta, Foto } from '../../components/muro/Foto';
-import { Escribiendo, PapelSolo } from '../../components/muro/PapelSolo';
-import { Pared } from '../../components/muro/Pared';
-import { Celo, PiezaMuro, type Acciones } from '../../components/muro/Piezas';
-import { Retrato } from '../../components/muro/Retrato';
-import { Taco } from '../../components/muro/Taco';
-import { Visor } from '../../components/muro/Visor';
-import { AMARILLO, ENLACE, GRIS } from '../../components/ruta/piezas';
 
 /** Quién hay detrás de la dirección. `undefined`: aún no se sabe */
 interface Quien { artista?: Artist | null; proveedor?: ProviderConFoto | null; perfil?: PublicUserProfile | null }
@@ -53,7 +53,6 @@ const yaVisto = (slug?: string, id?: string): Quien | undefined => {
     const artista = visto('artista', slug ?? id), proveedor = artista ? undefined : visto('tecnico', id), s = artista || proveedor ? undefined : visto('sala', id);
     return artista || proveedor || s ? { artista, proveedor, perfil: s ? { ...s, primaryMode: 'organizer' } : undefined } : undefined;
 };
-const SITIOS = { bolo: '/publicar', grupo: '/publicar?para=grupo', equipo: '/market/create' };
 const enlaceSpotify = (uri: string) => uri.startsWith('spotify:') ? `https://open.spotify.com/${uri.split(':').slice(1).join('/')}` : uri;
 
 export default function FichaPersona() {
@@ -63,17 +62,16 @@ export default function FichaPersona() {
     return <LaFicha key={slug ?? id} slug={slug} id={id} />;
 }
 
-/** Alguien del muro, descolgado: qué hace, para cuándo lo quieres, a cuánto sale y lo que tiene colgado */
+/** La ficha de una banda, un técnico, una sala o quien sea. Como la de un restaurante: sus fotos, su
+ *  carta, se elige, se dice para cuándo y se pide */
 function LaFicha({ slug, id }: { slug?: string; id?: string }) {
-    const navigate = useNavigate(), location = useLocation(), hoy = useHoy(), ruta = slug ? `/artist/${slug}` : `/profile/${id}`;
+    const hoy = useHoy(), ruta = slug ? `/artist/${slug}` : `/profile/${id}`;
     const [params, setParams] = useSearchParams();
     const { user, userProfile, loading } = useAuth(), uid = user?.uid;
     const [quien, setQuien] = useState<Quien | null | undefined>(() => yaVisto(slug, id));        // null = no hay nadie
     const f = useMemo(() => quien ? fichaDe(quien) : null, [quien]), de = f?.uid, mia = !!uid && uid === de;
-    const [suyo, setSuyo] = useState<{ de?: string } & Pick<DatosMuro, 'bolos' | 'posts' | 'anuncios'>>(MURO_VACIO), [todos, setTodos] = useState<DatosMuro>(MURO_VACIO);
-    const [cual, setCual] = useState(0), [sinClip, setSinClip] = useState(false), [plato, setPlato] = useState(''), [enviado, setEnviado] = useState(false);
-    const reloj = useRef(0);
-    useEffect(() => () => window.clearTimeout(reloj.current), []);
+    const [suyo, setSuyo] = useState<{ de?: string } & Pick<DatosOferta, 'bolos' | 'posts' | 'anuncios'>>(OFERTA_VACIA), [todos, setTodos] = useState<DatosOferta>(OFERTA_VACIA);
+    const [plato, setPlato] = useState(() => params.get('plato') ?? ''), [enviado, setEnviado] = useState(false), [toda, setToda] = useState(false);
     useTitulo(f ? f.nombre : quien === null ? 'Aquí no hay nadie' : undefined);
 
     useEffect(() => {
@@ -88,14 +86,14 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
         return () => { vivo = false; };
     }, [slug, id]);
 
-    // Lo que ha colgado y los que se le parecen
+    // Lo que ha publicado y los que se le parecen
     const falta = faltaDe(f?.falta), aArtistas = quien?.artista?.id;
     useEffect(() => {
         if (!de) return;
         let vivo = true;
         const nada = () => [];
         void Promise.all([eventService.getEventsByOrganizer(de).catch(nada), postService.byAuthor(de).catch(nada), anuncioService.deUsuario(de).catch(nada)]).then(([bolos, posts, anuncios]) => {
-            if (vivo) setSuyo({ de, bolos: bolos.filter(b => !b.cubierto && diasHasta(new Date(), b.date.slice(0, 10)) >= 0).sort((a, b) => a.date.localeCompare(b.date)), posts, anuncios });
+            if (vivo) setSuyo({ de, bolos: bolos.filter(b => !b.cubierto && (b.sinDia || diasHasta(new Date(), b.date.slice(0, 10)) >= 0)).sort((a, b) => a.date.localeCompare(b.date)), posts, anuncios });
         });
         return () => { vivo = false; };
     }, [de]);
@@ -104,115 +102,106 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
         if (!f?.falta) return;
         let vivo = true;
         const nada = () => [], sala = f.falta === 'sala';
-        void Promise.all([sala ? [] : explorarService.artistas().catch(nada), sala ? [] : explorarService.tecnicos().catch(nada), sala ? explorarService.salas().catch(nada) : []]).then(([artistas, tecnicos, salas]) => { if (vivo) setTodos({ ...MURO_VACIO, artistas, tecnicos, salas }); });
+        void Promise.all([sala ? [] : explorarService.artistas().catch(nada), sala ? [] : explorarService.tecnicos().catch(nada), sala ? explorarService.salas().catch(nada) : []]).then(([artistas, tecnicos, salas]) => { if (vivo) setTodos({ ...OFERTA_VACIA, artistas, tecnicos, salas }); });
         return () => { vivo = false; };
     }, [f?.falta]);
     const parecidos = useMemo(() => {
-        if (!f || !falta) return [];
-        const gente = falta.tipo === 'sala' ? todos.salas.filter(esSala).map(s => ({ clave: `sala_${s.uid}`, uid: s.uid, nombre: s.displayName, foto: s.photoURL, dibujo: falta.objeto, a: `/profile/${s.uid}`, ciudad: ciudadCorta(s.location) })) : gentePara(falta, todos, f.ciudad);
-        const otros = gente.filter(g => g.uid !== de && g.uid !== uid);
-        return [...otros.filter(g => g.ciudad === f.ciudad), ...otros.filter(g => g.ciudad !== f.ciudad)].slice(0, 6);
+        if (!f || !falta) return { gente: [], salas: [] };
+        const primero = <T extends { ciudad: string }>(xs: T[]) => [...xs.filter(x => x.ciudad === f.ciudad), ...xs.filter(x => x.ciudad !== f.ciudad)].slice(0, 10);
+        if (falta.tipo === 'sala') return { gente: [], salas: primero(todos.salas.filter(s => esSala(s) && s.uid !== de && s.uid !== uid).map(s => ({ s, ciudad: ciudadCorta(s.location) }))).map(x => x.s) };
+        return { gente: primero(gentePara(falta, todos, f.ciudad).filter(g => g.uid !== de && g.uid !== uid)), salas: [] };
     }, [f, falta, todos, de, uid]);
 
-    // ── El día: el que se pidió en el muro, si era uno; a mano, tus fechas y los días que tiene libres ──
+    // ── El día: el que se buscaba, si era uno; a mano, tus fechas y los días que tiene libres ──
     const pedidos = useMemo(() => diasDe(loPedido().cuando, hoy), [hoy]);
     const [dia, setDia] = useState(() => params.get('dia') ?? (pedidos.length === 1 ? pedidos[0] : ''));
     const agenda = useMemo(() => leerAgenda(uid), [uid]);
-    const hojas = useMemo(() => hojasPara({ hoy, pedidos: pedidos.slice(0, 3), citas: agenda.citas, estados: f?.estados, max: 6 }), [hoy, pedidos, agenda, f?.estados]);
-
-    // ── Su pared ──
+    const hojas = useMemo(() => hojasPara({ hoy, pedidos: pedidos.slice(0, 3), citas: agenda.citas, estados: f?.estados, max: 7 }), [hoy, pedidos, agenda, f?.estados]);
     const { cuenta, gusta, meGusta } = useReacciones(), postulaciones = useMisPostulaciones(), abre = useAbrirVisor();
-    const piezas = useMemo(() => piezasDe(suyo), [suyo]);
-    const secciones = useMemo(() => [{ id: 'suya', titulo: mia ? 'Lo que tienes colgado' : `La pared de ${f?.trato ?? ''}`, piezas, protagonista: piezas.length <= 5 }], [piezas, mia, f?.trato]);
-    const acciones = useMemo<Acciones>(() => ({
-        ver: p => { if (p.tipo === 'post') abre(p.p.mediaType === 'video' ? 'reel' : 'foto', p.p.id); },
-        abrir: () => { /* su enlace ya lleva */ }, elegir: () => { /* aquí no se elige */ },
-        gustar: (p, on) => { if (p.tipo === 'post') void meGusta({ tipo: 'post', refId: p.p.id, duenioId: p.p.authorId }, on); },
-        apuntarme: e => {
-            const a = `/eventos/${e.id}?apuntarme=1`, papel = document.querySelector<HTMLElement>(`[data-clave="${CSS.escape(`bolo_${e.id}`)}"] .colgado`);
-            if (papel) descolgar(papel, a, () => navigate(a)); else navigate(a);
-        },
-    }), [abre, meGusta, navigate]);
-    const pieza = useCallback((p: Pieza) => <PiezaMuro p={p} acciones={acciones} likes={cuenta(p.clave).likes} gusta={gusta(p.clave)} frase={FRASE_VACIA} hoy={hoy} colgarEn={SITIOS} mia={mia} estado={p.tipo === 'bolo' || p.tipo === 'nota' ? postulaciones?.get(p.e.id) : undefined} />, [acciones, cuenta, gusta, hoy, mia, postulaciones]);
 
-    if (quien === undefined) return <Descolgado ruta={ruta} papel={<PapelSolo />} ocupado><Escribiendo /></Descolgado>;
+    if (quien === undefined) return <MarcoEnBlanco vuelve="/explorar/banda" />;
     if (!f || (!f.publica && !mia)) return (
-        <Descolgado ruta={ruta} papel={<PapelSolo texto={f ? 'Está en privado' : 'Aquí no hay nadie'} />}>
-            <Titular>{f ? 'Esta ficha está en privado.' : 'Aquí no hay nadie.'}</Titular>
-            <p className="mt-4 text-[19px] leading-snug text-foreground/80">{f ? 'Solo la ve su dueño hasta que la publique.' : 'Puede que haya borrado su cuenta o que el enlace esté mal.'}</p>
-            <Link to="/muro/musico" className={`${AMARILLO} mt-7`}>Ver quién hay</Link>
-        </Descolgado>
+        <div className="lado pt-16 md:pt-10"><Vacio objeto="/images/figuras/micro.webp" titulo={f ? 'Esta ficha está en privado' : 'Aquí no hay nadie'} a="/explorar/banda" boton="Ver quién hay">{f ? 'Solo la ve su dueño hasta que la publique.' : 'Puede que haya borrado su cuenta o que el enlace esté mal.'}</Vacio></div>
     );
 
-    const clip = !sinClip && quien?.artista?.clipUrl, conDia = f.clase === 'musico' || f.clase === 'tecnico', foto = f.fotos[cual];
+    const conDia = f.clase === 'musico' || f.clase === 'tecnico', clip = quien?.artista?.clipUrl;
     const corazon: Objetivo | null = quien?.artista ? { tipo: 'artista', refId: quien.artista.id, duenioId: f.uid } : null, claveCorazon = corazon ? claveDe(corazon) : '', puesto = !!corazon && gusta(claveCorazon), cuantos = cuenta(claveCorazon).likes;
     const elPlato = f.carta.find(p => p.id === plato), cita = dia ? agenda.citas.find(c => c.fecha === dia && c.tipo !== 'tarea') : undefined;
-    const compartir = () => void pasar({ titulo: f.nombre, texto: f.frase, ruta });
-    const preguntar = () => setParams({ preguntar: '1', ...(dia ? { dia } : {}) }, { replace: true, preventScrollReset: true });
-    const cierraPregunta = () => setParams(dia ? { dia } : {}, { replace: true, preventScrollReset: true });
-    // Se rodea en la carta y, con el redondel puesto, sale la pregunta
-    const pedirPlato = (pid: string) => {
-        setPlato(pid);
-        window.clearTimeout(reloj.current);
-        reloj.current = window.setTimeout(preguntar, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520);
-    };
-    const accion = mia ? <Link to={f.clase === 'musico' ? '/panel/perfil' : f.clase === 'tecnico' || f.clase === 'tienda' ? '/panel/perfil-tecnico' : '/panel/perfil-organizador'} className={`${AMARILLO} max-md:flex-1`}>Retocar mi ficha</Link>
-        : enviado ? <Link to={`/messages?chat=${idDeChat(uid!, f.uid)}`} className={`${GRIS} max-md:flex-1`}>Ver la conversación</Link>
-            : f.clase === 'persona' ? <Link to={`/messages?userId=${f.uid}`} className={`${AMARILLO} max-md:flex-1`}>Escribir a {f.trato}</Link>
-                : <button type="button" onClick={preguntar} className={`${AMARILLO} max-md:flex-1`}>{comoSePide(f, conDia ? dia : '')}</button>;
-    const cerca = parecidos.filter(g => g.ciudad === f.ciudad).length >= 3;
+    const compartir = () => void pasar({ titulo: f.nombre, texto: f.frase, ruta }), alCorazon = () => { if (corazon) void meGusta(corazon, !puesto); };
+    // Se pide desde la propia ficha o al llegar con `?pedir=1` (el Feed). Qué y cuándo van en la dirección: si hay que entrar, al volver siguen puestos
+    const abierta = (params.has('preguntar') || params.has('pedir')) && !mia && !enviado;
+    const pedir = () => setParams({ pedir: '1', ...(dia ? { dia } : {}), ...(plato ? { plato } : {}) }, { replace: true, preventScrollReset: true });
+    const alDia = (d: string) => { setDia(d); if (abierta) setParams({ pedir: '1', ...(d ? { dia: d } : {}), ...(plato ? { plato } : {}) }, { replace: true, preventScrollReset: true }); };
+    const cierra = () => setParams({}, { replace: true, preventScrollReset: true });
+    const cifra = elPlato?.precio ?? null, texto = !conDia ? comoSePide(f) : cifra ? `Pedir · ${precioBolo(cifra)}` : 'Pedir';
+    const accion = (clase = '') => mia ? <Link to={f.clase === 'musico' ? '/panel/perfil' : f.clase === 'tecnico' || f.clase === 'tienda' ? '/panel/perfil-tecnico' : '/panel/perfil-organizador'} className={cn(AMARILLO, clase)}>Editar mi ficha</Link>
+        : enviado ? <Link to={`/messages?chat=${idDeChat(uid!, f.uid)}`} className={cn(GRIS, clase)}>Ver cómo va</Link>
+            : f.clase === 'persona' ? <Link to={`/messages?userId=${f.uid}`} className={cn(AMARILLO, clase)}>Escribir a {f.trato}</Link>
+                : <button type="button" onClick={pedir} className={cn(AMARILLO, clase)}>{texto}</button>;
+    const alPlato = (pid: string) => setPlato(p => p === pid ? '' : pid);
+    const videos = suyo.posts.filter(p => p.mediaType === 'video'), fotos = suyo.posts.filter(p => p.mediaType !== 'video'), larga = f.bio.length > 420;
+    const bolos = suyo.bolos.filter(e => !esNota(e)), notas = suyo.bolos.filter(esNota), cerca = parecidos.gente.filter(g => g.ciudad === f.ciudad).length >= 3;
+
+    const precio = f.precio ? <Precio antes={f.carta.length === 1 && !quien?.artista?.priceFrom ? undefined : 'desde'} cifra={precioBolo(f.precio)} /> : null;
+    const elegido = elPlato && (
+        <p className="mt-4 flex items-center gap-3 rounded-[18px] bg-fill p-2.5 pr-4">
+            <span className={cn('relative h-12 w-12 shrink-0 overflow-hidden rounded-[13px]', FONDOS_CARTA[f.carta.indexOf(elPlato) % FONDOS_CARTA.length])}><img src={objetoDePlato(elPlato.nombre, f.dibujo)} alt="" className="absolute inset-0 m-auto h-[84%] w-[84%] object-contain" /></span>
+            <span className="min-w-0 flex-1 truncate text-[16px] font-semibold text-foreground">{elPlato.nombre}</span><span className="shrink-0 text-[16px] font-bold text-foreground">{elPlato.precio ? precioBolo(elPlato.precio) : 'A hablar'}</span>
+        </p>
+    );
 
     return (
-        <Descolgado ruta={ruta}
-            papel={<>
-                <div className="colgado es-ficha retrato-grande" style={cuelgaDe(quien?.artista ? `artista_${quien.artista.id}` : f.uid, 1.8) as CSSProperties}>
-                    <span aria-hidden className="colgado-sombra" />
-                    <Foto key={foto} src={foto} dibujo={f.dibujo} nombre={f.ciudad || f.nombre} hueco={clip || conDia ? '0.88' : '1'} prioridad>
-                        {clip && cual === 0 && <VideoSolo src={clip} poster={f.poster || foto} onFallo={() => setSinClip(true)} />}
-                        {clip && cual === 0 && <button type="button" onClick={() => abre('reel', idReelArtista(quien!.artista!))} aria-label={`Ver el vídeo de ${f.nombre}`} />}
-                    </Foto>
-                    <Celo clave={f.uid} />
-                    {f.precio && <Etiqueta cifra={precioBolo(f.precio)} nota={f.carta.length === 1 && !quien?.artista?.priceFrom ? undefined : 'desde'} />}
+        <Marco vuelve={falta?.tipo === 'sala' ? '/explorar/sala' : `/explorar/${falta?.id ?? 'banda'}`}
+            fotos={<Fotos fotos={f.fotos} figura={f.dibujo} clave={quien?.artista ? `artista_${quien.artista.id}` : f.uid} de={f.nombre} cara={conDia} video={clip ? { src: clip, poster: f.poster || f.fotos[0], alVer: () => abre('reel', idReelArtista(quien!.artista!)) } : undefined} />}
+            arriba={<><Redondo n="enviar" onClick={compartir} etiqueta="Compartir" />{corazon && !mia && <Redondo n="corazon" onClick={alCorazon} puesto={puesto} etiqueta={`Me gusta ${f.nombre}`} />}</>}
+            cabeza={<>
+                <Nombre>{f.nombre}</Nombre>
+                <p className="mt-2 text-[17px] leading-[1.4] text-foreground/80">{f.frase}</p>
+                {(f.resenas || f.revisada) && <p className="mt-2 text-[16px] font-semibold text-foreground">{[f.resenas, f.revisada && 'Ficha verificada'].filter(Boolean).join(' · ')}</p>}
+                <div role="status">
+                    {mia ? <p className="mt-4 rounded-[16px] bg-pastel-cielo px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{f.publica ? 'Así te ve la gente.' : 'Está en privado: solo la ves tú.'}</p>
+                        : enviado && <p className="mt-4 rounded-[16px] bg-pastel-menta px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">Pedido enviado. {f.trato} te {f.varios ? 'contestan' : 'contesta'} en Mensajes.</p>}
                 </div>
-                <Copias fotos={f.fotos} cual={cual} de={f.nombre} alElegir={setCual} />
             </>}
-            arriba={<>
-                <Redondo onClick={compartir} etiqueta="Compartir"><Trazo n="compartir" /></Redondo>
-                {corazon && !mia && <Redondo onClick={() => void meGusta(corazon, !puesto)} activo={puesto} etiqueta={`Me gusta ${f.nombre}`}><Trazo n="corazon" lleno={puesto} /></Redondo>}
+            lado={<>
+                {precio && <div className="mt-6">{precio}</div>}
+                {elegido}
+                {conDia && !mia && !enviado && <div className="mt-6"><p className="mb-3 text-[16px] font-bold text-foreground">¿Para cuándo?</p><Dias titulo="¿Para cuándo?" reja hojas={hojas} elegida={dia} hoy={hoy} alElegir={alDia} /></div>}
+                {accion('mt-6 w-full')}
+                <div className="mt-3 flex gap-2.5">{corazon && !mia && <ConNombre n="corazon" puesto={puesto} onClick={alCorazon}>{cuantos > 0 ? cuantos : 'Me gusta'}</ConNombre>}<ConNombre n="enviar" onClick={compartir}>Compartir</ConNombre></div>
+                {conDia && !mia && !enviado && <p className="mt-4 text-center text-[14px] leading-snug text-muted-foreground">Pedir es gratis y no te compromete a nada.</p>}
             </>}
-            barra={<>{f.precio && !dia && !mia && !enviado ? <span className="shrink-0 pr-1 text-[15px] leading-tight text-muted-foreground">desde<b className="block text-[21px] font-extrabold tracking-tight text-foreground">{precioBolo(f.precio)}</b></span> : null}{accion}</>}
+            barra={<>
+                {!mia && !enviado && (elPlato ? <span className="min-w-0"><span className="block truncate text-[15px] font-semibold text-foreground">{elPlato.nombre}</span><span className="block truncate text-[14px] text-muted-foreground">{dia ? elDiaDe(dia, true) : 'Elige el día al pedir'}</span></span> : precio && <span className="shrink-0">{precio}</span>)}
+                {accion(cn('shrink-0', (mia || enviado || !(elPlato || precio)) && 'w-full'))}
+            </>}
             abajo={<>
-                {piezas.length > 0 && <div className="mt-16 md:mt-28"><Pared secciones={secciones} pieza={pieza} visita={location.key} /></div>}
-                {parecidos.length > 0 && !mia && <MasEnLaPared titulo={`Más ${falta!.varios === 'DJs' ? 'DJs' : falta!.varios.toLowerCase()}${cerca ? ` en ${f.ciudad}` : ''}`}>{parecidos.map(g => <Retrato key={g.clave} clave={g.clave} nombre={g.nombre} src={g.foto} dibujo={g.dibujo} a={g.a} hueco="0.9" />)}</MasEnLaPared>}
+                {bolos.length > 0 && <Tira className="mt-12 md:mt-16" titulo={mia ? 'Tus bolos abiertos' : 'Sus bolos abiertos'} ancho="ancha">{bolos.map(e => <TarjetaBolo key={e.id} e={e} mio={mia} estado={postulaciones.get(e.id)} />)}</Tira>}
+                {notas.length > 0 && <Tira className="mt-12 md:mt-16" titulo="Se busca">{notas.map(e => <TarjetaSeBusca key={e.id} e={e} mio={mia} estado={postulaciones.get(e.id)} />)}</Tira>}
+                {suyo.anuncios.length > 0 && <Tira className="mt-12 md:mt-16" titulo={mia ? 'Lo que vendes o alquilas' : 'Vende o alquila'}>{suyo.anuncios.map(l => <TarjetaAnuncio key={l.id} l={l} mio={mia} />)}</Tira>}
+                {!mia && parecidos.gente.length > 0 && <Tira className="mt-12 md:mt-16" titulo={`Más ${minuscula(falta!.varios)}${cerca ? ` en ${f.ciudad}` : ''}`} a={`/explorar/${falta!.id}`}>{parecidos.gente.map(g => <TarjetaGente key={g.clave} g={g} />)}</Tira>}
+                {!mia && parecidos.salas.length > 0 && <Tira className="mt-12 md:mt-16" titulo="Más sitios donde tocar" a="/explorar/sala">{parecidos.salas.map(s => <TarjetaSala key={s.uid} s={s} />)}</Tira>}
+                <PieLegal className="mt-12 md:mt-16" />
             </>}>
-            <Titular>{f.nombre}</Titular>
-            <p className="mt-4 max-w-[34em] text-[19px] leading-[1.4] text-foreground text-balance md:mt-5 md:text-[21px]">{f.frase}</p>
-            {(f.resenas || f.revisada) && <p className="mt-2 text-[17px] font-semibold text-foreground">{[f.resenas, f.revisada && 'Ficha verificada'].filter(Boolean).join('. ')}</p>}
-            <div role="status">
-                {mia ? <p className="mt-5 text-[21px] font-bold leading-snug tracking-tight text-foreground md:text-[24px]">{f.publica ? 'Así te ve la gente.' : 'Está en privado: solo la ves tú.'}</p>
-                    : enviado && <p className="mt-5 text-[21px] font-bold leading-snug tracking-tight text-foreground md:text-[24px]">Preguntado. Ahora le toca a {f.trato}.</p>}
-            </div>
-            {conDia && !mia && !enviado && <Taco titulo={f.varios ? '¿Para cuándo los quieres?' : '¿Para cuándo?'} hojas={hojas} elegida={dia} hoy={hoy} alElegir={setDia} />}
-
-            <div className="mt-8 hidden flex-wrap items-center gap-x-7 gap-y-3 md:flex">
-                {accion}
-                {corazon && !mia && <button type="button" onClick={() => void meGusta(corazon, !puesto)} aria-pressed={puesto} className="inline-flex h-11 items-center gap-2 text-[17px] font-semibold text-foreground/80 hover:text-foreground"><Trazo n="corazon" lleno={puesto} />{cuantos > 0 ? `Me gusta, ${cuantos}` : 'Me gusta'}</button>}
-                <button type="button" onClick={compartir} className="inline-flex h-11 items-center gap-2 text-[17px] font-semibold text-foreground/80 hover:text-foreground"><Trazo n="compartir" />Compartir</button>
-            </div>
-
-            {f.carta.length > 0 && <Carta platos={f.carta} elegido={plato} alElegir={mia || enviado ? undefined : p => pedirPlato(p.id)} />}
-            {f.bio && <p className="mt-10 max-w-[58ch] whitespace-pre-line break-words text-[18px] leading-[1.55] text-foreground md:mt-12 md:text-[19px]">{f.bio}</p>}
-            <Filas filas={f.filas} className="mt-9" />
-            {f.videos.length > 0 && <Videos videos={f.videos} de={f.nombre} foto={f.fotos[0]} />}
+            {f.carta.length > 0 && <Parte titulo={f.varios ? 'Lo que ofrecen' : 'Lo que ofrece'}><Carta platos={f.carta} elegido={plato} dibujo={f.dibujo} alElegir={mia || enviado ? undefined : p => alPlato(p.id)} /></Parte>}
+            {videos.length + fotos.length > 0 && <Tira className="mt-9 md:mt-11" titulo={videos.length ? fotos.length ? 'Vídeos y fotos' : 'Vídeos' : 'Fotos'}>{[...videos, ...fotos].map(p => <TarjetaPieza key={p.id} p={dePost(p)} uid={uid} />)}</Tira>}
+            {f.bio && (
+                <Parte titulo={mia ? 'Sobre ti' : f.varios ? 'Sobre ellos' : `Sobre ${f.trato}`}>
+                    <p className={cn('mt-3 max-w-[62ch] whitespace-pre-line break-words text-[17px] leading-[1.55] text-foreground/90', larga && !toda && 'line-clamp-6')}>{f.bio}</p>
+                    {larga && <button type="button" onClick={() => setToda(x => !x)} className={ENLACE}>{toda ? 'Ver menos' : 'Leer más'}</button>}
+                </Parte>
+            )}
+            {f.filas.length > 0 && <Parte titulo="Lo que hay que saber"><Filas filas={f.filas} className="mt-2" /></Parte>}
+            {f.videos.length > 0 && <Parte titulo="En directo"><Videos videos={f.videos} de={f.nombre} foto={f.fotos[0]} /></Parte>}
             {f.spotify && <p className="mt-6"><a href={enlaceSpotify(f.spotify)} target="_blank" rel="noopener noreferrer" className={ENLACE}>Escuchar en Spotify</a></p>}
             {!mia && <p className="mt-7 text-[15px] text-muted-foreground"><ReportButton targetType="user" targetId={f.uid} variant="text" /></p>}
 
             <Visor posts={suyo.posts} artistas={quien?.artista ? [quien.artista] : []} alQuitar={p => setSuyo(s => ({ ...s, posts: s.posts.filter(x => x.id !== p.id) }))} />
-            <HojaPreguntar gente={params.has('preguntar') && !mia && !enviado ? [{ uid: f.uid, nombre: f.nombre, foto: f.fotos[0] }] : null}
+            <HojaPreguntar gente={abierta ? [{ uid: f.uid, nombre: f.nombre, foto: f.fotos[0] }] : null} titulo={conDia ? 'Tu pedido' : 'Escribir'}
+                arriba={conDia ? <>{elegido}<p className="mb-2 mt-5 text-[16px] font-bold text-foreground">¿Para cuándo?</p><Dias titulo="¿Para cuándo?" hojas={hojas} elegida={dia} hoy={hoy} alElegir={alDia} /></> : undefined}
                 sobre={sobreFecha({ titulo: elPlato?.nombre ?? cita?.titulo ?? (f.clase === 'tecnico' ? 'Técnico' : 'Un bolo'), fecha: conDia ? dia : undefined, precio: elPlato?.precio ?? undefined })}
                 texto={mensajeA(f, { fecha: conDia ? dia : undefined, plato: elPlato, para: conDia ? cita?.titulo : undefined, organizo: userProfile?.primaryMode === 'organizer' })}
-                onCerrar={cierraPregunta} alPreguntar={() => { cierraPregunta(); setEnviado(true); }} />
-        </Descolgado>
+                onCerrar={cierra} alPreguntar={() => { cierra(); setEnviado(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
+        </Marco>
     );
 }
-

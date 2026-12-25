@@ -1,26 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import { traerReacciones } from '../../hooks/useReacciones';
-import { eventService } from '../../services/eventService';
-import { explorarService } from '../../services/explorarService';
-import { gustosService } from '../../services/gustosService';
-import { postService } from '../../services/postService';
-import { MURO_VACIO, type DatosMuro } from '../../lib/muro';
-import { cuantosCambios } from '../../lib/vistos';
-import { esSala } from '../../lib/persona';
-import { rasgosDeAnuncio, rasgosDeArtista, rasgosDeBolo, rasgosDePost, recomendar, type Declarado, type Rasgos, type Senal } from '../../lib/recomendador';
-import type { Post } from '../../types';
+import { useAuth } from '../context/AuthContext';
+import { traerReacciones } from './useReacciones';
+import { eventService } from '../services/eventService';
+import { explorarService } from '../services/explorarService';
+import { gustosService } from '../services/gustosService';
+import { postService } from '../services/postService';
+import { OFERTA_VACIA, type DatosOferta } from '../lib/oferta';
+import { cuantosCambios } from '../lib/vistos';
+import { esSala } from '../lib/persona';
+import { rasgosDeAnuncio, rasgosDeArtista, rasgosDeBolo, rasgosDePost, recomendar, type Declarado, type Rasgos, type Senal } from '../lib/recomendador';
+import type { Post } from '../types';
 
 // Lo que hay colgado y lo que haces con ello. Se lee una vez por visita, cada cosa en el orden que
 // le gusta a cada uno (lib/recomendador): el orden no se mueve mientras miras.
 
-interface Leido { de: number; cambios: number; quien: string; datos: DatosMuro }
+interface Leido { de: number; cambios: number; quien: string; datos: DatosOferta }
 // Al volver de una ficha, el muro sale tal como estaba y en el mismo sitio
 let leido: Leido | null = null;
 const FRESCO = 5 * 60_000;
 const guardado = (quien: string) => leido && leido.quien === quien && leido.cambios === cuantosCambios() && Date.now() - leido.de < FRESCO ? leido : null;
 
-export function useMuro() {
+export function useOferta() {
     const { user, userProfile, loading, profileLoading } = useAuth();
     const uid = user?.uid ?? null, listo = !loading && !profileLoading, quien = uid ?? 'invitado';
     const [estado, setEstado] = useState<Leido | null>(() => listo ? guardado(quien) : null);
@@ -31,8 +31,8 @@ export function useMuro() {
         const cambios = cuantosCambios(), nada = <T,>() => [] as T[];
         Promise.all([
             // Sin permiso o sin red, cada cosa por su lado: lo que llegue, se cuelga
-            postService.recent(40).catch(nada<Post>), explorarService.artistas().catch(nada<DatosMuro['artistas'][number]>), explorarService.tecnicos().catch(nada<DatosMuro['tecnicos'][number]>),
-            explorarService.salas().catch(nada<DatosMuro['salas'][number]>), eventService.getUpcomingEvents().catch(nada<DatosMuro['bolos'][number]>), explorarService.anuncios().catch(nada<DatosMuro['anuncios'][number]>),
+            postService.recent(40).catch(nada<Post>), explorarService.artistas().catch(nada<DatosOferta['artistas'][number]>), explorarService.tecnicos().catch(nada<DatosOferta['tecnicos'][number]>),
+            explorarService.salas().catch(nada<DatosOferta['salas'][number]>), eventService.getUpcomingEvents().catch(nada<DatosOferta['bolos'][number]>), explorarService.anuncios().catch(nada<DatosOferta['anuncios'][number]>),
             gustosService.usar(uid),
         ]).then(async ([posts, artistas, tecnicos, salas, bolos, anuncios, gustos]) => {
             const cuentas = await traerReacciones(uid, [...posts.map(p => `post_${p.id}`), ...artistas.map(a => `artista_${a.id}`)]);
@@ -62,7 +62,7 @@ export function useMuro() {
         return leido;
     }), []);
 
-    const datos = estado?.datos ?? MURO_VACIO;
+    const datos = estado?.datos ?? OFERTA_VACIA;
     const rasgos = useMemo(() => {
         const artistaDe = new Map(datos.artistas.map(a => [a.userId, a]));
         return new Map([...datos.posts.map(p => rasgosDePost(p, undefined, artistaDe.get(p.authorId))), ...datos.artistas.map(a => rasgosDeArtista(a, undefined)), ...datos.bolos.map(rasgosDeBolo), ...datos.anuncios.map(rasgosDeAnuncio)].map(r => [r.clave, r]));

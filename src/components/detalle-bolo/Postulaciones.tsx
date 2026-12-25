@@ -16,7 +16,7 @@ export function Postulaciones({ lista, nivel: H = 'h2', cubierto, onEscribir, on
     const aceptado = lista?.find(a => a.status === 'accepted');
     return (
         <section id="postulaciones" aria-label="Se han apuntado" className="scroll-mt-20">
-            <H className="text-[22px] md:text-[25px] font-bold leading-tight tracking-[-0.025em] text-foreground">
+            <H className="text-[21px] font-extrabold leading-tight tracking-[-0.028em] md:text-[25px] text-foreground">
                 {lista?.length === 0 ? 'Nadie todavía' : lista?.length === 1 ? 'Se ha apuntado uno' : `Se han apuntado${lista?.length ? ` ${lista.length}` : ''}`}
             </H>
             {lista === null ? (
@@ -62,7 +62,7 @@ export function Postulaciones({ lista, nivel: H = 'h2', cubierto, onEscribir, on
             )}
             {aceptado && !cubierto && (
                 <div className="mt-2 rounded-2xl bg-pastel-menta px-4 py-3 flex items-center justify-between gap-3">
-                    <p className="text-[15px] leading-snug text-foreground">¿Ya lo tienes? Quítalo del tablón.</p>
+                    <p className="text-[15px] leading-snug text-foreground">¿Ya lo tienes? Márcalo y deja de salir.</p>
                     <button type="button" onClick={onCubrir} className="pulsable shrink-0 h-9 px-4 rounded-full bg-foreground text-background text-[14px] font-semibold">Está cubierto</button>
                 </div>
             )}

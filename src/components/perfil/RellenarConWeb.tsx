@@ -5,7 +5,7 @@ import { MAX_TEXTO_PEGADO, normalizarEnlace, type FichaPropuesta, type Propuesta
 import { leerPerfilRemoto, type EntradaLeerPerfil } from '../../services/leerPerfilService';
 import type { RedesArtista } from '../../types';
 import { Campo } from '../entrar/Cuenta';
-import { AMARILLO, ENLACE } from '../ruta/piezas';
+import { AMARILLO, ENLACE } from '../ui/estilos';
 import '../../entrar.css';
 
 // «¿Tienes web o Instagram? Lo rellenamos»: va dentro de una hoja. La página la lee el servidor, aquí

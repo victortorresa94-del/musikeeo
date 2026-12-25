@@ -6,7 +6,7 @@ import { enlaceGrupo, paquete } from '../../lib/compartir';
 import { diasHasta } from '../../lib/dias';
 import { fechaLarga } from '../../lib/propuesta';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
-import { AMARILLO } from '../ruta/piezas';
+import { AMARILLO } from '../ui/estilos';
 import type { Adjunto } from './Charla';
 
 /** Pasarle un set: tus repertorios, primero los que vienen. Va con los acordes y sin la letra */

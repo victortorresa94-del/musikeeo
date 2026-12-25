@@ -5,7 +5,7 @@ import { errorDe } from '../../lib/miPase';
 import { borrarCuenta, entraCon } from '../../services/cuentaService';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
 import { Campo } from '../entrar/Cuenta';
-import { BOTON, ENLACE } from '../ruta/piezas';
+import { BOTON, ENLACE } from '../ui/estilos';
 
 /** Borrar la cuenta: qué se va, qué se queda, y volver a decir quién eres antes de hacerlo */
 export function BorrarCuenta({ cuenta, abierta, onCerrar, alDescargar }: { cuenta: Cuenta; abierta: boolean; onCerrar: () => void; alDescargar: () => void }) {

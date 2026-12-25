@@ -5,7 +5,7 @@ import { giroDe } from '../../lib/carteles';
 import type { Turno } from '../../lib/rodrigo';
 import { cn } from '../../lib/utils';
 import { Redondo, Trazo } from '../muro/Descolgado';
-import { ENLACE } from '../ruta/piezas';
+import { ENLACE } from '../ui/estilos';
 import { FotoRodrigo } from './FotoRodrigo';
 
 /** Lo que se habla con él. Vacía, se presenta; en el móvil, lo que encuentra va dentro de la conversación */

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ConQue } from '../../components/entrar/Cuenta';
 import { QueHaces, RellenarPase } from '../../components/entrar/Rellenar';
 import { Titular } from '../../components/muro/Descolgado';
-import { ENLACE } from '../../components/ruta/piezas';
+import { ENLACE } from '../../components/ui/estilos';
 import { ponPase, useMiPase } from '../../hooks/useMiPase';
 import { useTitulo } from '../../hooks/useTitulo';
 import { auth } from '../../lib/firebase';

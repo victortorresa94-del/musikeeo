@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { faltaDe } from '../../config/faltas';
 import { useAuth } from '../../context/AuthContext';
-import { gentePara, MURO_VACIO, type Persona } from '../../lib/muro';
+import { gentePara, OFERTA_VACIA, type Persona } from '../../lib/oferta';
 import { explorarService } from '../../services/explorarService';
 import { Titular } from '../muro/Descolgado';
 import { Retrato } from '../muro/Retrato';
-import { AMARILLO, ENLACE } from '../ruta/piezas';
+import { AMARILLO, ENLACE } from '../ui/estilos';
 
 /** Aún no has hablado con nadie: gente del muro a la que preguntarle algo */
 export function SinNadie() {
     const uid = useAuth().user?.uid, [gente, setGente] = useState<Persona[]>([]);
-    useEffect(() => { let vivo = true; explorarService.artistas().then(artistas => { if (vivo) setGente(gentePara(faltaDe('musico')!, { ...MURO_VACIO, artistas }, '')); }).catch(() => { /* sin red, sin caras */ }); return () => { vivo = false; }; }, []);
+    useEffect(() => { let vivo = true; explorarService.artistas().then(artistas => { if (vivo) setGente(gentePara(faltaDe('musico')!, { ...OFERTA_VACIA, artistas }, '')); }).catch(() => { /* sin red, sin caras */ }); return () => { vivo = false; }; }, []);
     const cerca = gente.filter(g => g.uid !== uid && g.foto).slice(0, 4);
     return (
         <div className="lado pb-16 pt-6 md:pt-16">

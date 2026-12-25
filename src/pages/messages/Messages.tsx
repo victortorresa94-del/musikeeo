@@ -11,7 +11,7 @@ import { Papelito } from '../../components/mensajes/Papelito';
 import { SinNadie } from '../../components/mensajes/SinNadie';
 import { Trato } from '../../components/mensajes/Trato';
 import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
-import { AMARILLO } from '../../components/ruta/piezas';
+import { AMARILLO } from '../../components/ui/estilos';
 import { useAuth } from '../../context/AuthContext';
 import { useCancionero } from '../../hooks/useCancionero';
 import { useMedia } from '../../hooks/useMedia';

@@ -4,13 +4,19 @@ const DIGITOS: Record<string, number[]> = {
     0: [0, 1, 2, 3, 4, 5], 1: [1, 2], 2: [0, 1, 6, 4, 3], 3: [0, 1, 6, 2, 3], 4: [5, 6, 1, 2], 5: [0, 5, 6, 2, 3], 6: [0, 5, 6, 4, 3, 2], 7: [0, 1, 2], 8: [0, 1, 2, 3, 4, 5, 6], 9: [6, 5, 0, 1, 2, 3],
 };
 
+const digito = (d: string, x: number) => (
+    <g key={x} transform={`translate(${x} 0) skewX(-5)`}>
+        {SEGMENTOS.map((t, i) => <path key={i} d={t} className={DIGITOS[d]?.includes(i) ? 'led' : 'led-apagado'} />)}
+    </g>
+);
+
+/** Un número en el mismo visor, con los ceros de delante apagados */
+export const CifrasLed = ({ cifra, digitos = 3 }: { cifra: number; digitos?: number }) => (
+    <svg viewBox={`-6 -4 ${digitos * 60 + 6} 108`} aria-hidden className="reloj-led">{String(cifra).padStart(digitos).split('').map((d, i) => digito(d, 6 + i * 60))}</svg>
+);
+
 export function RelojLed({ hora, className = '' }: { hora: string; className?: string }) {
     const [h, m] = hora.split(':');
-    const digito = (d: string, x: number) => (
-        <g key={x} transform={`translate(${x} 0) skewX(-5)`}>
-            {SEGMENTOS.map((t, i) => <path key={i} d={t} className={DIGITOS[d].includes(i) ? 'led' : 'led-apagado'} />)}
-        </g>
-    );
     return (
         <svg viewBox="-6 -4 276 108" aria-hidden className={`reloj-led ${className}`}>
             {digito(h[0], 6)}{digito(h[1], 66)}

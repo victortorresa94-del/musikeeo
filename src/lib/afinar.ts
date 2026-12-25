@@ -5,7 +5,7 @@ import type { Artist, Event, Listing, ListingCondition, ListingType } from '../t
 import type { ProviderConFoto } from '../services/explorarService';
 import type { Falta } from '../config/faltas';
 import { bolsaDe, casaChip, CHIPS_BOLO, norm, type ChipBolo } from '../components/bolos/tablon';
-import { gentePara, type DatosMuro } from './muro';
+import { gentePara, type DatosOferta } from './oferta';
 
 export type Formacion = 'solista' | 'duo' | '3-5' | '6+';
 export type Extra = 'sonido' | 'viajan' | 'video';
@@ -59,10 +59,10 @@ function porFrecuencia(listas: (string[] | undefined)[], max = 12): string[] {
 }
 const algunos = <T,>(ids: T[], cosas: number, casan: (id: T) => number) => ids.filter(i => { const n = casan(i); return n > 0 && n < cosas; });
 const precioAnuncio = (l: Listing) => l.type === 'prestamo' ? 0 : l.price;
-const uidsDe = (f: Falta, d: DatosMuro) => new Set(gentePara(f, d).map(g => g.uid));
-const anunciosDe = (f: Falta, d: DatosMuro) => d.anuncios.filter(l => (!f.mercado || f.mercado.includes(l.category)) && (!f.anuncio || f.anuncio.includes(l.type)));
+const uidsDe = (f: Falta, d: DatosOferta) => new Set(gentePara(f, d).map(g => g.uid));
+const anunciosDe = (f: Falta, d: DatosOferta) => d.anuncios.filter(l => (!f.mercado || f.mercado.includes(l.category)) && (!f.anuncio || f.anuncio.includes(l.type)));
 
-export function facetasDe(f: Falta | undefined, d: DatosMuro): Facetas {
+export function facetasDe(f: Falta | undefined, d: DatosOferta): Facetas {
     if (!f || f.tipo === 'sala') return NADA;
     const ordenes = (precios: number[], fechas: (string | undefined)[]): Orden[] => ['encaja', ...(new Set(precios).size > 1 ? ['barato', 'caro'] as Orden[] : []), ...(fechas.filter(Boolean).length > 1 ? ['nuevo'] as Orden[] : [])];
     if (f.tipo === 'bolo') {
@@ -99,7 +99,7 @@ function ordena<T>(l: T[], o: Orden, precio: (x: T) => number | undefined, alta:
     return [...l].sort((x, y) => { const a = precio(x), b = precio(y); return a == null || b == null ? Number(a == null) - Number(b == null) : o === 'barato' ? a - b : b - a; });
 }
 
-export function afinar(d: DatosMuro, a: Afinado, f: Falta | undefined): DatosMuro {
+export function afinar(d: DatosOferta, a: Afinado, f: Falta | undefined): DatosOferta {
     if (!f || (a.orden === 'encaja' && !cuantosPuestos(a))) return d;
     const deArtista = (x: Artist) => enRango(x.priceFrom || undefined, a) && a.estilos.every(e => contiene(x.genres, e)) && (!a.musicos || formacionDe(x) === a.musicos) && a.extras.every(e => cumple(x, e)) && a.ideal.every(i => contiene(x.ficha?.idealPara, i));
     const deTecnico = (x: ProviderConFoto) => enRango(x.priceFrom || undefined, a) && a.servicios.every(s => contiene(x.services, s)) && a.trae.every(e => contiene(x.equipmentTypes, e));

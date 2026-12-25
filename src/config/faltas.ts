@@ -1,6 +1,6 @@
-// Todo lo que le puede faltar a alguien del directo, en UNA tabla: la leen el muro («Me falta un
-// bajista…»), el buscador, el escenario y las direcciones (/muro/bajista). Las claves no cambian
-// aunque cambie la palabra.
+// Todo lo que le puede faltar a alguien del directo, en UNA tabla: la leen el inicio, las listas, el
+// buscador («un bajista el sábado»), el escenario y las direcciones (/explorar/bajista, /market?cat=…).
+// Las claves no cambian aunque cambie la palabra.
 import type { ListingCategory, ListingType } from '../types';
 import type { Papel } from '../types/cancionero';
 
@@ -51,6 +51,8 @@ export const FALTAS: Falta[] = [
     { id: 'teclado', nombre: 'un teclado', varios: 'Teclados', grupo: 'Equipo', tipo: 'equipo', mercado: ['teclados'], dicho: ['piano', 'sinte', 'sintetizador', 'teclados'], objeto: cat('teclados') },
     { id: 'bateria', nombre: 'una batería', varios: 'Baterías y percusión', grupo: 'Equipo', tipo: 'equipo', mercado: ['bateria'], dicho: ['bateria', 'baterias', 'platos', 'caja'], objeto: cat('bateria') },
     { id: 'cuerdas', nombre: 'algo de cuerda', varios: 'Violines y cuerda', grupo: 'Equipo', tipo: 'equipo', mercado: ['cuerdas'], dicho: ['violines', 'cuerdas'], objeto: cat('cuerdas') },
+    { id: 'viento', nombre: 'algo de viento', varios: 'Vientos', grupo: 'Equipo', tipo: 'equipo', mercado: ['viento'], dicho: ['vientos', 'clarinete', 'flauta'], objeto: figura('saxofonista') },
+    { id: 'cables', nombre: 'cables y pedales', varios: 'Cables, pedales y accesorios', grupo: 'Equipo', tipo: 'equipo', mercado: ['accesorios', 'partituras', 'otros'], dicho: ['accesorios', 'pedal', 'pedales', 'atril', 'funda', 'soporte', 'partituras'], objeto: figura('cable') },
     { id: 'alquiler', nombre: 'algo de alquiler', varios: 'En alquiler', grupo: 'Equipo', tipo: 'equipo', anuncio: ['alquiler', 'prestamo'], dicho: ['alquilar', 'alquiler', 'prestado', 'un cable', 'cable', 'una correa', 'correa'], objeto: cat('alquiler') },
     { id: 'equipo', nombre: 'equipo', varios: 'Equipo', grupo: 'Equipo', tipo: 'equipo', dicho: ['segunda mano', 'instrumento', 'instrumentos', 'mercado'], objeto: cat('segunda-mano') },
 ];

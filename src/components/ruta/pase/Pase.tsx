@@ -13,7 +13,7 @@ import { useBolo } from '../../detalle-bolo/useBolo';
 import { ParedDeFondo } from '../../muro/ParedDeFondo';
 import { RelojLed } from '../../web/RelojLed';
 import { PorHacer } from '../FechaPropia';
-import { AMARILLO, ENLACE, GRIS } from '../piezas';
+import { AMARILLO, ENLACE, GRIS } from '../../ui/estilos';
 import { Credencial } from './Credencial';
 import { Mesa } from './Mesa';
 import { SetPegado } from './SetPegado';

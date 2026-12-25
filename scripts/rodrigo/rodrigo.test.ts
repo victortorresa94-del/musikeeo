@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { conPapel, enLaPared, fraseDe, leerRespuesta, loDicho, sinEl, tituloDe, type Turno } from '../../src/lib/rodrigo';
-import { MURO_VACIO, type DatosMuro } from '../../src/lib/muro';
+import { OFERTA_VACIA, type DatosOferta } from '../../src/lib/oferta';
 import { eventoDe, faltaDecir, BORRADORES } from '../../src/lib/colgar';
 
 let n = 0;
@@ -120,12 +120,12 @@ prueba('al reescribirlo, el mismo papel; el siguiente cartel, de otro color', ()
     assert.notEqual(color(conPapel(b, [t({ preparado: uno, colgado: '/eventos/1' })])), color(uno));
 });
 prueba('sin él, lo que hay en el muro; y si no hay, se dice', () => {
-    const d = { ...MURO_VACIO, artistas: ['Rumba Sur', 'Velvet Jam'].map((artistName, i) => ({ id: `a${i}`, userId: `u${i}`, artistName, slug: `s${i}`, city: i ? 'Sitges' : 'Madrid', tags: ['banda'], genres: [], isPublic: true })) } as unknown as DatosMuro;
+    const d = { ...OFERTA_VACIA, artistas: ['Rumba Sur', 'Velvet Jam'].map((artistName, i) => ({ id: `a${i}`, userId: `u${i}`, artistName, slug: `s${i}`, city: i ? 'Sitges' : 'Madrid', tags: ['banda'], genres: [], isPublic: true })) } as unknown as DatosOferta;
     const f = fraseDe(['Una banda en Sitges'], hoy, ['Sitges']);
     const r = sinEl(f, d, hoy);
     assert.deepEqual(r.hallazgos?.map(h => h.a), ['/artist/s1', '/artist/s0']);
     assert.match(r.texto, /no puedo contestarte\. Mientras, esto/);
-    assert.match(sinEl(f, MURO_VACIO, hoy).texto, /aún no hay bandas/);
+    assert.match(sinEl(f, OFERTA_VACIA, hoy).texto, /aún no hay bandas/);
     assert.match(sinEl(fraseDe(['hola'], hoy, []), d, hoy).texto, /otra vez en un rato/);
     assert.match(sinEl(f, d, hoy, true).texto, /^Dame un minuto/);
 });

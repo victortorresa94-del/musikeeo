@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -14,21 +14,21 @@ const enLista = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -
 
 /** Lo que se les va a decir, para retocarlo antes de enviarlo. A cada uno le llega en su propia
  *  conversación: nadie ve que has preguntado a otros */
-export function HojaPreguntar({ gente, texto, pista, sobre, onCerrar, alPreguntar }: { gente: Quien[] | null; texto: string; /** Un ejemplo, si se empieza en blanco */ pista?: string; /** De qué se pregunta: queda arriba en la conversación y rellena el trato */ sobre?: Sobre; onCerrar: () => void; alPreguntar: (uids: string[]) => void }) {
+export function HojaPreguntar({ gente, texto, pista, sobre, titulo = 'Preguntar', arriba, onCerrar, alPreguntar }: { gente: Quien[] | null; /** Mientras no se retoque, sigue a lo que se elija */ texto: string; titulo?: string; /** Lo que se elige antes de escribir: qué y para cuándo */ arriba?: ReactNode; /** Un ejemplo, si se empieza en blanco */ pista?: string; /** De qué se pregunta: queda arriba en la conversación y rellena el trato */ sobre?: Sobre; onCerrar: () => void; alPreguntar: (uids: string[]) => void }) {
     return (
-        <Hoja abierta={!!gente} onCerrar={onCerrar} titulo="Preguntar" izquierda={<BotonHoja onClick={onCerrar}>Cancelar</BotonHoja>}>
-            {gente && <Escribir gente={gente} texto={texto} pista={pista} sobre={sobre} alPreguntar={alPreguntar} />}
+        <Hoja abierta={!!gente} onCerrar={onCerrar} titulo={titulo} izquierda={<BotonHoja onClick={onCerrar}>Cancelar</BotonHoja>}>
+            {gente && <Escribir gente={gente} texto={texto} pista={pista} sobre={sobre} arriba={arriba} alPreguntar={alPreguntar} />}
         </Hoja>
     );
 }
 
-function Escribir({ gente, texto, pista, sobre, alPreguntar }: { gente: Quien[]; texto: string; pista?: string; sobre?: Sobre; alPreguntar: (uids: string[]) => void }) {
+function Escribir({ gente, texto, pista, sobre, arriba, alPreguntar }: { gente: Quien[]; texto: string; pista?: string; sobre?: Sobre; arriba?: ReactNode; alPreguntar: (uids: string[]) => void }) {
     const navigate = useNavigate();
     const { pathname, search } = useLocation();
     const { user } = useAuth();
     // Sin cuenta: lo escrito espera aquí mientras se entra
     const borrador = `musikeeo-pregunta:${pathname}`;
-    const [mensaje, setMensaje] = useState(() => { try { return sessionStorage.getItem(borrador) || texto; } catch { return texto; } });
+    const [suyo, setMensaje] = useState<string | null>(() => { try { return sessionStorage.getItem(borrador); } catch { return null; } }), mensaje = suyo ?? texto;
     const [enviando, setEnviando] = useState(false);
     const nombres = enLista(gente.map(c => c.nombre));
 
@@ -53,6 +53,7 @@ function Escribir({ gente, texto, pista, sobre, alPreguntar }: { gente: Quien[];
                 <span className="flex shrink-0 -space-x-3">{gente.map(c => <Avatar key={c.uid} src={c.foto} name={c.nombre} className="h-12 w-12 text-[18px] ring-2 ring-sheet" />)}</span>
                 <p className="min-w-0 text-[16px] font-semibold leading-snug text-foreground text-balance">{nombres}</p>
             </div>
+            {arriba}
             <label className="mt-4 block">
                 <span className="sr-only">Mensaje</span>
                 <textarea value={mensaje} onChange={e => setMensaje(e.target.value.slice(0, 900))} rows={6} placeholder={pista}

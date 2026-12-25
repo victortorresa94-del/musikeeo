@@ -101,7 +101,7 @@ export function useBolo(id: string, inicial?: Event, onCambio?: () => void) {
             await eventService.marcarCubierto(id, cubierto);
             setBolo(b => b ? { ...b, cubierto } : b);
             onCambio?.();
-            toast.success(cubierto ? 'Cubierto. Ya no sale en el muro' : 'Vuelve a estar en el muro');
+            toast.success(cubierto ? 'Cubierto. Ya no sale en los bolos' : 'Vuelve a salir en los bolos');
         } catch (e) {
             console.error(e);
             toast.error('No se ha podido cambiar. Prueba otra vez.');
@@ -111,9 +111,9 @@ export function useBolo(id: string, inicial?: Event, onCambio?: () => void) {
     const borrar = useCallback(async () => {
         try {
             await eventService.borrar(id);
-            toast.success('Quitado del muro');
+            toast.success('Borrado');
             onCambio?.();
-            navigate('/muro/bolo', { replace: true });
+            navigate('/eventos', { replace: true });
         } catch (e) {
             console.error(e);
             toast.error('No se ha podido borrar. Prueba otra vez.');

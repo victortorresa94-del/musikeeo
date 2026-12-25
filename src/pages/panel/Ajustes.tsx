@@ -22,7 +22,7 @@ import { Redondo, Titular, Trazo } from '../../components/muro/Descolgado';
 import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
 import { Redondel } from '../../components/muro/Redondel';
 import { BorrarCuenta } from '../../components/perfil/BorrarCuenta';
-import { ENLACE, GRIS } from '../../components/ruta/piezas';
+import { ENLACE, GRIS } from '../../components/ui/estilos';
 import '../../entrar.css';
 import '../../mificha.css';
 

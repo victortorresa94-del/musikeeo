@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { giroDe } from '../../lib/carteles';
-import { esNota } from '../../lib/muro';
+import { esNota } from '../../lib/oferta';
 import { dia } from '../../lib/dias';
 import type { Event, Listing, Sobre } from '../../types';
 import { mesCorto } from '../bolos/tablon';

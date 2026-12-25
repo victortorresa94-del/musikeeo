@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { aMuro } from '../../lib/frase';
+import { aDonde } from '../../lib/frase';
 import type { Fecha } from '../../lib/ruta';
 import { precioBolo } from '../bolos/tablon';
 import { queBusca } from '../detalle-bolo/ficha';
 import { Postulaciones } from '../detalle-bolo/Postulaciones';
 import { useBolo } from '../detalle-bolo/useBolo';
-import { Cartel } from '../muro/Cartel';
-import { AMARILLO, GRIS, HorarioYSitio, Ir } from './piezas';
+import { TarjetaBolo } from '../tarjetas/Tarjetas';
+import { HorarioYSitio, Ir } from './piezas';
+import { AMARILLO, GRIS } from '../ui/estilos';
 
-/** Un bolo que has colgado tú: cómo va, quién se ha apuntado y buscar por tu cuenta */
+/** Un bolo que has publicado tú: cómo va, quién se ha apuntado y buscar por tu cuenta */
 export function Colgada({ f, titular }: { f: Fecha; titular: ReactNode }) {
     const e = f.evento!;
     const { bolo, postulaciones, responder, cubrir, escribirA } = useBolo(e.id, e);
@@ -28,10 +29,10 @@ export function Colgada({ f, titular }: { f: Fecha; titular: ReactNode }) {
             <div className="min-w-0">
                 <Postulaciones lista={postulaciones} cubierto={vivo.cubierto} onEscribir={escribirA} onResponder={responder} onCubrir={() => cubrir(true)} />
                 {!vivo.cubierto && (
-                    <p className="mt-5"><Link to={aMuro({ falta: queBusca(e) ?? 'banda', cuando: f.dia, donde: f.ciudad })} className={nadie ? AMARILLO : GRIS}>Buscar por mi cuenta</Link></p>
+                    <p className="mt-5"><Link to={aDonde({ falta: queBusca(e) ?? 'banda', cuando: f.dia, donde: f.ciudad })} className={nadie ? AMARILLO : GRIS}>Buscar por mi cuenta</Link></p>
                 )}
             </div>
-            <div className="max-xl:hidden pt-2"><Cartel e={vivo} /></div>
+            <div className="max-xl:hidden pt-2"><TarjetaBolo e={vivo} mio /></div>
         </div>
     );
 }

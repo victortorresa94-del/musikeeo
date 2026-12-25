@@ -1,4 +1,4 @@
-// La frase del muro: «Me falta un bajista para el sábado en Girona». Aquí se lee lo que alguien
+// Lo que se pide, en una frase: «Me falta un bajista para el sábado en Girona». Aquí se lee lo que alguien
 // escribe y se dice de vuelta. Sin React ni Firebase (scripts/frase/frase.test.ts).
 import { FALTAS, faltaDe } from '../config/faltas';
 import { papelDe } from './escenario';
@@ -96,13 +96,18 @@ export function decirCuando(cuando: string, hoy: Date): string {
 export const decirFrase = (f: Frase, hoy: Date) =>
     [`Me ${faltaDe(f.falta)?.nombre === 'altavoces' ? 'faltan' : 'falta'} ${faltaDe(f.falta)?.nombre ?? 'algo'}`, f.q, f.cuando && `para ${decirCuando(f.cuando, hoy)}`, f.donde && `en ${f.donde}`].filter(Boolean).join(' ');
 
-/** Su dirección: /muro/bajista?cuando=2027-01-02&donde=Girona */
-export function aMuro(f: Partial<Frase>): string {
-    const p = new URLSearchParams();
+/** La pantalla donde está eso: la gente, las salas y los estudios en /explorar/bajista, los bolos en
+ *  /eventos, el equipo en /market y, si no se sabe qué, el buscador (/explorar?q=…) */
+export function aDonde(f: Partial<Frase>): string {
+    const p = new URLSearchParams(), que = faltaDe(f.falta);
+    if (que?.tipo === 'equipo' && que.id === 'alquiler') p.set('modo', 'alquiler');
+    else if (que?.tipo === 'equipo' && que.id !== 'equipo') p.set('cat', que.id);
     for (const k of ['cuando', 'donde', 'q'] as const) if (f[k]) p.set(k, f[k]);
-    return `/muro${f.falta ? `/${f.falta}` : ''}${p.size ? `?${p}` : ''}`;
+    const ruta = que?.tipo === 'bolo' ? '/eventos' : que?.tipo === 'equipo' ? '/market' : que ? `/explorar/${que.id}` : '/explorar';
+    return `${ruta}${p.size ? `?${p}` : ''}`;
 }
-export const deMuro = (falta: string | undefined, p: URLSearchParams): Frase => ({
+/** Lo que dice una dirección (la de arriba, al revés) */
+export const deDireccion = (falta: string | undefined, p: URLSearchParams): Frase => ({
     falta: faltaDe(falta)?.id ?? '', donde: p.get('donde')?.trim() ?? '', q: p.get('q')?.trim() ?? '',
     cuando: /^(finde|\d{4}-\d{2}(-\d{2})?)$/.test(p.get('cuando') ?? '') ? p.get('cuando')! : '',
 });

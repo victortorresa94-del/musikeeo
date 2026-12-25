@@ -28,7 +28,7 @@ import { queBusca } from '../../components/detalle-bolo/ficha';
 import { Redondo, Titular, Trazo } from '../../components/muro/Descolgado';
 import { Tira } from '../../components/muro/Frase';
 import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
-import { AMARILLO, ENLACE, GRIS, NEGRO } from '../../components/ruta/piezas';
+import { AMARILLO, ENLACE, GRIS, NEGRO } from '../../components/ui/estilos';
 import '../../muro.css';
 
 const CIUDADES = ['Barcelona', 'Girona', 'Tarragona', 'Madrid', 'Valencia', 'Sevilla', 'Málaga'];
@@ -66,8 +66,6 @@ function Pantalla({ clase, yaColgado }: { clase: Clase; yaColgado?: Event }) {
     useEffect(() => { if (!yaColgado) guardarBorradores(b); }, [b, yaColgado]);
     const [fotos, setFotos] = useState<Foto[]>(elegidas.equipo), [sitio, setSitio] = useState<Foto | null>(yaColgado ? yaColgado.imageUrl ? { url: yaColgado.imageUrl } : null : elegidas.sitio), [cual, setCual] = useState(0);
     useEffect(() => { if (!yaColgado) elegidas = { equipo: fotos, sitio }; }, [fotos, sitio, yaColgado]);
-    // El muro, a mano: al colgarlo, el papel vuela hasta allí
-    useEffect(() => { void import('../muro/Muro').catch(() => { /* sin red: ya se cargará */ }); }, []);
     useTitulo(yaColgado ? 'Retocar' : 'Colgar algo');
 
     // ── Tu ciudad se da por dicha en lo tuyo; un bolo puede ser en cualquier sitio ──

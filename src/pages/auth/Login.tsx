@@ -2,7 +2,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Link, useLocation } from 'react-router-dom';
 import { ConQue } from '../../components/entrar/Cuenta';
 import { Titular } from '../../components/muro/Descolgado';
-import { ENLACE, GRIS } from '../../components/ruta/piezas';
+import { ENLACE, GRIS } from '../../components/ui/estilos';
 import { useAuth } from '../../context/AuthContext';
 import { useTitulo } from '../../hooks/useTitulo';
 import { auth } from '../../lib/firebase';

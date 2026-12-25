@@ -8,7 +8,7 @@ import { BORRADORES, CATEGORIAS, categoriaDe, decirMotivo, EN_BLANCO, ESTADOS, l
 import { faltaDe } from '../config/faltas';
 import { decirCuando, FRASE_VACIA, leerFrase, type Frase } from './frase';
 import { comoSeDice, palabrasPara } from './miFicha';
-import { componer, type DatosMuro, type Pieza } from './muro';
+import { componer, type DatosOferta, type Pieza } from './oferta';
 import { mayuscula, minuscula } from './texto';
 
 export interface Hallazgo { a: string; porque: string }
@@ -127,11 +127,11 @@ export function tituloDe(pedido: string, f: Frase, hoy: Date): string {
 
 const rutaDe = (p: Pieza) => p.tipo === 'bolo' || p.tipo === 'nota' ? `/eventos/${p.e.id}` : p.tipo === 'gente' ? p.g.a : p.tipo === 'anuncio' ? `/market/${p.l.id}` : p.tipo === 'sala' ? `/profile/${p.s.uid}` : '';
 /** Cuando él no puede contestar (sin red, o ha hablado demasiado): lo que hay en el muro para lo que se ha pedido */
-export function sinEl(f: Frase, d: DatosMuro, hoy: Date, muchas = false): Pick<Turno, 'texto' | 'hallazgos'> {
-    const van = !f.falta ? [] : componer(f, d, hoy).secciones.filter(s => /^(suy[ao]s|fuera|lejos|otros|sin)$/.test(s.id)).flatMap(s => s.piezas).filter(p => p.tipo !== 'invita').slice(0, 3);
+export function sinEl(f: Frase, d: DatosOferta, hoy: Date, muchas = false): Pick<Turno, 'texto' | 'hallazgos'> {
+    const van = !f.falta ? [] : componer(f, d, hoy).secciones.filter(s => /^(suy[ao]s|fuera|lejos|otros|sin)$/.test(s.id)).flatMap(s => s.piezas).slice(0, 3);
     const que = faltaDe(f.falta), no = muchas ? 'Dame un minuto, que has preguntado mucho seguido.' : 'Ahora mismo no puedo contestarte.';
     return {
-        texto: van.length ? `${no} Mientras, esto es lo que hay en el muro.` : que && !muchas ? `${no} Y en el muro aún no hay ${minuscula(que.varios)}: cuelga tú lo que buscas y que te escriban.` : muchas ? no : `${no} Prueba otra vez en un rato.`,
+        texto: van.length ? `${no} Mientras, esto es lo que hay ahora.` : que && !muchas ? `${no} Y aún no hay ${minuscula(que.varios)}: publica lo que buscas y que te escriban.` : muchas ? no : `${no} Prueba otra vez en un rato.`,
         hallazgos: van.map(p => ({ a: rutaDe(p), porque: '' })),
     };
 }

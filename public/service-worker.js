@@ -9,6 +9,7 @@ const VERSION = "/*VERSION*/dev";
 const CODIGO = [/*PRECACHE*/];
 // La portada y las páginas de la web (src/config/web.ts): cada una es su propio HTML, no la app
 const WEB = [/*WEB*/];
+const esWeb = (ruta) => WEB.includes(ruta.replace(/(.)\/+$/, "$1")) || ruta === "/index.html";
 const CACHE_NAME = `musikeeo-${VERSION}`;
 // La app entera es una sola página (dic-2026: antes era /index.html, que ahora es la portada de la web)
 const APP = "/app.html";
@@ -64,6 +65,8 @@ const guardar = (req, res) => {
 };
 
 const ESPERA_RED = 2500;
+// La app la deja apuntada al abrirse instalada (src/main.tsx)
+const instalada = () => caches.open(META).then((m) => m.match("/instalada")).then(Boolean, () => false);
 // `web`: es una página de la web. No se guarda (la app guardada tiene que seguir siendo la app) y,
 // sin red, en su sitio sale la app, que es lo que se usa sin cobertura
 async function navegar(req, web) {
@@ -82,8 +85,11 @@ async function navegar(req, web) {
         .then((r) => r || caches.match(APP).then((x) => x || caches.match("/index.html")));
     let espera;
     try {
-        const tarde = new Promise((res) => { espera = setTimeout(res, ESPERA_RED); });
-        const res = await Promise.race([red, tarde]);
+        // Quien abre la web en el navegador quiere la web, tarde lo que tarde: con la carrera, a los
+        // 2,5 s le salía la app (25-dic, Víctor: «es que me sale lo mismo en los dos enlaces»). Solo
+        // corre si la app está instalada: las instalaciones viejas arrancan en «/»
+        const corre = !web || (await instalada());
+        const res = await (corre ? Promise.race([red, new Promise((ok) => { espera = setTimeout(ok, ESPERA_RED); })]) : red);
         if (res) return res;
     } catch { /* sin red: falla al momento */ } finally {
         clearTimeout(espera);
@@ -102,7 +108,7 @@ self.addEventListener("fetch", (event) => {
     // Con «una rayita» la red no falla, se queda colgada (y la app en blanco): si no contesta
     // en ESPERA_RED, la última que se vio. La de la red sigue llegando y queda para la próxima
     if (req.mode === "navigate") {
-        event.respondWith(navegar(req, WEB.includes(url.pathname.replace(/(.)\/+$/, "$1"))));
+        event.respondWith(navegar(req, esWeb(url.pathname)));
         return;
     }
 

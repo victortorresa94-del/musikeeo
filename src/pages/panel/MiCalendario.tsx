@@ -12,7 +12,7 @@ import { enTexto } from '../../lib/dias';
 import { cn } from '../../lib/utils';
 import { Redondo, Titular, Trazo } from '../../components/muro/Descolgado';
 import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
-import { AMARILLO, ENLACE, GRIS } from '../../components/ruta/piezas';
+import { AMARILLO, ENLACE, GRIS } from '../../components/ui/estilos';
 import '../../mificha.css';
 
 const DICE: Record<Guardado, string> = { quieto: 'Se guarda solo', guardando: 'Guardando…', guardado: 'Guardado', esperando: 'Se guardará cuando haya cobertura', mal: 'No se ha guardado.' };

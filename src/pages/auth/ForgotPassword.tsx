@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { Correo } from '../../components/entrar/Cuenta';
 import { Titular } from '../../components/muro/Descolgado';
-import { AMARILLO, GRIS } from '../../components/ruta/piezas';
+import { AMARILLO, GRIS } from '../../components/ui/estilos';
 import { useTitulo } from '../../hooks/useTitulo';
 import { auth } from '../../lib/firebase';
 import { correoVale, errorDe } from '../../lib/miPase';

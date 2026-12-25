@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { faltaDe } from '../../src/config/faltas';
 import { afinar, cuantosPuestos, escribirAfinado, facetasDe, leerAfinado, llevaSonido, sePuedeAfinar, SIN_AFINAR, type Afinado } from '../../src/lib/afinar';
 import { FRASE_VACIA } from '../../src/lib/frase';
-import { componer, MURO_VACIO, type DatosMuro } from '../../src/lib/muro';
+import { componer, OFERTA_VACIA, type DatosOferta } from '../../src/lib/oferta';
 import type { Artist, Event, Listing } from '../../src/types';
 import type { ProviderConFoto } from '../../src/services/explorarService';
 
@@ -13,8 +13,8 @@ const prueba = (que: string, f: () => void) => { f(); n++; console.log(`✓ ${qu
 const artista = (x: Partial<Artist>) => ({ id: x.artistName, userId: `u_${x.artistName}`, slug: 'x', city: 'Barcelona', genres: [], tags: ['Banda'], bio: '', availability: [], ...x }) as Artist;
 const anuncio = (x: Partial<Listing>) => ({ id: x.title, userId: 'v', userName: 'V', userLocation: 'Barcelona', description: '', category: 'guitarras', type: 'venta', condition: 'bueno', price: 100, images: [], ...x }) as Listing;
 const bolo = (x: Partial<Event>) => ({ id: x.title, organizerId: 'o', organizerName: 'O', date: '2026-12-26T21:00', location: 'Barcelona', type: 'gig', tags: [], ...x }) as Event;
-const d: DatosMuro = {
-    ...MURO_VACIO,
+const d: DatosOferta = {
+    ...OFERTA_VACIA,
     artistas: [
         artista({ artistName: 'Rumba Sur', genres: ['Rumba', 'Pop'], priceFrom: 900, clipUrl: 'v.mp4', ficha: { musicos: 5, equipo: 'Llevamos sonido para 150', idealPara: ['Bodas', 'Fiestas'] }, createdAt: '2026-10-01' }),
         artista({ artistName: 'Quartet Nocturn', genres: ['Jazz'], priceFrom: 600, ficha: { musicos: 4, equipo: 'Lo pone la sala', idealPara: ['Bodas'] }, createdAt: '2026-12-01' }),
@@ -40,7 +40,7 @@ prueba('solo se ofrece lo que hay y distingue', () => {
     const e = facetasDe(equipo, d);
     assert.deepEqual([e.tipos, e.urge, e.formaciones], [['venta', 'alquiler', 'prestamo'], true, []]);
     assert.ok(sePuedeAfinar(b) && sePuedeAfinar(e));
-    assert.ok(!sePuedeAfinar(facetasDe(undefined, d)) && !sePuedeAfinar(facetasDe(banda, MURO_VACIO)));
+    assert.ok(!sePuedeAfinar(facetasDe(undefined, d)) && !sePuedeAfinar(facetasDe(banda, OFERTA_VACIA)));
 });
 prueba('lo que se aprieta se cumple', () => {
     assert.deepEqual(bandas({ estilos: ['Pop'] }), ['Rumba Sur', 'Los Tremendos', 'Dúo sin precio']);

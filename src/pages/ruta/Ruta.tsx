@@ -12,7 +12,7 @@ import { Carretera, TiraFechas } from '../../components/ruta/Carretera';
 import { NuevaFecha } from '../../components/ruta/NuevaFecha';
 import { PanelFecha } from '../../components/ruta/PanelFecha';
 import { Pase } from '../../components/ruta/pase/Pase';
-import { AMARILLO, ENLACE } from '../../components/ruta/piezas';
+import { AMARILLO, ENLACE } from '../../components/ui/estilos';
 import '../../mundo.css';
 import '../../muro.css';
 import '../../escenario.css';

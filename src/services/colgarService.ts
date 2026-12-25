@@ -1,14 +1,14 @@
 import { ciudadCorta } from '../components/bolos/tablon';
 import { faltaDe } from '../config/faltas';
 import type { anuncioDe, Borrador } from '../lib/colgar';
-import { aMuro } from '../lib/frase';
+import { aDonde } from '../lib/frase';
 import { recuerda } from '../lib/vistos';
 import type { Event, Listing } from '../types';
 import { anuncioService } from './anuncioService';
 import { eventService } from './eventService';
 
-// Colgar algo en el muro, venga de la frase que se rellena o de lo que deja escrito Rodrigo. Se apunta
-// como visto para que el papel, al volar, ya sepa qué pone.
+// Publicar algo, venga de los pasos de Publicar o de lo que deja escrito Rodrigo. Se apunta como visto
+// para que su ficha se abra ya con lo que pone.
 
 export async function colgarBolo(nuevo: Omit<Event, 'id'>): Promise<string> {
     const id = await eventService.createEvent(nuevo);
@@ -20,5 +20,5 @@ export async function colgarEquipo(nuevo: ReturnType<typeof anuncioDe>): Promise
     recuerda('anuncio', [{ ...nuevo, id } as Listing], l => [l.id]);
     return id;
 }
-/** La parte del muro donde cae: lo mismo que buscaría quien puede cubrirlo */
-export const dondeCae = (b: Borrador) => aMuro({ falta: faltaDe(b.falta)?.id ?? 'bolo', cuando: b.sinDia ? '' : b.dia, donde: ciudadCorta(b.donde) });
+/** La lista donde sale: lo mismo que buscaría quien puede cubrirlo */
+export const dondeCae = (b: Borrador) => aDonde({ falta: faltaDe(b.falta)?.id ?? 'bolo', cuando: b.sinDia ? '' : b.dia, donde: ciudadCorta(b.donde) });

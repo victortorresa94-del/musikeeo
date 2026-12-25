@@ -12,7 +12,8 @@ import { CompartirBolo } from '../cancionero/CompartirGrupo';
 import { tonoDe } from '../cancionero/utilidades';
 import { Tarima } from '../escenario/Tarima';
 import { Columna } from './PanelFecha';
-import { AMARILLO, ENLACE, GRIS, HorarioYSitio, Ir } from './piezas';
+import { HorarioYSitio, Ir } from './piezas';
+import { AMARILLO, ENLACE, GRIS } from '../ui/estilos';
 
 /** Una fecha tuya: a qué hora, qué tocáis, quién viene y qué queda por hacer */
 export function Propia({ f, hoy, titular }: { f: Fecha; hoy: Date; titular: ReactNode }) {

@@ -1,18 +1,30 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { PieLegal } from '../../components/layout/PieLegal';
+import { IrAMensajes } from '../../components/layout/Cabecera';
+import { Icono } from '../../components/layout/iconos';
+import { Visor } from '../../components/feed/Visor';
+import { Baldosa } from '../../components/perfil/Baldosa';
+import { ConfirmaCorreo } from '../../components/perfil/ConfirmaCorreo';
+import { Contestados } from '../../components/perfil/Contestados';
+import { Segmentos, Vacio } from '../../components/tarjetas/Controles';
+import { Listado } from '../../components/tarjetas/Listado';
+import { TarjetaPieza } from '../../components/tarjetas/TarjetaPieza';
+import { Avatar } from '../../components/ui/Avatar';
+import { AMARILLO, ENLACE, GRIS } from '../../components/ui/estilos';
 import { useAuth } from '../../context/AuthContext';
-import { useAbrirVisor } from '../../hooks/useAbrirVisor';
+import { useCancionero } from '../../hooks/useCancionero';
 import { useGuardados } from '../../hooks/useGuardados';
 import { usePendientes } from '../../hooks/usePendientes';
-import { traerReacciones, useReacciones } from '../../hooks/useReacciones';
-import { useHoy } from '../../hooks/useRuta';
+import { traerReacciones } from '../../hooks/useReacciones';
+import { useRuta } from '../../hooks/useRuta';
+import { useSinLeer } from '../../hooks/useSinLeer';
 import { useTitulo } from '../../hooks/useTitulo';
-import { cuelgaDe } from '../../lib/carteles';
-import { FRASE_VACIA } from '../../lib/frase';
-import type { Pieza, Seccion } from '../../lib/muro';
+import type { Pieza } from '../../lib/oferta';
 import { pasar } from '../../lib/pasar';
-import { contestados, cuantosContestan, DONDE_EDITAR, miPared, perfilDe, pistaDe, type LoMio } from '../../lib/perfil';
+import { contestados, cuantosContestan, DONDE_EDITAR, guardado, perfilDe, pistaDe, publicado, type LoMio } from '../../lib/perfil';
 import { fichaDe } from '../../lib/persona';
+import { cn } from '../../lib/utils';
 import { visto } from '../../lib/vistos';
 import { anuncioService } from '../../services/anuncioService';
 import { getArtistByUserId } from '../../services/artistService';
@@ -20,33 +32,21 @@ import { eventService } from '../../services/eventService';
 import type { ProviderConFoto } from '../../services/explorarService';
 import { postService } from '../../services/postService';
 import { getProviderByUserId } from '../../services/providerService';
-import type { Artist, Event, Listing } from '../../types';
-import { Titular } from '../../components/muro/Descolgado';
-import { Foto } from '../../components/muro/Foto';
-import { Pared } from '../../components/muro/Pared';
-import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
-import { Celo, PiezaEnBlanco, PiezaMuro, type Acciones } from '../../components/muro/Piezas';
-import { Visor } from '../../components/muro/Visor';
-import { PieLegal } from '../../components/layout/PieLegal';
-import { ConfirmaCorreo } from '../../components/perfil/ConfirmaCorreo';
-import { Contestados } from '../../components/perfil/Contestados';
-import { Estante, type Cosa } from '../../components/perfil/Estante';
-import { AMARILLO, ENLACE, NEGRO } from '../../components/ruta/piezas';
+import type { Artist, Event, Listing, UserMode } from '../../types';
 
-const SITIOS = { bolo: '/publicar', grupo: '/publicar?para=grupo', equipo: '/market/create' };
-const BLANCO: Seccion[] = [{ id: 'colgado', titulo: '', piezas: (['bolo', 'nota', 'anuncio'] as const).map((tipo, i) => ({ tipo, clave: `blanco_${i}` }) as unknown as Pieza), protagonista: true }];
+const ROL: Record<UserMode, string> = { musician: 'Músico', organizer: 'Organiza', provider: 'Sonido y equipo' };
+const CORTO = 'h-11 px-5 text-[15px]';
 interface Fichas { artista: Artist | null; proveedor: ProviderConFoto | null }
 const nada = () => null, vacio = () => [];
 
-/** Tu perfil (dic-2026): tu propia pared. Quién te ha contestado, tus cosas en la balda, lo que tienes
- *  colgado, lo que te has guardado y lo que ya descolgaste */
+/** Tú: quién espera que le contestes, tus cosas en baldosas y lo que tienes publicado o guardado */
 export default function Profile() {
-    const { user, userProfile, logout } = useAuth(), uid = user?.uid, [params] = useSearchParams(), location = useLocation(), hoy = useHoy();
-    const modo = userProfile?.primaryMode || 'musician';
+    const { user, userProfile, logout } = useAuth(), uid = user?.uid, [params] = useSearchParams(), { ruta, hoy } = useRuta(), sinLeer = useSinLeer();
+    const modo = userProfile?.primaryMode || 'musician', { canciones, repertorios } = useCancionero();
     const [fichas, setFichas] = useState<Fichas | null>(() => { const artista = visto('artista', uid) ?? null, proveedor = visto('tecnico', uid) ?? null; return artista || proveedor ? { artista, proveedor } : null; });
-    const [mio, setMio] = useState<Omit<LoMio, 'guardados'> | null>(null), [guardados, setGuardados] = useState<LoMio['guardados']>({ bolos: [], anuncios: [] });
+    const [mio, setMio] = useState<LoMio | null>(null), [deOtros, setDeOtros] = useState<Pick<LoMio, 'bolos' | 'anuncios'>>({ bolos: [], anuncios: [] });
     const { lista: esperan } = usePendientes(), { ids: misBolos } = useGuardados('bolo'), { ids: misAnuncios } = useGuardados('anuncio');
-    useTitulo('Tu pared');
+    useTitulo('Tu perfil');
 
     useEffect(() => {
         if (!uid) return;
@@ -59,90 +59,99 @@ export default function Profile() {
         });
         return () => { vivo = false; };
     }, [uid]);
-    // Lo guardado puede haberse descolgado: solo sale lo que sigue
+    // Lo guardado puede haberse quitado: solo sale lo que sigue
     useEffect(() => {
         let vivo = true;
         const siguen = <T,>(xs: (T | null | undefined)[]) => xs.filter((x): x is T => !!x);
         void Promise.all([
             Promise.all([...misBolos].slice(-24).map(id => visto('bolo', id) ?? eventService.getEventById(id).catch(nada))),
             Promise.all([...misAnuncios].slice(-24).map(id => visto('anuncio', id) ?? anuncioService.leer(id).catch(nada))),
-        ]).then(([b, a]) => { if (vivo) setGuardados({ bolos: siguen<Event>(b), anuncios: siguen<Listing>(a).filter(l => l.available !== false) }); });
+        ]).then(([b, a]) => { if (vivo) setDeOtros({ bolos: siguen<Event>(b), anuncios: siguen<Listing>(a) }); });
         return () => { vivo = false; };
     }, [misBolos, misAnuncios]);
 
     const f = useMemo(() => userProfile ? fichaDe({ artista: fichas?.artista, proveedor: fichas?.proveedor, perfil: perfilDe(userProfile) }) : null, [fichas, userProfile]);
-    const conFicha = !!(fichas?.artista || fichas?.proveedor);
-    const pista = fichas && f ? pistaDe(f, modo, { conFicha }) : null;
-
     const toca = useMemo(() => contestados(mio?.bolos ?? [], esperan), [mio?.bolos, esperan]);
-    const secciones = useMemo(() => mio ? miPared({ ...mio, guardados }, hoy, modo) : BLANCO, [mio, guardados, hoy, modo]);
-    const viejas = useMemo(() => new Set(secciones.find(s => s.id === 'viejo')?.piezas.map(p => p.clave)), [secciones]);
-    const { cuenta, gusta, meGusta } = useReacciones(), abre = useAbrirVisor();
-    const acciones = useMemo<Acciones>(() => ({
-        ver: p => { if (p.tipo === 'post') abre(p.p.mediaType === 'video' ? 'reel' : 'foto', p.p.id); },
-        abrir: () => { /* su enlace ya lleva */ }, elegir: () => { /* aquí no se elige */ }, apuntarme: () => { /* nadie se apunta a lo suyo */ },
-        gustar: (p, on) => { if (p.tipo === 'post') void meGusta({ tipo: 'post', refId: p.p.id, duenioId: p.p.authorId }, on); },
-    }), [abre, meGusta]);
-    const pieza = useCallback((p: Pieza) => {
-        if (!mio) return <PiezaEnBlanco p={p} />;
-        const e = p.tipo === 'bolo' || p.tipo === 'nota' ? p.e : null, mia = e ? e.organizerId === uid : p.tipo === 'anuncio' ? p.l.userId === uid : p.tipo === 'post';
-        const n = e && mia ? toca.find(x => x.e.id === e.id)?.gente.length ?? 0 : 0;
-        const papel = <PiezaMuro p={p} acciones={acciones} likes={cuenta(p.clave).likes} gusta={gusta(p.clave)} frase={FRASE_VACIA} hoy={hoy} colgarEn={SITIOS} mia={mia} aviso={mia ? (e && cuantosContestan(e, n)) || '' : undefined} />;
-        return viejas.has(p.clave) ? <div className="ya-no">{papel}</div> : papel;
-    }, [mio, uid, toca, acciones, cuenta, gusta, hoy, viejas]);
-
+    const lo = useMemo(() => mio ? publicado(mio, hoy) : [], [mio, hoy]), los = useMemo(() => guardado(deOtros, hoy), [deOtros, hoy]);
     if (!user || !userProfile || !f) return null;
-    // «Mis bolos» son las fechas de tu ruta
     if (params.get('ver') === 'bolos' || params.get('tab') === 'bolos') return <Navigate to="/ruta" replace />;
 
+    const conFicha = !!(fichas?.artista || fichas?.proveedor), pista = fichas ? pistaDe(f, modo, { conFicha }) : null, seVe = conFicha || modo === 'organizer';
     const publica = fichas?.artista?.slug && f.publica ? `/artist/${fichas.artista.slug}` : `/profile/${user.uid}`, editar = DONDE_EDITAR[modo];
-    const cosas: Cosa[] = [
-        { nombre: 'Canciones', a: '/cancionero', img: '/images/cancionero/repertorios.webp', talla: 1 },
-        ...(modo === 'organizer' ? [] : [{ nombre: 'Agenda', a: '/panel/calendario', img: '/images/3d/calendario.webp', talla: 0.86 }]),
-        ...(modo === 'musician' ? [{ nombre: 'Vídeos', a: '/panel/multimedia', img: '/images/3d/microfono.webp', talla: 1 }] : []),
-        { nombre: 'Mapa', a: '/mapa', img: '/images/perfil/mapa.webp', talla: 0.92 },
-        { nombre: 'Ajustes', a: '/panel/ajustes', img: '/images/perfil/ajustes.webp', talla: 0.88 },
-    ];
+    const vienen = ruta.filter(x => !x.pasada && x.clase !== 'libre').length, sets = repertorios.length, enGuardado = params.get('ver') === 'guardado', secciones = enGuardado ? los : lo;
+    const cuantas = (xs: typeof lo) => xs.filter(s => s.id !== 'antes').reduce((n, s) => n + s.piezas.length, 0), conNumero = (t: string, n: number) => n ? `${t} · ${n}` : t;
     const salir = async () => { await logout(); window.location.replace('/'); };       // la portada es la web, fuera de la app
+    const dicho = (p: Pieza) => {
+        if (p.tipo === 'anuncio') return p.l.available === false ? 'Ya no está' : p.l.userId === uid ? '' : undefined;
+        if ((p.tipo !== 'bolo' && p.tipo !== 'nota') || p.e.organizerId !== uid || p.e.cubierto) return undefined;
+        return cuantosContestan(p.e, toca.find(x => x.e.id === p.e.id)?.gente.length ?? 0) ?? '';
+    };
 
     return (
-        <div className="lado pb-8 md:pb-14">
-            <ParedDeFondo />
-            <header className="perfil-cabeza pt-5 md:pt-10">
-                <Link to={editar} aria-label={f.fotos.length ? 'Cambiar mi foto' : 'Poner mi foto'} className="perfil-foto colgado" style={cuelgaDe(user.uid, 2) as CSSProperties}>
-                    <span aria-hidden className="colgado-sombra" />
-                    <Foto key={f.fotos[0]} src={f.fotos[0]} dibujo={f.dibujo} nombre={f.ciudad || 'Aquí, tú'} hueco="1" prioridad />
-                    <Celo clave={user.uid} />
+        <div className="lado pb-8 md:pb-12">
+            <header className="flex items-start gap-4 pt-4 md:items-center md:gap-7 md:pt-10">
+                <Link to={editar} aria-label={f.fotos.length ? 'Cambiar mi foto' : 'Poner mi foto'} className="pulsable relative shrink-0 rounded-full">
+                    <Avatar src={f.fotos[0] || userProfile.photoURL} name={f.nombre} className="h-[84px] w-[84px] text-[34px] md:h-[128px] md:w-[128px] md:text-[52px]" />
+                    {!f.fotos.length && <span aria-hidden className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground ring-[3px] ring-background"><Icono n="mas" className="h-[18px] w-[18px]" /></span>}
                 </Link>
-                <div className="min-w-0 md:pt-2">
-                    <Titular>{f.nombre}</Titular>
-                    {f.frase && <p className="mt-2.5 line-clamp-4 max-w-[34em] text-[17px] leading-[1.35] text-foreground text-pretty md:mt-5 md:line-clamp-none md:text-[21px] md:leading-[1.4]">{f.frase}</p>}
+                <div className="min-w-0 flex-1 self-center">
+                    <h1 className="line-clamp-2 text-[25px] font-extrabold leading-[1.1] tracking-[-0.03em] text-foreground [overflow-wrap:anywhere] md:text-[36px]">{f.nombre}</h1>
+                    <p className="mt-1 text-[15px] text-muted-foreground md:text-[17px]">{[ROL[modo], f.ciudad].filter(Boolean).join(' · ')}</p>
+                    <Botones className="mt-4 hidden md:flex" editar={editar} publica={seVe ? publica : undefined} compartir={seVe && f.publica ? () => void pasar({ titulo: f.nombre, texto: f.frase, ruta: publica }) : undefined} />
                 </div>
-                <div className="perfil-resto">
-                    {pista && <p className={`mt-6 max-w-[40em] text-[17px] leading-snug text-foreground md:mt-7 md:text-[19px] ${pista.urge ? 'font-semibold' : ''}`}>{pista.texto}</p>}
-                    <div className={`${pista ? 'mt-4' : 'mt-6'} flex flex-wrap items-center gap-x-6 gap-y-1.5 md:gap-x-7`}>
-                        {pista ? <Link to={pista.a} className={pista.urge ? AMARILLO : NEGRO}>{pista.boton}</Link> : <Link to={editar} className={NEGRO}>Retocar mi ficha</Link>}
-                        {/* Los enlaces van juntos: si no caben al lado del botón, bajan los tres */}
-                        <span className="flex flex-wrap items-center gap-x-6 md:gap-x-7">
-                            {pista && !pista.urge && pista.a !== editar && <Link to={editar} className={ENLACE}>Retocar mi ficha</Link>}
-                            {(conFicha || modo === 'organizer') && <Link to={`${publica}?vista=publica`} className={ENLACE}>Cómo te ven</Link>}
-                            {(conFicha || modo === 'organizer') && f.publica && <button type="button" onClick={() => void pasar({ titulo: f.nombre, texto: f.frase, ruta: publica })} className={ENLACE}>Pasarla</button>}
-                        </span>
-                    </div>
-                    {toca.length > 0 && <Contestados lista={toca} />}
-                </div>
+                <span className="-mr-1.5 md:hidden"><IrAMensajes /></span>
             </header>
+            <Botones className="mt-4 md:hidden" editar={editar} publica={seVe ? publica : undefined} compartir={seVe && f.publica ? () => void pasar({ titulo: f.nombre, texto: f.frase, ruta: publica }) : undefined} />
 
-            <div className="mt-12 md:mt-20"><Estante cosas={cosas} /></div>
+            {pista && (
+                <div className="mt-6 flex flex-col items-start gap-4 rounded-[22px] bg-fill p-5 md:flex-row md:items-center md:justify-between md:gap-8 md:p-6">
+                    <p className="max-w-[44em] text-[17px] font-medium leading-snug text-foreground md:text-[18px]">{pista.texto}</p>
+                    <Link to={pista.a} className={cn(pista.urge ? AMARILLO : 'pulsable inline-flex items-center justify-center rounded-full bg-foreground font-semibold text-background', 'shrink-0', !pista.urge && CORTO)}>{pista.boton}</Link>
+                </div>
+            )}
+            {toca.length > 0 && <Contestados lista={toca} />}
 
-            <div className="mt-14 md:mt-24"><Pared secciones={secciones} pieza={pieza} visita={location.key} /></div>
+            <nav aria-label="Tus cosas" className="mt-7 grid grid-cols-2 gap-x-3.5 gap-y-4 md:mt-9 md:grid-cols-5 md:gap-x-5 md:gap-y-5">
+                {/* El Cancionero, lo primero (13-nov, Víctor: «el cancionero en móvil quiero destacarlo más») */}
+                <Link to="/cancionero" className="pulsable relative col-span-2 block min-h-[150px] overflow-hidden rounded-[22px] bg-pastel-mantequilla p-5 pr-[150px] md:row-span-2 md:min-h-[272px] md:p-7 md:pr-7">
+                    <span className="block text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-foreground md:text-[32px]">Cancionero</span>
+                    <span className="mt-1 block text-[15px] font-medium leading-snug text-pastel-mantequilla-ink md:text-[17px]">{canciones.length ? [`${canciones.length} ${canciones.length === 1 ? 'canción' : 'canciones'}`, sets && `${sets} ${sets === 1 ? 'repertorio' : 'repertorios'}`].filter(Boolean).join(' y ') : 'Tus letras y acordes, también sin cobertura'}</span>
+                    <span className="mt-3.5 inline-flex h-10 items-center rounded-full bg-foreground px-5 text-[15px] font-semibold text-background md:mt-5 md:h-11 md:px-6 md:text-[16px]">{canciones.length ? 'Abrir' : 'Empezar'}</span>
+                    <img src="/images/cancionero/micro.webp" alt="" draggable={false} decoding="async" className="pointer-events-none absolute right-[66px] top-1/2 h-[104px] w-[80px] -translate-y-1/2 object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.18)] md:bottom-6 md:right-[128px] md:top-auto md:h-[150px] md:w-[110px] md:translate-y-0" />
+                    <img src="/images/cancionero/repertorios.webp" alt="" draggable={false} decoding="async" className="pointer-events-none absolute right-2.5 top-1/2 h-[96px] w-[76px] -translate-y-[42%] object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.18)] md:bottom-5 md:right-6 md:top-auto md:h-[136px] md:w-[106px] md:translate-y-0" />
+                </Link>
+                <Baldosa a="/ruta" objeto="/images/3d/bolos.webp" fondo="bg-pastel-lavanda" nombre="Mis bolos" numero={vienen} />
+                <Baldosa a="/messages" objeto="/images/perfil/mensajes.webp" fondo="bg-pastel-cielo" nombre="Mensajes" numero={sinLeer} />
+                <Baldosa a="/panel/calendario" objeto="/images/3d/calendario.webp" fondo="bg-pastel-rosa" nombre="Calendario" />
+                <Baldosa a="/mapa" objeto="/images/perfil/mapa.webp" fondo="bg-pastel-menta" nombre="Musikeers cerca" />
+                {modo === 'musician' ? <Baldosa a="/panel/multimedia" objeto="/images/3d/video.webp" fondo="bg-pastel-melocoton" nombre="Fotos y vídeos" /> : <Baldosa a={editar} objeto="/images/perfil/editar-perfil.webp" fondo="bg-pastel-melocoton" nombre="Editar perfil" />}
+                <Baldosa a="/panel/ajustes" objeto="/images/perfil/ajustes.webp" fondo="bg-fill-strong" nombre="Ajustes" />
+            </nav>
+
+            <Segmentos etiqueta="Lo tuyo" className="mt-10 max-w-[420px] md:mt-14" opciones={[{ a: '/profile', nombre: conNumero('Publicado', cuantas(lo)), puesta: !enGuardado }, { a: '/profile?ver=guardado', nombre: conNumero('Guardado', cuantas(los)), puesta: enGuardado }]} />
+            <div className="mt-6 md:mt-8">
+                {mio && !secciones.length
+                    ? enGuardado ? <Vacio objeto="/images/3d/corazon.webp" titulo="Aún no has guardado nada" a="/market" boton="Ver el mercado">Toca el corazón de un bolo o de un anuncio y lo tienes aquí.</Vacio>
+                        : <Vacio objeto={modo === 'organizer' ? '/images/3d/bolos.webp' : '/images/3d/video.webp'} titulo="Aún no has publicado nada" a={modo === 'organizer' ? '/publicar' : '/feed?subir=1'} boton={modo === 'organizer' ? 'Publicar un bolo' : 'Subir un vídeo'}>{modo === 'organizer' ? 'Cuenta qué necesitas y para cuándo, y te escriben a ti.' : 'Es lo primero que mira quien te quiere llamar.'}</Vacio>
+                    : <Listado secciones={secciones} cargando={!mio && !enGuardado} filas pinta={(p, o) => <TarjetaPieza p={p} uid={uid} fila={o.fila} prioridad={o.prioridad} dicho={dicho(p)} />} />}
+            </div>
 
             <div className="mt-14 md:mt-20">
                 <ConfirmaCorreo />
-                <button type="button" onClick={() => void salir()} className={`${ENLACE} mt-2`}>Cerrar sesión</button>
+                <button type="button" onClick={() => void salir()} className={ENLACE}>Cerrar sesión</button>
             </div>
             <PieLegal className="mt-4" />
             <Visor posts={mio?.posts ?? []} artistas={[]} alQuitar={p => setMio(m => m && { ...m, posts: m.posts.filter(x => x.id !== p.id) })} />
+        </div>
+    );
+}
+
+function Botones({ editar, publica, compartir, className }: { editar: string; publica?: string; compartir?: () => void; className?: string }) {
+    return (
+        <div className={cn('flex gap-2.5', className)}>
+            <Link to={editar} className={cn(GRIS, CORTO, 'max-md:flex-1')}>Editar perfil</Link>
+            {publica && <Link to={`${publica}?vista=publica`} className={cn(GRIS, CORTO, 'max-md:flex-1')}>Cómo te ven</Link>}
+            {compartir && <button type="button" onClick={compartir} aria-label="Compartir mi ficha" className={cn(GRIS, 'h-11 w-11 shrink-0 px-0')}><Icono n="enviar" className="h-[21px] w-[21px]" /></button>}
         </div>
     );
 }

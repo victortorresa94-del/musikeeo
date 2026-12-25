@@ -7,7 +7,7 @@ import { decirCuando, type Frase } from '../../lib/frase';
 import { rasgado } from '../../lib/rasgado';
 import { cn } from '../../lib/utils';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
-import { ElegirCuando, ElegirDonde, ElegirQue } from './Elegir';
+import { ElegirCuando, ElegirDonde, ElegirQue } from '../tarjetas/Elegir';
 
 const FORMAS = [3, 17, 29].map(s => rasgado(s, { arriba: 6, abajo: 7, izquierda: 7, derecha: 8 }, { ancho: 30, alto: 7 }));
 

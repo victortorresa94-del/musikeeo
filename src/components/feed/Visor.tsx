@@ -13,7 +13,7 @@ import { claveDeReel, objetivoDeReel, reelsDe } from '../../services/reelsReales
 import type { Artist, Post } from '../../types';
 import type { Reel } from '../../types/reels';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
-import { HojaComentarios, type DestinoComentarios } from '../feed/HojaComentarios';
+import { HojaComentarios, type DestinoComentarios } from './HojaComentarios';
 import { FotoGrande } from './FotoGrande';
 
 const dePost = (p: Post): Objetivo => ({ tipo: 'post', refId: p.id, duenioId: p.authorId });

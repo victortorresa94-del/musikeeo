@@ -6,7 +6,7 @@ import { colocar } from '../../../lib/escenario';
 import { dia } from '../../../lib/dias';
 import type { Fecha } from '../../../lib/ruta';
 import type { Puesto } from '../../../types/cancionero';
-import { ENLACE } from '../piezas';
+import { ENLACE } from '../../ui/estilos';
 import { enlacesMapa } from '../../../lib/compartirBolo';
 
 const sinPunto = (s: string) => s.replace('.', '');

@@ -1,7 +1,7 @@
 // El muro: la frase ordena sin esconder, nada se inventa y ninguna pieza pisa a otra. Se prueba solo:
 //   node_modules/.bin/esbuild scripts/muro/muro.test.ts --bundle --platform=node '--define:import.meta.env={"MODE":"test"}' | node
 import assert from 'node:assert/strict';
-import { altoDe, ciudadesDe, colgar, componer, esNota, MURO_VACIO, rejaDe, type DatosMuro, type Pieza } from '../../src/lib/muro';
+import { altoDe, ciudadesDe, colgar, componer, esNota, OFERTA_VACIA, rejaDe, type DatosOferta, type Pieza } from '../../src/lib/oferta';
 import { FRASE_VACIA, type Frase } from '../../src/lib/frase';
 import type { Artist, Event, Listing, Post } from '../../src/types';
 import type { ProviderConFoto } from '../../src/services/explorarService';
@@ -12,8 +12,8 @@ const HOY = new Date(2026, 11, 24, 12);
 const artista = (x: Partial<Artist>) => ({ id: x.artistName, userId: `u_${x.artistName}`, slug: 'x', city: 'Barcelona', genres: ['Soul'], tags: [], bio: '', availability: [], ...x }) as Artist;
 const bolo = (x: Partial<Event>) => ({ id: x.title, organizerId: 'o', organizerName: 'O', date: '2026-12-26T21:00', location: 'Sitges, Barcelona', type: 'gig', tags: [], ...x }) as Event;
 const anuncio = (x: Partial<Listing>) => ({ id: x.title, userId: 'v', userName: 'V', userLocation: 'Barcelona', description: '', category: 'guitarras', type: 'venta', price: 100, images: [], ...x }) as Listing;
-const d: DatosMuro = {
-    ...MURO_VACIO,
+const d: DatosOferta = {
+    ...OFERTA_VACIA,
     artistas: [
         artista({ artistName: 'Javi', tags: ['Bajista'], availability: [{ date: '2026-12-26', status: 'available' }] as Artist['availability'] }),
         artista({ artistName: 'Nora', tags: ['Bajista'], city: 'Girona' }),
@@ -74,7 +74,7 @@ prueba('lo que se escribe de más también busca', () => {
     assert.equal(con({ q: 'zarzuela' }).secciones[0].titulo, 'Lo demás del muro');
 });
 prueba('un muro vacío invita a colgar', () => {
-    const p = componer(FRASE_VACIA, MURO_VACIO, HOY);
+    const p = componer(FRASE_VACIA, OFERTA_VACIA, HOY);
     assert.deepEqual(p.secciones[0].piezas.map(nombre), ['(bolo)', '(grupo)', '(equipo)']);
 });
 prueba('nota o cartel', () => {

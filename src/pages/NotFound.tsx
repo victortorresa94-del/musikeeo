@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { INICIO } from '../components/layout/destinos';
 import { PapelSolo } from '../components/muro/PapelSolo';
 import { ParedDeFondo } from '../components/muro/ParedDeFondo';
-import { AMARILLO, ENLACE } from '../components/ruta/piezas';
+import { AMARILLO, ENLACE } from '../components/ui/estilos';
 import { useTitulo } from '../hooks/useTitulo';
 import { azar } from '../lib/rasgado';
 

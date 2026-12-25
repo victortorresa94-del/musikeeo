@@ -1,36 +1,38 @@
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../../lib/utils';
 import { conBarraPropia } from '../../lib/rutas';
-import { useAuth } from '../../context/AuthContext';
-import { useSinLeer } from '../../hooks/useSinLeer';
-import { destinosDe, MENSAJES } from './destinos';
+import { usePendientes } from '../../hooks/usePendientes';
+import { PESTANAS, type Destino } from './destinos';
 import { Icono } from './iconos';
-import { BotonColgar } from './MenuPublicar';
+import { BotonPublicar } from './MenuPublicar';
 
-// La pastilla del móvil: flota sobre la pantalla con los cuatro sitios. En el que estás se abre y
-// dice su nombre; al lado, el + amarillo para colgar algo.
+// La barra del móvil, como en todas las apps: cuatro sitios con su nombre y, en medio, el + amarillo.
 export const BottomNav = () => {
     const { pathname } = useLocation();
-    const { user } = useAuth();
-    const sinLeer = useSinLeer();
+    const { cuantos } = usePendientes();
     if (conBarraPropia(pathname)) return null;
 
+    const pestana = (d: Destino) => {
+        const activo = d.casa.test(pathname), avisos = d.id === 'tu' ? cuantos : 0;
+        return (
+            <Link key={d.id} to={d.a} aria-current={activo ? 'page' : undefined} aria-label={avisos ? `${d.nombre}, ${avisos} sin contestar` : undefined}
+                className={cn('flex flex-col items-center justify-center gap-[3px] active:opacity-60', activo ? 'text-foreground' : 'text-muted-foreground')}>
+                <span className="relative">
+                    <Icono n={d.icono} lleno={activo} className="h-[25px] w-[25px]" />
+                    {avisos > 0 && <span aria-hidden className="absolute -right-1.5 -top-1 min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[11px] font-bold leading-[18px] text-center ring-2 ring-background">{avisos > 9 ? '9+' : avisos}</span>}
+                </span>
+                <span className={cn('text-[11px] leading-none', activo ? 'font-bold' : 'font-medium')}>{d.nombre}</span>
+            </Link>
+        );
+    };
     return (
-        <div className="md:hidden pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2.5 pb-[max(14px,calc(env(safe-area-inset-bottom)-6px))]">
-            <nav aria-label="Navegación principal" className="pointer-events-auto flex items-center gap-0.5 h-[58px] rounded-full bg-foreground p-[5px] shadow-e3">
-                {destinosDe(!!user).map(d => {
-                    const activo = d.casa.test(pathname), avisos = d === MENSAJES ? sinLeer : 0;
-                    return (
-                        <Link key={d.id} to={d.a} aria-current={activo ? 'page' : undefined} aria-label={avisos ? `${d.nombre}, ${avisos} sin leer` : d.nombre}
-                            className={cn('pestana pulsable relative h-12 min-w-12 rounded-full px-3 flex items-center justify-center', activo ? 'bg-background text-foreground' : 'text-background')}>
-                            <Icono n={d.icono} lleno={activo} className="h-6 w-6 shrink-0" />
-                            <span aria-hidden className={cn('pestana-nombre', activo && 'abierta')}><span>{d.nombre}</span></span>
-                            {avisos > 0 && <span className={cn('absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-destructive ring-2', activo ? 'ring-background' : 'ring-foreground')} />}
-                        </Link>
-                    );
-                })}
-            </nav>
-            <BotonColgar />
-        </div>
+        <nav aria-label="Navegación principal" className="md:hidden fixed inset-x-0 bottom-0 z-50 pb-[env(safe-area-inset-bottom)]">
+            <span aria-hidden className="cristal absolute inset-0 border-t border-hairline" />
+            <div className="relative grid h-[60px] grid-cols-5">
+                {PESTANAS.slice(0, 2).map(pestana)}
+                <span className="flex justify-center"><BotonPublicar /></span>
+                {PESTANAS.slice(2).map(pestana)}
+            </div>
+        </nav>
     );
 };

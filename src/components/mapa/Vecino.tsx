@@ -4,7 +4,7 @@ import { giroDe } from '../../lib/carteles';
 import { descolgar } from '../../lib/descolgar';
 import { dondeAnda, figuraDe, horaCorta, lineaDe, type PuntoMapa } from '../../lib/mapa';
 import type { Posicion } from '../../lib/ubicacion';
-import { ENLACE } from '../ruta/piezas';
+import { ENLACE } from '../ui/estilos';
 
 type Uno = Pick<PuntoMapa, 'uid' | 'nombre' | 'foto' | 'papel' | 'etiquetas'>;
 

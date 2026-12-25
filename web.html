@@ -4,14 +4,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <!-- La app instalada siempre arranca en «/», y quien ya tiene sesión viene a la app: se pasa antes de pintar nada.
-       La marca la pone la app al entrar y la quita al salir (src/lib/sesion.ts) -->
+  <!-- Las apps instaladas hace tiempo arrancan en «/»: esas pasan a la app antes de pintar nada. En el navegador, un
+       enlace a la web abre siempre la web; quien tiene sesión ve «Abrir la app» arriba (la marca es de src/lib/sesion.ts) -->
   <script>
     (function () {
       try {
         var sesion = !!localStorage.getItem('musikeeo-sesion');
         var instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-        if (location.pathname === '/' && (sesion || instalada)) return location.replace('/app' + location.search + location.hash);
+        if (location.pathname === '/' && instalada) return location.replace('/app' + location.search + location.hash);
         document.documentElement.className = 'js' + (sesion ? ' con-sesion' : '');
       } catch (e) { document.documentElement.className = 'js'; }
     })();

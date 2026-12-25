@@ -20,7 +20,7 @@ import { Etiqueta, Foto } from '../../components/muro/Foto';
 import { Escribiendo, PapelSolo } from '../../components/muro/PapelSolo';
 import { Celo } from '../../components/muro/Piezas';
 import RellenarConWeb from '../../components/perfil/RellenarConWeb';
-import { AMARILLO, ENLACE, GRIS } from '../../components/ruta/piezas';
+import { AMARILLO, ENLACE, GRIS } from '../../components/ui/estilos';
 import { pasar } from '../../lib/pasar';
 import '../../mificha.css';
 

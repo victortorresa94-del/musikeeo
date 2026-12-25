@@ -3,19 +3,18 @@ import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ciudadCorta } from '../../components/bolos/tablon';
 import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
-import { PiezaMuro, type Acciones } from '../../components/muro/Piezas';
 import { Escrito } from '../../components/rodrigo/Escrito';
 import { FotoRodrigo } from '../../components/rodrigo/FotoRodrigo';
 import { Hablado } from '../../components/rodrigo/Hablado';
 import { Hallados } from '../../components/rodrigo/Hallados';
+import { TarjetaPieza } from '../../components/tarjetas/TarjetaPieza';
 import { useAuth } from '../../context/AuthContext';
 import { useMedia } from '../../hooks/useMedia';
 import { usePantallaEntera } from '../../hooks/usePantallaEntera';
 import { decirle, esDe, otraVez, useRodrigo } from '../../hooks/useRodrigo';
 import { useHoy } from '../../hooks/useRuta';
 import { useTitulo } from '../../hooks/useTitulo';
-import { FRASE_VACIA } from '../../lib/frase';
-import { deAnuncio, deBolo, deGente, personaDe, type Pieza } from '../../lib/muro';
+import { deAnuncio, deBolo, deGente, personaDe, type Pieza } from '../../lib/oferta';
 import { enLaPared, type Preparado, type Turno } from '../../lib/rodrigo';
 import { loQueHay } from '../../services/rodrigoService';
 import type { UserMode } from '../../types';
@@ -54,7 +53,7 @@ export default function Rodrigo() {
     const volver = () => { if (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) navigate(-1); else navigate('/ruta'); };
     const habla = (
         <Hablado turnos={turnos} pensando={pensando} texto={texto} ejemplos={ejemplosDe(userProfile?.primaryMode, ciudadCorta(userProfile?.location) || '')} desde={desde}
-            alDecir={decir} alRepetir={() => otraVez(hoy)} alVolver={movil ? volver : undefined} conSuFoto={!ordenador || pared.length > 0} arriba={!ordenador && !movil ? <Mirando hoy={hoy} /> : undefined}
+            alDecir={decir} alRepetir={() => otraVez(hoy)} alVolver={movil ? volver : undefined} conSuFoto={!ordenador || pared.length > 0} arriba={!ordenador && !movil ? <Mirando /> : undefined}
             dentro={ordenador ? undefined : t => pared.includes(t) && (t.preparado
                 ? <Escrito t={t as Turno & { preparado: Preparado }} hoy={hoy} corto className="mb-3 mt-5 px-1" />
                 : <Hallados t={t} uid={uid} hoy={hoy} enTira nuevo={esNuevo(t)} {...pregunta(t)} />)} />
@@ -67,7 +66,7 @@ export default function Rodrigo() {
                 {habla}
                 {ordenador && (
                     <div className="rodrigo-pared">
-                        {!pared.length ? <Mirando hoy={hoy} /> : pared.map(t => t.preparado
+                        {!pared.length ? <Mirando /> : pared.map(t => t.preparado
                             ? <section key={t.id} aria-label="Lo que ha dejado escrito"><Escrito t={t as Turno & { preparado: Preparado }} hoy={hoy} className={esNuevo(t) ? 'hallado es-nuevo' : undefined} /></section>
                             : <section key={t.id} aria-label={t.titulo}><h2 className="rodrigo-titulo">{t.titulo}</h2><Hallados t={t} uid={uid} hoy={hoy} nuevo={esNuevo(t)} {...pregunta(t)} /></section>)}
                     </div>
@@ -78,8 +77,8 @@ export default function Rodrigo() {
 }
 
 /** Antes de pedirle nada: su foto y, alrededor, cosas que hay ahora mismo en el muro */
-function Mirando({ hoy }: { hoy: Date }) {
-    const [piezas, setPiezas] = useState<Pieza[]>([]), navigate = useNavigate();
+function Mirando() {
+    const [piezas, setPiezas] = useState<Pieza[]>([]);
     useEffect(() => {
         let vivo = true;
         void loQueHay().then(d => {
@@ -89,11 +88,10 @@ function Mirando({ hoy }: { hoy: Date }) {
         });
         return () => { vivo = false; };
     }, []);
-    const acciones: Acciones = { ver: p => { if (p.tipo === 'gente') navigate(p.g.a); }, abrir: () => { /* lleva el enlace */ }, gustar: () => { /* aquí no */ }, elegir: () => { /* aquí no */ }, apuntarme: e => navigate(`/eventos/${e.id}?apuntarme=1`) };
     return (
         <div className="rodrigo-mira">
             <div className="el"><FotoRodrigo /></div>
-            {piezas.map((p, i) => <div key={p.clave} className={`otra-${i}`} style={{ '--orden': i + 1 } as CSSProperties}><PiezaMuro p={p} acciones={acciones} frase={FRASE_VACIA} hoy={hoy} colgarEn={{ bolo: '/publicar', grupo: '/publicar?para=grupo', equipo: '/market/create' }} sinCorazon /></div>)}
+            {piezas.map((p, i) => <div key={p.clave} className={`otra-${i}`} style={{ '--orden': i + 1 } as CSSProperties}><TarjetaPieza p={p} /></div>)}
         </div>
     );
 }

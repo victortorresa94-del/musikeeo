@@ -8,7 +8,7 @@ import { Hoja } from '../cancionero/Hoja';
 import { PonerFoto } from '../colgar/Extras';
 import { Titular } from '../muro/Descolgado';
 import RellenarConWeb from '../perfil/RellenarConWeb';
-import { AMARILLO, ENLACE, GRIS } from '../ruta/piezas';
+import { AMARILLO, ENLACE, GRIS } from '../ui/estilos';
 import { Palabras, TiraCampo } from './Huecos';
 
 /** «¿Qué haces tú?»: cinco cosas en su balda. Se toca una y cae el pase */

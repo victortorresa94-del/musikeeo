@@ -11,7 +11,7 @@ import { interaccionService } from '../../services/interaccionService';
 import { gustosService } from '../../services/gustosService';
 import type { Senal } from '../../lib/recomendador';
 import { useAuth } from '../../context/AuthContext';
-import { AMARILLO, ENLACE } from '../../components/ruta/piezas';
+import { AMARILLO, ENLACE } from '../../components/ui/estilos';
 import { HojaComentarios, type DestinoComentarios } from '../../components/feed/HojaComentarios';
 
 // /reels y /reels/:id: los vídeos reales (publicaciones de vídeo y clips de artista).

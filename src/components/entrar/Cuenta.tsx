@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { correoVale, errorDe } from '../../lib/miPase';
 import { cn } from '../../lib/utils';
-import { AMARILLO, BOTON } from '../ruta/piezas';
+import { AMARILLO, BOTON } from '../ui/estilos';
 
 const LEGAL = 'font-semibold text-foreground underline decoration-foreground/30 decoration-2 underline-offset-4';
 const codigoDe = (e: unknown) => (e as { code?: string } | null)?.code;

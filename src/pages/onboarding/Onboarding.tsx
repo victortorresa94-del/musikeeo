@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { QueHaces, RellenarPase } from '../../components/entrar/Rellenar';
 import { INICIO } from '../../components/layout/destinos';
 import { Titular } from '../../components/muro/Descolgado';
-import { AMARILLO, ENLACE, GRIS } from '../../components/ruta/piezas';
+import { AMARILLO, ENLACE, GRIS } from '../../components/ui/estilos';
 import { useAuth } from '../../context/AuthContext';
 import { ponPase, tirarPase, useMiPase } from '../../hooks/useMiPase';
 import { useTitulo } from '../../hooks/useTitulo';

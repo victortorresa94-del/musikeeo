@@ -19,7 +19,7 @@ import { CasillaMayor, HojaAparecer } from '../../components/mapa/HojaAparecer';
 import { Lamina, type Mando, type Vista } from '../../components/mapa/Lamina';
 import { Papelito, Vecino } from '../../components/mapa/Vecino';
 import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
-import { AMARILLO, ENLACE, NEGRO } from '../../components/ruta/piezas';
+import { AMARILLO, ENLACE, NEGRO } from '../../components/ui/estilos';
 
 // Quién tienes cerca (/mapa): músicos, técnicos, salas y tiendas de tu zona, clavados en un mapa de
 // carretera. Cada uno sale en su celda (~1 km), nunca en su calle. Si se te rompe algo antes de salir,

@@ -5,7 +5,7 @@ import { ANCHO_PARADA, type TipoParada } from '../../lib/mundo/paradas';
 import { dia, enTexto } from '../../lib/dias';
 import { proximosFindes } from '../../lib/tablonBolos';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
-import { AMARILLO } from './piezas';
+import { AMARILLO } from '../ui/estilos';
 
 const SITIOS: { id: TipoParada; nombre: string; titulo: string; sala: string }[] = [
     { id: 'boda', nombre: 'Boda', titulo: 'Boda', sala: 'Masía, finca, pueblo…' },

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { esNota } from '../../lib/muro';
+import { esNota } from '../../lib/oferta';
 import { pasar } from '../../lib/pasar';
 import { visto } from '../../lib/vistos';
 import { contestar, titularDe } from '../detalle-bolo/ficha';
-import { AMARILLO, ENLACE } from '../ruta/piezas';
+import { AMARILLO, ENLACE } from '../ui/estilos';
 import { Cartel } from './Cartel';
 import { Anuncio, Nota } from './Piezas';
 

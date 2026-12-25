@@ -1,15 +1,16 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import * as Slider from '@radix-ui/react-slider';
-import { SlidersHorizontal } from 'lucide-react';
 import { useDesplegable } from '../../hooks/useDesplegable';
 import { useMedia } from '../../hooks/useMedia';
 import { CLASES, cuantosPuestos, ESTADOS, EXTRAS, FORMACIONES, ORDENES, SIN_AFINAR, TIPOS, type Afinado, type Facetas } from '../../lib/afinar';
 import { cn } from '../../lib/utils';
 import { precioBolo } from '../bolos/tablon';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
+import { Icono } from '../layout/iconos';
+import { Pastilla } from './Controles';
 
-// Apretar un poco más lo que pide la frase: precio, estilo, cuántos sois, estado… En el ordenador
-// cambia el muro mientras se toca; en el móvil, en una hoja que dice cuántos quedan.
+// Los filtros de una lista: precio, estilo, cuántos sois, estado… En el ordenador la lista cambia
+// mientras se toca; en el móvil, en una hoja que dice cuántos quedan.
 
 const Opcion = ({ puesta, onClick, children }: { puesta: boolean; onClick: () => void; children: ReactNode }) => (
     <button type="button" aria-pressed={puesta} onClick={onClick} className={cn('pulsable h-10 shrink-0 rounded-full px-4 text-[15px] font-semibold', puesta ? 'bg-foreground text-background' : 'bg-fill text-foreground')}>{children}</button>
@@ -64,7 +65,7 @@ function Cuerpo({ fac, a, onCambio }: { fac: Facetas; a: Afinado; onCambio: (a: 
     );
     return (
         <div className="space-y-6">
-            {fac.ordenes.length > 1 && <Bloque titulo="Primero">{ORDENES.filter(o => fac.ordenes.includes(o.id)).map(o => <Opcion key={o.id} puesta={a.orden === o.id} onClick={() => pone({ orden: o.id })}>{o.nombre}</Opcion>)}</Bloque>}
+            {fac.ordenes.length > 1 && <Bloque titulo="Ordenar">{ORDENES.filter(o => fac.ordenes.includes(o.id)).map(o => <Opcion key={o.id} puesta={a.orden === o.id} onClick={() => pone({ orden: o.id })}>{o.nombre}</Opcion>)}</Bloque>}
             {new Set(fac.precios).size > 2 && <Precio precios={fac.precios} a={a} onCambio={onCambio} />}
             {fac.clases.length > 1 && <Bloque titulo="Para">{CLASES.filter(c => fac.clases.includes(c.id)).map(c => <Opcion key={c.id} puesta={a.clase === c.id} onClick={() => pone({ clase: a.clase === c.id ? null : c.id })}>{c.nombre}</Opcion>)}</Bloque>}
             {fac.tipos.length > 1 && <Bloque titulo="Cómo">{TIPOS.filter(t => fac.tipos.includes(t.id)).map(t => <Opcion key={t.id} puesta={a.tipo === t.id} onClick={() => pone({ tipo: a.tipo === t.id ? null : t.id })}>{t.nombre}</Opcion>)}</Bloque>}
@@ -84,17 +85,14 @@ function Cuerpo({ fac, a, onCambio }: { fac: Facetas; a: Afinado; onCambio: (a: 
     );
 }
 
-export function Afinar({ fac, a, contar, onCambio }: { fac: Facetas; a: Afinado; contar: (a: Afinado) => number; onCambio: (a: Afinado) => void }) {
+export function Filtros({ fac, a, contar, onCambio }: { fac: Facetas; a: Afinado; contar: (a: Afinado) => number; onCambio: (a: Afinado) => void }) {
     const { abierto, cerrar, alternar, caja } = useDesplegable();
     const grande = useMedia('(min-width: 768px)'), n = cuantosPuestos(a);
     return (
         <div ref={caja} className="relative shrink-0">
-            <button type="button" aria-haspopup="dialog" aria-expanded={abierto} onClick={alternar} aria-label={n ? `Afinar, ${n} puestos` : 'Afinar'}
-                className={cn('pulsable flex h-11 items-center gap-2 rounded-full text-[17px] font-semibold text-foreground md:text-[18px]', n ? 'bg-foreground px-4 text-background' : 'max-md:w-11 max-md:justify-center')}>
-                <SlidersHorizontal className="h-5 w-5" strokeWidth={2.4} /><span className={cn(!n && 'max-md:hidden')}>{n || 'Afinar'}</span>
-            </button>
+            <Pastilla puesta={n > 0} aria-haspopup="dialog" aria-expanded={abierto} onClick={alternar} aria-label={n ? `Filtros, ${n} puestos` : 'Filtros'}><Icono n="filtros" className="-ml-0.5 h-5 w-5" />Filtros{n > 0 && ` · ${n}`}</Pastilla>
             {abierto && grande && (
-                <div role="dialog" aria-label="Afinar" className="absolute right-0 top-[calc(100%+10px)] z-30 max-h-[min(660px,calc(100vh-270px))] w-[430px] overflow-y-auto overscroll-contain rounded-[26px] border border-hairline bg-sheet p-6 shadow-e3">
+                <div role="dialog" aria-label="Filtros" className="absolute left-0 top-[calc(100%+10px)] z-30 max-h-[min(660px,calc(100vh-270px))] w-[430px] overflow-y-auto overscroll-contain rounded-[26px] border border-hairline bg-sheet p-6 shadow-e3">
                     <Cuerpo fac={fac} a={a} onCambio={onCambio} />
                     {n > 0 && <button type="button" onClick={() => onCambio({ ...SIN_AFINAR, orden: a.orden })} className="mt-5 min-h-[44px] text-[16px] font-semibold text-foreground underline decoration-foreground/25 decoration-2 underline-offset-[5px]">Quitarlo todo</button>}
                 </div>
@@ -104,11 +102,11 @@ export function Afinar({ fac, a, contar, onCambio }: { fac: Facetas; a: Afinado;
     );
 }
 
-/** En el móvil el muro queda detrás: se prueba aquí y se dice cuántos quedan antes de verlo */
+/** En el móvil la lista queda detrás: se prueba aquí y se dice cuántos quedan antes de verla */
 function EnHoja({ abierta, fac, a, contar, onCerrar, onCambio }: { abierta: boolean; fac: Facetas; a: Afinado; contar: (a: Afinado) => number; onCerrar: () => void; onCambio: (a: Afinado) => void }) {
     const [borrador, setBorrador] = useState(a), n = abierta ? contar(borrador) : 0;
     return (
-        <Hoja abierta={abierta} onCerrar={onCerrar} titulo="Afinar" izquierda={cuantosPuestos(borrador) > 0 && <BotonHoja onClick={() => setBorrador({ ...SIN_AFINAR, orden: borrador.orden })}>Quitar</BotonHoja>}
+        <Hoja abierta={abierta} onCerrar={onCerrar} titulo="Filtros" izquierda={cuantosPuestos(borrador) > 0 && <BotonHoja onClick={() => setBorrador({ ...SIN_AFINAR, orden: borrador.orden })}>Quitar</BotonHoja>}
             pie={<button type="button" disabled={!n} onClick={() => onCambio(borrador)} className="pulsable h-[52px] w-full rounded-full bg-primary text-[17px] font-semibold text-primary-foreground disabled:opacity-50">{n ? `Ver ${n}` : 'No queda nada con eso'}</button>}>
             <div className="px-5 pb-6 pt-2"><Cuerpo fac={fac} a={borrador} onCambio={setBorrador} /></div>
         </Hoja>

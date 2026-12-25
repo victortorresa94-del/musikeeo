@@ -6,7 +6,7 @@ import { fechaLarga } from '../../lib/propuesta';
 import { aBorrador, aPropuesta, borradorDe, comoVa, deEquipo, dinero, importeDe, leerCharla, queFalta, type Borrador, type Campo } from '../../lib/trato';
 import type { ChatMessage, PropuestaBolo, Sobre } from '../../types';
 import { Redondel } from '../muro/Redondel';
-import { AMARILLO, ENLACE } from '../ruta/piezas';
+import { AMARILLO, ENLACE } from '../ui/estilos';
 
 export interface DatosTrato {
     sobre?: Sobre;

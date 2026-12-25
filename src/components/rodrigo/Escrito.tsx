@@ -18,7 +18,7 @@ import { ciudadCorta } from '../bolos/tablon';
 import { PapelBolo, PapelEquipo } from '../colgar/Papel';
 import { Foto } from '../muro/Foto';
 import { Celo } from '../muro/Piezas';
-import { AMARILLO, ENLACE, GRIS } from '../ruta/piezas';
+import { AMARILLO, ENLACE, GRIS } from '../ui/estilos';
 
 const DICE: Record<Hueco, string> = { que: 'qué es', motivo: 'para qué', cuando: 'qué día', donde: 'dónde', cuanto: 'el precio' };
 const RETOCAR: Record<Clase, string> = { bolo: '/publicar', grupo: '/publicar?para=grupo', equipo: '/market/create' };
