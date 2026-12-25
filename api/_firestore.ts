@@ -100,3 +100,17 @@ export async function escribir(s: Sesion, coleccion: string, id: string, campos:
 export async function borrar(s: Sesion, coleccion: string, id: string) {
     await pedir(s, ruta(s, coleccion, id), { method: 'DELETE' });
 }
+
+// ——— Lo que ve cualquiera, sin sesión (lo usa api/enlace.ts) ———
+const PRISA = 4000;   // quien pide la tarjeta de un enlace no espera mucho
+export async function docPublico(coleccion: string, id: string) {
+    const r = await fetch(`${BASE}/${coleccion}/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(PRISA) });
+    return r.ok ? deDoc(await r.json() as DocCrudo) : null;
+}
+/** El primero que tenga ese valor en ese campo */
+export async function buscarPublico(coleccion: string, campo: string, valor: string) {
+    const structuredQuery = { from: [{ collectionId: coleccion }], where: { fieldFilter: { field: { fieldPath: campo }, op: 'EQUAL', value: aValor(valor) } }, limit: 1 };
+    const r = await fetch(`${BASE}:runQuery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery }), signal: AbortSignal.timeout(PRISA) });
+    const [primero] = r.ok ? await r.json() as { document?: DocCrudo }[] : [];
+    return primero?.document ? deDoc(primero.document) : null;
+}

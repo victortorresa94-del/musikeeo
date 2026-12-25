@@ -12,6 +12,40 @@
       "destination": "/index.html"
     },
     {
+      "source": "/:que(artist|eventos|market|profile|bolo|grupo)/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(^WhatsApp/.*|.*(facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterestbot|SkypeUriPreview|redditbot|Iframely|Embedly).*)"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "abrir"
+        }
+      ],
+      "destination": "/api/enlace?que=:que&id=:id"
+    },
+    {
+      "source": "/grupo",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(^WhatsApp/.*|.*(facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterestbot|SkypeUriPreview|redditbot|Iframely|Embedly).*)"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "abrir"
+        }
+      ],
+      "destination": "/api/enlace?que=grupo"
+    },
+    {
       "source": "/(.*)",
       "destination": "/app.html"
     }
