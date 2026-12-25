@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useCancionero } from '../../hooks/useCancionero';
+import { useEscena } from '../../hooks/useEscena';
 import { useRuta } from '../../hooks/useRuta';
 import { useTheme } from '../../hooks/useTheme';
+import { fraseFalta, queFalta } from '../../lib/escenario';
 import { esElDia, paseDeHoy } from '../../lib/pase';
 import { esDeNoche, paradaDeHoy, titularDe, type Fecha } from '../../lib/ruta';
 import { diasHasta } from '../../lib/dias';
@@ -41,15 +43,8 @@ export default function Ruta() {
     const f = ruta[i];
     const alElegir = useCallback((x: Fecha) => setParams(p => { const n = new URLSearchParams(p); n.set('d', x.id); n.delete('ver'); return n; }, { replace: true, preventScrollReset: true }), [setParams]);
 
-    // Mientras la escena está arriba del todo, la cabecera del móvil va sin fondo y la barra de estado, del color del cielo
     const escena = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        const raiz = document.documentElement, e = escena.current;
-        if (!e) return;
-        const ojo = new IntersectionObserver(([x]) => { if (x.isIntersecting) raiz.dataset.escena = esNoche ? 'noche' : 'dia'; else delete raiz.dataset.escena; }, { rootMargin: '-90px 0px 0px' });
-        ojo.observe(e);
-        return () => { ojo.disconnect(); delete raiz.dataset.escena; };
-    }, [esNoche]);
+    useEscena(escena, esNoche ? 'noche' : 'dia', '-90px 0px 0px');
 
     const cerrarNueva = useCallback(() => setParams(p => { const n = new URLSearchParams(p); n.delete('nueva'); n.delete('dia'); return n; }, { replace: true }), [setParams]);
     if (!f) return null;
@@ -64,13 +59,15 @@ export default function Ruta() {
         </Pase>
     );
     const [cuando, que] = [titularDe(f, hoy).split(/, (.*)/s)[0], titularDe(f, hoy).split(/, (.*)/s)[1]];
+    const puestos = f.pasada ? [] : escenarios.find(e => e.id === f.id)?.puestos ?? [];
     return (
         <>
-            <div ref={escena} className="max-md:-mt-menu">
+            <div ref={escena} className="max-md:-mt-[calc(var(--menu)+env(safe-area-inset-top))]">
                 <Carretera ruta={ruta} i={i} hoy={hoy} esNoche={esNoche} escenarios={escenarios} alElegir={alElegir}>
                     <div className="titular-cielo md:hidden">
                         <h1 className="text-[clamp(32px,9.4vw,40px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-balance">{cuando},<br />{que}</h1>
                         <p className="mt-2 text-[17px] font-semibold leading-snug">{apunte(f, hoy)}</p>
+                        {queFalta(puestos).length > 0 && <Link to={`/ruta/${f.id}`} className="nota-cielo">{fraseFalta(puestos)}</Link>}
                     </div>
                 </Carretera>
             </div>

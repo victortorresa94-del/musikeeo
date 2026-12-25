@@ -8,7 +8,7 @@ import { FALTAS, faltaDe, type Falta } from '../config/faltas';
 import { ciudadCorta, norm, palabras, raiz } from '../components/bolos/tablon';
 import { candidatos, mensajePara, oficioDe, PAPELES, papelDe, type Candidato } from './escenario';
 import { decirCuando, diasDe, type Frase } from './frase';
-import { semillaDe } from './carteles';
+import { laSuya, semillaDe } from './carteles';
 import { azar } from './rasgado';
 import { porGrupos } from './tablonBolos';
 
@@ -68,7 +68,7 @@ export function personaDe(a: Artist, { donde = '', dias = [], puntos = 0 }: { do
     return {
         clave: `artista_${a.id}`, uid: a.userId, nombre: a.artistName, foto: a.profilePhoto || a.coverPhoto, ciudad: ciudadCorta(a.city),
         estilos: (a.genres || []).slice(0, 2).join(' y '), precio: a.priceFrom, a: `/artist/${a.slug}`, clip: a.clipUrl, poster: a.clipPoster,
-        cerca: enSitio(a.city, donde), puntos, dibujo: dibujoDe(bolsa(...(a.tags || []), a.artistName, ...(a.genres || [])), '/images/figuras/rumbero.webp'),
+        cerca: enSitio(a.city, donde), puntos, dibujo: laSuya(dibujoDe(bolsa(...(a.tags || []), a.artistName, ...(a.genres || [])), '/images/figuras/rumbero.webp'), a.userId),
         agenda: !estados.length ? undefined : estados.includes('available') ? 'libre' : estados.length === dias.length ? 'ocupada' : undefined,
         texto: norm([a.artistName, a.city, a.bio, ...(a.genres || []), ...(a.tags || []), a.ficha?.repertorio, a.ficha?.formacion].filter(Boolean).join(' ')),
     };
@@ -107,7 +107,7 @@ export function gentePara(f: Falta, d: DatosMuro, donde = '', dias: string[] = [
     // Si se ha pedido «lo más barato», manda ese orden y no el de lo que más encaja
     const sitio = new Map(talCual ? [...d.artistas, ...d.tecnicos].map((x, i) => [x.userId, -i]) : []);
     const nota = (g: Persona) => talCual ? sitio.get(g.uid) ?? 0 : g.puntos + (g.agenda === 'libre' ? 5 : g.agenda === 'ocupada' ? -10 : 0);
-    return gente.map(g => ({ ...g, dibujo: f.id === 'musico' ? g.dibujo : f.objeto })).sort((a, b) => nota(b) - nota(a));
+    return gente.map(g => ({ ...g, dibujo: f.id === 'musico' ? g.dibujo : laSuya(f.objeto, g.uid) })).sort((a, b) => nota(b) - nota(a));
 }
 
 // ─── Mezclarlo ───────────────────────────────────────────────────────────────

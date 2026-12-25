@@ -2,7 +2,7 @@ import { useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Pause, Play } from 'lucide-react';
 import { papelDe, type Candidato } from '../../lib/escenario';
-import { giroDe } from '../../lib/carteles';
+import { giroDe, laSuya } from '../../lib/carteles';
 import { useMedia } from '../../hooks/useMedia';
 import type { Papel } from '../../types/cancionero';
 import { Etiqueta, Foto } from '../muro/Foto';
@@ -24,7 +24,7 @@ function Retrato({ c, papel, fuera, alElegir, suena, alSonar }: { c: Candidato; 
         <div className={`colgado retrato ${fuera ? 'es-fuera' : ''}`} style={{ '--giro': `${giroDe(c.uid, 3)}deg` } as CSSProperties}>
             <span aria-hidden className="colgado-sombra" />
             <Link to={c.a} aria-label={`${c.nombre}, ver su ficha`} draggable={false}>
-                <Foto src={c.foto} dibujo={`/images/figuras/m/${papelDe(papel).figuras[0].n}.webp`} nombre={primero(c.nombre)} hueco="4 / 5">
+                <Foto src={c.foto} dibujo={laSuya(`/images/figuras/m/${papelDe(papel).figuras[0].n}.webp`, c.uid)} nombre={primero(c.nombre)} hueco="4 / 5">
                     {suena && c.clip && <video src={c.clip} autoPlay playsInline loop />}
                 </Foto>
             </Link>
@@ -89,7 +89,7 @@ function DeUno({ papel, gente, alPreguntar }: { papel: Papel; gente: Candidato[]
     const irA = (i: number) => { const t = tira.current; if (t) t.scrollTo({ left: i * ((t.children[0] as HTMLElement).offsetWidth + 14), behavior: 'smooth' }); };
     return (
         <div className="-mx-5">
-            <div className="elenco overflow-x-clip" style={{ '--foto': 'min(41vw, 21svh)' } as CSSProperties}>
+            <div className="elenco overflow-x-clip" style={{ '--foto': 'min(41vw, 17.8svh)' } as CSSProperties}>
                 <div ref={tira} onScroll={alPasar} className="elenco-fotos">
                     {gente.map((x, i) => (
                         <div key={x.uid} className={i === cual ? '' : 'opacity-75'} onClickCapture={e => { if (i !== cual) { e.preventDefault(); e.stopPropagation(); irA(i); } }}>

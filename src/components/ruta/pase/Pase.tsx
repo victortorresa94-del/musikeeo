@@ -10,13 +10,13 @@ import { horarioDe, type Fecha } from '../../../lib/ruta';
 import type { Puesto } from '../../../types/cancionero';
 import { CompartirBolo } from '../../cancionero/CompartirGrupo';
 import { useBolo } from '../../detalle-bolo/useBolo';
+import { ParedDeFondo } from '../../muro/ParedDeFondo';
 import { RelojLed } from '../../web/RelojLed';
 import { PorHacer } from '../FechaPropia';
 import { AMARILLO, ENLACE, GRIS } from '../piezas';
 import { Credencial } from './Credencial';
 import { Mesa } from './Mesa';
 import { SetPegado } from './SetPegado';
-import '../../../muro.css';
 import '../../../pase.css';
 
 const DE = { musician: 'Artista', organizer: 'Organiza', provider: 'Técnico' } as const;
@@ -40,7 +40,7 @@ export function Pase({ f, children }: { f: Fecha; children?: React.ReactNode }) 
 
     return (
         <div className="lado pase-escena">
-            <div aria-hidden className="pared" />
+            <ParedDeFondo escena="noche" />
             <div className="pase-arriba">
                 <Credencial f={f} puestos={puestos} papel={DE[userProfile?.primaryMode ?? 'musician']} nombre={nombre} llegada={llegada} />
                 <div className="min-w-0 md:pt-14">

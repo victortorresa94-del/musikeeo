@@ -7,6 +7,7 @@ import type { PublicUserProfile } from '../services/userService';
 import { FALTAS } from '../config/faltas';
 import { ciudadCorta, norm, palabras, precioBolo, raiz } from '../components/bolos/tablon';
 import { estadosDe, paquetesDe, precioDesde, type Paquete } from '../components/ficha-artista/datos';
+import { laSuya } from './carteles';
 import { oficioDe, papelDe } from './escenario';
 import { elDiaDe } from './hojas';
 
@@ -115,7 +116,7 @@ function deArtista(a: Artist, perfil: PublicUserProfile | null): Ficha {
     return {
         uid: a.userId, clase: 'musico', nombre, varios, trato: tratoDe(nombre, varios), ciudad, frase, bio: texto(a.bio),
         fotos: unicas([entera(a.profilePhoto), a.coverPhoto, ...fotos, perfil?.photoURL && !a.profilePhoto ? entera(perfil.photoURL) : undefined]), clip: a.clipUrl, poster: a.clipPoster,
-        dibujo: FALTAS.find(x => x.id === que.falta)?.objeto ?? '/images/figuras/rumbero.webp',
+        dibujo: laSuya(FALTAS.find(x => x.id === que.falta)?.objeto ?? '/images/figuras/rumbero.webp', a.userId),
         precio: precioDesde(a, carta), carta, estados: estadosDe(a), falta: que.falta,
         filas: [
             { etiqueta: 'Formación', valor: texto(f.formacion) }, { etiqueta: 'Duración', valor: texto(f.duracion) }, { etiqueta: 'Repertorio', valor: texto(f.repertorio) },

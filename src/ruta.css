@@ -19,10 +19,15 @@
 .es-noche .bandera { color: #0D0D16; opacity: 0.9; }
 
 /* En el móvil: una parada, el titular en el cielo y la cabecera transparente encima */
-.titular-cielo { position: absolute; inset: 0 0 auto; z-index: 3; pointer-events: none; padding: calc(var(--menu) + 10px) 20px 0; color: #14110D; transition: color 1.6s ease; }
+.titular-cielo { position: absolute; inset: 0 0 auto; z-index: 3; pointer-events: none; padding: calc(var(--menu) + env(safe-area-inset-top) + 10px) 20px 0; color: #14110D; transition: color 1.6s ease; }
 .es-noche .titular-cielo { color: #FCF9F2; }
+/* Lo que queda por cerrar, en un papel: lleva al escenario */
+.nota-cielo { position: relative; pointer-events: auto; display: inline-block; margin: 12px 0 0 -2px; padding: 0.28em 0.7em 0.36em; background: #FBF7EC; color: #14110D; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: 24px; line-height: 1; rotate: -2.5deg; box-shadow: 0 1px 1px rgba(60, 34, 8, 0.32), 0 7px 12px -3px rgba(60, 34, 8, 0.42); transition: transform 0.12s ease; }
+.nota-cielo::after { content: ''; position: absolute; inset: -7px -8px; }
+.nota-cielo:active { transform: scale(0.97); }
+.nota-cielo:focus-visible { outline: 3px solid #14110D; outline-offset: 3px; }
 @media (max-width: 767px) {
-  .mundo-ruta { height: clamp(390px, 57svh, 560px); --alto: 690; --furgo: 240; --parada: 0.98; --parada-x: 67%; --furgo-x: 24%; --horizonte: 345; }
+  .mundo-ruta { height: calc(clamp(390px, 57svh, 560px) + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); --alto: 690; --furgo: 240; --parada: 0.98; --parada-x: 67%; --furgo-x: 24%; --horizonte: 345; }
   .mundo-ruta .mundo-cielo { left: calc(var(--parada-x) - var(--w) * 0.61); }
   .mundo-ruta.es-noche .mundo-cielo { left: calc(var(--parada-x) - var(--w) * 0.5); }
   .mundo-ruta .mundo-luna { left: 86%; top: 34%; width: calc(var(--u) * 200); margin: calc(var(--u) * -100); }

@@ -52,9 +52,10 @@ export function montaMundo(caja: HTMLElement, o: OpcionesMundo): Mundo {
     const mide = () => {
         const r = caja.getBoundingClientRect();
         ancho = r.width;
-        u = r.height / (Number.parseFloat(getComputedStyle(caja).getPropertyValue('--alto')) || 900);
-        anchoFurgo = (furgo?.offsetWidth ?? 1) / u || 1;
         const estilo = getComputedStyle(caja), teja = (q: string) => Number.parseFloat(estilo.getPropertyValue(q)) || 1600;
+        // Lo que hay por encima (la barra de estado del móvil) es solo cielo: no cuenta para la medida, como en 100cqh
+        u = (r.height - Number.parseFloat(estilo.paddingTop)) / (Number.parseFloat(estilo.getPropertyValue('--alto')) || 900);
+        anchoFurgo = (furgo?.offsetWidth ?? 1) / u || 1;
         tejas = { colinas: teja('--colinas'), carretera: teja('--carretera'), cerca: teja('--cerca') };
         pinta();
     };

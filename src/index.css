@@ -223,11 +223,10 @@
     z-index: 60;
     pointer-events: none;
   }
-  /* En la ruta, el cielo llega hasta la hora y la batería */
-  html[data-escena='dia'] { --barra-estado: #FCDEBA; }
-  html[data-escena='noche'] { --barra-estado: #0A0E26; }
   /* En el muro, las barras son la pared: arriba del todo no se ven y al bajar la esmerilan */
   html[data-fondo='pared'] { --barra-estado: color-mix(in srgb, var(--pared) 93%, black); --chrome: color-mix(in srgb, var(--pared) 86%, transparent); }
+  /* Con una escena o la pared debajo, la hora y la batería van encima: la escena sube hasta arriba del todo */
+  html[data-escena] { --barra-estado: transparent; }
 
   /* Sin zoom accidental en iPhone:
      - doble toque: touch-action manipulation (el pellizco con dos dedos sigue funcionando)

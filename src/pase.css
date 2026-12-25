@@ -5,10 +5,12 @@
 @media (min-width: 1280px) { .pase-arriba { grid-template-columns: 330px minmax(0, 1fr) minmax(270px, 320px); } }
 
 /* El pase, colgado de la cabecera */
-.pase-ancla { --ancho: min(60vw, 240px, 29svh); position: relative; justify-self: center; width: var(--ancho); }
+.pase-ancla { --ancho: min(60vw, 240px, 26svh); --cuelga: 0px; position: relative; justify-self: center; width: var(--ancho); margin-top: calc(var(--cuelga) * -1); }
+/* En el móvil la cabecera va sin fondo: la cinta baja desde arriba del todo, entre el logo y tu cara */
+@media (max-width: 767px) { .pase-ancla { --cuelga: calc(var(--menu) + env(safe-area-inset-top)); } }
 .pase { transform-origin: 50% 0; transform: rotate(var(--giro, 0deg)); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; }
 .pase:active { cursor: grabbing; }
-.pase-cinta { display: block; width: 40%; height: calc(var(--ancho) * 0.5); margin: 0 auto; object-fit: cover; object-position: 50% 100%; pointer-events: none; }
+.pase-cinta { display: block; width: 40%; height: calc(var(--ancho) * 0.44 + var(--cuelga)); margin: 0 auto; object-fit: cover; object-position: 50% 100%; pointer-events: none; }
 .pase-tarjeta { position: relative; aspect-ratio: 0.64; margin-top: calc(var(--ancho) * -0.075); perspective: 1300px; transform-origin: 50% 0; transform: rotate(var(--rezaga, 0deg)); }
 .pase-vuelta { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.32, 1.25, 0.5, 1); }
 .dada .pase-vuelta { transform: rotateY(180deg); }
@@ -90,6 +92,6 @@
 @media (max-width: 767px) and (max-height: 700px) {
   .pase-arriba { gap: 16px; }
   .pase-ancla { --ancho: 24svh; }
-  .pase-cinta { height: calc(var(--ancho) * 0.36); }
+  .pase-cinta { height: calc(var(--ancho) * 0.36 + var(--cuelga)); }
   .pase-lugar { display: none; }
 }
