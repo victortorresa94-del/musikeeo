@@ -26,7 +26,7 @@ Lo que sí falta son **5 bloqueantes**, casi todos pequeños, y el más importan
 **Falta, por orden:**
 1. **Víctor: desplegar las reglas** — `firebase deploy --only firestore:rules,storage`. Sin esto no funciona subir al Feed, el panel de sala ni la portada de los bolos (las reglas están probadas en el emulador: 21 casos).
 2. **Víctor: datos legales** (titular, NIF, dirección) para Aviso legal y Privacidad.
-3. **Víctor: comprobar saldo de Kimi** y hablar con Rodrigo una vez en producción.
+3. ~~Víctor: comprobar saldo de Kimi~~: se quedó sin saldo y desde el 25-dic Rodrigo va con Claude.
 4. Avisos por email (mensaje nuevo, alguien se postula) — no da tiempo a hacerlo bien en 3 días; para el lanzamiento, revisar la app a diario.
 5. Borrar el contenido de prueba antes de anunciarlo (todo acaba en «Contenido de prueba de Musikeeo.»).
 
@@ -38,7 +38,7 @@ Lo que sí falta son **5 bloqueantes**, casi todos pequeños, y el más importan
 |---|---|---|---|---|
 | 1 | **Subir vídeos y fotos al Feed** (posts/reels propios) | Hoy el Feed solo enseña reels de demostración. No existe la colección `posts` ni la subida de vídeo. Sin esto la gente no puede «subir su contenido», que es justo el objetivo del lanzamiento | Claude | 1–2 días |
 | 2 | **Rellenar las páginas legales** | Aviso legal, Privacidad y Términos tienen huecos `[TITULAR]`, `[NIF/CIF]`, `[DIRECCIÓN]` (14 en total). La LSSI obliga a identificar al titular de la web | Víctor da los datos, Claude los pone | 30 min |
-| 3 | **Rodrigo responde de verdad** | El último error fue `404 modelo no encontrado / sin permiso` en Kimi. Ya hay modelos de respaldo; si sigue fallando es saldo de la cuenta de Moonshot | Víctor (recargar) | 5 min |
+| 3 | **Rodrigo responde de verdad** | Con Kimi no lo hacía (sin permiso y luego sin saldo). Desde el 25-dic va con Claude (`api/_claude.ts`) | Hecho | — |
 | 4 | **Rodrigo no debe inventarse artistas ni bolos** | Su prompt le pide recomendar artistas con «id ficticio». Con usuarios reales es engañoso: tiene que recomendar perfiles reales de Explorar o no dar nombres | Claude | 1 h |
 | 5 | **Subida de imagen al publicar un bolo** | `storage.rules` no tiene regla para `events/`, así que la portada del bolo falla y se pone una foto de stock | Claude + `firebase deploy --only storage` | 15 min |
 
@@ -51,7 +51,7 @@ Lo que sí falta son **5 bloqueantes**, casi todos pequeños, y el más importan
 | **Botones que no hacen nada o mienten** | «Solicitar presupuesto» en el perfil de artista solo enseña un aviso (no envía nada); campana de notificaciones sin función; (llamada, videollamada y «En línea» en mensajes ya quitados) | 4 h |
 | **Pantallas con datos de ejemplo** | `Profile.tsx` (bolos y TrustScore inventados), `PublicProfile` (reels de ejemplo), `Projects` (siempre de ejemplo y sin reglas en Firestore) | 4 h |
 | **Panel de organizador roto** | Usa la colección `organizers`, que no tiene reglas (todo denegado); «Mis eventos» enseña los de todos | 2 h |
-| **Límite de uso de Rodrigo** | `/api/chat` no pide sesión y el límite es por servidor: alguien puede gastar el saldo de Kimi. Pedir sesión o App Check | 2 h |
+| **Límite de uso de Rodrigo** | `/api/chat` no pide sesión. Desde el 25-dic tiene topes por persona y al día (`api/_topes.ts`), pero por servidor: el tope de verdad es el límite de gasto de la consola de Anthropic. Si aun así abusan, pedir sesión o App Check | 2 h |
 | **Auditoría UI/UX y pruebas** | Botones que se salen de la pantalla, pantallas del panel, publicar evento y crear anuncio sin pasar por el rediseño | 1–2 días |
 | **Moderación** | Existe la colección `reports` (denuncias) pero no hay forma de verlas salvo la consola de Firebase. Mínimo: aviso por email al recibir una | 2 h |
 

@@ -13,7 +13,7 @@ Hoy Rodrigo es un chat que sabe de Musikeeo en general. La idea es que se acuerd
 
 ## Qué hay hoy
 
-- **Rodrigo** tiene su pantalla, `/rodrigo` (el chat flotante se quitó en diciembre de 2026). El camino es `services/rodrigoService.ts` → `POST /api/chat` (Vercel) → Kimi (Moonshot), y lo que contesta lo lee `src/lib/rodrigo.ts`. El prompt está en `api/chat.ts` y la conexión con Kimi en `api/_kimi.ts`.
+- **Rodrigo** tiene su pantalla, `/rodrigo` (el chat flotante se quitó en diciembre de 2026). El camino es `services/rodrigoService.ts` → `POST /api/chat` (Vercel) → Claude (Anthropic), y lo que contesta lo lee `src/lib/rodrigo.ts`. El prompt está en `api/chat.ts` y la conexión con Claude en `api/_claude.ts`.
 - **Sin memoria:** cada petición lleva el historial que manda el móvil, con un tope de unos 6000 caracteres. No sabe nada del usuario.
 - **Borradores:** Rodrigo escribe bloques `[CREAR_ANUNCIO]`, `[PUBLISH_EVENT]` y `[CREAR_PERFIL]`. Llegan rellenos a la pantalla de publicar o a tu ficha, y no se guarda nada hasta que la persona pulsa. Es la base buena: **Rodrigo propone y la persona confirma**.
 - **El cancionero tiene ya los datos que hacen falta:** ficha (tono, capo, canta, proyectos, estilo, energía, estado), duración y bpm. Las cuentas de lógica están en `src/lib/biblioteca.ts`: filtrar, duración del set, reparto de voces y tonos seguidos.
@@ -21,7 +21,7 @@ Hoy Rodrigo es un chat que sabe de Musikeeo en general. La idea es que se acuerd
 ## Qué faltaría
 
 1. **Herramientas sobre el cancionero.** Hay dos caminos, y empezaríamos por el segundo:
-   - *Llamadas a funciones* (*function calling*): Kimi devuelve «buscar_canciones», «crear_repertorio», «ordenar_repertorio» o «guardar_ficha».
+   - *Llamadas a funciones* (*function calling*): Claude devuelve «buscar_canciones», «crear_repertorio», «ordenar_repertorio» o «guardar_ficha».
    - Más bloques de borrador, como los que ya hay: `[CREAR_REPERTORIO]` y `[GUARDAR_CANCION]`, que salen como tarjeta con «Aplicar».
 
    Lo que ya tiene el móvil lo hace el móvil: filtrar, ordenar, calcular la duración y el aviso de mismo tono. Rodrigo solo decide.
@@ -38,7 +38,7 @@ Hoy Rodrigo es un chat que sabe de Musikeeo en general. La idea es que se acuerd
    - Alternativa sin Spotify: el catálogo de Apple que ya usamos para portadas, duración y muestra.
 5. **Coste y plan Pro.**
    - Cada conversación con contexto pesa más: unos 5-10 k tokens de entrada.
-   - Hay que medirlo con Kimi y decidir si va en el **plan Pro (7,99 €)** o en **Cancionero Pro (24,99 €/año)**, con unas cuantas peticiones gratis al mes.
+   - Hay que medirlo con Claude (cada respuesta apunta lo que gasta en el registro de Vercel) y decidir si va en el **plan Pro (7,99 €)** o en **Cancionero Pro (24,99 €/año)**, con unas cuantas peticiones gratis al mes.
    - Mantener el límite por IP que ya tiene `/api/chat` y añadir uno por usuario.
 6. **Sin cobertura:** Rodrigo necesita red. El cancionero y Tocar siguen funcionando sin él.
 

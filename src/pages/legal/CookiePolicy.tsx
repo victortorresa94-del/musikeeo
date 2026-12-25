@@ -6,7 +6,7 @@ export default function CookiePolicy() {
     const { reset } = useCookieConsent();
 
     return (
-        <LegalPageLayout title="Política de cookies" updatedAt="2026-05-26">
+        <LegalPageLayout title="Política de cookies" updatedAt="2026-12-25">
             <p>
                 Este sitio web utiliza cookies y tecnologías similares para garantizar su
                 funcionamiento básico y, con tu consentimiento, para analizar el uso del
@@ -47,9 +47,9 @@ export default function CookiePolicy() {
 
             <h3>Cookies de terceros</h3>
             <p>
-                Algunas funcionalidades pueden cargar recursos de terceros (Firebase, Vercel,
-                Moonshot AI) que pueden establecer sus propias cookies, conforme a sus
-                respectivas políticas.
+                Algunas funcionalidades pueden cargar recursos de terceros (Firebase, Vercel)
+                que pueden establecer sus propias cookies, conforme a sus respectivas
+                políticas.
             </p>
 
             <h2>3. Gestión del consentimiento</h2>

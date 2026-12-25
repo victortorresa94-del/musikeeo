@@ -65,7 +65,7 @@ export default function PrivacyPolicy() {
             <ul>
                 <li><strong>Google LLC (Firebase / Google Cloud)</strong> — alojamiento, autenticación, base de datos, almacenamiento de archivos.</li>
                 <li><strong>Vercel Inc.</strong> — hosting de la aplicación y funciones serverless.</li>
-                <li><strong>Moonshot AI (Kimi)</strong> — proveedor de la inferencia del asistente IA &laquo;Rodrigo&raquo; cuando el usuario lo utiliza. También se usa para resumir la web pública (o el Instagram, o la bio) que la persona pega al crear su perfil, para proponerle los campos: le enviamos el texto de esa página sin teléfonos, emails ni enlaces, y nunca los datos de su cuenta. No guardamos la página descargada: solo los campos que la persona acepta y guarda en su perfil.</li>
+                <li><strong>Anthropic Ireland, Limited (Claude)</strong> — la inteligencia artificial que contesta por el asistente &laquo;Rodrigo&raquo; cuando lo usas. Le llega lo que escribes en esa conversación y lo que ya es público en Musikeeo (fichas, bolos y anuncios), nunca los datos de tu cuenta. También resume la web pública (o el Instagram, o la bio) que pegas al crear tu perfil, para proponerte los campos: le enviamos el texto de esa página sin teléfonos, emails ni enlaces. No guardamos la página descargada: solo los campos que aceptas y guardas en tu perfil. Anthropic borra lo que recibe en un plazo máximo de 30 días, salvo que la ley o un incumplimiento de sus normas de uso obliguen a conservarlo más tiempo, y no lo usa para entrenar sus modelos.</li>
                 <li><strong>Functional Software, Inc. (Sentry)</strong> — registro de errores técnicos de la aplicación, cuando está activado.</li>
             </ul>
             <p>
