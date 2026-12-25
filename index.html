@@ -70,6 +70,8 @@
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("/service-worker.js")
+          // Si la red se cortó a mitad de guardarse la versión nueva, se retoma en cuanto vuelve
+          .then((r) => window.addEventListener("online", () => { r.update().catch(() => {}); }))
           .catch((err) => console.error("SW error:", err));
       });
     }

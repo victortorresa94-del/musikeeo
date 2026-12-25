@@ -1,5 +1,5 @@
 // La app tiene que abrir sin cobertura (el cancionero se usa en el bolo, en sótanos y salas):
-// - Páginas: primero la red (para coger lo último tras publicar); sin red, la última que se vio.
+// - Páginas: primero la red (para coger lo último tras publicar); sin red, la guardada, que siempre está entera.
 // - /assets (JS y CSS con huella en el nombre, no cambian nunca): de la caché, y lo que falte se guarda al bajarlo.
 // - Fuentes, iconos, logo y las imágenes (los objetos 3D del Cancionero): igual que /assets.
 // - Lo demás: la red y, si no hay, lo que haya guardado.
@@ -11,16 +11,48 @@ const CODIGO = [/*PRECACHE*/];
 const WEB = [/*WEB*/];
 const esWeb = (ruta) => WEB.includes(ruta.replace(/(.)\/+$/, "$1")) || ruta === "/index.html";
 const CACHE_NAME = `musikeeo-${VERSION}`;
+const META = "musikeeo-meta";
 // La app entera es una sola página (dic-2026: antes era /index.html, que ahora es la portada de la web)
 const APP = "/app.html";
 const PRECACHE = [APP, "/manifest.json", "/logo-musikeeo.png?v=6", "/icons/musikeeo-192.png", "/icons/musikeeo-512.png"];
 
+// A lo que no tiene, el servidor contesta con la app (vercel.json): guardado como si fuera el
+// fichero pedido, esa pantalla no volvería a abrir
+const esHtml = (res) => (res.headers.get("content-type") || "").includes("text/html");
+
 self.addEventListener("install", (event) => {
     self.skipWaiting(); // Forzar activación inmediata del nuevo SW
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => Promise.allSettled([...PRECACHE, ...CODIGO].map((url) => cache.add(url))))
-    );
+    event.waitUntil(queSalgaLaDeAntes().catch(() => {}).then(guardarEntera));
 });
+
+// Las versiones de antes de dic-2026 se quedaban como suya la última página que llegaba: mientras esta
+// se baja, sin red abrirían la nueva a medias. Se les quita, y sale la que guardaron entera al
+// instalarse («/»)
+async function queSalgaLaDeAntes() {
+    for (const n of await caches.keys()) {
+        if (!n.startsWith("musikeeo-") || n === META || n === CACHE_NAME) continue;
+        const cache = await caches.open(n);
+        if (await cache.match("/")) await cache.delete("/index.html");
+    }
+}
+
+// O entera o nada. Si la red se corta a medias, esta versión no entra y sigue la de antes, que está
+// completa: con media app guardada, en el bolo fallaría justo la pantalla que no llegó a bajarse.
+// Lo que ya ha bajado se queda, y a la próxima solo se pide lo que falta. Un fichero que el
+// servidor no tiene no la frena: si no, por una imagen borrada no se instalaría nunca
+async function guardarEntera() {
+    const cache = await caches.open(CACHE_NAME);
+    const tengo = new Set((await cache.keys()).map((k) => new URL(k.url)).map((u) => u.pathname + u.search));
+    await Promise.all([...PRECACHE, ...CODIGO].filter((u) => !tengo.has(u)).map(async (u) => {
+        const res = await fetch(u);
+        if (u !== APP && esHtml(res)) {
+            // Un trozo de código que ya no está: se ha publicado otra versión mientras se bajaba esta
+            if (u.startsWith("/assets/")) throw new Error("Ya hay otra versión");
+            return;
+        }
+        if (res.ok) await cache.put(u, res);
+    }));
+}
 
 // Las versiones guardadas, de la más nueva a la más vieja. Se quedan CINCO. Una página que se
 // abrió con una versión anterior (Tocar en mitad del bolo) sigue pidiendo SUS trozos de código; si
@@ -29,7 +61,6 @@ self.addEventListener("install", (event) => {
 // del 13-nov se publicó cinco veces en una hora y una página abierta se quedó sin el editor de
 // la ficha («se ha caído por completo»)
 const VERSIONES = 5;
-const META = "musikeeo-meta";
 async function quedarseConVarias() {
     const meta = await caches.open(META);
     const antes = await meta.match("/versiones").then((r) => (r ? r.json() : [])).catch(() => []);
@@ -52,7 +83,7 @@ self.addEventListener("activate", (event) => {
 // Por si acaso: como mucho 400 ficheros, se van los más viejos
 const MAXIMO = 400;
 const guardar = (req, res) => {
-    if (res && res.ok && res.type === "basic") {
+    if (res && res.ok && res.type === "basic" && !esHtml(res)) {
         const copia = res.clone();
         caches.open(CACHE_NAME).then((cache) =>
             cache.put(req, copia).then(() => cache.keys()).then((claves) => {
@@ -73,7 +104,9 @@ async function navegar(req, web) {
     const red = fetch(req).then((res) => {
         if (res.ok && !web) {
             const copia = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(APP, copia));
+            // Solo si falta. La página que llega puede ser ya de la versión siguiente, y sus trozos no
+            // están guardados: sin red tiene que salir la de esta, que está entera
+            caches.open(CACHE_NAME).then(async (cache) => { if (!(await cache.match(APP))) await cache.put(APP, copia); });
         }
         return res;
     });
@@ -104,9 +137,8 @@ self.addEventListener("fetch", (event) => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
-    // Navegación: red primero; la página que llega se guarda como app.html (es una SPA).
-    // Con «una rayita» la red no falla, se queda colgada (y la app en blanco): si no contesta
-    // en ESPERA_RED, la última que se vio. La de la red sigue llegando y queda para la próxima
+    // Navegación: red primero. Con «una rayita» la red no falla, se queda colgada (y la app en
+    // blanco): si no contesta en ESPERA_RED, sale la guardada
     if (req.mode === "navigate") {
         event.respondWith(navegar(req, esWeb(url.pathname)));
         return;
