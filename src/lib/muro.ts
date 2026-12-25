@@ -46,15 +46,18 @@ export const esNota = (e: Pick<Event, 'para' | 'title'>) =>
 /** ¿Buscan justo eso? «Bajista» en las etiquetas, el título o el formato */
 const buscan = (e: Event, f: Falta) => tiene(bolsa(e.title, ...(e.tags || []), e.detalles?.formato), clavesDe(f));
 
-const deBolo = (e: Event): Pieza => ({ tipo: esNota(e) ? 'nota' : 'bolo', clave: `bolo_${e.id}`, e });
-const deGente = (g: Persona): Pieza => ({ tipo: 'gente', clave: g.clave, g });
+export const deBolo = (e: Event): Pieza => ({ tipo: esNota(e) ? 'nota' : 'bolo', clave: `bolo_${e.id}`, e });
+export const deGente = (g: Persona): Pieza => ({ tipo: 'gente', clave: g.clave, g });
 const dePost = (p: Post): Pieza => ({ tipo: 'post', clave: `post_${p.id}`, p });
-const deAnuncio = (l: Listing): Pieza => ({ tipo: 'anuncio', clave: `anuncio_${l.id}`, l });
-const deSala = (s: Sala): Pieza => ({ tipo: 'sala', clave: `sala_${s.uid}`, s });
+export const deAnuncio = (l: Listing): Pieza => ({ tipo: 'anuncio', clave: `anuncio_${l.id}`, l });
+export const deSala = (s: Sala): Pieza => ({ tipo: 'sala', clave: `sala_${s.uid}`, s });
 const invita = (hueco: Hueco): Pieza => ({ tipo: 'invita', clave: `invita_${hueco}`, hueco });
 
 const DIBUJOS = FALTAS.filter(f => f.tipo === 'gente' && f.id !== 'musico').map(f => ({ claves: clavesDe(f), objeto: f.objeto }));
 const dibujoDe = (b: Set<string>, si: string) => DIBUJOS.find(d => tiene(b, d.claves))?.objeto ?? si;
+
+/** De quién es lo colgado */
+export const duenioDe = (p: Pieza) => p.tipo === 'bolo' || p.tipo === 'nota' ? p.e.organizerId : p.tipo === 'gente' ? p.g.uid : p.tipo === 'post' ? p.p.authorId : p.tipo === 'anuncio' ? p.l.userId : p.tipo === 'sala' ? p.s.uid : '';
 
 /** Un artista tal como sale en el muro */
 export function personaDe(a: Artist, { donde = '', dias = [], puntos = 0 }: { donde?: string; dias?: string[]; puntos?: number } = {}): Persona {

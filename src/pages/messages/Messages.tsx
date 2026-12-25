@@ -15,6 +15,7 @@ import { AMARILLO } from '../../components/ruta/piezas';
 import { useAuth } from '../../context/AuthContext';
 import { useCancionero } from '../../hooks/useCancionero';
 import { useMedia } from '../../hooks/useMedia';
+import { usePantallaEntera } from '../../hooks/usePantallaEntera';
 import { otroDe, useCharla, useChats, usePapel } from '../../hooks/useMensajes';
 import { useHoy } from '../../hooks/useRuta';
 import { chatSinLeer, leerVistos, marcarChatVisto } from '../../hooks/useSinLeer';
@@ -118,21 +119,8 @@ export default function Messages() {
     const abrir = (id: string) => { setFallo(''); navigate(`/messages?chat=${id}`, { replace: !!pedida, state: { deLaLista: true } }); };
     const volver = () => { if ((location.state as { deLaLista?: boolean } | null)?.deLaLista) navigate(-1); else navigate('/messages', { replace: true }); };
 
-    // En el móvil la conversación ocupa toda la pantalla: lo de detrás no se mueve y sigue al teclado de iOS
     const movil = !!abierta && !ordenador;
-    useEffect(() => {
-        if (!movil) return;
-        const raiz = document.documentElement, antes = document.body.style.overflow, vv = window.visualViewport;
-        document.body.style.overflow = 'hidden';
-        const mide = () => { if (vv) { raiz.style.setProperty('--vv-h', `${vv.height}px`); raiz.style.setProperty('--vv-top', `${vv.offsetTop}px`); } };
-        mide();
-        vv?.addEventListener('resize', mide); vv?.addEventListener('scroll', mide);
-        return () => {
-            document.body.style.overflow = antes;
-            vv?.removeEventListener('resize', mide); vv?.removeEventListener('scroll', mide);
-            raiz.style.removeProperty('--vv-h'); raiz.style.removeProperty('--vv-top');
-        };
-    }, [movil]);
+    usePantallaEntera(movil);
 
     if (listo && !chats.length && !abierta) return <><ParedDeFondo /><SinNadie /></>;
 

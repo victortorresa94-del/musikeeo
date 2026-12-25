@@ -4,33 +4,30 @@ import { Loader2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
-import { faltaDe } from '../../config/faltas';
 import { useHoy } from '../../hooks/useRuta';
 import { useTitulo } from '../../hooks/useTitulo';
 import { colorDe } from '../../lib/carteles';
 import {
-    anuncioDe, borradorDe, BORRADORES, conParametros, decirDia, deRodrigo, EN_BLANCO, ESTADOS, eventoDe, faltaDecir, guardarBorradores, leerBorradores, otroColor, tituloDe, TRATOS,
+    anuncioDe, borradorDe, BORRADORES, conParametros, decirDia, EN_BLANCO, ESTADOS, eventoDe, faltaDecir, guardarBorradores, leerBorradores, otroColor, tituloDe, TRATOS,
     type Borrador, type BorradorEquipo, type Borradores, type Clase, type Hueco,
 } from '../../lib/colgar';
 import { colgarDeNuevo } from '../../lib/descolgar';
 import { subirFotos, type Foto } from '../../lib/fotos';
-import { aMuro } from '../../lib/frase';
 import { loPedido } from '../../lib/pedido';
 import { conPuntos } from '../../lib/texto';
 import { cn } from '../../lib/utils';
-import { recuerda, visto } from '../../lib/vistos';
-import { anuncioService } from '../../services/anuncioService';
+import { visto } from '../../lib/vistos';
+import { colgarBolo, colgarEquipo, dondeCae } from '../../services/colgarService';
 import { eventService } from '../../services/eventService';
-import type { Event, Listing } from '../../types';
-import { ciudadCorta, diaSemana, fechaDe, horaDe, mesCorto, norm, precioBolo } from '../../components/bolos/tablon';
+import type { Event } from '../../types';
+import { ciudadCorta, norm } from '../../components/bolos/tablon';
 import { CAMPO_FILA, Colores, Cuartilla, Detalles, Entre, Filita, Filitas, Fotos, PonerFoto } from '../../components/colgar/Extras';
+import { PapelBolo, PapelEquipo } from '../../components/colgar/Papel';
 import { CuantoPagas, CuantoPides, DondeEs, ParaQue, QueBuscas, QueCosa, QueDia, QueHaces } from '../../components/colgar/Paneles';
 import { queBusca } from '../../components/detalle-bolo/ficha';
-import { Cartel } from '../../components/muro/Cartel';
 import { Redondo, Titular, Trazo } from '../../components/muro/Descolgado';
 import { Tira } from '../../components/muro/Frase';
 import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
-import { Anuncio, Nota } from '../../components/muro/Piezas';
 import { AMARILLO, ENLACE, GRIS, NEGRO } from '../../components/ruta/piezas';
 import '../../muro.css';
 
@@ -61,9 +58,9 @@ function Pantalla({ clase, yaColgado }: { clase: Clase; yaColgado?: Event }) {
     const { user, userProfile, profileLoading } = useAuth();
     const antes = useMemo(() => yaColgado && borradorDe(yaColgado, queBusca(yaColgado)), [yaColgado]);
     const [b, setB] = useState<Borradores>(() => {
-        const g = leerBorradores(), draft = (lugar.state as { eventDraft?: Parameters<typeof deRodrigo>[0] } | null)?.eventDraft;
+        const g = leerBorradores();
         if (antes) return { ...g, [clase]: antes };
-        const x = draft ? { ...g, bolo: deRodrigo(draft, hoy) } : conParametros(g, clase, params, hoy);
+        const x = conParametros(g, clase, params, hoy);
         return x.bolo.color ? x : { ...x, bolo: { ...x.bolo, color: otroColor() } };
     });
     useEffect(() => { if (!yaColgado) guardarBorradores(b); }, [b, yaColgado]);
@@ -107,9 +104,7 @@ function Pantalla({ clase, yaColgado }: { clase: Clase; yaColgado?: Event }) {
         setVa(true);
         try {
             if (clase === 'equipo') {
-                const nuevo = anuncioDe(q, de, await subirFotos(fotos, `listings/${user.uid}/${Date.now()}`));
-                const id = await anuncioService.crear(nuevo);
-                recuerda('anuncio', [{ ...nuevo, id } as Listing], l => [l.id]);
+                const id = await colgarEquipo(anuncioDe(q, de, await subirFotos(fotos, `listings/${user.uid}/${Date.now()}`)));
                 guardarBorradores({ ...t, equipo: { ...BORRADORES.equipo, donde: q.donde } });
                 vuela('/muro', `/market/${id}`, { tipo: 'anuncio', id });
                 return;
@@ -124,11 +119,9 @@ function Pantalla({ clase, yaColgado }: { clase: Clase; yaColgado?: Event }) {
                 navigate(`/eventos/${yaColgado.id}`, { replace: true });
                 return;
             }
-            const id = await eventService.createEvent(nuevo);
-            recuerda('bolo', [{ ...nuevo, id, createdAt: new Date().toISOString() }], e => [e.id]);
+            const id = await colgarBolo(nuevo);
             guardarBorradores({ ...t, [clase]: { ...BORRADORES[clase], ...(clase === 'bolo' ? { color: otroColor(x.color) } : {}) } });
-            const quien = faltaDe(x.falta);
-            vuela(aMuro({ falta: quien?.id ?? 'bolo', cuando: x.sinDia ? '' : x.dia, donde: ciudadCorta(x.donde) }), `/eventos/${id}`, { tipo: 'bolo', id });
+            vuela(dondeCae(x), `/eventos/${id}`, { tipo: 'bolo', id });
         } catch (error) {
             console.error('No se ha podido colgar:', error);
             toast.error('No se ha podido colgar. Está todo guardado: prueba otra vez.');
@@ -138,8 +131,7 @@ function Pantalla({ clase, yaColgado }: { clase: Clase; yaColgado?: Event }) {
 
     // ── El papel ──
     const papel = clase === 'equipo'
-        ? <Anuncio l={{ ...anuncioDe(q, de, fotos.map(f => f.url)), id: 'boceto', title: q.cosa || '¿Qué es?' } as Listing} cual={cual}
-            boceto={q.trato === 'prestamo' ? { cifra: 'Gratis', nota: 'se presta' } : { cifra: q.precio === null ? '? €' : precioBolo(q.precio), nota: q.trato === 'alquiler' && q.precio !== 0 ? { dia: 'al día', semana: 'la semana', total: 'en total' }[q.unidad] : undefined }} />
+        ? <PapelEquipo q={q} de={de} fotos={fotos.map(f => f.url)} cual={cual} />
         : <PapelBolo b={x} clase={clase} e={{ ...eventoDe(x, clase, de, hoy), id: yaColgado?.id ?? 'boceto' }} faltan={faltan} />;
     const dicho = clase === 'equipo' ? faltan.length === 0 : !!x.pide;
     const boton = (clases: string) => (
@@ -227,19 +219,6 @@ function FraseEquipo({ q, ciudades, faltan, pon }: { q: BorradorEquipo; ciudades
             {q.trato !== 'prestamo' && <Trozo une="por"><Tira {...hueco('cuanto')} que="Cuánto pides" texto={precio} forma={2} giro={0.7} ancho="min(400px, 86vw)">{cerrar => <CuantoPides b={q} pone={pon('cuanto', cerrar)} />}</Tira></Trozo>}
             <Trozo une="en"><Tira {...hueco('donde')} que="Dónde" texto={q.donde || '¿dónde?'} forma={0} giro={-0.7} ancho="min(380px, 86vw)">{cerrar => <DondeEs donde={q.donde} ciudades={ciudades} pone={pon('donde', cerrar)} />}</Tira></Trozo>
         </h1>
-    );
-}
-
-/** El cartel (o la nota), con lo que ya se sabe; lo que falta, a media tinta */
-function PapelBolo({ b, clase, e, faltan }: { b: Borrador; clase: 'bolo' | 'grupo'; e: Event; faltan: Hueco[] }) {
-    if (clase === 'grupo') return <Nota enFicha e={{ ...e, title: e.title || 'Se busca…', ...(faltan.includes('donde') ? { location: '' } : {}) }} />;
-    const f = b.dia ? fechaDe(e.date) : null, ciudad = ciudadCorta(b.donde), hora = horaDe(f);
-    return (
-        <Cartel a={null} e={{ ...e, title: e.title || '¿A quién buscas?' }} pie={[
-            f ? { texto: `${diaSemana(f.d)} ${f.d.getDate()} ${mesCorto(f.d)}${hora ? `, ${hora}` : ''}` } : b.sinDia ? { texto: 'Fecha por fijar' } : { texto: '¿Qué día?', falta: true },
-            ...(!ciudad ? [{ texto: '¿Dónde?', falta: true }] : norm(e.title).includes(norm(ciudad)) ? [] : [{ texto: ciudad }]),
-            b.precio === null ? { texto: '¿Cuánto?', falta: true } : { texto: precioBolo(b.precio) },
-        ]} />
     );
 }
 

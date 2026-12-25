@@ -35,13 +35,15 @@ interface Suelta {
     /** En tu pared todo es tuyo: aquí va cuántos han contestado, o nada */
     aviso?: string;
     frase: Frase; hoy: Date; colgarEn: Record<Hueco, string>;
+    /** Fuera del muro no se cuentan los me gusta */
+    sinCorazon?: boolean;
 }
 
 const giros = (clave: string, max?: number) => cuelgaDe(clave, max) as CSSProperties;
 const CELOS = ['amarillo', 'crema', 'amarillo', 'amarillo', 'negro'] as const;
 export const Celo = ({ clave }: { clave: string }) => <img src={`/images/muro/celo-${CELOS[semillaDe(clave) % CELOS.length]}.webp`} width={300} height={99} alt="" loading="lazy" decoding="async" className="celo" />;
 
-export const PiezaMuro = memo(function PiezaMuro({ p, acciones, likes = 0, gusta = false, elegida, estado, mia, aviso, prioridad, frase, hoy, colgarEn }: Suelta) {
+export const PiezaMuro = memo(function PiezaMuro({ p, acciones, likes = 0, gusta = false, elegida, estado, mia, aviso, prioridad, frase, hoy, colgarEn, sinCorazon }: Suelta) {
     switch (p.tipo) {
         case 'bolo': {
             const pronto = p.e.sinDia ? '' : cuandoCorto(p.e.date);
@@ -58,10 +60,10 @@ export const PiezaMuro = memo(function PiezaMuro({ p, acciones, likes = 0, gusta
         );
         case 'gente': return (
             <Impresa clave={p.clave} src={p.g.foto} video={p.g.clip} poster={p.g.poster} dibujo={p.g.dibujo} hueco={huecoDe(p)} nombre={p.g.nombre}
-                linea={[p.g.ciudad, p.g.precio ? `desde ${precioBolo(p.g.precio)}` : p.g.estilos.toLowerCase()].filter(Boolean).join(', ')}
+                linea={[p.g.ciudad, p.g.precio ? `desde ${precioBolo(p.g.precio)}`.replace(/ /g, '\u00a0') : p.g.estilos.toLowerCase()].filter(Boolean).join(', ')}
                 a={p.g.a} prioridad={prioridad} alVer={p.g.clip ? () => acciones.ver(p) : undefined} alAbrir={() => acciones.abrir(p)}
                 nota={mia ? 'Tú' : p.g.agenda === 'libre' ? `Libre ${decirCuando(frase.cuando, hoy)}` : undefined}
-                corazon={p.clave.startsWith('artista_') && elegida === undefined ? <Corazon puesto={gusta} cuantos={likes} de={p.g.nombre} alTocar={() => acciones.gustar(p, !gusta)} /> : undefined}
+                corazon={p.clave.startsWith('artista_') && elegida === undefined && !sinCorazon ? <Corazon puesto={gusta} cuantos={likes} de={p.g.nombre} alTocar={() => acciones.gustar(p, !gusta)} /> : undefined}
                 elegida={mia ? undefined : elegida} alElegir={() => acciones.elegir(p.g)} />
         );
     }

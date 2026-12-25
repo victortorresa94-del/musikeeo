@@ -10,7 +10,7 @@ import { useTitulo } from '../../hooks/useTitulo';
 import { afinar, cuantosPuestos, escribirAfinado, facetasDe, leerAfinado, sePuedeAfinar, type Afinado } from '../../lib/afinar';
 import { descolgar } from '../../lib/descolgar';
 import { aMuro, decirCuando, deMuro, diasDe, type Frase } from '../../lib/frase';
-import { ciudadesDe, componer, mensajeDe, type Hueco, type Persona, type Pieza } from '../../lib/muro';
+import { ciudadesDe, componer, duenioDe, mensajeDe, type Hueco, type Persona, type Pieza } from '../../lib/muro';
 import { recuerdaPedido } from '../../lib/pedido';
 import { cn } from '../../lib/utils';
 import { mayuscula } from '../../lib/texto';
@@ -39,7 +39,6 @@ const BLANCO = [{ id: 'blanco', titulo: '', piezas: EN_BLANCO }];
 
 const objetivoDe = (p: Pieza): Objetivo | null => p.tipo === 'post' ? { tipo: 'post', refId: p.p.id, duenioId: p.p.authorId }
     : p.tipo === 'gente' && p.clave.startsWith('artista_') ? { tipo: 'artista', refId: p.clave.slice(8), duenioId: p.g.uid } : null;
-const duenioDe = (p: Pieza) => p.tipo === 'bolo' || p.tipo === 'nota' ? p.e.organizerId : p.tipo === 'gente' ? p.g.uid : p.tipo === 'post' ? p.p.authorId : p.tipo === 'anuncio' ? p.l.userId : p.tipo === 'sala' ? p.s.uid : '';
 
 /** El muro (dic-2026, sueño «El muro»): todo lo que hay, colgado de una pared, y una frase que lo
  *  ordena. Sustituye al Feed, a Explorar, al Mercado y a la lista de bolos. */

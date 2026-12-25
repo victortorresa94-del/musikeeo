@@ -42,7 +42,7 @@ const FichaPersona = lazy(fichas.persona);
 const Profile = lazy(() => import('./pages/profile/Profile'));
 const Onboarding = lazy(() => import('./pages/onboarding/Onboarding'));
 const Reels = lazy(() => import('./pages/reels/Reels'));
-const RodrigoPage = lazy(() => import('./pages/rodrigo/RodrigoPage'));
+const Rodrigo = lazy(() => import('./pages/rodrigo/Rodrigo'));
 const Cancionero = lazy(() => import('./pages/cancionero/Cancionero'));
 const EditarCancion = lazy(() => import('./pages/cancionero/EditarCancion'));
 const LeerCancion = lazy(() => import('./pages/cancionero/LeerCancion'));
@@ -209,7 +209,7 @@ function App() {
               <Route element={<MainLayout />}>
                 {/* Con la barra de la app (antes tenían la de la web: se cortaba bajo la barra de estado del iPhone) */}
                 <Route path="/artist/:slug" element={<FichaPersona />} />
-                <Route path="/rodrigo" element={<RodrigoPage />} />
+                <Route path="/rodrigo" element={<Rodrigo />} />
                 {/* Tus fechas en la carretera: el inicio. Sin cuenta también (lo del móvil) */}
                 <Route path="/ruta" element={<Ruta />} />
                 <Route path="/ruta/:id" element={<Escenario />} />

@@ -3,7 +3,7 @@
 // aquí lo escrito. Sin React ni Firebase (scripts/muro/colgar.test.ts).
 import type { DetallesBolo, Event, Listing, ListingCategory, ListingCondition, ListingType, RentalUnit } from '../types';
 import type { Papel } from '../types/cancionero';
-import { FALTAS, faltaDe, faltaDePapel, type Falta } from '../config/faltas';
+import { faltaDe, faltaDePapel, type Falta } from '../config/faltas';
 import { ciudadCorta, norm, palabras, raiz } from '../components/bolos/tablon';
 import { PAPELES_COLOR, type ColorPapel } from './carteles';
 import { papelDe } from './escenario';
@@ -227,16 +227,6 @@ export function conParametros(b: Borradores, clase: Clase, p: URLSearchParams, h
         ...(de('color') in PAPELES_COLOR ? { color: de('color') as ColorPapel } : {}),
     };
     return Object.keys(cambio).length ? { ...b, [clase]: { ...b[clase], ...cambio } } : b;
-}
-
-/** Lo que ha preparado Rodrigo en el chat */
-export function deRodrigo(d: { title?: string; date?: string; time?: string; location?: string; description?: string; type?: string; genres?: string[]; budget?: string }, hoy: Date): Borrador {
-    const f = leerPide([...(d.genres || []).slice(0, 1), d.title].filter(Boolean).join(' '), hoy), que = faltaDe(f.falta) ?? FALTAS[0], fecha = (d.date || '').slice(0, 10), tipo = norm(d.type || '');
-    return {
-        ...EN_BLANCO, falta: que.id, pide: que.nombre, motivo: MOTIVO_DE[tipo] ?? (/boda/.test(norm(d.title || '')) ? 'una boda' : 'un concierto'), titulo: (d.title || '').trim(),
-        dia: /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha : '', hora: /^\d{1,2}:\d{2}/.test(d.time || '') ? d.time!.padStart(5, '0').slice(0, 5) : '', donde: d.location || '',
-        precio: Number(String(d.budget || '').replace(/[^\d]/g, '')) || null, cuenta: d.description || '',
-    };
 }
 
 /** «el sábado 2 de enero, 21:00», para el hueco de la frase */
