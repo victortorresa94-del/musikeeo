@@ -2,6 +2,8 @@
 
 > Actualizado el 25 de diciembre de 2026. Lo que solo puedes hacer tú, ordenado por urgencia. Lo demás lo puede hacer Claude.
 > La app y la web nuevas están en musikeeo.com desde el 25 de diciembre a las 22:01.
+>
+> 📌 **Desde el 25-dic esta lista la lleva aura.** Víctor: *«Deja todo lo pendiente de mi en el brain. Lo hará aura»*. La que manda, con los pasos de cada cosa y lo que ya esté hecho, es la ficha de su Brain «ENCARGO para aura · Lo que queda de parte de Víctor en Musikeeo (25-dic-2026)». Mírala antes de pedirle nada de aquí.
 
 ## 1. La app y la web nuevas
 
@@ -14,7 +16,7 @@
    - Hace falta el `git pull` primero: el 25-oct se desplegó una copia vieja y no subió nada.
    - Las de noviembre ya están puestas (Feed, enlace del grupo, mapa). Faltan las de diciembre: retirar tu solicitud a un bolo, guardar en la cuenta a quién te falta para cada bolo y borrar tus comentarios cuando borras la cuenta.
    - Si creas el secreto `FIREBASE_SERVICE_ACCOUNT` en GitHub, se despliegan solas y no hay que volver a hacer esto.
-3. **Poner un tope de gasto en Anthropic**: https://platform.claude.com/settings/spend-limits. Rodrigo contesta sin cuenta a quien entre y lo pagas tú. La app ya frena a quien abusa, pero ese tope es el que no se salta nadie.
+3. **Poner un tope de gasto a Rodrigo**: en https://platform.claude.com/settings/workspaces crea un espacio que se llame «Musikeeo» y ponle un límite al mes; Rodrigo se pasa a él solo. No se lo pongas a toda la cuenta: pararía también lo demás que la use. Rodrigo contesta sin cuenta a quien entre y lo pagas tú. La app ya frena a quien abusa, pero ese tope es el que no se salta nadie.
 4. **Traer fichas, bolos y anuncios de verdad.** Hoy la única banda real es Cataleya, y no hay ningún bolo abierto ni publicación en el feed. Las bandas y los anuncios de muestra se quedan, con la etiqueta «Ejemplo» y sin que se les pueda pedir nada (lo elegiste el 25-dic). Los 20 o 30 perfiles de tu red (punto 9) son lo que más se va a notar.
 5. **Borrar de Vercel lo que ya no se usa:** `CARTO_API_KEY` (el mapa lo dibujamos nosotros) y `KIMI_API_KEY` (Rodrigo va con Claude).
 6. **Dossier, lámina «Equipo»:** el papel de Adrián y de David, en una línea cada uno, y el apellido de David.
