@@ -10,7 +10,7 @@ import { Circulos } from '../../components/tarjetas/Circulos';
 import { CampoBuscar, Pastilla, Vacio } from '../../components/tarjetas/Controles';
 import { Listado } from '../../components/tarjetas/Listado';
 import { TarjetaPieza } from '../../components/tarjetas/TarjetaPieza';
-import { DE_EXPLORAR, faltaDe, type Falta } from '../../config/faltas';
+import { aPublicar, DE_EXPLORAR, faltaDe, type Falta } from '../../config/faltas';
 import { useLista } from '../../hooks/useLista';
 import { useOferta } from '../../hooks/useOferta';
 import { useHoy } from '../../hooks/useHoy';
@@ -55,7 +55,7 @@ function Lista({ falta }: { falta: Falta }) {
         return { para, gente: gente.some(x => x.uid === g.uid) ? gente.filter(x => x.uid !== g.uid) : [...gente, g] };
     }), [para]);
     const dias = diasDe(f.cuando, hoy);
-    const pedir = deGente ? `/publicar?${new URLSearchParams({ ...(falta.id === 'banda' || falta.id === 'dj' ? {} : { para: 'grupo', falta: falta.id }), ...(dias.length === 1 ? { dia: dias[0] } : {}), ...(f.donde ? { donde: f.donde } : {}) })}` : '/publicar';
+    const pedir = deGente ? aPublicar(falta.id, { dia: dias.length === 1 ? dias[0] : '', donde: f.donde }) : '/publicar';
 
     return (
         <div className="lado pb-8 md:pb-10">

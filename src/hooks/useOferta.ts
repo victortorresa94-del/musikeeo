@@ -6,6 +6,7 @@ import { explorarService } from '../services/explorarService';
 import { gustosService } from '../services/gustosService';
 import { postService } from '../services/postService';
 import { OFERTA_VACIA, type DatosOferta } from '../lib/oferta';
+import { deVerdadPrimero } from '../lib/ejemplo';
 import { cuantosCambios } from '../lib/vistos';
 import { esSala } from '../lib/persona';
 import { rasgosDeAnuncio, rasgosDeArtista, rasgosDeBolo, rasgosDePost, recomendar, type Declarado, type Rasgos, type Senal } from '../lib/recomendador';
@@ -47,8 +48,8 @@ export function useOferta() {
                 de: ahora, cambios, quien,
                 datos: {
                     posts: ordena(posts, p => rasgosDePost(p, cuentas.get(`post_${p.id}`), artistaDe.get(p.authorId))),
-                    artistas: ordena(artistas, a => rasgosDeArtista(a, cuentas.get(`artista_${a.id}`))),
-                    bolos: ordena(bolos, rasgosDeBolo), anuncios: ordena(anuncios, rasgosDeAnuncio), tecnicos, salas: salas.filter(esSala),
+                    artistas: deVerdadPrimero(ordena(artistas, a => rasgosDeArtista(a, cuentas.get(`artista_${a.id}`)))),
+                    bolos: ordena(bolos, rasgosDeBolo), anuncios: deVerdadPrimero(ordena(anuncios, rasgosDeAnuncio)), tecnicos: deVerdadPrimero(tecnicos), salas: deVerdadPrimero(salas.filter(esSala)),
                 },
             };
             setEstado(leido);

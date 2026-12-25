@@ -16,14 +16,14 @@ let claude: () => Response = contesta('Hola.');
 /** Los espacios de la cuenta que ve la clave. Una de un solo espacio no puede verlos */
 let espacios: string[] | null = null;
 
-const documento = (coleccion: string, id: string, campos: Record<string, unknown>) => ({ document: { name: `projects/p/databases/(default)/documents/${coleccion}/${id}`, fields: Object.fromEntries(Object.entries(campos).map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v }])) } });
+const documento = (coleccion: string, id: string, campos: Record<string, unknown>) => ({ document: { name: `projects/p/databases/(default)/documents/${coleccion}/${id}`, fields: Object.fromEntries(Object.entries(campos).map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: v }])) } });
 globalThis.fetch = (async (a: RequestInfo | URL, op?: RequestInit) => {
     const url = a instanceof Request ? a.url : String(a);
     if (url.startsWith('https://api.anthropic.com/v1/organizations/workspaces?')) return espacios ? Response.json({ data: espacios.map(name => ({ type: 'workspace', id: `wrkspc_${name}`, name })), has_more: false, first_id: null, last_id: null }) : falla(403, 'permission_error', 'No')();
     const cuerpo = JSON.parse(String(op?.body));
     if (url.includes('firestore.googleapis.com')) {
         const que = cuerpo.structuredQuery.from[0].collectionId;
-        return Response.json(que === 'artists' ? [documento('artists', 'a1', { artistName: 'Rumba Sur', slug: 'rumba-sur', city: 'Barcelona', priceFrom: 900 })] : [{}]);
+        return Response.json(que === 'artists' ? [documento('artists', 'a1', { artistName: 'Rumba Sur', slug: 'rumba-sur', city: 'Barcelona', priceFrom: 900 }), documento('artists', 'a2', { artistName: 'Velvet Jam', slug: 'velvet-jam', city: 'Barcelona', seed: true })] : [{}]);
     }
     assert.ok(url.startsWith('https://api.anthropic.com/v1/messages'), url);
     const c = new Headers(op?.headers);
@@ -55,6 +55,7 @@ await prueba('a Claude le llegan el encargo, el día y lo que hay de verdad, y a
     assert.equal(clave, 'clave-de-prueba');
     assert.equal(cuerpo.model, 'claude-opus-5-6');
     assert.ok(cuerpo.system[0].text.includes('Eres Rodrigo') && cuerpo.system[0].text.includes(`(${hoy})`) && cuerpo.system[0].text.includes('- Rumba Sur · Barcelona · desde 900 € · /artist/rumba-sur'));
+    assert.ok(!cuerpo.system[0].text.includes('Velvet Jam'), 'a los de muestra no los recomienda');
     assert.ok(cuerpo.system[0].cache_control, 'el encargo se guarda: si no, cada mensaje cuesta el triple');
     assert.deepEqual(cuerpo.messages, [{ role: 'user', content: 'Busco banda de rumba' }]);
     // Con estos, los modelos de ahora contestan con un error

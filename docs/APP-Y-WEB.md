@@ -58,6 +58,7 @@ Mirar es público. Publicar, los mensajes, el mapa y lo tuyo piden cuenta y lueg
 - **Listas:** `components/tarjetas/*` (tiras, rejillas, filtros, vacíos). Fotos de radio 18, mercado y gente cuadradas, bolos 4:3, vídeos 9:16, feed 4:5.
 - **Fichas:** `components/ficha/*`, las mismas para una persona, un anuncio y un bolo.
 - **Colores:** solo los tokens de `src/index.css`, con su pareja clara y oscura. Los pastel, para fondos de objetos y avisos.
+- **Lo de muestra** (`lib/ejemplo.ts`): lo que lleva `seed` sale con la etiqueta «Ejemplo», detrás de la gente de verdad, y no se le puede pedir nada. En su ficha, el botón es «Publicar lo que buscas» (`aPublicar`, en `config/faltas.ts`). Rodrigo no lo recomienda.
 - **Muñecos y objetos de plastilina:** `public/images/figuras`, `3d`, `categorias`, `perfil`, `cancionero`. `src/lib/figuras.ts` da a cada persona sin foto siempre la misma. En modo oscuro llevan un contorno suave para que no se pierdan.
 - **Palabras:** «Publicar», «Quitar», «Filtros», «Editar». Nunca muro, tablón, pared, pase, ruta ni escenario.
 - **Textos con nombres:** `segun(nombre, uno, varios)` en `lib/texto.ts` («Los de Prueba te han escrito»); `enCorto` recorta el nombre largo; `conPuntos` escribe 1.200.
@@ -122,7 +123,7 @@ npm run build
 
 ## Lo que queda
 
-- El contenido de demostración sigue en producción (lo decide Víctor) y no hay bolos abiertos ni publicaciones de verdad.
+- El contenido de demostración sigue en producción, con su etiqueta, y no hay bolos abiertos ni publicaciones de verdad.
 - No se puede seguir a nadie ni se sabe si han leído un mensaje.
 - Al cerrar un trato, el bolo entra en «Mis bolos» con un botón, no solo.
 - El vídeo promocional en código, cuando él diga.

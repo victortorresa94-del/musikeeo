@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import { useGuardados } from '../../hooks/useGuardados';
 import { useReacciones } from '../../hooks/useReacciones';
 import { figuraDeAnuncio, precioDeAnuncio } from '../../lib/anuncio';
+import { esEjemplo } from '../../lib/ejemplo';
 import { rotulo, type Persona } from '../../lib/oferta';
 import { cn } from '../../lib/utils';
 import type { Event, Listing } from '../../types';
@@ -24,15 +25,15 @@ const PRECIO = 'block truncate text-[15px] font-semibold leading-tight text-fore
 export type EstadoApuntado = 'pending' | 'accepted' | 'rejected';
 
 /** Una persona o una banda. Con `alElegir`, un botón para ir sumándolas y preguntarles a la vez */
-export const TarjetaGente = memo(function TarjetaGente({ g, sello, prioridad, mia, elegida, alElegir, alAbrir }: {
-    g: Persona; sello?: string; prioridad?: boolean; mia?: boolean; elegida?: boolean; alElegir?: (g: Persona) => void; alAbrir?: () => void;
+export const TarjetaGente = memo(function TarjetaGente({ g, prioridad, mia, elegida, alElegir, alAbrir }: {
+    g: Persona; prioridad?: boolean; mia?: boolean; elegida?: boolean; alElegir?: (g: Persona) => void; alAbrir?: () => void;
 }) {
     const { gusta, meGusta } = useReacciones(), esArtista = g.clave.startsWith('artista_'), puesto = esArtista && gusta(g.clave);
     return (
         <article className="relative">
             <Link to={g.a} onClick={alAbrir} className="block rounded-[18px]">
                 <Foto src={g.foto} figura={g.dibujo} clave={g.clave} prioridad={prioridad}>
-                    {(mia || sello) && <Sello>{mia ? 'Tú' : sello}</Sello>}
+                    {(mia || g.ejemplo) && <Sello>{mia ? 'Tú' : 'Ejemplo'}</Sello>}
                     {g.clip && <span aria-hidden className="absolute bottom-2.5 left-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/55"><Icono n="feed" lleno className="h-[15px] w-[15px] text-white" /></span>}
                 </Foto>
                 <span className="mt-2.5 block">
@@ -42,7 +43,7 @@ export const TarjetaGente = memo(function TarjetaGente({ g, sello, prioridad, mi
                 </span>
             </Link>
             {esArtista && !mia && <Corazon puesto={puesto} de={g.nombre} alTocar={() => void meGusta({ tipo: 'artista', refId: g.clave.slice(8), duenioId: g.uid }, !puesto)} />}
-            {alElegir && !mia && (
+            {alElegir && !mia && !g.ejemplo && (
                 <span className="absolute inset-x-0 top-0 block aspect-square pointer-events-none">
                     <button type="button" role="checkbox" aria-checked={!!elegida} aria-label={`Preguntar a ${g.nombre}`} onClick={() => alElegir(g)}
                         className={cn('pulsable pointer-events-auto absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full shadow-e2', elegida ? 'bg-primary text-primary-foreground' : 'bg-white text-[#0E0E11]')}>
@@ -58,7 +59,7 @@ export const TarjetaGente = memo(function TarjetaGente({ g, sello, prioridad, mi
 export const TarjetaSala = memo(function TarjetaSala({ s, prioridad }: { s: Sala; prioridad?: boolean }) {
     return (
         <Link to={`/profile/${s.uid}`} className="block rounded-[18px]">
-            <Foto src={s.photoURL} figura="/images/figuras/sala.webp" clave={s.uid} prioridad={prioridad} />
+            <Foto src={s.photoURL} figura="/images/figuras/sala.webp" clave={s.uid} prioridad={prioridad}>{esEjemplo(s) && <Sello>Ejemplo</Sello>}</Foto>
             <span className={cn(NOMBRE, 'mt-2.5')}>{s.displayName}</span>
             <span className={cn(LINEA, 'mt-0.5')}>{ciudadCorta(s.location) || 'Sala'}</span>
         </Link>
@@ -68,7 +69,7 @@ export const TarjetaSala = memo(function TarjetaSala({ s, prioridad }: { s: Sala
 /** Algo de equipo: el precio, primero, como en cualquier mercado de segunda mano */
 export const TarjetaAnuncio = memo(function TarjetaAnuncio({ l, mio, prioridad, sello, alAbrir }: { l: Listing; mio?: boolean; prioridad?: boolean; sello?: string; alAbrir?: () => void }) {
     const { ids, alternar } = useGuardados('anuncio'), puesto = ids.has(l.id), { cifra, lapso } = precioDeAnuncio(l);
-    const dicho = sello ?? (mio ? 'Es tuyo' : l.urgent ? 'Urge' : l.type === 'alquiler' ? 'Se alquila' : l.type === 'prestamo' ? 'Se presta' : undefined);
+    const dicho = sello ?? (mio ? 'Es tuyo' : esEjemplo(l) ? 'Ejemplo' : l.urgent ? 'Urge' : l.type === 'alquiler' ? 'Se alquila' : l.type === 'prestamo' ? 'Se presta' : undefined);
     return (
         <article className="relative">
             <Link to={`/market/${l.id}`} onClick={alAbrir} className="block rounded-[18px]">
@@ -89,7 +90,7 @@ interface DeBolo {
     /** Lo que se dice encima, si no es lo de siempre: «2 apuntados». Vacío, nada */
     dicho?: string;
 }
-const selloDe = (e: Event, mio?: boolean, estado?: EstadoApuntado) => e.cubierto ? 'Cubierto' : estado === 'accepted' ? 'Estás dentro' : estado === 'pending' ? 'Apuntado' : mio ? 'Es tuyo' : undefined;
+const selloDe = (e: Event, mio?: boolean, estado?: EstadoApuntado) => e.cubierto ? 'Cubierto' : estado === 'accepted' ? 'Estás dentro' : estado === 'pending' ? 'Apuntado' : mio ? 'Es tuyo' : esEjemplo(e) ? 'Ejemplo' : undefined;
 
 /** El día en su hoja de calendario, encima de la foto */
 function Dia({ e, className }: { e: Event; className?: string }) {

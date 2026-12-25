@@ -220,7 +220,7 @@ export function conParametros(b: Borradores, clase: Clase, p: URLSearchParams, h
     }
     const papel = de('papel'), que = faltaDe(de('falta')) ?? (papel ? faltaDePapel(papel as Papel) : undefined), d = de('dia'), motivo = decirMotivo(de('motivo'));
     const cambio: Partial<Borrador> = {
-        ...(de('pide') ? { ...leerPide(de('pide'), hoy, [], clase), ...(que ? { falta: que.id } : {}), titulo: '' } : que ? { falta: que.id, pide: que.nombre, titulo: '' } : {}),
+        ...(de('pide') ? { ...leerPide(de('pide'), hoy, [], clase), ...(que ? { falta: que.id } : {}), titulo: '' } : que && que.id !== b[clase].falta ? { falta: que.id, pide: que.nombre, titulo: '' } : {}),
         ...(motivo ? { motivo, ...(motivo === 'esta noche' ? { dia: enTexto(hoy), sinDia: false } : {}) } : {}),
         ...(/^\d{4}-\d{2}-\d{2}$/.test(d) && diasHasta(hoy, d) >= 0 ? { dia: d, sinDia: false } : {}), ...(donde ? { donde } : {}),
     };

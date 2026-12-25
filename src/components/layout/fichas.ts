@@ -4,6 +4,7 @@ import type { Artist, Event, Listing } from '../../types';
 import type { ProviderConFoto, Sala } from '../../services/explorarService';
 import { FALTAS } from '../../config/faltas';
 import { objeto3dDeBolo } from '../../config/objetos3d';
+import { esEjemplo } from '../../lib/ejemplo';
 import { aDonde } from '../../lib/frase';
 import { diaSemana, fechaDe, mesCorto, precioBolo } from '../bolos/tablon';
 
@@ -13,7 +14,7 @@ const linea = (...xs: (string | undefined | null | false)[]) => xs.filter(Boolea
 export const fichaDeArtista = (a: Artist): Fichable => ({
     id: `artista_${a.id}`, tipo: 'artista', titulo: a.artistName, a: `/artist/${a.slug}`,
     foto: a.profilePhoto || a.coverPhoto,
-    linea: linea(ciudad(a.city), (a.genres || []).slice(0, 2).join(' y ')),
+    linea: linea(esEjemplo(a) && 'Ejemplo', ciudad(a.city), (a.genres || []).slice(0, 2).join(' y ')),
     campos: [[...(a.genres || []), ...(a.tags || [])].join(' '), a.city, a.bio],
 });
 
@@ -29,19 +30,19 @@ export const fichaDeBolo = (e: Event): Fichable => {
 const TIPO: Record<string, string> = { venta: '', alquiler: 'alquiler', prestamo: 'préstamo' };
 export const fichaDeAnuncio = (l: Listing): Fichable => ({
     id: `anuncio_${l.id}`, tipo: 'equipo', titulo: l.title, a: `/market/${l.id}`, foto: l.images?.[0],
-    linea: linea(l.type === 'prestamo' ? 'Préstamo' : precioBolo(l.price), l.type === 'alquiler' && TIPO.alquiler, ciudad(l.userLocation)),
+    linea: linea(esEjemplo(l) && 'Ejemplo', l.type === 'prestamo' ? 'Préstamo' : precioBolo(l.price), l.type === 'alquiler' && TIPO.alquiler, ciudad(l.userLocation)),
     campos: [[l.category, TIPO[l.type]].join(' '), l.userLocation, l.description],
 });
 
 export const fichaDeTecnico = (p: ProviderConFoto): Fichable => ({
     id: `tecnico_${p.id}`, tipo: 'tecnico', titulo: p.businessName, a: `/profile/${p.userId}`, foto: p.photoURL,
-    linea: linea(ciudad(p.city) || (p.coverageAreas || [])[0], (p.services || []).slice(0, 2).join(' y ')),
+    linea: linea(esEjemplo(p) && 'Ejemplo', ciudad(p.city) || (p.coverageAreas || [])[0], (p.services || []).slice(0, 2).join(' y ')),
     campos: [(p.services || []).join(' ') + ' tecnico', [p.city, ...(p.coverageAreas || [])].join(' ')],
 });
 
 export const fichaDeSala = (s: Sala): Fichable => ({
     id: `sala_${s.uid}`, tipo: 'sala', titulo: s.displayName, a: `/profile/${s.uid}`, foto: s.photoURL,
-    linea: ciudad(s.location), campos: ['sala promotor bar', s.location, s.bio],
+    linea: linea(esEjemplo(s) && 'Ejemplo', ciudad(s.location)), campos: ['sala promotor bar', s.location, s.bio],
 });
 
 /** Lo que siempre está: todo lo que se puede pedir y las pantallas de la app */

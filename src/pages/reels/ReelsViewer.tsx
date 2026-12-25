@@ -217,6 +217,7 @@ const ReelItem = ({
                         <span className="h-10 w-10 shrink-0 rounded-full bg-white text-black font-bold flex items-center justify-center">{(reel.authorName || '·')[0].toUpperCase()}</span>
                     )}
                     <span className="text-[17px] font-bold text-white drop-shadow truncate">{reel.authorName}</span>
+                    {reel.ejemplo && <span className="shrink-0 rounded-full bg-black/45 px-2.5 py-1 text-[13px] font-semibold leading-none text-white">Ejemplo</span>}
                     {reel.authorVerified && <BadgeCheck className="h-4 w-4 text-white shrink-0" aria-label="Verificado" />}
                 </Link>
                 {reel.description && <p className="text-white text-[15px] leading-snug line-clamp-2 drop-shadow">{reel.description}</p>}
@@ -226,7 +227,7 @@ const ReelItem = ({
                     </p>
                 )}
                 <div className="mt-3 flex items-center gap-2">
-                    {esArtista ? (
+                    {esArtista && !reel.ejemplo ? (
                         <>
                             <Link to={`${perfil}?preguntar=1`} className="pulsable h-11 px-5 rounded-full bg-primary text-primary-foreground text-[15px] font-bold flex items-center">Pedir presupuesto</Link>
                             <Link to={perfil} className="pulsable h-11 px-5 rounded-full bg-white text-black text-[15px] font-semibold flex items-center">Ver su ficha</Link>

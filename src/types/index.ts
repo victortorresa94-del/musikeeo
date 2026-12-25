@@ -91,6 +91,7 @@ export interface EventCreatorProfile {
 
 export interface ProviderProfile {
     id: string;
+    seed?: boolean;       // de muestra (lib/ejemplo)
     userId: string;
     businessName: string;
     providerType: 'empresa' | 'freelance';
@@ -120,6 +121,7 @@ export interface DetallesBolo {
 
 export interface Event {
     id: string;
+    seed?: boolean;       // de muestra (lib/ejemplo)
     title: string;
     organizerId: string;
     organizerName: string;
@@ -291,6 +293,7 @@ export interface RedesArtista {
 
 export interface Artist {
     id: string;
+    seed?: boolean;       // de muestra (lib/ejemplo)
     slug: string; // URL-friendly identifier
     userId: string; // Reference to auth user
 
@@ -404,6 +407,7 @@ export type RentalUnit = 'total' | 'dia' | 'semana';
 
 export interface Listing {
     id: string;
+    seed?: boolean;       // de muestra (lib/ejemplo)
     userId: string;
     userName: string;
     userAvatar?: string;

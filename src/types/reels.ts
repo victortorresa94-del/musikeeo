@@ -4,6 +4,8 @@ export interface Reel {
     id: string;
     /** De dónde sale: una publicación de vídeo («posts») o el clip de un artista */
     origen?: 'post' | 'artista';
+    /** De alguien de muestra (lib/ejemplo) */
+    ejemplo?: boolean;
     /** Destino de «Ver perfil» (/artist/{slug} o /profile/{uid}) */
     perfilUrl?: string;
     /** Enlace que se comparte */
