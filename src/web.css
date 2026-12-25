@@ -33,6 +33,7 @@
 @layer base {
   :root {
     --papel: #FCF9F2;
+    --foreground: 240 10% 6%;       /* lo que usan las piezas que vienen de la app (la tarima) */
     --papel-hondo: #F4EEE1;
     --tinta: #0E0E11;
     --tinta-suave: #57544D;         /* 7,1:1 sobre el papel */
@@ -272,7 +273,7 @@ html:not(.js) .aparece { opacity: 0; }
 .tira-larga, .tira-media { font-size: 0.47em; }
 .tira-corta { font-size: 0.6em; }
 @media (max-width: 767px) { .renglon-doble { flex-direction: column; align-items: flex-start; } }
-.tira { transition: transform 0.25s var(--salida); }
+.tira { color: var(--tinta); transition: transform 0.25s var(--salida); }
 .tira:active { transform: scale(0.98); }
 @media (min-width: 768px) {
   .frase { --t: min(8.3vw, 17svh, 10.5rem); }
@@ -357,7 +358,7 @@ html:not(.js) .aparece { opacity: 0; }
 /* ── Un bolo, de martes a sábado ─────────────────────────────────────────── */
 
 /* Sin JavaScript o con menos movimiento: cada día con su foto, uno debajo de otro */
-.semana { background: var(--pastel-cielo); }
+.semana { background: var(--pastel-cielo); overflow-x: clip; }
 .semana-plano { display: grid; row-gap: 28px; margin: 0 auto; max-width: 1400px; padding: 36px 20px 72px; }
 .semana-textos, .semana-hueco { display: contents; }
 .semana-textos > li { order: calc(var(--i) * 2); align-self: center; }

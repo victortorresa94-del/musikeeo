@@ -52,8 +52,9 @@ export function web(): Plugin {
   let raiz = process.cwd()
   let salida = 'dist'
   let modo = 'production'
-  /** Por fichero de página: su trozo de código y los que arrastra, para pedirlos ya en el HTML */
-  const piezas = new Map<string, string[]>()
+  /** Por fichero de página: su trozo de código y los que arrastra, para pedirlos ya en el HTML, y su
+      hoja de estilos, para que el texto escrito no salga ni un momento sin vestir */
+  const piezas = new Map<string, { codigo: string[]; estilos: string[] }>()
 
   return {
     name: 'musikeeo-web',
@@ -91,7 +92,12 @@ export function web(): Plugin {
       for (const t of Object.values(trozos)) {
         if (t.type !== 'chunk' || !t.facadeModuleId) continue
         const fichero = /\/src\/pages\/web\/(\w+)\.tsx$/.exec(t.facadeModuleId.split('?')[0])?.[1]
-        if (fichero) piezas.set(fichero, [t.fileName, ...t.imports])
+        if (!fichero) continue
+        const suyos = [t, ...t.imports.map(i => trozos[i])].filter(x => x?.type === 'chunk')
+        piezas.set(fichero, {
+          codigo: suyos.map(x => x.fileName),
+          estilos: [...new Set(suyos.flatMap(x => [...(x.viteMetadata?.importedCss ?? [])]))],
+        })
       }
     },
 
@@ -123,8 +129,11 @@ export function web(): Plugin {
         for (const p of PAGINAS_WEB) {
           let hecho = { html: '', cabeza: '' }
           try { if (servidor) hecho = servidor.pintar(p.ruta) } catch (e) { console.error(`\n⚠️  ${p.ruta} sale sin su HTML escrito:`, e) }
-          const pide = (piezas.get(p.fichero) || []).filter(f => !plantilla.includes(f))
-            .map(f => `<link rel="modulepreload" crossorigin href="/${f}" />`).join('\n  ')
+          const { codigo = [], estilos = [] } = piezas.get(p.fichero) ?? {}
+          const pide = [
+            ...estilos.filter(f => !plantilla.includes(f)).map(f => `<link rel="stylesheet" crossorigin href="/${f}" />`),
+            ...codigo.filter(f => !plantilla.includes(f)).map(f => `<link rel="modulepreload" crossorigin href="/${f}" />`),
+          ].join('\n  ')
           const html = plantilla
             .replace('<!--cabeza-->', () => cabeza(p, [hecho.cabeza, pide].filter(Boolean).join('\n  ')))
             .replace('<!--contenido-->', () => hecho.html)

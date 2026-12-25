@@ -37,10 +37,15 @@ const sitio = (donde: string): Record<string, string> => (donde === PUEBLO ? {} 
 /** Los que ya están en el muro, con el sitio puesto */
 export const verEnElMuro = (q: Quien, donde: string) => { const p = new URLSearchParams(sitio(donde)).toString(); return `/muro/${q.falta}${p ? `?${p}` : ''}`; };
 
+/** /publicar con la frase ya puesta: qué falta, para qué, dónde y qué día */
+export function enlaceColgar({ falta, pide, motivo, donde, dia, grupo }: { falta: string; pide?: string; motivo?: string; donde?: string; dia?: string; grupo?: boolean }): string {
+    const p = { ...(grupo ? { para: 'grupo' } : {}), falta, ...(pide ? { pide } : {}), ...(motivo ? { motivo } : {}), ...(donde ? sitio(donde) : {}), ...(dia ? { dia } : {}), color: 'amarillo' };
+    return `/publicar?${new URLSearchParams(p)}`;
+}
+
 export interface Accion { texto: string; destino: string }
 /** Lo principal y lo otro. Quien busca un bolo no cuelga un cartel: mira los que hay y deja su ficha */
 export function acciones(q: Quien, donde: string, para: string): [Accion, Accion] {
     if (q.falta === 'bolo') return [{ texto: 'Ver los bolos', destino: verEnElMuro(q, donde) }, { texto: 'Crear mi ficha', destino: '/register' }];
-    const p = new URLSearchParams({ ...(q.grupo ? { para: 'grupo' } : {}), falta: q.falta, pide: q.texto, motivo: para, ...sitio(donde), color: 'amarillo' });
-    return [{ texto: 'Colgar mi cartel', destino: `/publicar?${p}` }, { texto: faltaDe(q.falta)?.tipo === 'gente' && q.falta !== 'estudio' ? 'Ver quién puede' : 'Ver lo que hay', destino: verEnElMuro(q, donde) }];
+    return [{ texto: 'Colgar mi cartel', destino: enlaceColgar({ falta: q.falta, pide: q.texto, motivo: para, donde, grupo: q.grupo }) }, { texto: faltaDe(q.falta)?.tipo === 'gente' && q.falta !== 'estudio' ? 'Ver quién puede' : 'Ver lo que hay', destino: verEnElMuro(q, donde) }];
 }

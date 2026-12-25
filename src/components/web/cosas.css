@@ -1,0 +1,51 @@
+/* Las cosas de papel de la web (Cosas.tsx) y el tendedero. Cada una se mide con su propio ancho (cqw) */
+
+@font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/courier-prime-latin.woff2') format('woff2'); }
+
+.polaroid, .papelito { position: relative; display: block; container-type: inline-size; border-radius: 2px; color: #14110D; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.3), 0 8px 16px -2px rgba(40, 28, 10, 0.24), 0 22px 34px -14px rgba(40, 28, 10, 0.32); }
+.polaroid { background: #FCFBF7; }
+.polaroid-foto { position: relative; top: 4.4cqw; display: block; overflow: hidden; margin: 0 4.4cqw 4.4cqw; aspect-ratio: 1 / 1.08; background: #E7DFCF; }
+.polaroid-foto > img { position: absolute; left: 50%; bottom: 0; width: auto; max-width: none; height: 92%; transform: translateX(-50%); }
+.polaroid-pie { display: block; padding: 3cqw 5cqw 5cqw; font-family: 'Gochi Hand', cursive; line-height: 1.05; }
+.polaroid-pie b { display: block; font-weight: 400; font-size: max(16px, 13cqw); }
+.polaroid-pie small { display: block; font-size: max(14px, 10cqw); color: #5E564A; }
+.carton { position: absolute; right: -9cqw; top: 50%; width: 36cqw; aspect-ratio: 240 / 462; container-type: inline-size; background: url('/images/muro/etiqueta.webp') 50% 0 / 100% auto no-repeat; border-radius: 0 0 4% 4%; transform-origin: 52% 3%; transform: rotate(5deg); filter: drop-shadow(0 2px 2px rgba(40, 28, 10, 0.32)) drop-shadow(0 6px 7px rgba(40, 28, 10, 0.2)); }
+.carton > b { position: absolute; inset: 65% 5% 2.5%; display: grid; place-items: center; font-weight: 800; font-size: 29cqw; letter-spacing: -0.04em; white-space: nowrap; color: #17120A; }
+
+.papelito { background: #FCFAF3 url('/images/muro/papel.webp') 40% 20% / 170% auto; background-blend-mode: multiply; }
+.papelito-dentro { position: relative; display: block; padding: 9cqw 9cqw 9cqw; }
+.papelito-titulo { display: block; font-family: Anton, Impact, sans-serif; font-size: 13cqw; line-height: 1.1; text-transform: uppercase; }
+.papelito-fila { display: grid; grid-template-columns: 24% 1fr; align-items: baseline; padding: 3.4cqw 0 2.2cqw; border-bottom: 2px dotted rgba(20, 17, 13, 0.34); font-family: 'Gochi Hand', cursive; font-size: 8.6cqw; line-height: 1.08; }
+.papelito-fila small { font-family: 'Courier Prime', 'Courier New', monospace; font-weight: 700; font-size: 4.9cqw; color: #5E564A; }
+
+.rodeado-nombre { position: relative; display: inline-block; padding: 0.12em 0.42em 0.16em; }
+.rodeado-nombre > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #14110D; stroke-width: 2.6px; stroke-linecap: round; }
+.rodeado-nombre path { vector-effect: non-scaling-stroke; stroke-dasharray: 1; }
+
+.sello-goma { display: inline-block; padding: 0.16em 0.42em 0.18em; border: 0.09em solid currentColor; border-radius: 0.16em; color: #B3261E; font-family: Anton, Impact, sans-serif; font-weight: 400; line-height: 1.08; text-align: center; text-transform: uppercase; mix-blend-mode: multiply; opacity: 0.88; }
+
+/* ── El tendedero: una cuerda de lado a lado y los papeles colgando ─────── */
+
+.tendedero { position: relative; }
+.tendedero > li { position: relative; }
+.cuerda-larga { position: absolute; left: -20px; right: -20px; top: 0; width: calc(100% + 40px); height: 26px; overflow: visible; fill: none; stroke: #8A6A3C; stroke-width: 3.5px; filter: drop-shadow(0 5px 3px rgba(60, 45, 20, 0.22)); }
+.cuerda-larga path { vector-effect: non-scaling-stroke; }
+.pinza { position: absolute; z-index: 3; width: 17px; height: auto; filter: drop-shadow(0 2px 2px rgba(40, 28, 10, 0.35)); }
+.tendido { position: relative; display: block; transform-origin: 50% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .js.vivo [data-entra='tendido'] { opacity: 1; transform: none; }
+  .js.vivo [data-entra='tendido'] .tendido { opacity: 0; transform: translateY(-60px) rotate(9deg); }
+  .js.vivo [data-entra='tendido'].dentro .tendido { opacity: 1; transform: none; animation: tendido 1.9s cubic-bezier(0.3, 0, 0.3, 1) calc(var(--orden, 0) * 170ms) backwards; }
+}
+@keyframes tendido {
+  0% { opacity: 0; transform: translateY(-60px) rotate(9deg); }
+  16% { opacity: 1; transform: translateY(0) rotate(6deg); }
+  36% { transform: rotate(-4.2deg); }
+  56% { transform: rotate(2.6deg); }
+  76% { transform: rotate(-1.2deg); }
+  100% { transform: rotate(0); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tendido:hover { animation: mece 1.5s ease-in-out; }
+}
+@keyframes mece { 25% { transform: rotate(2.4deg); } 55% { transform: rotate(-1.7deg); } 80% { transform: rotate(0.7deg); } }

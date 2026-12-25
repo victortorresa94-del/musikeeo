@@ -36,7 +36,7 @@ function precacheServiceWorker(): Plugin {
       // El mapa (Leaflet y su dibujo) tampoco: sin red no hay gente que enseñar
       const assets = lista('assets', /\.(js|css|woff2)$/)
         .filter(f => !/\/(lectorWord|pdf|Mapa)[-.]/.test(f) && (deLaApp.has(f.slice(1)) || f.includes('worker')))
-      const fuentes = lista('fonts', /^(?!anton).*\.woff2$/)   // Anton es la letra de los carteles de la web
+      const fuentes = lista('fonts', /\.woff2$/)
       // Los objetos 3D y logos del Cancionero: sin ellos, en el bolo sin cobertura salían rotos
       const iconos = [...lista('images/cancionero', /\.(webp|png|svg)$/), ...lista('images/marcas', /\.(webp|png|svg)$/),
         '/images/categorias/momento-boda-3d.webp', '/images/categorias/momento-banda-sala-3d.webp'].filter(f => existsSync(join(outDir, f)))
