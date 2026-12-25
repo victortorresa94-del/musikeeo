@@ -1,42 +1,93 @@
-/* Leaflet con los tokens de la casa (claro y oscuro salen solos de src/index.css).
-   Se carga solo con la página del mapa (pages/mapa/Mapa.tsx, en su trozo diferido). */
+/* Quién tienes cerca: un mapa de carretera clavado en la pared, con la foto de cada uno. En el
+   ordenador, la gente a la izquierda y la lámina a la derecha; en el móvil, la lámina entera y la
+   gente en papeles que se pasan con el dedo. Solo se carga con la página del mapa. */
 
-.mapa-musikeeo.leaflet-container {
-  background: hsl(var(--muted));
-  font-family: inherit;
-  -webkit-tap-highlight-color: transparent;
-}
+.mapa-pagina { position: fixed; inset: calc(var(--menu) + env(safe-area-inset-top)) 0 0; display: flex; flex-direction: column; }
+.mapa-dice { flex: none; padding: 2px 16px 4px; }
+.mapa-lado { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mapa-hoja { position: relative; flex: 1; min-height: 0; background: #F5EBD3; box-shadow: 0 -1px 0 rgba(40, 28, 10, 0.16), 0 -10px 22px -10px rgba(40, 28, 10, 0.3); }
+.dark .mapa-hoja { background: #38322A; }
+.lamina { position: absolute; inset: 0; z-index: 0; }
+.lamina.leaflet-container { background: none; font: inherit; -webkit-tap-highlight-color: transparent; outline-offset: -4px; }
+.mapa-pin { position: absolute; top: -7px; z-index: 4; width: 24px; height: auto; pointer-events: none; filter: drop-shadow(0 2px 1.5px rgba(40, 28, 10, 0.45)); }
+.mapa-datos { position: absolute; left: 3px; top: 46px; z-index: 3; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10.5px; line-height: 1.3; color: #14110D; opacity: 0.66; pointer-events: none; text-shadow: 0 0 3px #F5EBD3, 0 0 3px #F5EBD3; }
+.dark .mapa-datos { color: #F3EDE0; text-shadow: 0 0 3px #38322A, 0 0 3px #38322A; }
 
-/* Los marcadores son nuestros: sin la caja blanca de Leaflet */
-.mapa-musikeeo .mk-icono {
-  background: none;
-  border: none;
-}
-.mapa-musikeeo .mk-icono:focus-visible {
-  outline: 2px solid hsl(var(--foreground));
-  outline-offset: 3px;
-  border-radius: 9999px;
-}
+/* La gente */
+.mapa-gente { position: absolute; inset: auto 0 calc(var(--pie) + 2px); z-index: 5; pointer-events: none; }
+.vecinos { display: flex; gap: 12px; padding: 16px 28px 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; pointer-events: auto; }
+.vecinos::-webkit-scrollbar { display: none; }
+.vecino { flex: none; display: flex; flex-direction: column; justify-content: space-between; width: min(324px, calc(100vw - 56px)); padding: 14px 16px 10px; scroll-snap-align: center; border-radius: 3px; background: #FCFBF7; color: #14110D; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.3), 0 10px 20px -4px rgba(40, 28, 10, 0.36); }
+.dark .vecino { filter: brightness(0.93); }
+.vecino-quien { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 16px; align-items: center; width: 100%; text-align: left; font-size: 15px; line-height: 1.34; color: #4F483D; -webkit-tap-highlight-color: transparent; }
+.vecino b { display: block; font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; color: #14110D; }
+.vecino-quien b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vecino-donde { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vecino-ahora { display: inline-block; margin: 4px 0 0 -6px; padding: 1px 12px 2px; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: 18px; line-height: 1.2; color: #14110D; background: url('/images/muro/celo-amarillo.webp') center / 100% 100%; }
+.vecino-hace { display: flex; align-items: center; gap: 20px; margin-top: 10px; }
+.vecino-dice p { margin-top: 4px; font-size: 15px; line-height: 1.4; color: #4F483D; text-wrap: pretty; }
+.foto-vecino { display: block; width: 74px; padding: 5px 5px 13px; border-radius: 2px; background: #FFFEFA; box-shadow: 0 0 0 0.5px rgba(40, 28, 10, 0.14), 0 1px 2px rgba(40, 28, 10, 0.3), 0 6px 10px -3px rgba(40, 28, 10, 0.3); transform: rotate(var(--giro, 0deg)); }
+.foto-vecino img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #E7DFCF; }
+.foto-vecino img.es-figura { object-fit: contain; padding: 5px 5px 0; }
 
-/* La atribución de OpenStreetMap y CARTO, siempre visible pero discreta */
-.mapa-musikeeo .leaflet-control-attribution {
-  background: var(--chrome);
-  color: hsl(var(--muted-foreground));
-  font-size: 10px;
-  line-height: 16px;
-  padding: 0 6px;
-  border-top-left-radius: 8px;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-.mapa-musikeeo .leaflet-control-attribution a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
+/* Las fotos clavadas en el mapa */
+/* Se toca lo que se ve: el hueco de una foto levantada no tapa lo que hay debajo */
+.lamina .clavada.leaflet-marker-icon { border: 0; background: none; pointer-events: none; }
+.lamina .clavada.leaflet-interactive > * { pointer-events: auto; cursor: pointer; }
+.clavada:focus-visible { outline: none; }
+.clavada:focus-visible > * { outline: 3px solid hsl(var(--foreground)); outline-offset: 4px; }
+.foto-mapa { position: absolute; left: 0; top: 3px; width: 50px; padding: 4px 4px 9px; border-radius: 2px; background: #FCFBF7; color: #14110D; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.42), 0 7px 11px -3px rgba(40, 28, 10, 0.44); transform: rotate(var(--giro, 0deg)); transform-origin: 50% 0; transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.4); animation: clavar 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards; }
+.foto-mapa::before { content: ''; position: absolute; left: 50%; top: -7px; width: 14px; height: 17px; margin-left: -7px; background: url('/images/muro/chincheta.webp') center / contain no-repeat; filter: drop-shadow(0 1px 1px rgba(40, 28, 10, 0.5)); }
+/* (Con .lamina y .clavada delante: Leaflet pone lo suyo a toda imagen de un marcador) */
+.lamina .clavada .foto-mapa img { display: block; width: 42px; height: 42px; object-fit: cover; background: #E7DFCF; }
+.lamina .clavada .foto-mapa img.es-figura { object-fit: contain; padding: 3px 3px 0; }
+.foto-mapa > b { display: block; margin: 0 0 -8px; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: 17px; line-height: 17px; text-align: center; }
+.foto-mapa > i { position: absolute; left: 50%; bottom: -9px; padding: 0 8px 1px; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-style: normal; font-size: 16px; line-height: 18px; background: url('/images/muro/celo-amarillo.webp') center / 100% 100%; transform: translateX(-50%) rotate(-4deg); }
+.foto-mapa.es-mia > i { bottom: -20px; }
+.foto-mapa.es-elegida { transform: rotate(0deg) scale(1.42); }
+.foto-mapa.es-elegida.es-alzada { transform: translateY(-80px) scale(1.42); }
+@media (hover: hover) and (pointer: fine) { .clavada:hover > .foto-mapa:not(.es-elegida) { transform: rotate(0deg) scale(1.16); } }
+@keyframes clavar { from { opacity: 0; transform: translateY(-20px) rotate(calc(var(--giro, 0deg) + 9deg)) scale(1.12); } }
+.monton-mapa { position: absolute; inset: 0; }
+.monton-mapa .foto-mapa:nth-child(1):not(:only-child) { transform: rotate(-11deg) translate(-5px, 1px); }
+.monton-mapa .foto-mapa:nth-child(2) { transform: rotate(9deg) translate(5px, 0); }
+.monton-mapa .foto-mapa:nth-child(3) { transform: rotate(-2deg); }
+.monton-mapa .foto-mapa:not(:nth-last-child(2))::before { display: none; }
+.monton-mapa > b { position: absolute; right: -13px; bottom: -8px; min-width: 32px; padding: 0 9px 1px; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: 21px; line-height: 25px; text-align: center; color: #FCF9F2; background: #14110D; border-radius: 4px 6px 5px 7px; transform: rotate(-4deg); }
+.furgo-mapa { display: block; width: 66px !important; height: 39px !important; max-width: none !important; filter: drop-shadow(0 4px 3px rgba(40, 28, 10, 0.36)); }
 
-/* Eligiendo la zona: los demás se apagan para que se vea la chincheta */
-.mapa-eligiendo .mapa-musikeeo .leaflet-marker-pane {
-  opacity: 0.35;
-  transition: opacity 200ms ease;
+/* Eligiendo dónde sales: los demás se apagan y manda la chincheta */
+.es-eligiendo .leaflet-marker-pane { opacity: 0.3; transition: opacity 0.2s ease; }
+.mapa-aqui { position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none; transform: translate(-50%, -100%); filter: drop-shadow(0 5px 4px rgba(40, 28, 10, 0.42)); }
+.mapa-elige { position: absolute; inset: auto 12px calc(var(--pie) + 8px); z-index: 6; max-width: 470px; margin-inline: auto; padding: 18px 18px 16px; border-radius: 3px; background: #FCFBF7; color: #14110D; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.3), 0 14px 30px -6px rgba(40, 28, 10, 0.42); }
+
+/* Estos papeles son claros también de noche: lo que va escrito encima, con la tinta del día */
+.dark :is(.vecino, .mapa-elige) { --foreground: 240 10% 6%; --background: 43 55% 97%; }
+.dark .mapa-elige .casilla { background: #FFFEFA; box-shadow: 0 0 0 1.5px rgba(20, 17, 13, 0.42); }
+.dark .mapa-elige .casilla svg { stroke: #14110D; }
+
+@media (min-width: 768px) { .mapa-dice { padding-inline: 28px; } }
+@media (min-width: 1024px) {
+  .mapa-pagina { position: relative; inset: auto; display: grid; grid-template: auto 1fr / minmax(330px, 27%) minmax(0, 1fr); column-gap: clamp(30px, 3vw, 56px); min-height: calc(100dvh - var(--menu)); }
+  .mapa-dice { padding: 16px 0 0; }
+  .mapa-lado { grid-area: 1 / 2 / span 2; align-self: start; position: sticky; top: calc(var(--menu) + 8px); height: calc(100dvh - var(--menu) - 36px); }
+  .mapa-hoja { margin-top: 14px; padding: 13px; border-radius: 2px; background: #FCFBF7; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.3), 0 10px 18px -2px rgba(40, 28, 10, 0.24), 0 30px 46px -18px rgba(40, 28, 10, 0.4); }
+  .dark .mapa-hoja { background: #4A4338; }
+  .lamina { position: relative; inset: auto; width: 100%; height: 100%; }
+  .mapa-pin { width: 34px; top: -10px; }
+  .mapa-datos { left: 14px; top: auto; bottom: 26px; }
+  .mapa-gente { position: static; pointer-events: auto; }
+  .vecinos { flex-direction: column; gap: 4px; margin-inline: -14px; padding: 18px 0 48px; overflow: visible; }
+  .vecino { width: auto; padding: 10px 14px; background: none; box-shadow: none; color: inherit; transition: background-color 0.2s, box-shadow 0.2s; }
+  .dark .vecino:not(.es-elegido, .es-papel) { --foreground: 0 0% 96%; filter: none; }
+  .vecino:not(.es-elegido, .es-papel) :is(b, .vecino-quien) { color: inherit; }
+  .vecino:not(.es-elegido, .es-papel) .vecino-quien > span > span:not(.vecino-ahora) { color: hsl(var(--muted-foreground)); }
+  .vecino:not(.es-elegido, .es-papel) .vecino-hace { display: none; }
+  .vecino.es-elegido, .vecino.es-papel { padding: 14px 16px 12px; background: #FCFBF7; color: #14110D; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.28), 0 10px 18px -4px rgba(40, 28, 10, 0.28); }
+  .vecino.es-papel { margin: 4px 14px 14px; padding: 18px 20px 14px; }
+  .vecino-quien { font-size: 16px; border-radius: 6px; }
+  .vecino-hace { margin-top: 12px; }
+  .mapa-elige { inset: auto 24px 34px; }
 }
+@media (hover: hover) and (min-width: 1024px) { .vecino:not(.es-elegido, .es-papel):hover { background: hsl(var(--foreground) / 0.05); } }
+@media (prefers-reduced-motion: reduce) { .foto-mapa { animation: none; transition: none; } }

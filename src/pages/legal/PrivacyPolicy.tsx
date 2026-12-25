@@ -36,8 +36,8 @@ export default function PrivacyPolicy() {
                     <tr><td>Crear y gestionar tu cuenta</td><td>Ejecución del contrato (Art. 6.1.b RGPD)</td></tr>
                     <tr><td>Publicar tu perfil, anuncios o eventos</td><td>Ejecución del contrato</td></tr>
                     <tr><td>Permitir el contacto entre usuarios (mensajes internos)</td><td>Ejecución del contrato</td></tr>
-                    <tr><td>Ocultar teléfonos, emails y enlaces de mensajería en el chat hasta que se acepta una propuesta de bolo</td><td>Interés legítimo (Art. 6.1.f): prevenir fraudes y proteger los acuerdos hechos en Musikeeo</td></tr>
-                    <tr id="mapa"><td>Mostrarte en el mapa de musikeers cerca, en una zona aproximada (unos 500 m), si lo activas. Solo para mayores de 18 años. «Estoy aquí ahora» caduca solo a las 4 horas; tu posición exacta no sale de tu dispositivo, solo se guarda la zona, y solo la ven quienes tienen cuenta. El fondo del mapa lo sirve CARTO, que ve qué zona del mapa estás mirando</td><td>Consentimiento (Art. 6.1.a RGPD): lo retiras cuando quieras quitándote del mapa, en el propio mapa o en los ajustes</td></tr>
+                    <tr><td>Ocultar teléfonos, emails y enlaces de mensajería en el chat hasta que las dos partes aceptan el trato</td><td>Interés legítimo (Art. 6.1.f): prevenir fraudes y proteger los acuerdos hechos en Musikeeo</td></tr>
+                    <tr id="mapa"><td>Mostrarte en el mapa de quién hay cerca, en una zona aproximada (unos 500 m), si lo activas. Solo para mayores de 18 años. «Estoy aquí ahora» caduca solo a las 4 horas; tu posición exacta no sale de tu dispositivo, solo se guarda la zona, y solo la ven quienes tienen cuenta. El mapa es un dibujo nuestro: no se pide a ninguna otra empresa, así que nadie más ve qué zona miras</td><td>Consentimiento (Art. 6.1.a RGPD): lo retiras cuando quieras quitándote del mapa, en el propio mapa o en los ajustes</td></tr>
                     <tr><td>Seguridad de la plataforma, prevención de fraude y abusos</td><td>Interés legítimo (Art. 6.1.f)</td></tr>
                     <tr><td>Analítica agregada para mejorar el servicio</td><td>Consentimiento (Art. 6.1.a)</td></tr>
                     <tr><td>Comunicaciones comerciales propias</td><td>Consentimiento</td></tr>
@@ -48,8 +48,8 @@ export default function PrivacyPolicy() {
             <h3 id="chat">Teléfonos y emails en el chat</h3>
             <p>
                 En los chats ocultamos teléfonos, emails y enlaces de WhatsApp o Telegram hasta
-                que se acepta una propuesta de bolo, para evitar fraudes y que fecha, sitio y
-                caché queden por escrito para las dos partes. Lo hace tu propio dispositivo
+                que las dos partes aceptan el trato, para evitar fraudes y que fecha, sitio y
+                caché queden por escrito. Lo hace tu propio dispositivo
                 antes de enviar el mensaje: lo que se oculta no llega a Musikeeo y no lo
                 guardamos. Solo leemos una conversación si uno de los dos la denuncia, y nunca
                 la usamos para publicidad ni para entrenar una inteligencia artificial. Puedes

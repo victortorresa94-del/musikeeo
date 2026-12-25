@@ -74,13 +74,6 @@ label.pase-foto { cursor: pointer; }
 .campo input:focus-visible { box-shadow: 0 0 0 2.5px hsl(var(--foreground)); }
 .campo input[name='password'] { padding-right: 92px; }
 .campo-ver { position: absolute; right: 4px; bottom: 4px; height: 48px; padding: 0 14px; font-size: 15px; font-weight: 600; color: hsl(var(--foreground) / 0.72); }
-.acepto { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; margin-top: 18px; font-size: 15px; line-height: 1.42; color: hsl(var(--muted-foreground)); cursor: pointer; }
-.acepto input { position: absolute; width: 30px; height: 30px; opacity: 0; cursor: pointer; }
-.casilla { width: 30px; height: 30px; border-radius: 8px; background: var(--sheet); box-shadow: 0 0 0 1.5px hsl(var(--foreground) / 0.42); }
-.casilla svg { display: block; width: 36px; height: 36px; margin: -6px 0 0 -1px; overflow: visible; fill: none; stroke: hsl(var(--foreground)); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
-.casilla path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.28s ease; }
-.acepto input:checked + .casilla path { stroke-dashoffset: 0; opacity: 1; }
-.acepto input:focus-visible + .casilla { outline: 3px solid hsl(var(--foreground)); outline-offset: 3px; }
 
 /* «¿Qué haces tú?»: cinco figuras en su balda */
 .roles { display: grid; margin-top: 14px; }

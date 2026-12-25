@@ -111,7 +111,7 @@ En Nueva canción:
 
 *«Acabo de añadir la CARTO API key… esto no funciona del mapa.»*
 
-- **CARTO** ✅: la clave está en Vercel como `CARTO_API_KEY` y `vite.config.ts` la copia a `VITE_CARTO_KEY`.
+- **CARTO** ✅: la clave se puso en Vercel como `CARTO_API_KEY`. Desde el rediseño (25-dic) el mapa lo dibuja la propia app (`src/lib/mapaDibujo.ts`) y ya no hace falta ninguna clave.
 - **«No se ha podido guardar»** 👤: faltan las reglas de Firestore. Hay que ejecutar en su PC, en la carpeta de Musikeeo:
   ```
   git pull origin main

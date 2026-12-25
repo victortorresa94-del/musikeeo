@@ -47,12 +47,12 @@ export const fichaDeSala = (s: Sala): Fichable => ({
 export const FICHAS_FIJAS: Fichable[] = [
     ...FALTAS.map((f): Fichable => ({ id: `falta_${f.id}`, tipo: 'categoria', titulo: f.varios, linea: 'En el muro', objeto: f.objeto, a: `/muro/${f.id}`, campos: [[f.nombre, ...(f.dicho || [])].join(' ')] })),
     { id: 'p_ruta', tipo: 'pantalla', titulo: 'Tu ruta', linea: 'Tus fechas, una detrás de otra', a: '/ruta', objeto: '/images/mundo/furgo-mini.webp', campos: ['fechas agenda bolos inicio feed'] },
-    { id: 'p_mapa', tipo: 'pantalla', titulo: 'Musikeers cerca', linea: 'Quién hay por tu zona', a: '/mapa', objeto: '/images/perfil/mapa.webp', campos: ['mapa zona cerca gente'] },
+    { id: 'p_mapa', tipo: 'pantalla', titulo: 'Quién tienes cerca', linea: 'El mapa de tu zona, con quien anda por ahí', a: '/mapa', objeto: '/images/perfil/mapa.webp', campos: ['mapa zona cerca gente musikeers músicos'] },
     { id: 'p_rodrigo', tipo: 'pantalla', titulo: 'Rodrigo', linea: 'Le cuentas qué necesitas y te busca opciones', a: '/rodrigo', objeto: '/images/3d/microfono.webp', campos: ['ayuda ia asistente chat'] },
     { id: 'p_repertorios', tipo: 'pantalla', titulo: 'Repertorios', linea: 'Tus sets, ordenados y listos para tocar', a: '/cancionero?ver=repertorios', objeto: '/images/cancionero/repertorios.webp', campos: ['set setlist cancionero letras acordes'] },
     { id: 'p_calendario', tipo: 'pantalla', titulo: 'Tu calendario', linea: 'Marca los días que no puedes', a: '/panel/calendario', objeto: '/images/3d/calendario.webp', campos: ['disponibilidad fechas agenda bloquear'] },
-    { id: 'p_publicar', tipo: 'pantalla', titulo: 'Publicar un bolo', linea: 'Buscas banda, DJ o técnico para una fecha', a: '/publicar', objeto: '/images/3d/escenario.webp', campos: ['crear evento anunciar oferta'] },
-    { id: 'p_vender', tipo: 'pantalla', titulo: 'Vender o alquilar equipo', linea: 'Tu anuncio, en un minuto', a: '/market/create', objeto: '/images/3d/altavoz.webp', campos: ['anuncio publicar mercado prestar'] },
+    { id: 'p_publicar', tipo: 'pantalla', titulo: 'Colgar un bolo', linea: 'Buscas banda, DJ o técnico para una fecha', a: '/publicar', objeto: '/images/3d/escenario.webp', campos: ['crear publicar evento anunciar oferta'] },
+    { id: 'p_vender', tipo: 'pantalla', titulo: 'Vender o alquilar equipo', linea: 'Lo cuelgas en el muro en un minuto', a: '/market/create', objeto: '/images/3d/altavoz.webp', campos: ['anuncio publicar mercado prestar'] },
     { id: 'p_ajustes', tipo: 'pantalla', titulo: 'Ajustes', linea: 'Tu cuenta y tus datos', a: '/panel/ajustes', objeto: '/images/perfil/ajustes.webp', campos: ['cuenta contraseña borrar nombre'] },
 ];
 

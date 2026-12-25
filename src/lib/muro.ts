@@ -55,6 +55,8 @@ const invita = (hueco: Hueco): Pieza => ({ tipo: 'invita', clave: `invita_${huec
 
 const DIBUJOS = FALTAS.filter(f => f.tipo === 'gente' && f.id !== 'musico').map(f => ({ claves: clavesDe(f), objeto: f.objeto }));
 const dibujoDe = (b: Set<string>, si: string) => DIBUJOS.find(d => tiene(b, d.claves))?.objeto ?? si;
+/** La figura de quien toca eso: «Guitarra» → el guitarrista */
+export const figuraMusico = (etiquetas: string[]) => dibujoDe(bolsa(...etiquetas), '/images/figuras/rumbero.webp');
 
 /** De quién es lo colgado */
 export const duenioDe = (p: Pieza) => p.tipo === 'bolo' || p.tipo === 'nota' ? p.e.organizerId : p.tipo === 'gente' ? p.g.uid : p.tipo === 'post' ? p.p.authorId : p.tipo === 'anuncio' ? p.l.userId : p.tipo === 'sala' ? p.s.uid : '';

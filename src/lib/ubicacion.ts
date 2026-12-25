@@ -27,3 +27,8 @@ export function pedirUbicacion(opciones: { espera?: number; vieja?: number } = {
         );
     });
 }
+
+/** ¿Ya dijo que sí? Entonces se puede mirar sin que salte la pregunta del navegador */
+export const ubicacionYaPermitida = async (): Promise<boolean> => {
+    try { return (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted'; } catch { return false; }
+};

@@ -29,7 +29,7 @@
    - Pulsa «Poner tempo y duración» en el Cancionero y prueba el botón «Auto» de Tocar con una canción.
    - Las «versión Víctor / Cataleya / Mafe»: «Hacer mi versión» y ponle tu duración.
    - Dime qué versión tocáis de «El toro y la luna» y «La Marina està morena», y si «Marcha» es de Rosario.
-   - Clave de CARTO: ✅ hecha (`CARTO_API_KEY` en Vercel, solo Production; si quieres el mapa limpio en las vistas previas, añádela también a Preview).
+   - Clave de CARTO: ya no hace falta. El mapa lo dibujamos nosotros (25-dic); cuando esté en `main` puedes borrar `CARTO_API_KEY` de Vercel.
 3. **Dossier, lámina «Equipo»:** el papel de Adrián y de David, en una línea cada uno, y el apellido de David.
 4. **Probar en tu iPhone:**
    - **Mapa:** actívalo en tu zona y prueba «Estoy aquí ahora» en un bolo.

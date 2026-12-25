@@ -22,7 +22,7 @@ export function MenuCuenta({ activa }: { activa?: boolean }) {
     const enlaces = [
         { icono: SlidersHorizontal, texto: FICHA[modo], a: '/panel' },
         { icono: CalendarDays, texto: 'Mi calendario', a: '/panel/calendario' },
-        { icono: MapaIcono, texto: 'Musikeers cerca', a: '/mapa' },
+        { icono: MapaIcono, texto: 'Quién tienes cerca', a: '/mapa' },
         { icono: MessageSquareText, texto: 'Preguntar a Rodrigo', a: '/rodrigo' },
         { icono: Settings, texto: 'Ajustes', a: '/panel/ajustes' },
     ];

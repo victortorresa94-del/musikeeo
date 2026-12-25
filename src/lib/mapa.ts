@@ -5,6 +5,7 @@
 
 import { BARRIOS, CIUDADES, type Lugar } from './barrios';
 import { caja, centro, esGeohash, PRECISION_MAPA } from './geohash';
+import { figuraMusico } from './muro';
 
 export type Papel = 'musico' | 'tecnico' | 'sala' | 'tienda' | 'otro';
 export const PAPELES: Papel[] = ['musico', 'tecnico', 'sala', 'tienda', 'otro'];
@@ -37,14 +38,15 @@ export const NOMBRE_PAPEL: Record<Papel, string> = {
     tecnico: 'Técnico',
     sala: 'Sala',
     tienda: 'Tienda',
-    otro: 'Musikeer',
+    otro: 'Organiza bolos',
 };
 
-const PLURAL: Record<Exclude<Papel, 'otro'>, [string, string]> = {
+const PLURAL: Record<Papel, [string, string]> = {
     musico: ['músico', 'músicos'],
     tecnico: ['técnico', 'técnicos'],
     sala: ['sala', 'salas'],
     tienda: ['tienda', 'tiendas'],
+    otro: ['persona más', 'personas más'],
 };
 
 // ─── Caducidad ──────────────────────────────────────────────────────────────
@@ -108,14 +110,10 @@ export function contar(puntos: Pick<PuntoMapa, 'papel'>[]): Recuento {
 
 const n = (x: number) => x.toLocaleString('es-ES');
 
-/** «23 musikeers cerca · 12 músicos · 6 técnicos · 3 salas · 2 tiendas» */
-export function textoRecuento(r: Recuento, soloAhora = false): string {
-    if (!r.total) return soloAhora ? 'Nadie disponible ahora mismo por aquí' : 'Aún no hay musikeers por aquí';
-    const cabeza = `${n(r.total)} ${r.total === 1 ? 'musikeer' : 'musikeers'} ${soloAhora ? 'ahora mismo' : 'cerca'}`;
-    const partes = (Object.keys(PLURAL) as (keyof typeof PLURAL)[])
-        .filter(k => r[k] > 0)
-        .map(k => `${n(r[k])} ${PLURAL[k][r[k] === 1 ? 0 : 1]}`);
-    return [cabeza, ...partes].join(' · ');
+/** «12 músicos, 6 técnicos, 3 salas y 2 tiendas»; '' si no hay nadie */
+export function textoRecuento(r: Recuento): string {
+    const partes = PAPELES.filter(k => r[k] > 0).map(k => `${n(r[k])} ${r.total === r[k] && k === 'otro' ? (r[k] === 1 ? 'persona' : 'personas') : PLURAL[k][r[k] === 1 ? 0 : 1]}`);
+    return partes.length < 2 ? partes.join('') : `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}`;
 }
 
 /** Los que salen con el filtro elegido (los caducados nunca) */
@@ -159,6 +157,30 @@ export function distanciaKm(a: { lat: number; lng: number }, b: { lat: number; l
     const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
     const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
     return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+/** «a menos de 1 km», «a unos 3 km»: la zona de cada uno es aproximada, y así se dice */
+export const textoDistancia = (km: number) => km < 1 ? 'a menos de 1 km' : `a unos ${n(km < 10 ? Math.round(km) : km < 100 ? Math.round(km / 5) * 5 : Math.round(km / 10) * 10)} km`;
+
+/** «Rumba, guitarra y cajón», o qué es si no ha puesto nada */
+export function lineaDe(p: Pick<PuntoMapa, 'papel' | 'etiquetas'>): string {
+    const [una, ...mas] = p.etiquetas, xs = una ? [una, ...mas.map(x => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]/.test(x) ? x[0].toLocaleLowerCase('es-ES') + x.slice(1) : x)] : [NOMBRE_PAPEL[p.papel]];
+    return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`;
+}
+
+/** Sin foto, su figura de barro */
+export function figuraDe(p: Pick<PuntoMapa, 'papel' | 'etiquetas'>): string {
+    const f = p.papel === 'musico' ? figuraMusico(p.etiquetas) : p.papel === 'otro' ? '/images/3d/calendario.webp' : `/images/figuras/${{ tecnico: 'tecnico', sala: 'sala', tienda: 'guitarra' }[p.papel]}.webp`;
+    return f.replace('/figuras/', '/figuras/m/');
+}
+
+/** «Gràcia, Barcelona» → «Gràcia» */
+export const barrioDe = (zona: string) => zona.split(',')[0].trim();
+
+/** «A unos 2 km, en Gràcia» */
+export function dondeAnda(p: Pick<PuntoMapa, 'uid' | 'geohash' | 'zona'>, yo: { lat: number; lng: number } | null): string {
+    const barrio = barrioDe(p.zona);
+    return yo ? `A${textoDistancia(distanciaKm(yo, posicionEnMapa(p))).slice(1)}${barrio ? `, en ${barrio}` : ''}` : barrio ? `En ${barrio}` : 'Por esta zona';
 }
 
 const masCercano = (lista: Lugar[], p: { lat: number; lng: number }, maxKm: number): Lugar | null => {

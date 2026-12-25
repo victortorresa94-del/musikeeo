@@ -521,3 +521,12 @@ html.sin-tirar,
 html.sin-tirar body {
     overscroll-behavior-y: none;
 }
+
+/* Una casilla que se marca a rotulador (los 18 años, las condiciones) */
+.acepto { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; margin-top: 18px; font-size: 15px; line-height: 1.42; color: hsl(var(--muted-foreground)); cursor: pointer; }
+.acepto input { position: absolute; width: 30px; height: 30px; opacity: 0; cursor: pointer; }
+.casilla { width: 30px; height: 30px; border-radius: 8px; background: var(--sheet); box-shadow: 0 0 0 1.5px hsl(var(--foreground) / 0.42); }
+.casilla svg { display: block; width: 36px; height: 36px; margin: -6px 0 0 -1px; overflow: visible; fill: none; stroke: hsl(var(--foreground)); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.casilla path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.28s ease; }
+.acepto input:checked + .casilla path { stroke-dashoffset: 0; opacity: 1; }
+.acepto input:focus-visible + .casilla { outline: 3px solid hsl(var(--foreground)); outline-offset: 3px; }

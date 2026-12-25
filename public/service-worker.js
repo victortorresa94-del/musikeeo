@@ -108,7 +108,7 @@ self.addEventListener("fetch", (event) => {
 
     // Ficheros que no cambian: caché primero. Sin mirar Vary: los módulos se piden con Origin y,
     // si el servidor contestó con «Vary: Origin», no casarían con lo guardado y sin red no arrancaría
-    if (/^\/(assets|fonts|icons|images)\//.test(url.pathname) || url.pathname.startsWith("/logo-musikeeo")) {
+    if (/^\/(assets|fonts|icons|images)\//.test(url.pathname) || url.pathname.startsWith("/logo-musikeeo") || url.pathname.startsWith("/datos/")) {
         event.respondWith(caches.match(req, { ignoreVary: true }).then((r) => r || fetch(req).then((res) => guardar(req, res))));
         return;
     }

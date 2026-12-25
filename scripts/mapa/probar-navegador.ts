@@ -3,13 +3,15 @@
 //   2) SEMILLA_SALIDA=/tmp/semilla.json npx --yes tsx scripts/mapa/sembrar-emulador.ts
 //   3) la app:  VITE_EMULADORES=1 VITE_FIREBASE_PROJECT_ID=demo-musikeeo (+ el resto de VITE_FIREBASE_*) npx vite --port 5174
 //   4) SEMILLA=/tmp/semilla.json CAPTURAS=/tmp/capturas npx --yes tsx scripts/mapa/probar-navegador.ts
-// Comprueba recuento, filtros, grupos, la hoja del micro perfil, «Escribir», aparecer y quitarse
-// (mapa/{uid} se escribe y se borra), «Estoy aquí ahora» y su caducidad, y hace capturas.
+// Comprueba el recuento, las pestañas, los montones, elegir a alguien y escribirle, preguntar a los que
+// andan cerca, ponerse y quitarse (mapa/{uid} se escribe y se borra), «Donde estoy ahora» y su
+// caducidad, y que la posición exacta no sale del móvil. Hace capturas.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { codificar } from '../../src/lib/geohash';
+import { textoRecuento } from '../../src/lib/mapa';
 import { entrar, escribir, leer } from './emulador';
 
 const require = createRequire(import.meta.url);
@@ -51,8 +53,8 @@ async function contexto(opciones: { oscuro?: boolean; escritorio?: boolean } = {
         permissions: ['geolocation'],
         colorScheme: opciones.oscuro ? 'dark' : 'light',
     });
-    // Las teselas de CARTO no pasan por el proxy de este entorno: que fallen enseguida
-    await ctx.route(/basemaps\.cartocdn\.com/, r => r.abort());
+    // El mapa es nuestro: si algo pide un fondo a otro sitio, se ve aquí
+    ctx.on('request', r => { if (/cartocdn|openstreetmap|mapbox|tile/i.test(new URL(r.url()).host)) avisos.push(`pide el mapa fuera: ${r.url()}`); });
     await ctx.addInitScript((oscuro: boolean) => {
         try {
             localStorage.setItem('musikeeo-theme-v3', oscuro ? 'dark' : 'light');
@@ -63,353 +65,207 @@ async function contexto(opciones: { oscuro?: boolean; escritorio?: boolean } = {
 }
 
 async function entrarEnLaApp(page: Page) {
+    page.setDefaultTimeout(12_000);
     page.on('pageerror', e => avisos.push(`pageerror: ${e.message}`));
     await page.goto(`${APP}/login`);
-    await page.fill('#email', yo.email);
-    await page.fill('#password', yo.clave);
+    await page.fill('input[name=email]', yo.email);
+    await page.fill('input[name=password]', yo.clave);
     await page.click('button[type=submit]');
     await page.waitForURL(u => !u.pathname.startsWith('/login'), { timeout: 20000 });
 }
 
-const quitarAvisoCookies = async (page: Page) => {
-    const b = page.getByRole('button', { name: /Rechazar|Solo necesarias|Aceptar/ }).first();
-    if (await b.isVisible().catch(() => false)) await b.click().catch(() => {});
-};
-
 async function abrirMapa(page: Page) {
     await page.goto(`${APP}/mapa`);
-    await page.waitForSelector('.mapa-musikeeo.leaflet-container');
-    await page.waitForFunction(() => {
-        const t = document.querySelector('[data-testid=recuento]')?.getAttribute('data-texto') || '';
-        return /musikeer/.test(t) && document.querySelectorAll('.leaflet-marker-icon').length > 0;
-    }, null, { timeout: 20000 });
-    await quitarAvisoCookies(page);
-    await espera(400);
+    await page.waitForSelector('.lamina.leaflet-container');
+    await page.waitForSelector('.vecino', { timeout: 20000 });
+    await espera(900);
 }
 
-const recuento = (page: Page) => page.getAttribute('[data-testid=recuento]', 'data-texto');
-
-/** Suma lo pintado: burbujas sueltas + el número de cada grupo */
-const pintados = (page: Page) => page.evaluate(() => {
-    const r = { total: 0, grupos: 0, solos: [] as string[] };
-    for (const el of document.querySelectorAll('.leaflet-marker-icon.mk-icono')) {
-        const l = el.firstElementChild?.getAttribute('aria-label') || '';
-        const m = l.match(/^(\d+) musikeers juntos$/);
-        if (m) { r.grupos++; r.total += Number(m[1]); } else if (l) { r.solos.push(l); r.total++; }
+/** Lo que dice el recuento, también en el móvil, donde solo lo oye el lector de pantalla */
+const recuento = (page: Page) => page.locator('.mapa-dice [role=status]').textContent();
+const esperarRecuento = async (page: Page, texto: string) => {
+    await page.waitForFunction(t => document.querySelector('.mapa-dice [role=status]')?.textContent === t, texto, { timeout: 15000 })
+        .catch(async () => { throw new Error(`Recuento: «${await recuento(page)}», se esperaba «${texto}»`); });
+};
+/** Suma lo clavado: fotos sueltas y el número de cada montón */
+const clavados = (page: Page) => page.evaluate(() => {
+    const r = { total: 0, montones: 0, solos: [] as string[] };
+    for (const el of document.querySelectorAll('.clavada')) {
+        const l = el.getAttribute('aria-label') || '', m = l.match(/^(\d+) juntos/);
+        if (m) { r.montones++; r.total += Number(m[1]); } else if (l) { r.solos.push(l); r.total++; }
     }
     return r;
 });
-
-/** Burbujas sueltas que se pueden tocar: dentro del mapa y no debajo del botón de abajo */
-const solosALaVista = (page: Page) => page.evaluate(() => {
-    const m = document.querySelector('.mapa-musikeeo')!.getBoundingClientRect();
-    return [...document.querySelectorAll('.leaflet-marker-icon.mk-icono')].flatMap(el => {
-        const l = el.firstElementChild?.getAttribute('aria-label') || '';
-        const r = el.getBoundingClientRect();
-        const dentro = r.top > m.top + 8 && r.bottom < m.bottom - 120 && r.left > m.left + 8 && r.right < m.right - 56;
-        return l && !/juntos$/.test(l) && l !== 'Víctor y la Rumba' && dentro ? [l] : [];
-    });
-});
-
 async function alejar(page: Page, veces: number) {
-    await page.locator('.mapa-musikeeo').focus();
+    await page.locator('.lamina').focus();
     for (let i = 0; i < veces; i++) { await page.keyboard.press('Minus'); await espera(450); }
     await espera(800);
 }
-
-async function esperarRecuento(page: Page, texto: string) {
-    await page.waitForFunction(t => document.querySelector('[data-testid=recuento]')?.getAttribute('data-texto') === t, texto, { timeout: 15000 })
-        .catch(async () => { throw new Error(`Recuento: «${await recuento(page)}», se esperaba «${texto}»`); });
-}
-
-const chip = (page: Page, nombre: string) => page.getByRole('toolbar', { name: 'Filtros del mapa' }).getByRole('button', { name: nombre, exact: true });
+const pestana = (page: Page, nombre: string) => page.getByRole('navigation', { name: 'A quién buscas' }).getByRole('button', { name: nombre, exact: true });
+const hoja = (page: Page, nombre: string) => page.getByRole('dialog', { name: nombre });
+const estado = (page: Page) => page.locator('.mapa-dice');
 const n = (papel: string) => semilla.personas.filter(p => p.papel === papel && p.ahora !== 'caducado').length;
-const caducado = semilla.personas.find(p => p.ahora === 'caducado')!;
-const ahoraSi = semilla.personas.filter(p => p.ahora === 'si');
+const caducado = semilla.personas.find(p => p.ahora === 'caducado')!, ahoraSi = semilla.personas.filter(p => p.ahora === 'si'), total = semilla.personas.length - 1;
+const cuenta = (f: (papel: string) => number) => `${textoRecuento({ total: ['musico', 'tecnico', 'sala', 'tienda', 'otro'].reduce((a, k) => a + f(k), 0), musico: f('musico'), tecnico: f('tecnico'), sala: f('sala'), tienda: f('tienda'), otro: f('otro') })} a la vista.`;
 
 // ════════════════════════════════════════════════════════════════════════════
 console.log('Claro, 390 × 844');
-const ctx = await contexto();
-const page = await ctx.newPage();
+const ctx = await contexto(), page = await ctx.newPage();
+// Todo lo que sale del móvil: la posición exacta no puede ir en ningún sitio
+const enviado: string[] = [];
+page.on('request', r => enviado.push(`${r.url()} ${r.postData() || ''}`));
 await entrarEnLaApp(page);
 
-await prueba('/mapa abre en tu posición con el recuento', async () => {
+await prueba('/mapa se abre donde estás y sin scroll de página', async () => {
     await abrirMapa(page);
-    const t = await recuento(page);
-    assert.match(t || '', /^\d+ musikeers? cerca/);
-    await page.screenshot({ path: join(CAPTURAS, '01-mapa-claro-390.png') });
+    const m = await page.evaluate(() => ({ alto: document.documentElement.scrollHeight, ventana: innerHeight, ancho: document.documentElement.scrollWidth, w: innerWidth }));
+    assert.ok(m.alto <= m.ventana + 1 && m.ancho <= m.w, JSON.stringify(m));
+    await page.screenshot({ path: join(CAPTURAS, '01-mapa.png') });
 });
-
-await prueba('sin scroll de página: el mapa ocupa el hueco entre la cabecera y la barra', async () => {
-    const m = await page.evaluate(() => ({ alto: document.documentElement.scrollHeight, ventana: innerHeight }));
-    assert.ok(m.alto <= m.ventana + 1, JSON.stringify(m));
-});
-
-const total = semilla.personas.length - 1; // menos el caducado
-const esperado = `${total} musikeers cerca · ${n('musico')} músicos · ${n('tecnico')} técnicos · ${n('sala')} salas · ${n('tienda')} tiendas`;
-await prueba(`recuento con toda Barcelona a la vista: «${esperado}» (el «ahora» caducado no cuenta)`, async () => {
+await prueba('recuento con toda Barcelona a la vista; el «ahora» caducado no cuenta', async () => {
     await alejar(page, 2);
-    await esperarRecuento(page, esperado);
-    const p = await pintados(page);
+    await esperarRecuento(page, cuenta(n));
+    const p = await clavados(page);
     assert.equal(p.total, total, JSON.stringify(p));
-    assert.ok(!p.solos.includes(caducado.nombre), 'el caducado no se pinta');
+    assert.ok(p.montones >= 1 && !p.solos.includes(caducado.nombre), JSON.stringify(p));
 });
-
-await prueba('agrupados: a esta distancia hay grupos con número', async () => {
-    const p = await pintados(page);
-    assert.ok(p.grupos >= 1, JSON.stringify(p));
-    await page.screenshot({ path: join(CAPTURAS, '02-grupos-claro-390.png') });
-});
-
-await prueba('filtros: Músicos, Técnicos, Salas, Tiendas y Todos', async () => {
+await prueba('pestañas: Músicos, Técnicos, Salas, Tiendas, Ahora mismo y Todos', async () => {
     for (const [nombre, papel] of [['Músicos', 'musico'], ['Técnicos', 'tecnico'], ['Salas', 'sala'], ['Tiendas', 'tienda']] as const) {
-        await chip(page, nombre).click();
+        await pestana(page, nombre).click();
         await espera(300);
-        assert.equal((await pintados(page)).total, n(papel), nombre);
-        assert.equal(await chip(page, nombre).getAttribute('aria-pressed'), 'true');
+        assert.equal((await clavados(page)).total, n(papel), nombre);
+        assert.equal(await pestana(page, nombre).getAttribute('aria-pressed'), 'true');
     }
-    await chip(page, 'Todos').click();
-    await espera(300);
-    assert.equal((await pintados(page)).total, total);
+    await pestana(page, 'Ahora mismo').click();
+    await esperarRecuento(page, cuenta(k => ahoraSi.filter(p => p.papel === k).length));
+    assert.equal((await clavados(page)).total, ahoraSi.length);
+    await page.screenshot({ path: join(CAPTURAS, '02-ahora-mismo.png') });
 });
-
-await prueba(`«Ahora mismo»: solo los ${ahoraSi.length} disponibles ahora (no el caducado)`, async () => {
-    await page.getByRole('button', { name: 'Ahora mismo' }).click();
-    const mus = ahoraSi.filter(p => p.papel === 'musico').length, tec = ahoraSi.filter(p => p.papel === 'tecnico').length;
-    await esperarRecuento(page, `${ahoraSi.length} musikeers ahora mismo · ${mus} músicos · ${tec} técnicos`);
-    const p = await pintados(page);
-    assert.equal(p.total, ahoraSi.length);
-    await page.screenshot({ path: join(CAPTURAS, '03-ahora-mismo-claro-390.png') });
-    await page.getByRole('button', { name: 'Ahora mismo' }).click();
-    await esperarRecuento(page, esperado);
-});
-
-await prueba('tocar un grupo acerca el mapa y los separa', async () => {
-    const antes = await pintados(page);
-    const grupo = page.locator('.leaflet-marker-icon.mk-icono', { has: page.locator('[aria-label$="musikeers juntos"]') }).first();
-    await grupo.click();
-    await espera(1500);
-    const despues = await pintados(page);
-    assert.ok(despues.solos.length > antes.solos.length || despues.grupos !== antes.grupos, `${JSON.stringify(antes)} → ${JSON.stringify(despues)}`);
-});
-
-let elegido = '';
-await prueba('la hoja del micro perfil: foto, nombre, papel, datos, zona y «Escribir» en amarillo', async () => {
-    let solos = await solosALaVista(page);
-    for (let i = 0; i < 3 && !solos.length; i++) {
-        await page.locator('.leaflet-marker-icon.mk-icono', { has: page.locator('[aria-label$="musikeers juntos"]') }).first().click();
-        await espera(1200);
-        solos = await solosALaVista(page);
-    }
-    elegido = solos[0] || '';
-    assert.ok(elegido, 'hay alguien suelto');
-    await page.locator('.leaflet-marker-icon.mk-icono', { has: page.locator(`[aria-label="${elegido}"]`) }).first().click();
-    const hoja = page.getByTestId('micro-perfil');
-    await hoja.waitFor();
-    const persona = semilla.personas.find(x => x.nombre === elegido)!;
-    await assert.doesNotReject(hoja.getByText(elegido, { exact: true }).waitFor());
-    const texto = await hoja.innerText();
-    assert.match(texto, /zona aproximada/);
-    assert.ok(texto.includes(persona.zona), `zona ${persona.zona} en «${texto}»`);
-    const escribir = hoja.getByRole('link', { name: 'Escribir' });
-    assert.equal(await escribir.getAttribute('href'), `/messages?userId=${persona.uid}`);
-    assert.match(await escribir.getAttribute('class') || '', /bg-primary/);
-    assert.equal(await hoja.getByRole('link', { name: 'Ver perfil' }).getAttribute('href'), `/profile/${persona.uid}`);
+await prueba('«Preguntar a los…»: la hoja con los más cercanos, y no se envía nada en blanco', async () => {
+    const cuantos = Math.min(6, ahoraSi.length);
+    await page.getByRole('button', { name: `Preguntar a los ${cuantos}` }).click();
+    const h = hoja(page, 'Preguntar');
+    await h.waitFor();
+    assert.equal(await h.getByRole('button', { name: 'Enviar' }).isDisabled(), true);
+    await h.getByRole('button', { name: 'Cancelar' }).click();
     await espera(400);
-    await page.screenshot({ path: join(CAPTURAS, '04-micro-perfil-claro-390.png') });
+    await pestana(page, 'Todos').click();
+    await espera(400);
 });
-
-await prueba('«Escribir» lleva a mensajes y abre el chat con esa persona', async () => {
-    const persona = semilla.personas.find(x => x.nombre === elegido)!;
-    await page.getByTestId('micro-perfil').getByRole('link', { name: 'Escribir' }).click();
-    await page.waitForURL(u => u.pathname === '/messages' && (u.searchParams.has('chat') || u.searchParams.get('userId') === persona.uid), { timeout: 15000 });
-    await page.waitForURL(u => u.searchParams.get('chat') === [yo.uid, persona.uid].sort().join('_'), { timeout: 15000 });
+await prueba('tocar un montón acerca el mapa y los separa', async () => {
+    const antes = await clavados(page);
+    // Uno que se pueda tocar de verdad: los de abajo quedan detrás de la tira de papeles
+    const donde = await page.evaluate(() => [...document.querySelectorAll('.clavada[aria-label*="juntos"]')].map(e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, si: e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) }; }).find(d => d.si));
+    assert.ok(donde, 'hay un montón que se puede tocar');
+    await page.mouse.click(donde.x, donde.y);
+    await espera(1500);
+    const despues = await clavados(page);
+    assert.ok(despues.solos.length > antes.solos.length || despues.montones !== antes.montones, `${JSON.stringify(antes)} → ${JSON.stringify(despues)}`);
 });
-
-await prueba('apagado por defecto: mapa/{uid} no existe hasta activarlo', async () => {
-    assert.equal((await leer(`mapa/${yo.uid}`, await token())).status, 404);
-});
-
-await prueba('«Aparecer en el mapa» → «Mi zona» con la ubicación una vez: se escribe solo la celda', async () => {
+await prueba('elegir en el mapa trae su papel, y «Escribirle» abre el chat con esa persona', async () => {
     await abrirMapa(page);
-    await page.getByTestId('aparecer').click();
-    const hoja = page.getByRole('dialog', { name: 'Aparecer en el mapa' });
-    await hoja.waitFor();
-    await hoja.getByText('Saldrás en una zona aproximada (unos 500 m), nunca en tu calle. Lo puedes quitar cuando quieras.').waitFor();
-    const boton = hoja.getByRole('button', { name: 'Aparecer en el mapa' });
-    assert.equal(await boton.isDisabled(), true, 'sin la casilla de los 18 no se puede');
+    const quien = await page.locator('.vecino[data-vecino]').nth(1).getAttribute('data-vecino'), persona = semilla.personas.find(p => p.uid === quien)!;
+    await page.locator('.vecino[data-vecino]').nth(1).scrollIntoViewIfNeeded();
+    await page.locator('.vecino[data-vecino]').nth(1).locator('.vecino-quien').click();
+    const papel = page.locator('.vecino.es-elegido');
+    await papel.getByText(persona.nombre, { exact: true }).waitFor();
+    assert.ok((await papel.innerText()).includes(persona.zona.split(',')[0]), 'dice su barrio');
+    assert.equal(await page.locator(`.clavada[aria-label="${persona.nombre}"] .es-elegida`).count(), 1, 'y su foto se levanta en el mapa');
     await espera(500);
-    await page.screenshot({ path: join(CAPTURAS, '05-aparecer-claro-390.png') });
-    await hoja.getByRole('checkbox').check();
+    await page.screenshot({ path: join(CAPTURAS, '03-elegido.png') });
+    await papel.getByRole('link', { name: 'Escribirle' }).click();
+    await page.waitForURL(u => u.pathname === '/messages' && (u.searchParams.has('chat') || u.searchParams.get('userId') === quien), { timeout: 15000 });
+});
+await prueba('nadie sale sin pedirlo', async () => { assert.equal((await leer(`mapa/${yo.uid}`, await token())).status, 404); });
+await prueba('«En mi barrio»: con la casilla de los 18, y se escribe solo la celda', async () => {
+    await abrirMapa(page);
+    await page.getByRole('button', { name: 'Ponerme en el mapa' }).first().click({ force: true });
+    const h = hoja(page, 'Ponerme en el mapa'), boton = h.getByRole('button', { name: 'Ponerme en el mapa' });
+    await h.waitFor();
+    assert.equal(await boton.isDisabled(), true, 'sin la casilla no se puede');
+    await espera(500);
+    await page.screenshot({ path: join(CAPTURAS, '04-ponerme.png') });
+    await h.getByRole('checkbox').check({ force: true });
     await boton.click();
-    await page.getByTestId('mi-estado').waitFor({ timeout: 15000 });
-    const r = await leer(`mapa/${yo.uid}`, await token());
-    assert.ok(r.ok);
-    const d = r.datos!;
+    await estado(page).getByText('Tú sales en Gràcia').waitFor({ timeout: 15000 });
+    const d = (await leer(`mapa/${yo.uid}`, await token())).datos!;
     assert.deepEqual(Object.keys(d).sort(), ['actualizado', 'ahora', 'caduca', 'etiquetas', 'foto', 'geohash', 'nombre', 'papel', 'uid', 'zona']);
     assert.equal(d.geohash, codificar(GRACIA.latitude, GRACIA.longitude));
     assert.equal((d.geohash as string).length, 6);
-    assert.equal(d.ahora, false);
-    assert.equal(d.caduca, null);
-    assert.equal(d.nombre, 'Víctor y la Rumba');
-    assert.equal(d.papel, 'musico');
-    assert.deepEqual(d.etiquetas, ['Guitarra', 'Rumba', 'Pop']);
-    assert.equal(d.zona, 'Gràcia, Barcelona');
-    assert.ok(!JSON.stringify(d).includes('41.4036') && !JSON.stringify(d).includes('2.1567'), 'ni rastro de la posición exacta');
-    await page.locator('[aria-label="Víctor y la Rumba"]').first().waitFor();
-    await espera(600);
-    await page.screenshot({ path: join(CAPTURAS, '06-ya-sales-claro-390.png') });
+    assert.deepEqual([d.ahora, d.caduca, d.nombre, d.papel, d.zona], [false, null, 'Víctor y la Rumba', 'musico', 'Gràcia, Barcelona']);
 });
-
-await prueba('«Estoy aquí ahora» en el Raval: la celda del momento y caduca a las 4 h', async () => {
+await prueba('«Donde estoy ahora» en el Raval: la celda del momento y caduca a las 4 h', async () => {
     await ctx.setGeolocation(RAVAL);
-    await page.getByTestId('mi-estado').getByRole('button', { name: 'Cambiar' }).click();
-    const hoja = page.getByRole('dialog', { name: 'Aparecer en el mapa' });
-    await hoja.getByRole('radio', { name: 'Estoy aquí ahora' }).click();
-    await hoja.getByRole('button', { name: 'Estoy aquí ahora', exact: true }).click();
-    await page.getByTestId('mi-estado').getByText('Estás aquí ahora').waitFor({ timeout: 15000 });
-    const d = (await leer(`mapa/${yo.uid}`, await token())).datos!;
-    assert.equal(d.ahora, true);
-    assert.equal(d.geohash, codificar(RAVAL.latitude, RAVAL.longitude));
-    assert.equal(d.zona, 'Raval, Barcelona');
-    const fin = (d.caduca as Date).getTime() - Date.now();
+    await estado(page).getByRole('button', { name: 'Cambiar' }).click();
+    await hoja(page, 'Cómo sales').getByRole('radio', { name: /Donde estoy ahora/ }).click();
+    await hoja(page, 'Cómo sales').getByRole('button', { name: 'Salir aquí' }).click();
+    await estado(page).getByText('Estás aquí hasta las').waitFor({ timeout: 15000 });
+    const d = (await leer(`mapa/${yo.uid}`, await token())).datos!, fin = (d.caduca as Date).getTime() - Date.now();
+    assert.deepEqual([d.ahora, d.geohash, d.zona], [true, codificar(RAVAL.latitude, RAVAL.longitude), 'Raval, Barcelona']);
     assert.ok(fin > 4 * 3600_000 - 120_000 && fin <= 4 * 3600_000 + 5_000, `caduca en ${fin / 60000} min`);
-    await espera(500);
-    await page.screenshot({ path: join(CAPTURAS, '07-estoy-aqui-ahora-claro-390.png') });
+    await page.screenshot({ path: join(CAPTURAS, '05-aqui-ahora.png') });
 });
-
-await prueba('«Ya me voy» vuelve a la zona fija', async () => {
-    await page.getByTestId('mi-estado').getByRole('button', { name: 'Ya me voy' }).click();
-    await page.getByTestId('mi-estado').getByText('Sales en Gràcia, Barcelona').waitFor({ timeout: 15000 });
+await prueba('«Ya me voy» vuelve al barrio, y «Quitarme del mapa» lo borra', async () => {
+    await estado(page).getByRole('button', { name: 'Ya me voy' }).click();
+    await estado(page).getByText('Tú sales en Gràcia').waitFor({ timeout: 15000 });
     const d = (await leer(`mapa/${yo.uid}`, await token())).datos!;
-    assert.equal(d.ahora, false);
-    assert.equal(d.caduca, null);
-    assert.equal(d.geohash, codificar(GRACIA.latitude, GRACIA.longitude));
-});
-
-await prueba('«Quitarme del mapa» borra mapa/{uid}', async () => {
-    await page.getByTestId('mi-estado').getByRole('button', { name: 'Cambiar' }).click();
-    await page.getByRole('dialog', { name: 'Aparecer en el mapa' }).getByRole('button', { name: 'Quitarme del mapa' }).click();
-    await page.getByTestId('aparecer').waitFor({ timeout: 15000 });
+    assert.deepEqual([d.ahora, d.caduca, d.geohash], [false, null, codificar(GRACIA.latitude, GRACIA.longitude)]);
+    await estado(page).getByRole('button', { name: 'Cambiar' }).click();
+    await hoja(page, 'Cómo sales').getByRole('button', { name: 'Quitarme del mapa' }).click();
+    await estado(page).getByText('Tú sales en').waitFor({ state: 'detached', timeout: 15000 });
     assert.equal((await leer(`mapa/${yo.uid}`, await token())).status, 404);
 });
-
-await prueba('un «Estoy aquí ahora» propio caducado se quita solo al volver (sin zona fija)', async () => {
+await prueba('un «ahora» propio caducado se quita solo al volver', async () => {
     await escribir(`mapa/${yo.uid}`, {
         uid: yo.uid, nombre: 'Víctor y la Rumba', foto: '', papel: 'musico', etiquetas: [], zona: 'Raval, Barcelona',
         geohash: codificar(RAVAL.latitude, RAVAL.longitude), ahora: true, caduca: new Date(Date.now() - 60_000), actualizado: new Date(Date.now() - 4 * 3600_000),
     }, 'owner');
     await abrirMapa(page);
-    await page.getByTestId('aparecer').waitFor({ timeout: 15000 });
     for (let i = 0; i < 20 && (await leer(`mapa/${yo.uid}`, await token())).ok; i++) await espera(300);
     assert.equal((await leer(`mapa/${yo.uid}`, await token())).status, 404);
 });
-
-await prueba('… y con zona fija guardada, vuelve a ella', async () => {
-    await page.evaluate(([uid, h]) => localStorage.setItem(`musikeeo-mapa-zona-v1:${uid}`, JSON.stringify({ geohash: h, zona: 'Gràcia, Barcelona' })), [yo.uid, codificar(GRACIA.latitude, GRACIA.longitude)]);
-    await escribir(`mapa/${yo.uid}`, {
-        uid: yo.uid, nombre: 'Víctor y la Rumba', foto: '', papel: 'musico', etiquetas: [], zona: 'Raval, Barcelona',
-        geohash: codificar(RAVAL.latitude, RAVAL.longitude), ahora: true, caduca: new Date(Date.now() - 60_000), actualizado: new Date(Date.now() - 4 * 3600_000),
-    }, 'owner');
-    await abrirMapa(page);
-    await page.getByTestId('mi-estado').getByText('Sales en Gràcia, Barcelona').waitFor({ timeout: 15000 });
-    const d = (await leer(`mapa/${yo.uid}`, await token())).datos!;
-    assert.equal(d.ahora, false);
-    assert.equal(d.geohash, codificar(GRACIA.latitude, GRACIA.longitude));
-});
-
-await prueba('ajustes del perfil: el interruptor quita y vuelve a poner', async () => {
-    await ctx.setGeolocation(GRACIA);
+await prueba('desde los ajustes: «En otro sitio» lleva al mapa y se sale en el centro', async () => {
     await page.goto(`${APP}/panel/ajustes`);
-    const sw = page.getByRole('switch', { name: 'Aparecer en el mapa' });
-    await page.waitForFunction(() => document.querySelector('[role=switch][aria-label="Aparecer en el mapa"]')?.getAttribute('aria-checked') === 'true', null, { timeout: 15000 });
-    await sw.click();
-    await page.waitForFunction(() => document.querySelector('[role=switch][aria-label="Aparecer en el mapa"]')?.getAttribute('aria-checked') === 'false', null, { timeout: 15000 });
-    assert.equal((await leer(`mapa/${yo.uid}`, await token())).status, 404);
-    await sw.click();
-    const hoja = page.getByRole('dialog', { name: 'Aparecer en el mapa' });
-    await hoja.waitFor();
-    assert.equal(await hoja.getByRole('checkbox').isChecked(), true, 'los 18 ya confirmados en este móvil');
-    await hoja.getByRole('button', { name: 'Aparecer en el mapa' }).click();
-    await page.waitForFunction(() => document.querySelector('[role=switch][aria-label="Aparecer en el mapa"]')?.getAttribute('aria-checked') === 'true', null, { timeout: 15000 });
-    assert.ok((await leer(`mapa/${yo.uid}`, await token())).ok);
-    await page.getByTestId('estado-ajuste-mapa').scrollIntoViewIfNeeded();
-    await espera(400);
-    await page.screenshot({ path: join(CAPTURAS, '08-ajustes-claro-390.png') });
-});
-
-await prueba('«Elegir en el mapa»: la celda del centro del mapa', async () => {
-    await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
-    const hoja = page.getByRole('dialog', { name: 'Aparecer en el mapa' });
-    await hoja.getByRole('radio', { name: /Elegir en el mapa/ }).click();
-    await hoja.getByRole('button', { name: 'Elegir en el mapa', exact: true }).click();
+    await page.getByRole('switch', { name: 'Salir en el mapa' }).click();
+    const h = hoja(page, 'Ponerme en el mapa');
+    await h.waitFor();
+    assert.equal(await h.getByRole('checkbox').isChecked(), true, 'los 18 ya confirmados en este móvil');
+    await h.getByRole('radio', { name: /En otro sitio/ }).click();
+    await h.getByRole('button', { name: 'Elegir en el mapa' }).click();
     await page.waitForURL(u => u.pathname === '/mapa');
-    await page.getByTestId('elegir-zona').waitFor({ timeout: 15000 });
-    await page.waitForSelector('.mapa-musikeeo.leaflet-container');
+    const elige = page.locator('.mapa-elige');
+    await elige.waitFor({ timeout: 15000 });
     await espera(1500);
-    await page.screenshot({ path: join(CAPTURAS, '09-elegir-zona-claro-390.png') });
-    const zonaPrevista = await page.getByTestId('elegir-zona').locator('b').first().innerText();
-    await page.getByTestId('elegir-zona').getByRole('button', { name: /zona/ }).click();
-    await page.getByTestId('mi-estado').waitFor({ timeout: 15000 });
-    const d = (await leer(`mapa/${yo.uid}`, await token())).datos!;
-    assert.equal((d.geohash as string).length, 6);
-    assert.equal(d.zona, zonaPrevista);
+    await page.screenshot({ path: join(CAPTURAS, '06-elegir.png') });
+    const zona = await elige.locator('b').first().innerText();
+    await elige.getByRole('button', { name: 'Salir aquí' }).click();
+    await estado(page).getByText('Tú sales en').waitFor({ timeout: 15000 });
+    assert.equal((await leer(`mapa/${yo.uid}`, await token())).datos!.zona, zona);
 });
-
+await prueba('la posición exacta no ha salido del móvil', async () => {
+    for (const p of [GRACIA, RAVAL]) for (const x of [p.latitude, p.longitude]) assert.ok(!enviado.some(e => e.includes(String(x))), `se ha enviado ${x}`);
+});
 await ctx.close();
 
 // ════════════════════════════════════════════════════════════════════════════
-console.log('Oscuro, 390 × 844');
-const ctxO = await contexto({ oscuro: true });
-const po = await ctxO.newPage();
-await entrarEnLaApp(po);
-await prueba('mapa, micro perfil y hoja en oscuro', async () => {
-    await abrirMapa(po);
-    assert.equal(await po.evaluate(() => document.documentElement.classList.contains('dark')), true);
-    await espera(500);
-    await po.screenshot({ path: join(CAPTURAS, '10-mapa-oscuro-390.png') });
-    let solos = await solosALaVista(po);
-    for (let i = 0; i < 3 && !solos.length; i++) {
-        await po.locator('.leaflet-marker-icon.mk-icono', { has: po.locator('[aria-label$="musikeers juntos"]') }).first().click();
-        await espera(1200);
-        solos = await solosALaVista(po);
-    }
-    const alguien = solos[0];
-    assert.ok(alguien, 'hay alguien suelto');
-    await po.locator('.leaflet-marker-icon.mk-icono', { has: po.locator(`[aria-label="${alguien}"]`) }).first().click();
-    await po.getByTestId('micro-perfil').waitFor();
-    await espera(500);
-    await po.screenshot({ path: join(CAPTURAS, '11-micro-perfil-oscuro-390.png') });
-    await po.keyboard.press('Escape');
-    await espera(400);
-    await po.getByTestId('mi-estado').getByRole('button', { name: 'Cambiar' }).click();
-    await po.getByRole('dialog', { name: 'Aparecer en el mapa' }).waitFor();
-    await espera(500);
-    await po.screenshot({ path: join(CAPTURAS, '12-hoja-oscuro-390.png') });
-});
-await ctxO.close();
-
-// ════════════════════════════════════════════════════════════════════════════
-console.log('Escritorio, 1440 × 900');
-const ctxE = await contexto({ escritorio: true });
-const pe = await ctxE.newPage();
+console.log('Oscuro, 1440 × 900');
+const ctxE = await contexto({ escritorio: true, oscuro: true }), pe = await ctxE.newPage();
 await entrarEnLaApp(pe);
-await prueba('mapa en el ordenador, con la barra lateral', async () => {
+await prueba('en el ordenador, la fila elegida se abre y el mapa no se mueve de su sitio al bajar', async () => {
     await abrirMapa(pe);
-    await pe.getByRole('link', { name: 'Mapa' }).first().waitFor();
-    await espera(500);
-    await pe.screenshot({ path: join(CAPTURAS, '13-mapa-escritorio-1440.png') });
-    const m = await pe.evaluate(() => ({ alto: document.documentElement.scrollHeight, ventana: innerHeight }));
-    assert.ok(m.alto <= m.ventana + 1, JSON.stringify(m));
-});
-await prueba('Explorar tiene el botón «Mapa» en la cabecera', async () => {
-    await pe.goto(`${APP}/explorar`);
-    await pe.locator('main').getByRole('link', { name: 'Mapa', exact: true }).click();
-    await pe.waitForURL(u => u.pathname === '/mapa');
+    assert.equal(await pe.locator('.vecino-hace:visible').count(), await pe.locator('.vecino.es-papel .vecino-hace').count(), 'sin elegir, nadie enseña botones');
+    await pe.locator('.vecino[data-vecino] .vecino-quien').nth(2).click();
+    await pe.locator('.vecino.es-elegido').getByRole('link', { name: 'Escribirle' }).waitFor();
+    const antes = await pe.locator('.mapa-hoja').boundingBox();
+    await pe.mouse.wheel(0, 0);
+    await pe.evaluate(() => window.scrollTo(0, 500));
+    await espera(400);
+    const despues = await pe.locator('.mapa-hoja').boundingBox();
+    assert.ok(Math.abs(antes!.y - despues!.y) < 24, `${antes!.y} → ${despues!.y}`);
+    await pe.screenshot({ path: join(CAPTURAS, '07-ordenador.png') });
 });
 await ctxE.close();
 
 await navegador.close();
-const errores = avisos.filter(a => !/cartocdn|ERR_FAILED/.test(a));
-if (errores.length) console.log('Avisos de la página:', errores);
+if (avisos.length) console.log('Avisos de la página:', avisos);
 console.log(`\n${pasadas} pruebas en el navegador, todas bien. Capturas en ${CAPTURAS}`);

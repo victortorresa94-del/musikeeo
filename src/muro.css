@@ -199,6 +199,8 @@
   .hoja-dia { width: 82px; }
   .hoja-papel b { font-size: 41px; }
 }
+/* Alrededor de unas palabras, en una hoja: del color de la letra */
+.redondel.es-de-texto { left: -13px; top: -7px; width: calc(100% + 26px); height: calc(100% + 13px); stroke: hsl(var(--foreground)); stroke-width: 3px; }
 @media (prefers-reduced-motion: reduce) { .redondel path { animation: none; } .hoja-papel { transition: none; } }
 
 /* Más cosas de la pared, en fila */

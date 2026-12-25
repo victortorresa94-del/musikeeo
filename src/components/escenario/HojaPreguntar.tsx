@@ -14,15 +14,15 @@ const enLista = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -
 
 /** Lo que se les va a decir, para retocarlo antes de enviarlo. A cada uno le llega en su propia
  *  conversación: nadie ve que has preguntado a otros */
-export function HojaPreguntar({ gente, texto, sobre, onCerrar, alPreguntar }: { gente: Quien[] | null; texto: string; /** De qué se pregunta: queda arriba en la conversación y rellena el trato */ sobre?: Sobre; onCerrar: () => void; alPreguntar: (uids: string[]) => void }) {
+export function HojaPreguntar({ gente, texto, pista, sobre, onCerrar, alPreguntar }: { gente: Quien[] | null; texto: string; /** Un ejemplo, si se empieza en blanco */ pista?: string; /** De qué se pregunta: queda arriba en la conversación y rellena el trato */ sobre?: Sobre; onCerrar: () => void; alPreguntar: (uids: string[]) => void }) {
     return (
         <Hoja abierta={!!gente} onCerrar={onCerrar} titulo="Preguntar" izquierda={<BotonHoja onClick={onCerrar}>Cancelar</BotonHoja>}>
-            {gente && <Escribir gente={gente} texto={texto} sobre={sobre} alPreguntar={alPreguntar} />}
+            {gente && <Escribir gente={gente} texto={texto} pista={pista} sobre={sobre} alPreguntar={alPreguntar} />}
         </Hoja>
     );
 }
 
-function Escribir({ gente, texto, sobre, alPreguntar }: { gente: Quien[]; texto: string; sobre?: Sobre; alPreguntar: (uids: string[]) => void }) {
+function Escribir({ gente, texto, pista, sobre, alPreguntar }: { gente: Quien[]; texto: string; pista?: string; sobre?: Sobre; alPreguntar: (uids: string[]) => void }) {
     const navigate = useNavigate();
     const { pathname, search } = useLocation();
     const { user } = useAuth();
@@ -55,8 +55,8 @@ function Escribir({ gente, texto, sobre, alPreguntar }: { gente: Quien[]; texto:
             </div>
             <label className="mt-4 block">
                 <span className="sr-only">Mensaje</span>
-                <textarea value={mensaje} onChange={e => setMensaje(e.target.value.slice(0, 900))} rows={6}
-                    className="w-full resize-none rounded-[18px] bg-fill p-4 text-[17px] leading-relaxed text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/15" />
+                <textarea value={mensaje} onChange={e => setMensaje(e.target.value.slice(0, 900))} rows={6} placeholder={pista}
+                    className="w-full resize-none rounded-[18px] bg-fill p-4 text-[17px] leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/15" />
             </label>
             {gente.length > 1 && <p className="mt-2 text-[15px] text-muted-foreground">A cada uno le llega por separado.</p>}
             <button type="button" onClick={enviar} disabled={enviando || !mensaje.trim()} aria-busy={enviando}

@@ -4,10 +4,6 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { rutasWeb, web } from './scripts/web/plugin.ts'
 
-// La clave de CARTO (fondo del mapa de musikeers) está en Vercel como CARTO_API_KEY: Vite solo
-// pasa al navegador las VITE_*, así que se copia antes de que las lea. Es una clave pública de basemaps
-if (!process.env.VITE_CARTO_KEY && process.env.CARTO_API_KEY) process.env.VITE_CARTO_KEY = process.env.CARTO_API_KEY
-
 // La app tiene que abrir sin cobertura (el cancionero se usa en el bolo): al publicar, el
 // service worker recibe la lista de todo el código y las fuentes para guardarlo al instalarse,
 // y una versión nueva para que el móvil lo renueve en cada publicación.
@@ -37,7 +33,7 @@ function precacheServiceWorker(): Plugin {
       if (!existsSync(sw)) return
       const lista = (dir: string, re: RegExp) => existsSync(join(outDir, dir)) ? readdirSync(join(outDir, dir)).filter(f => re.test(f)).map(f => `/${dir}/${f}`) : []
       // Los lectores de Word y PDF (~250 kB) solo hacen falta al importar: se guardan cuando se usan.
-      // El mapa (Leaflet, ~45 kB) tampoco: sin red no hay teselas ni musikeers que enseñar
+      // El mapa (Leaflet y su dibujo) tampoco: sin red no hay gente que enseñar
       const assets = lista('assets', /\.(js|css|woff2)$/)
         .filter(f => !/\/(lectorWord|pdf|Mapa)[-.]/.test(f) && (deLaApp.has(f.slice(1)) || f.includes('worker')))
       const fuentes = lista('fonts', /^(?!anton).*\.woff2$/)   // Anton es la letra de los carteles de la web
