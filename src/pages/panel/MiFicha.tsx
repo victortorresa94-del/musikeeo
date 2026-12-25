@@ -6,7 +6,7 @@ import { useMiFicha, type Guardado } from '../../hooks/useMiFicha';
 import { useTitulo } from '../../hooks/useTitulo';
 import { subirFotos, type Foto as FotoPuesta } from '../../lib/fotos';
 import { IDEAL_PARA, MAX_BIO, type PropuestaPerfil } from '../../lib/leerPerfil';
-import { cartaDe, deComas, desdeDe, loQueFalta, rodear, rolDeCara, type Cara } from '../../lib/miFicha';
+import { cartaDe, deComas, desdeDe, enlaceDeRed, loQueFalta, rodear, rolDeCara, type Cara } from '../../lib/miFicha';
 import { personaDe, personaDeTecnico } from '../../lib/oferta';
 import { pasar } from '../../lib/pasar';
 import { fichaDe } from '../../lib/persona';
@@ -33,8 +33,8 @@ const DATOS: { clave: Dato; que: string; ejemplo: string }[] = [
     { clave: 'equipo', que: 'Equipo', ejemplo: 'Sonido para 150 personas' }, { clave: 'viaja', que: 'Hasta dónde', ejemplo: 'Cataluña y alrededores' }, { clave: 'idiomas', que: 'Idiomas', ejemplo: 'Castellano y catalán' },
 ];
 const REDES: { clave: keyof RedesArtista; que: string; ejemplo: string }[] = [
-    { clave: 'web', que: 'Web', ejemplo: 'tuweb.com' }, { clave: 'instagram', que: 'Instagram', ejemplo: 'instagram.com/tunombre' }, { clave: 'youtube', que: 'YouTube', ejemplo: 'youtube.com/@tucanal' }, { clave: 'tiktok', que: 'TikTok', ejemplo: 'tiktok.com/@tunombre' },
-    { clave: 'soundcloud', que: 'SoundCloud', ejemplo: 'soundcloud.com/tunombre' }, { clave: 'bandcamp', que: 'Bandcamp', ejemplo: 'tunombre.bandcamp.com' }, { clave: 'facebook', que: 'Facebook', ejemplo: 'facebook.com/tunombre' },
+    { clave: 'web', que: 'Web', ejemplo: 'tuweb.com' }, { clave: 'instagram', que: 'Instagram', ejemplo: '@tunombre' }, { clave: 'youtube', que: 'YouTube', ejemplo: '@tucanal' }, { clave: 'tiktok', que: 'TikTok', ejemplo: '@tunombre' },
+    { clave: 'soundcloud', que: 'SoundCloud', ejemplo: 'tunombre' }, { clave: 'bandcamp', que: 'Bandcamp', ejemplo: 'tunombre' }, { clave: 'facebook', que: 'Facebook', ejemplo: 'tunombre' },
 ];
 
 /** Tu ficha: lo que ve quien te va a pedir un bolo. Se rellena por partes y se guarda sola */
@@ -155,7 +155,7 @@ export default function MiFicha({ cara }: { cara: Cara }) {
                         <Filitas nota="No salen en tu ficha: la gente te escribe por Musikeeo.">{REDES.map(r => (
                             <Filita key={r.clave} que={r.que}><input value={a.redes?.[r.clave] ?? ''} inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder={r.ejemplo} maxLength={300}
                                 onChange={e => cambia({ redes: { ...a.redes, [r.clave]: e.target.value.trim() || undefined } })}
-                                onBlur={e => { const v = e.target.value.trim(); if (v && !/^https?:\/\//i.test(v)) cambia({ redes: { ...a.redes, [r.clave]: `https://${v}` } }); }} className={CAMPO_FILA} /></Filita>
+                                onBlur={e => { const v = enlaceDeRed(r.clave, e.target.value); if (v !== a.redes?.[r.clave]) cambia({ redes: { ...a.redes, [r.clave]: v } }); }} className={CAMPO_FILA} /></Filita>
                         ))}</Filitas>
                     </div>
                 </Hoja>

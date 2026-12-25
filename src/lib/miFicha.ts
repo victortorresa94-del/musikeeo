@@ -1,6 +1,6 @@
 // Tu ficha, retocada donde se lee. Aquí, las palabras que se rodean, lo que aún falta y cómo se pasa lo
 // que escribes a lo que se guarda. Sin React ni Firebase (scripts/app/miFicha.test.ts).
-import type { Artist, ServicePackage } from '../types';
+import type { Artist, RedesArtista, ServicePackage } from '../types';
 import type { ProviderConFoto } from '../services/explorarService';
 import { norm } from '../components/bolos/tablon';
 import { esBanda, EN_BLANCO, rolDe, type Palabra, type Rol } from './miPase';
@@ -75,6 +75,16 @@ export const caratulaDe = (url: string) => { const v = videoDe(url); return v?.p
 export function reproductorDe(url: string): string | null {
     const v = videoDe(url);
     return !v ? null : v.platform === 'youtube' ? `https://www.youtube-nocookie.com/embed/${v.url.split('v=')[1]}?autoplay=1&rel=0&playsinline=1` : `https://player.vimeo.com/video/${v.url.split('/').pop()}?autoplay=1&dnt=1`;
+}
+const PAGINA_DE: Partial<Record<keyof RedesArtista, (nombre: string) => string>> = {
+    instagram: n => `instagram.com/${n}`, youtube: n => `youtube.com/@${n}`, tiktok: n => `tiktok.com/@${n}`, soundcloud: n => `soundcloud.com/${n}`, bandcamp: n => `${n}.bandcamp.com`, facebook: n => `facebook.com/${n}`,
+};
+/** «@tunombre», «tunombre», «instagram.com/tunombre» o el enlace entero: siempre se guarda el enlace */
+export function enlaceDeRed(red: keyof RedesArtista, escrito: string): string | undefined {
+    const t = escrito.trim(), pagina = PAGINA_DE[red];
+    if (!t || /^https?:\/\//i.test(t)) return t || undefined;
+    const esNombre = !!pagina && (t.startsWith('@') || !t.includes('/') && !t.toLowerCase().includes(`${red}.com`));
+    return `https://${esNombre ? pagina(t.replace(/^@/, '').replace(/\s+/g, '')) : t}`;
 }
 /** Tu página de Spotify, venga como venga copiada */
 export function spotifyDe(t: string): string | null {

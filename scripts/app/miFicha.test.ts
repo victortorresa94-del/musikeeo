@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { artistaNuevo, cartaDe, cifraDe, comoSeDice, deComas, desdeDe, loQueFalta, palabrasPara, platoNuevo, rodeada, rodear, rolDeCara, sonVarios, spotifyDe, videoDe } from '../../src/lib/miFicha';
+import { artistaNuevo, cartaDe, cifraDe, comoSeDice, deComas, desdeDe, enlaceDeRed, loQueFalta, palabrasPara, platoNuevo, rodeada, rodear, rolDeCara, sonVarios, spotifyDe, videoDe } from '../../src/lib/miFicha';
 import { fichaDe } from '../../src/lib/persona';
 
 let n = 0;
@@ -42,6 +42,17 @@ prueba('Spotify, venga como venga', () => {
     assert.equal(spotifyDe('spotify:artist:0TnOYISbd1XYRBk9myaseg'), 'https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg');
     assert.equal(spotifyDe('https://spotify.com/es/premium'), null);
     assert.deepEqual(deComas(' Mesa X32,  4 altavoces, , Mesa X32 '), ['Mesa X32', '4 altavoces']);
+});
+prueba('las redes, con el nombre basta', () => {
+    assert.equal(enlaceDeRed('instagram', '@lucia.ferrer'), 'https://instagram.com/lucia.ferrer');
+    assert.equal(enlaceDeRed('instagram', 'instagram.com/rumbasur'), 'https://instagram.com/rumbasur');
+    assert.equal(enlaceDeRed('youtube', 'rumbasur'), 'https://youtube.com/@rumbasur');
+    assert.equal(enlaceDeRed('youtube', 'youtu.be/abc'), 'https://youtu.be/abc');
+    assert.equal(enlaceDeRed('bandcamp', 'rumbasur.bandcamp.com'), 'https://rumbasur.bandcamp.com');
+    assert.equal(enlaceDeRed('bandcamp', 'rumbasur'), 'https://rumbasur.bandcamp.com');
+    assert.equal(enlaceDeRed('web', 'rumbasur.es'), 'https://rumbasur.es');
+    assert.equal(enlaceDeRed('tiktok', ' https://www.tiktok.com/@x '), 'https://www.tiktok.com/@x');
+    assert.equal(enlaceDeRed('web', '  '), undefined);
 });
 prueba('lo que falta se dice en orden y desaparece al ponerlo', () => {
     const vacia = artistaNuevo('u1', { artistName: 'Nuria' }), f = (a: typeof vacia) => fichaDe({ artista: a, perfil: null })!;
