@@ -18,7 +18,7 @@ import { FotoGrande } from './FotoGrande';
 
 const dePost = (p: Post): Objetivo => ({ tipo: 'post', refId: p.id, duenioId: p.authorId });
 
-/** Lo que hay en una pared, de cerca: los vídeos (?reel=) y las fotos (?foto=), con sus me gusta, sus
+/** Los vídeos y las fotos a pantalla completa: los vídeos (?reel=) y las fotos (?foto=), con sus me gusta, sus
  *  comentarios y lo de denunciar o quitar. Se abre con useAbrirVisor */
 export function Visor({ posts, artistas, senal, alQuitar }: {
     posts: Post[];
@@ -45,7 +45,7 @@ export function Visor({ posts, artistas, senal, alQuitar }: {
 
     const gustar = (o: Objetivo, on: boolean) => { if (uid) senal?.(claveDe(o), on ? 'me_gusta' : 'quitar_me_gusta'); void meGusta(o, on); };
     const quitar = async (p: Post) => {
-        try { await postService.remove(p); alQuitar(p); toast.success('Quitado del muro'); } catch { toast.error('No se ha podido quitar. Prueba otra vez.'); }
+        try { await postService.remove(p); alQuitar(p); toast.success('Publicación quitada'); } catch { toast.error('No se ha podido quitar. Prueba otra vez.'); }
     };
     const denunciar = async (p: Post) => {
         if (!uid) { navigate('/login', { state: { from: location.pathname + location.search } }); return; }

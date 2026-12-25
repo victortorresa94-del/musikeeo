@@ -5,7 +5,7 @@ import { Avatar } from '../ui/Avatar';
 
 const cara = (g: Contestado['gente'][number]) => ({ src: g.applicant?.photoURL, nombre: g.applicant?.displayName || 'Alguien' });
 
-/** Quién espera respuesta, papel a papel: tocarlo lleva a contestarle */
+/** Quién espera respuesta, uno a uno: tocarlo lleva a contestarle */
 export function Contestados({ lista }: { lista: Contestado[] }) {
     return (
         <section aria-label="Sin contestar" className="mt-9 max-w-[680px] md:mt-11">

@@ -8,7 +8,7 @@ const PUBLICAR = /^\/(?:publicar|market\/create)$/;
 const MI_FICHA = /^\/panel\/(?:perfil(?:-tecnico|-organizador)?|calendario)$/, PANEL = /^\/panel\//;
 
 // Las pantallas principales llevan su propia cabecera: el nombre en grande y los atajos
-const CON_CABECERA = /^\/(?:inicio|market|eventos|se-busca|feed|messages|profile|mis-bolos)\/?$|^\/explorar/;
+const CON_CABECERA = /^\/(?:inicio|market|eventos|se-busca|feed|messages|profile|mis-bolos|mapa)\/?$|^\/explorar/;
 
 // Pantallas con su propia barra abajo (la canción del Cancionero, su editor con «Guardar», las
 // fichas, con «Pedir» o «Apuntarme», publicar algo y hablar con Rodrigo): ahí no va la barra de la

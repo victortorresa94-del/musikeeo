@@ -5,8 +5,8 @@ import type { Caja } from '../../lib/geohash';
 import { agrupar, posicionEnMapa, type PuntoMapa } from '../../lib/mapa';
 import { TESELA, ZOOM_MAX, ZOOM_MIN } from '../../lib/mapaDibujo';
 import type { Posicion } from '../../lib/ubicacion';
-import { fotoDOM, furgoDOM, montonDOM } from './chinchetas';
-import { CapaPapel } from './papel';
+import { CapaFondo } from './fondo';
+import { aquiDOM, grupoDOM, pinDOM } from './pines';
 import './mapa.css';
 
 export interface Vista { caja: Caja; zoom: number; centro: Posicion; /** La ha movido la persona, no la lista */ aMano: boolean }
@@ -24,7 +24,7 @@ const quieto = () => window.matchMedia('(prefers-reduced-motion: reduce)').match
 /** Hasta donde llega el dibujo */
 const HASTA: L.LatLngBoundsLiteral = [[26.5, -19.5], [54.5, 17.5]];
 
-/** La lámina: el mapa dibujado, con las fotos clavadas. Es la única pieza que sabe de Leaflet */
+/** El mapa, con la gente encima. Es la única pieza que sabe de Leaflet */
 export function Lamina({ ref, inicio, zoom: alAbrir = 13, gente, uid, elegido, yo, alParar, alElegir }: {
     ref: Ref<Mando>;
     inicio: Posicion;
@@ -47,7 +47,7 @@ export function Lamina({ ref, inicio, zoom: alAbrir = 13, gente, uid, elegido, y
         const el = caja.current, puestas = marcas.current;
         if (!el) return;
         const map = L.map(el, { zoomControl: false, attributionControl: false, minZoom: ZOOM_MIN, maxZoom: ZOOM_MAX, maxBounds: HASTA, maxBoundsViscosity: 0.8, zoomAnimation: !quieto(), fadeAnimation: !quieto() }).setView([inicio.lat, inicio.lng], alAbrir);
-        const papel = new CapaPapel({ tileSize: TESELA, minZoom: ZOOM_MIN, maxZoom: ZOOM_MAX, keepBuffer: 1 }).pon(esOscuro()).addTo(map);
+        const fondo = new CapaFondo({ tileSize: TESELA, minZoom: ZOOM_MIN, maxZoom: ZOOM_MAX, keepBuffer: 1 }).pon(esOscuro()).addTo(map);
         mapa.current = map;
         const para = () => {
             const b = map.getBounds(), c = map.getCenter();
@@ -59,7 +59,7 @@ export function Lamina({ ref, inicio, zoom: alAbrir = 13, gente, uid, elegido, y
         const mano = () => { aMano.current = true; };
         const manos = ['pointerdown', 'wheel', 'keydown'] as const; // con el dedo, el ratón o las flechas
         manos.forEach(e => el.addEventListener(e, mano, { passive: true }));
-        const tema = new MutationObserver(() => papel.pon(esOscuro()));
+        const tema = new MutationObserver(() => fondo.pon(esOscuro()));
         tema.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         // Leaflet tiene que saber que el hueco cambia (girar el móvil, estrechar la ventana)
         const talla = new ResizeObserver(() => map.invalidateSize({ pan: false }));
@@ -85,13 +85,13 @@ export function Lamina({ ref, inicio, zoom: alAbrir = 13, gente, uid, elegido, y
             const map = mapa.current;
             if (!map) return;
             aMano.current = false;
-            // Con el papel de abajo y la foto en grande, que cuelga de su chincheta, sin taparla
-            const { x, y } = map.getSize(), abajo = caja.current && window.innerWidth < 1024 ? Math.min(350, y * 0.66) : 130;
-            map.panInside([p.lat, p.lng], { paddingTopLeft: [x < 700 ? 50 : 90, map.getZoom() < 13 ? 120 : 40], paddingBottomRight: [x < 700 ? 50 : 90, abajo], animate: !quieto() });
+            // Que no quede debajo de lo que flota: en el móvil, los filtros arriba y su tarjeta abajo
+            const { x, y } = map.getSize(), movil = window.innerWidth < 1024;
+            map.panInside([p.lat, p.lng], { paddingTopLeft: [x < 700 ? 48 : 90, movil ? Math.min(190, y * 0.28) : 70], paddingBottomRight: [x < 700 ? 48 : 90, movil ? Math.min(320, y * 0.5) : 70], animate: !quieto() });
         },
     }), []);
 
-    // Las fotos: solo se tocan las que cambian, así que las demás no parpadean
+    // Los pines: solo se tocan los que cambian, así que los demás no parpadean
     useEffect(() => {
         const map = mapa.current;
         if (!map || zoom < 0) return;
@@ -102,7 +102,7 @@ export function Lamina({ ref, inicio, zoom: alAbrir = 13, gente, uid, elegido, y
         const grupos = [...(zoom >= ZOOM_MAX ? pts.map(q => ({ x: q.x, y: q.y, ids: [q.id] })) : agrupar(pts, 56)), ...sueltos.map(id => { const q = punto(id); return { x: q.x, y: q.y, ids: [id] }; })];
         const van = new Set<string>();
         for (const g of grupos) {
-            const uno = g.ids.length === 1 ? donde.get(g.ids[0])! : undefined, clave = uno ? uno.p.uid : `monton ${[...g.ids].sort().join(' ')}`;
+            const uno = g.ids.length === 1 ? donde.get(g.ids[0])! : undefined, clave = uno ? uno.p.uid : `grupo ${[...g.ids].sort().join(' ')}`;
             const firma = uno ? [uno.p.nombre, uno.p.foto, uno.p.ahora, uno.p.geohash].join('|') : '';
             van.add(clave);
             let x = marcas.current.get(clave);
@@ -110,7 +110,7 @@ export function Lamina({ ref, inicio, zoom: alAbrir = 13, gente, uid, elegido, y
             if (!x) {
                 const juntos = g.ids.map(id => donde.get(id)!), nombre = uno ? uno.p.nombre : `${g.ids.length} juntos: acércate`;
                 const m = L.marker(uno ? [uno.lat, uno.lng] : map.unproject([g.x, g.y], zoom), {
-                    icon: L.divIcon({ html: uno ? fotoDOM(uno.p, { yo: uno.p.uid === uid }) : montonDOM(juntos.map(j => j.p)), className: 'clavada', iconSize: [50, 58], iconAnchor: [25, 3] }), title: nombre, riseOnHover: true,
+                    icon: L.divIcon({ html: uno ? pinDOM(uno.p, uno.p.uid === uid) : grupoDOM(juntos.map(j => j.p)), className: 'clavada', iconSize: [48, 48], iconAnchor: [24, 24] }), title: nombre, riseOnHover: true,
                 }).on('click', () => {
                     if (uno) { avisa.current.alElegir(uno.p.uid); return; }
                     const b = L.latLngBounds(juntos.map(j => [j.lat, j.lng] as [number, number]));
@@ -122,10 +122,8 @@ export function Lamina({ ref, inicio, zoom: alAbrir = 13, gente, uid, elegido, y
                 marcas.current.set(clave, x);
             }
             if (uno) {
-                const es = uno.p.uid === elegido, foto = x.m.getElement()?.firstElementChild;
-                foto?.classList.toggle('es-elegida', es);
-                // Si está encima de un montón, se levanta para no taparlo
-                foto?.classList.toggle('es-alzada', es && grupos.some(o => o.ids.length > 1 && Math.hypot(o.x - g.x, o.y - g.y) < 84));
+                const es = uno.p.uid === elegido;
+                x.m.getElement()?.firstElementChild?.classList.toggle('es-elegido', es);
                 x.m.setZIndexOffset(es ? 4000 : uno.p.uid === uid ? 2000 : 0);
             }
         }
@@ -135,7 +133,7 @@ export function Lamina({ ref, inicio, zoom: alAbrir = 13, gente, uid, elegido, y
     useEffect(() => {
         const map = mapa.current;
         if (!map || !yo) return;
-        const m = L.marker([yo.lat, yo.lng], { icon: L.divIcon({ html: furgoDOM(), className: 'clavada', iconSize: [66, 39], iconAnchor: [33, 32] }), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(map);
+        const m = L.marker([yo.lat, yo.lng], { icon: L.divIcon({ html: aquiDOM(), className: 'clavada', iconSize: [22, 22], iconAnchor: [11, 11] }), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(map);
         return () => { m.remove(); };
     }, [yo]);
 

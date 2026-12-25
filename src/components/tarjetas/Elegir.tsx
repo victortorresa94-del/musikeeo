@@ -9,8 +9,8 @@ import { cn } from '../../lib/utils';
 import { norm } from '../bolos/tablon';
 import { Icono } from '../layout/iconos';
 
-// Lo que sale al tocar cada papel de la frase del muro: qué, cuándo y dónde. En el ordenador cuelga
-// del papel; en el móvil es una hoja (Frase.tsx)
+// Lo que sale al tocar cada filtro: qué, cuándo y dónde. En el ordenador, un desplegable; en el móvil,
+// una hoja
 
 interface Elegir { f: Frase; onCambio: (f: Frase) => void }
 const TITULO = 'px-2 pb-1 text-[15px] font-semibold text-muted-foreground';
@@ -44,7 +44,7 @@ export function ElegirQue({ f, hoy, ciudades, onCambio }: Elegir & { hoy: Date; 
         <>
             <Campo primero placeholder="bajista el sábado en Girona" valor={f.q} alEnviar={lee} />
             <RejaFaltas puesta={f.falta} alElegir={x => pone(x.id === f.falta ? '' : x.id)}
-                abajo={(f.falta || f.q) && <button type="button" onClick={() => pone('')} className="min-h-[44px] px-2 text-[16px] font-semibold text-foreground underline decoration-foreground/25 decoration-2 underline-offset-[5px]">Ver todo el muro</button>} />
+                abajo={(f.falta || f.q) && <button type="button" onClick={() => pone('')} className="min-h-[44px] px-2 text-[16px] font-semibold text-foreground underline decoration-foreground/25 decoration-2 underline-offset-[5px]">Verlo todo</button>} />
         </>
     );
 }
