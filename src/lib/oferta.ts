@@ -10,6 +10,7 @@ import { candidatos, mensajePara, oficioDe, PAPELES, papelDe, type Candidato } f
 import { aDonde, decirCuando, diasDe, type Frase } from './frase';
 import { laSuya } from './figuras';
 import { porGrupos } from './tablonBolos';
+import { minuscula } from './texto';
 
 // ─── Las piezas ──────────────────────────────────────────────────────────────
 export interface Persona extends Candidato {
@@ -39,6 +40,9 @@ const OFICIOS = new Set(PAPELES.filter(p => p.id !== 'dj').flatMap(oficioDe));
 /** ¿Es un «se busca» (una persona para algo) y no el cartel de un bolo? */
 export const esNota = (e: Pick<Event, 'para' | 'title'>) =>
     e.para === 'grupo' || /^(se )?(busc|necesit|falta)/.test(norm(e.title)) || OFICIOS.has(palabras(e.title)[0] ?? '');
+/** Cómo se llama en las listas y en su página: «Bajista», a secas, es «Se busca bajista» */
+export const rotulo = (e: Pick<Event, 'para' | 'title'>) =>
+    esNota(e) && !/^(se )?(busc|necesit|falta)/.test(norm(e.title)) ? `Se busca ${minuscula(e.title)}` : e.title;
 /** ¿Buscan justo eso? «Bajista» en las etiquetas, el título o el formato */
 const buscan = (e: Event, f: Falta) => tiene(bolsa(e.title, ...(e.tags || []), e.detalles?.formato), clavesDe(f));
 

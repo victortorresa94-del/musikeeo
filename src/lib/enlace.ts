@@ -66,8 +66,10 @@ function cuando(v: unknown): string {
 }
 
 export function deBolo(e: Doc<Event> | null): Vista | null {
-    const titulo = texto(e?.title);
-    if (!e || !titulo) return null;
+    const dicho = texto(e?.title);
+    if (!e || !dicho) return null;
+    // «Bajista», a secas, no dice nada en un chat: «Se busca bajista»
+    const titulo = e.para === 'grupo' && !/^(se )?(busc|necesit|falta)/i.test(dicho) ? `Se busca ${/^(DJ|PA)\b/.test(dicho) ? dicho : dicho.charAt(0).toLowerCase() + dicho.slice(1)}` : dicho;
     const dia = e.sinDia ? '' : cuando(e.date), sitio = ciudad(e.location), paga = euros(e.price);
     return {
         titulo, foto: primera(e.imageUrl),

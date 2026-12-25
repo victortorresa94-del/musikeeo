@@ -19,6 +19,7 @@ igual('la que está oculta no sale', deArtista({ artistName: 'Rumba Sur', isPubl
 igual('un bolo', deBolo({ title: 'Banda para una boda', date: '2027-01-02T21:00', location: 'Calafell, Tarragona', price: 900 }), { titulo: 'Banda para una boda', texto: 'Sábado 2 de enero a las 21:00 en Calafell. Pagan 900 €.' });
 igual('un bolo con la hora en otra zona', deBolo({ title: 'Jam', date: '2027-01-02T20:00:00.000Z' })?.texto, 'Sábado 2 de enero a las 21:00.');
 igual('sin día', deBolo({ title: 'Bajista para grupo de rumba', date: '2027-03-01', sinDia: true, location: 'Girona' })?.texto, 'En Girona.');
+igual('un «se busca» lo dice', [deBolo({ title: 'Bajista', para: 'grupo' })?.titulo, deBolo({ title: 'DJ para mi bar', para: 'grupo' })?.titulo, deBolo({ title: 'Buscamos voz', para: 'grupo' })?.titulo], ['Se busca bajista', 'Se busca DJ para mi bar', 'Buscamos voz']);
 igual('un anuncio en venta', deAnuncio({ title: 'Fender Stratocaster', type: 'venta', price: 690, userLocation: 'Barcelona, España', description: 'Cuerdas nuevas', images: ['/images/a.png'] }), { titulo: 'Fender Stratocaster, 690 €', foto: '/images/a.png', texto: 'Se vende en Barcelona. Cuerdas nuevas.' });
 igual('uno en alquiler', deAnuncio({ title: 'Altavoces', type: 'alquiler', price: 40, priceUnit: 'dia' })?.titulo, 'Altavoces, 40 € al día');
 igual('uno que ya no está', deAnuncio({ title: 'Altavoces', type: 'alquiler', price: 40, available: false }), { titulo: 'Altavoces', texto: 'Ya está alquilado.' });

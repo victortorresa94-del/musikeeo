@@ -4,14 +4,13 @@ import { Check } from 'lucide-react';
 import { useGuardados } from '../../hooks/useGuardados';
 import { useReacciones } from '../../hooks/useReacciones';
 import { figuraDeAnuncio, precioDeAnuncio } from '../../lib/anuncio';
-import { figuraMusico, type Persona } from '../../lib/oferta';
-import { minuscula } from '../../lib/texto';
+import { rotulo, type Persona } from '../../lib/oferta';
 import { cn } from '../../lib/utils';
 import type { Event, Listing } from '../../types';
 import type { Sala } from '../../services/explorarService';
 import { ciudadCorta, diaSemana, etiquetasDe, fechaDe, horaDe, mesCorto, precioBolo } from '../bolos/tablon';
 import { Icono } from '../layout/iconos';
-import { cuandoDe, escenaDe, pagan } from './bolo';
+import { cuandoDe, escenaDe, figuraSeBusca, pagan } from './bolo';
 import { Corazon, Foto, Sello } from './Foto';
 
 // Lo que hay en Musikeeo, siempre con la misma cara: foto redondeada arriba con su corazón, el
@@ -149,16 +148,13 @@ export const FilaBolo = memo(function FilaBolo({ e, mio, estado, dicho, priorida
     );
 });
 
-const loQuePide = (e: Event) => /^(se )?(busc|necesit|falta)/i.test(e.title) ? e.title : `Se busca ${minuscula(e.title)}`;
-const figuraSeBusca = (e: Event) => figuraMusico([e.title, ...(e.tags || [])]);
-
 /** Un «se busca», en su cuadro: la figura de quien falta */
 export const TarjetaSeBusca = memo(function TarjetaSeBusca({ e, mio, estado, dicho, prioridad, alAbrir }: DeBolo) {
     const sello = dicho ?? selloDe(e, mio, estado);
     return (
         <Link to={`/eventos/${e.id}`} onClick={alAbrir} className="block rounded-[18px]">
             <Foto figura={figuraSeBusca(e)} clave={e.id} prioridad={prioridad} holgura="h-[90%] w-[90%]">{sello && <Sello>{sello}</Sello>}</Foto>
-            <span className="mt-2.5 line-clamp-2 text-[16px] font-bold leading-[1.22] tracking-[-0.01em] text-foreground md:text-[17px]">{loQuePide(e)}</span>
+            <span className="mt-2.5 line-clamp-2 text-[16px] font-bold leading-[1.22] tracking-[-0.01em] text-foreground md:text-[17px]">{rotulo(e)}</span>
             <span className={cn(LINEA, 'mt-0.5')}>{[ciudadCorta(e.location), cuandoDe(e)].filter(Boolean).join(' · ')}</span>
         </Link>
     );
@@ -171,7 +167,7 @@ export const FilaSeBusca = memo(function FilaSeBusca({ e, mio, estado, dicho, pr
         <Link to={`/eventos/${e.id}`} onClick={alAbrir} className="flex items-center gap-4 rounded-[18px] active:opacity-80">
             <Foto figura={figuraSeBusca(e)} clave={e.id} prioridad={prioridad} className="h-[104px] w-[104px] shrink-0" holgura="h-[92%] w-[92%]" />
             <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-[17px] font-bold leading-[1.2] tracking-[-0.015em] text-foreground">{loQuePide(e)}</span>
+                <span className="line-clamp-2 text-[17px] font-bold leading-[1.2] tracking-[-0.015em] text-foreground">{rotulo(e)}</span>
                 <span className={cn(LINEA, 'mt-1')}>{[cuandoDe(e), ciudadCorta(e.location)].filter(Boolean).join(' · ')}</span>
                 <span className="mt-1 flex items-center gap-2">
                     <span className="truncate text-[15px] font-semibold text-foreground">{e.price ? precioBolo(e.price) : e.organizerName}</span>
