@@ -19,7 +19,6 @@ function ThemeInit() {
   }, []);
   return null;
 }
-import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { Toaster } from 'sonner';
 import AvisoPruebas from './components/AvisoPruebas';
 import DirectoEnVivo from './components/cancionero/DirectoEnVivo';
@@ -159,8 +158,7 @@ function App() {
   useAutoUpdate();
 
   return (
-    <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="user">
       <ThemeInit />
       <AuthProvider>
         <Router>
@@ -280,8 +278,7 @@ function App() {
           <DirectoEnVivo />
         </Router>
       </AuthProvider>
-      </MotionConfig>
-    </ErrorBoundary>
+    </MotionConfig>
   );
 }
 

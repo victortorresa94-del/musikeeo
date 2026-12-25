@@ -2,7 +2,7 @@ import LegalPageLayout from './LegalPageLayout';
 
 export default function PrivacyPolicy() {
     return (
-        <LegalPageLayout title="Política de privacidad" updatedAt="2026-10-26">
+        <LegalPageLayout title="Política de privacidad" updatedAt="2026-12-25">
             <p>
                 En Musikeeo nos tomamos en serio tu privacidad. Esta política explica qué
                 datos recogemos, con qué finalidad, cuál es la base legal del tratamiento,

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { contestados, cuantosContestan, miPared, pistaDe, quienContesta } from '../../src/lib/perfil';
+import { contestados, cuantosContestan, guardado, pistaDe, publicado, quienContesta } from '../../src/lib/perfil';
 import type { Ficha } from '../../src/lib/persona';
 import type { ApplicationWithApplicant } from '../../src/services/applicationService';
 import type { Event, Listing } from '../../src/types';
@@ -29,21 +29,17 @@ prueba('a una correa no se apunta nadie: se tiene', () => {
     assert.match(quienContesta({ e: correa, gente: [quien('correa', 'Marc', 1)] }), /^Marc: «Tengo una»$/);
     assert.equal(cuantosContestan(correa, 1), '1 respuesta');
 });
-prueba('la pared: lo colgado, lo guardado y lo que ya se descolgó', () => {
-    const s = miPared({ bolos: [papel('tarde', { date: '2027-02-01' }), papel('pronto'), papel('ayer', { date: '2026-12-20' }), papel('lleno', { cubierto: true })], posts: [], anuncios: [cosa('ampli'), cosa('vendido', { available: false })], guardados: { bolos: [papel('ajeno', { organizerId: 'otro' }), papel('ajeno-pasado', { organizerId: 'otro', date: '2026-12-01' })], anuncios: [] } }, hoy);
-    assert.deepEqual(s.map(x => x.id), ['colgado', 'guardado', 'viejo']);
-    assert.equal(s[0].titulo, 'Lo que tienes colgado');
-    assert.equal(s[0].piezas.length, 3);
-    assert.equal(s[1].piezas.length, 1);
-    assert.equal(s[2].piezas.length, 3);
+prueba('lo que tienes publicado: los bolos por fecha, los anuncios y, al final, lo de antes', () => {
+    const s = publicado({ bolos: [papel('tarde', { date: '2027-02-01' }), papel('pronto'), papel('ayer', { date: '2026-12-20' }), papel('lleno', { cubierto: true })], posts: [], anuncios: [cosa('ampli'), cosa('vendido', { available: false })] }, hoy);
+    assert.deepEqual(s.map(x => x.titulo), ['Bolos', 'Anuncios', 'De antes']);
+    assert.deepEqual(s[0].piezas.map(p => p.clave), ['bolo_pronto', 'bolo_tarde']);
+    assert.deepEqual(s[1].piezas.map(p => p.clave), ['anuncio_ampli']);
+    assert.deepEqual(s[2].piezas.map(p => p.clave), ['bolo_lleno', 'bolo_ayer', 'anuncio_vendido']);
+    assert.deepEqual(publicado({ bolos: [], posts: [], anuncios: [] }, hoy), []);
 });
-prueba('sin nada colgado, tres papeles por escribir, los tuyos primero', () => {
-    const nada = { bolos: [], posts: [], anuncios: [], guardados: { bolos: [], anuncios: [] } };
-    const huecos = (modo: 'musician' | 'organizer' | 'provider') => miPared(nada, hoy, modo)[0].piezas.map(p => p.tipo === 'invita' && p.hueco);
-    assert.equal(miPared(nada, hoy)[0].titulo, 'Tu pared está por estrenar');
-    assert.deepEqual(huecos('musician'), ['grupo', 'equipo', 'bolo']);
-    assert.equal(huecos('organizer')[0], 'bolo');
-    assert.equal(huecos('provider')[0], 'equipo');
+prueba('lo que has guardado de otros, si sigue en pie', () => {
+    const s = guardado({ bolos: [papel('ajeno', { organizerId: 'otro' }), papel('ajeno-pasado', { organizerId: 'otro', date: '2026-12-01' }), papel('sin-dia', { organizerId: 'otro', sinDia: true, date: '2026-12-01' })], anuncios: [cosa('ampli'), cosa('vendido', { available: false })] }, hoy);
+    assert.deepEqual(s.map(x => [x.titulo, x.piezas.map(p => p.clave)]), [['Bolos', ['bolo_sin-dia', 'bolo_ajeno']], ['Equipo', ['anuncio_ampli']]]);
 });
 prueba('una cosa que falta cada vez, la que más se nota', () => {
     const f = (x: Partial<Ficha> = {}) => ({ publica: true, fotos: ['a.jpg'], videos: ['v.mp4'], precio: 'Desde 300 €', ...x }) as unknown as Ficha;

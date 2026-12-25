@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { artistaNuevo, cartaDe, cifraDe, comoSeDice, deComas, desdeDe, loQueFalta, palabrasPara, paseDe, platoNuevo, rodeada, rodear, rolDeCara, sonVarios, spotifyDe, videoDe } from '../../src/lib/miFicha';
-import { enElPase } from '../../src/lib/miPase';
+import { artistaNuevo, cartaDe, cifraDe, comoSeDice, deComas, desdeDe, loQueFalta, palabrasPara, platoNuevo, rodeada, rodear, rolDeCara, sonVarios, spotifyDe, videoDe } from '../../src/lib/miFicha';
 import { fichaDe } from '../../src/lib/persona';
 
 let n = 0;
@@ -51,14 +50,5 @@ prueba('lo que falta se dice en orden y desaparece al ponerlo', () => {
     assert.deepEqual(loQueFalta(f(llena), 'musico', llena.tags), []);
     assert.equal(vacia.isPublic, false);
     assert.ok(sonVarios(['banda']) && sonVarios([], 4) && !sonVarios(['bajista'], 1));
-});
-prueba('el pase de quien ya tiene cuenta dice lo que hace y dónde', () => {
-    const p = enElPase(paseDe('musico', 'Nuria Soler', 'Olot', ['bajista', 'gaitero']));
-    assert.match(p.que, /bajista/i);
-    assert.match(p.que, /gaitero/i);
-    assert.match(p.que, /Olot/);
-    // Una tienda es una tienda, no un técnico que toca guitarras
-    assert.equal(paseDe('tecnico', 'Cordes', 'Barcelona', ['Tienda', 'Guitarras']).rol, 'tienda');
-    assert.equal(paseDe('sala', 'La Fragua', 'Girona', []).rol, 'sala');
 });
 console.log(`${n} pruebas`);

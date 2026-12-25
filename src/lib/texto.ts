@@ -9,9 +9,15 @@ export const sinBusca = (t: string) => t.trim().replace(/\s*[,.:;·(–-]\s*(?:s
 export const conPuntos = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 const NO_SE_PARTE = /^(los|las|el|la|els|les|the|dj|mc|don|doña|grupo|banda|orquestr?a|charanga|coro|cobla|d[uú]o|tr[ií]o|cuarteto|quartet|quinteto|sala|bar|caf[eé]|club|teatr[eo]|hotel|pub|restaurante|terraza|mas[ií]a|finca|estudio|sonido|guitarras|tienda|bodas|eventos|festival|ayuntamiento|ajuntament|alguien|quien)$/i;
-/** «Nuria Soler» → «Nuria», pero «Los de Prueba», «La Fragua» o «DJ Marta» no se parten. Si ya cabe (`max`), entero */
+const PARTICULA = /^(de|del|dels|d'.+|la|los|las|el|els|les|i|y|e|&|\+|con|amb)$/i;
+/** «Nuria Soler» → «Nuria», pero «Los de Prueba», «La Fragua», «DJ Marta» o «Cordes del Raval» no se
+ *  parten. Si ya cabe (`max`), entero; si es larguísimo, las palabras que quepan */
 export function enCorto(nombre: string, max = 0): string {
     const n = nombre.trim(), trozos = n.split(/\s+/);
     if (n.length <= max) return n;
-    return !NO_SE_PARTE.test(trozos[0]) ? trozos[0] : n.length <= 24 ? n : trozos.slice(0, 2).join(' ');
+    if (!NO_SE_PARTE.test(trozos[0]) && !PARTICULA.test(trozos[1] ?? '')) return trozos[0];
+    const van = [trozos[0]];
+    for (const t of trozos.slice(1)) { if (`${van.join(' ')} ${t}`.length > 24) break; van.push(t); }
+    while (van.length > 1 && PARTICULA.test(van[van.length - 1])) van.pop();
+    return van.join(' ');
 }

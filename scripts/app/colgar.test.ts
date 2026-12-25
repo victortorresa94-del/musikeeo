@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { anuncioDe, borradorDe, BORRADORES, categoriaDe, conParametros, decirDia, decirMotivo, EN_BLANCO, eventoDe, faltaDecir, leerPide, tituloDe, type Borrador } from '../../src/lib/colgar';
+import { anuncioDe, borradorDe, borradorDeAnuncio, BORRADORES, categoriaDe, conParametros, decirDia, decirMotivo, EN_BLANCO, eventoDe, faltaDecir, leerPide, tituloDe, type Borrador } from '../../src/lib/colgar';
 import { titularDe, contestar } from '../../src/components/detalle-bolo/ficha';
-import type { Event } from '../../src/types';
+import { enCorto } from '../../src/lib/texto';
+import type { Event, Listing } from '../../src/types';
 
 let bien = 0;
 const prueba = (que: string, f: () => void) => { f(); bien++; console.log(`  ✓ ${que}`); };
@@ -102,5 +103,19 @@ prueba('prestar no tiene precio, y alquilar dice cada cuánto', () => {
     const base = { ...BORRADORES.equipo, cosa: 'PA QSC', donde: 'Badalona', precio: 350 };
     assert.deepEqual([anuncioDe({ ...base, trato: 'prestamo' }, DE, []).price, anuncioDe({ ...base, trato: 'prestamo' }, DE, []).priceUnit], [0, null]);
     assert.deepEqual([anuncioDe({ ...base, trato: 'alquiler' }, DE, []).price, anuncioDe({ ...base, trato: 'alquiler' }, DE, []).priceUnit], [350, 'dia']);
+});
+prueba('un anuncio se puede retocar: del anuncio a los campos y de vuelta', () => {
+    const b = { ...BORRADORES.equipo, trato: 'alquiler' as const, cosa: 'PA QSC', categoria: 'pa_sonido' as const, donde: 'Badalona', precio: 350, unidad: 'semana' as const, cuenta: 'Con cables', urge: true };
+    const l = { id: 'l1', ...anuncioDe(b, DE, ['a.webp']) } as Listing;
+    assert.deepEqual(borradorDeAnuncio(l), b);
+    const prestado = borradorDeAnuncio({ id: 'l2', ...anuncioDe({ ...b, trato: 'prestamo' }, DE, []) } as Listing);
+    assert.equal(prestado.precio, null); assert.equal(prestado.unidad, 'dia');
+});
+prueba('los nombres se acortan sin partir a una banda por la mitad', () => {
+    assert.deepEqual(['Nuria Soler', 'Los de Prueba', 'La Fragua', 'DJ Marta', 'Cuarteto Nocturno', 'Cordes del Raval'].map(x => enCorto(x)), ['Nuria', 'Los de Prueba', 'La Fragua', 'DJ Marta', 'Cuarteto Nocturno', 'Cordes del Raval']);
+    assert.equal(enCorto('Nuria Soler', 14), 'Nuria Soler');
+    assert.equal(enCorto('Ajuntament de Santa Coloma de Gramenet'), 'Ajuntament de Santa');
+    assert.equal(enCorto('Festival de la Mar Menor i els seus amics'), 'Festival de la Mar Menor');
+    assert.equal(enCorto('Ayuntamiento de las Palmas de Gran Canaria'), 'Ayuntamiento');
 });
 console.log(`\n${bien} pruebas bien`);

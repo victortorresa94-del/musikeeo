@@ -1,6 +1,6 @@
 import LegalPageLayout from './LegalPageLayout';
 import { useCookieConsent } from '../../lib/cookieConsent';
-import { Button } from '../../components/ui/button';
+import { NEGRO } from '../../components/ui/estilos';
 
 export default function CookiePolicy() {
     const { reset } = useCookieConsent();
@@ -59,12 +59,7 @@ export default function CookiePolicy() {
                 preferencia en cualquier momento:
             </p>
             <p>
-                <Button
-                    onClick={reset}
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-xl"
-                >
-                    Cambiar mis preferencias de cookies
-                </Button>
+                <button type="button" onClick={reset} className={NEGRO}>Volver a elegir</button>
             </p>
 
             <h2>4. Cómo desactivar cookies en tu navegador</h2>

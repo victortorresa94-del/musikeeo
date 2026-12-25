@@ -1,7 +1,7 @@
-// La frase del muro. Se prueba sola:
+// Lo que se escribe en el buscador («bajista el sábado en Girona»). Se prueba solo:
 //   node_modules/.bin/esbuild scripts/frase/frase.test.ts --bundle --platform=node '--define:import.meta.env={"MODE":"test"}' | node
 import assert from 'node:assert/strict';
-import { aMuro, decirCuando, decirFrase, deMuro, diasDe, leerFrase } from '../../src/lib/frase';
+import { aDonde, decirCuando, decirFrase, deDireccion, diasDe, leerFrase } from '../../src/lib/frase';
 import { DE_EXPLORAR, FALTAS, faltaDe } from '../../src/config/faltas';
 
 let n = 0;
@@ -45,9 +45,17 @@ prueba('los días que cubre', () => {
 });
 prueba('va a su dirección y vuelve', () => {
     const f = lee('bajista sabado girona');
-    assert.equal(aMuro(f), '/muro/bajista?cuando=2026-12-26&donde=Girona');
-    assert.deepEqual(deMuro('bajista', new URLSearchParams('cuando=2026-12-26&donde=Girona')), f);
-    assert.deepEqual(deMuro('nada', new URLSearchParams('cuando=ayer')), { falta: '', cuando: '', donde: '', q: '' });
+    assert.equal(aDonde(f), '/explorar/bajista?cuando=2026-12-26&donde=Girona');
+    assert.deepEqual(deDireccion('bajista', new URLSearchParams('cuando=2026-12-26&donde=Girona')), f);
+    assert.deepEqual(deDireccion('nada', new URLSearchParams('cuando=ayer')), { falta: '', cuando: '', donde: '', q: '' });
+});
+prueba('cada cosa vive en su sitio: los bolos, el mercado y la gente', () => {
+    assert.equal(aDonde(lee('bolos en enero')), '/eventos?cuando=2027-01');
+    assert.equal(aDonde(lee('una guitarra en valencia')), '/market?cat=guitarra&donde=Valencia');
+    assert.equal(aDonde({ falta: 'alquiler' }), '/market?modo=alquiler');
+    assert.equal(aDonde({ falta: 'equipo' }), '/market');
+    assert.equal(aDonde(lee('La Fragua')), '/explorar?q=fragua');
+    assert.equal(aDonde({}), '/explorar');
 });
 prueba('las direcciones viejas tienen la suya nueva, y no hay claves repetidas', () => {
     for (const slug of ['bandas', 'musicos', 'djs', 'tecnicos', 'salas', 'guitarras', 'cuerdas', 'altavoces', 'teclados', 'bateria', 'alquiler', 'segunda-mano']) assert.ok(faltaDe(DE_EXPLORAR[slug]), slug);

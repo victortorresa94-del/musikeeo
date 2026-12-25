@@ -2,7 +2,7 @@ import LegalPageLayout from './LegalPageLayout';
 
 export default function TermsOfService() {
     return (
-        <LegalPageLayout title="Términos y condiciones de uso" updatedAt="2026-11-12">
+        <LegalPageLayout title="Términos y condiciones de uso" updatedAt="2026-12-25">
             <p>
                 Los presentes Términos y condiciones (en adelante, &laquo;los Términos&raquo;)
                 regulan el uso de la plataforma Musikeeo, accesible en

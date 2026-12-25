@@ -14,7 +14,7 @@
 import { writeFileSync } from 'node:fs';
 import {
     DIA, aprender, explicar, gustosVacios, rasgosDeAnuncio, rasgosDeArtista, rasgosDeBolo, rasgosDePost, recomendar,
-    type Declarado, type Gustos, type Rasgos, type Senal,
+    type Declarado, type Gustos, type Rasgos,
 } from '../../src/lib/recomendador.ts';
 import type { Artist, Event, Listing, Post } from '../../src/types/index.ts';
 import { PERSONAS, type Persona } from './personas.ts';

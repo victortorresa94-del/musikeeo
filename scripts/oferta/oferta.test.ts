@@ -1,7 +1,7 @@
-// El muro: la frase ordena sin esconder, nada se inventa y ninguna pieza pisa a otra. Se prueba solo:
-//   node_modules/.bin/esbuild scripts/app/muro.test.ts --bundle --platform=node '--define:import.meta.env={"MODE":"test"}' | node
+// Lo que hay: lo que se pide ordena sin esconder y nada se inventa. Se prueba solo:
+//   node_modules/.bin/esbuild scripts/oferta/oferta.test.ts --bundle --platform=node '--define:import.meta.env={"MODE":"test"}' | node
 import assert from 'node:assert/strict';
-import { altoDe, ciudadesDe, colgar, componer, esNota, OFERTA_VACIA, rejaDe, type DatosOferta, type Pieza } from '../../src/lib/oferta';
+import { ciudadesDe, componer, esNota, mensajeDe, OFERTA_VACIA, rotulo, type DatosOferta, type Pieza } from '../../src/lib/oferta';
 import { FRASE_VACIA, type Frase } from '../../src/lib/frase';
 import type { Artist, Event, Listing, Post } from '../../src/types';
 import type { ProviderConFoto } from '../../src/services/explorarService';
@@ -30,72 +30,74 @@ const d: DatosOferta = {
     anuncios: [anuncio({ title: 'Telecaster' }), anuncio({ title: 'PA para 150', category: 'pa_sonido', type: 'alquiler', userLocation: 'Girona' })],
     posts: [{ id: 'p1', authorId: 'a', authorName: 'Velvet Jam', mediaType: 'video', mediaUrl: 'x', mediaPath: '', caption: 'Ensayo de soul', createdAt: '' } as Post],
 };
-const con = (f: Partial<Frase>) => componer({ ...FRASE_VACIA, ...f }, d, HOY);
-const nombre = (p: Pieza) => p.tipo === 'gente' ? p.g.nombre : p.tipo === 'bolo' || p.tipo === 'nota' ? p.e.title : p.tipo === 'anuncio' ? p.l.title : p.tipo === 'post' ? p.p.authorName : p.tipo === 'sala' ? p.s.displayName : `(${p.hueco})`;
-const dicho = (f: Partial<Frase>) => con(f).secciones.map(s => `${s.titulo}: ${s.piezas.map(nombre).join(', ')}`);
+const con = (f: Partial<Frase>, talCual = false) => componer({ ...FRASE_VACIA, ...f }, d, HOY, talCual);
+const nombre = (p: Pieza) => p.tipo === 'gente' ? p.g.nombre : p.tipo === 'bolo' || p.tipo === 'nota' ? p.e.title : p.tipo === 'anuncio' ? p.l.title : p.tipo === 'post' ? p.p.authorName : p.s.displayName;
+const dicho = (f: Partial<Frase>, talCual = false) => con(f, talCual).secciones.map(s => `${s.titulo}: ${s.piezas.map(nombre).join(', ')}`);
 
 prueba('un bajista para el sábado en Girona: los de allí, los de más lejos, quien ya toca y quien también busca', () => {
     assert.deepEqual(dicho({ falta: 'bajista', cuando: '2026-12-26', donde: 'Girona' }), [
-        ': Nora, (grupo)', 'Un poco más lejos: Javi', 'El sábado ya tocan: Leo', 'También buscan bajistas: Bajista para gira',
+        ': Nora', 'Un poco más lejos: Javi', 'El sábado ya tocan: Leo', 'También buscan bajistas: Bajista para gira',
     ]);
-    assert.equal(con({ falta: 'bajista', donde: 'Girona' }).resumen, 'Hay 3 bajistas: 2 en Girona');
-    assert.equal(con({ falta: 'bajista', cuando: '2026-12-26' }).resumen, 'Hay 3 bajistas: 1 con el sábado libre');
+    assert.equal(con({ falta: 'bajista', donde: 'Girona' }).resumen, '3 bajistas, 2 en Girona');
+    assert.equal(con({ falta: 'bajista', donde: 'Barcelona' }).cuantos, 1);
 });
-prueba('si no hay nadie, se dice y queda la nota', () => {
-    const p = con({ falta: 'trompetista' });
-    assert.equal(p.resumen, 'Aún no hay trompetistas en Musikeeo. Cuelga una nota y que te encuentren.');
-    assert.deepEqual(p.secciones.flatMap(s => s.piezas).map(nombre), ['(grupo)']);
-    assert.equal(con({ falta: 'cantante', donde: 'Girona' }).resumen, 'En Girona aún no hay voces, pero hay una más lejos.');
-    assert.equal(con({ falta: 'tecnico' }).resumen, 'Hay un técnico');
-    assert.deepEqual(dicho({ falta: 'tecnico', donde: 'Girona' }), [': Ruido Blanco, (grupo)']);
+prueba('el resumen no deja frases a medias', () => {
+    assert.equal(con({ falta: 'bajista', cuando: '2026-12-26' }).resumen, '3 bajistas, 1 con el sábado libre');
+    assert.equal(con({ falta: 'bajista', q: 'nora' }).resumen, '3 bajistas, 1 con «nora»');
+    assert.equal(con({ falta: 'bajista', q: 'nora', donde: 'Girona' }).resumen, '3 bajistas, 1 con «nora» en Girona');
+    assert.equal(con({ falta: 'tecnico', donde: 'Girona' }).resumen, '1 técnico en Girona');
+    for (const f of [{ falta: 'banda' }, { falta: 'dj', cuando: 'finde' }, { falta: 'bolo', cuando: '2027-01' }, { falta: 'sala', donde: 'Girona' }, { falta: 'alquiler', q: 'pa' }, { q: 'soul' }] as Partial<Frase>[])
+        assert.doesNotMatch(con(f).resumen, / [,.]|\s{2}|undefined|«»/, JSON.stringify(f));
+});
+prueba('si no hay nadie se dice, y no se inventa', () => {
+    assert.equal(con({ falta: 'trompetista' }).resumen, 'Aún no hay trompetistas en Musikeeo.');
+    assert.deepEqual(con({ falta: 'trompetista' }).secciones, []);
+    assert.equal(con({ falta: 'cantante', donde: 'Girona' }).resumen, 'En Girona aún no hay voces. Hay más lejos.');
+    assert.equal(con({ falta: 'bajista', q: 'zarzuela' }).resumen, 'No hay bajistas con «zarzuela».');
+    assert.equal(con({ falta: 'bajista', q: 'zarzuela' }).secciones[0].titulo, 'Más bajistas');
+    assert.deepEqual(componer(FRASE_VACIA, OFERTA_VACIA, HOY).secciones, []);
+    assert.equal(componer({ ...FRASE_VACIA, falta: 'bolo' }, OFERTA_VACIA, HOY).resumen, 'Ahora mismo no hay bolos abiertos.');
 });
 prueba('los bolos, por fechas; con día o sitio, primero esos', () => {
-    assert.equal(con({ falta: 'bolo' }).resumen, 'Hay 5 bolos abiertos, 1 este finde');
+    assert.equal(con({ falta: 'bolo' }).resumen, '5 bolos abiertos, 1 este finde');
     assert.deepEqual(con({ falta: 'bolo' }).secciones.map(s => s.titulo), ['Este finde', 'La semana que viene', 'En enero', 'Sin fecha fija']);
-    assert.deepEqual(dicho({ falta: 'bolo', donde: 'Girona' }).slice(0, 1), [': Jazz en la terraza, (bolo)']);
-    assert.equal(con({ falta: 'bolo', donde: 'Girona' }).resumen, 'Hay un bolo abierto en Girona');
-    assert.equal(con({ falta: 'bolo', cuando: '2026-12-26', donde: 'Girona' }).secciones[1].titulo, 'El sábado, un poco más lejos');
-    assert.equal(con({ falta: 'bolo', donde: 'Cádiz' }).resumen, 'En Cádiz no hay ninguno, pero hay 5 más.');
+    assert.deepEqual(dicho({ falta: 'bolo', donde: 'Girona' })[0], ': Jazz en la terraza');
+    assert.equal(con({ falta: 'bolo', donde: 'Girona' }).resumen, '1 bolo en Girona');
+    assert.equal(con({ falta: 'bolo', cuando: 'finde' }).resumen, '1 bolo este finde');
+    assert.equal(con({ falta: 'bolo', cuando: '2027-01' }).resumen, '3 bolos en enero');
+    assert.equal(con({ falta: 'bolo', cuando: '2026-12-26', donde: 'Girona' }).secciones[0].titulo, 'El sábado, un poco más lejos');
+    assert.equal(con({ falta: 'bolo', donde: 'Cádiz' }).resumen, 'En Cádiz no hay bolos. Mira estos otros.');
 });
-prueba('equipo: lo pedido y, si hay poco, lo demás', () => {
-    assert.deepEqual(dicho({ falta: 'alquiler' }), [': PA para 150, (equipo)', 'También hay esto: Telecaster']);
-    assert.equal(con({ falta: 'alquiler', donde: 'Madrid' }).resumen, 'En Madrid no hay nada, pero hay una cosa en alquiler más lejos.');
+prueba('el mercado: lo pedido y, si no está cerca, lo demás', () => {
+    assert.deepEqual(dicho({ falta: 'alquiler' }), [': PA para 150']);
+    assert.deepEqual(dicho({ falta: 'equipo', q: 'telecaster' }), [': Telecaster', 'También hay esto: PA para 150']);
+    assert.equal(con({ falta: 'alquiler', donde: 'Madrid' }).resumen, 'En Madrid aún no hay nada. Esto está más lejos.');
+    assert.equal(con({ falta: 'viento' }).resumen, 'De eso aún no hay nada.');
+    assert.equal(con({ falta: 'equipo' }).resumen, '2 anuncios');
 });
-prueba('sin pedir nada sale todo, una sola vez y sin tres iguales seguidas', () => {
-    const ps = con({}).secciones[0].piezas, claves = ps.map(p => p.clave);
+prueba('buscar lo que sea: cada cosa con las suyas, una sola vez, y con el camino a todas', () => {
+    const l = con({ donde: 'Girona' }), claves = con({}).secciones.flatMap(s => s.piezas.map(p => p.clave));
+    assert.deepEqual(l.secciones.map(s => s.titulo), ['Bandas y músicos', 'Bolos', 'En el mercado', 'Sonido y luces']);
+    assert.equal(l.secciones[1].a, '/eventos?donde=Girona');
+    assert.equal(l.secciones[2].a, '/market?donde=Girona');
     assert.equal(new Set(claves).size, claves.length);
-    assert.equal(ps.length, 5 + 6 + 2 + 1 + 1);
-    for (let i = 2; i < ps.length - 4; i++) assert.ok(new Set(ps.slice(i - 2, i + 1).map(p => p.tipo)).size > 1 || ps[i].tipo === 'gente', `tres ${ps[i].tipo} seguidas en ${i}`);
-    assert.equal(con({}).resumen, '');
+    assert.equal(claves.length, 5 + 5 + 2 + 1 + 1);
+    assert.equal(con({ q: 'rumba' }).resumen, '1 resultado');
+    assert.equal(con({ q: 'zarzuela' }).resumen, 'No hay nada con «zarzuela».');
+    assert.equal(con({ donde: 'Cuenca', cuando: '2026-12-26' }).resumen, 'No hay nada para el sábado en Cuenca.');
 });
-prueba('lo que se escribe de más también busca', () => {
-    assert.deepEqual(dicho({ q: 'rumba' })[0], ': Rumba Sur, (grupo)');
-    assert.equal(con({ q: 'rumba' }).resumen, 'Hay una cosa con «rumba»');
-    assert.equal(con({ q: 'zarzuela' }).secciones[0].titulo, 'Lo demás del muro');
+prueba('con un orden pedido (más barato, lo último), ese orden manda', () => {
+    const alReves: DatosOferta = { ...d, artistas: [...d.artistas].reverse() }, orden = (talCual: boolean) => componer({ ...FRASE_VACIA, falta: 'bajista' }, alReves, HOY, talCual).secciones[0].piezas.map(nombre);
+    assert.deepEqual(orden(true), ['Leo', 'Nora', 'Javi']);
 });
-prueba('un muro vacío invita a colgar', () => {
-    const p = componer(FRASE_VACIA, OFERTA_VACIA, HOY);
-    assert.deepEqual(p.secciones[0].piezas.map(nombre), ['(bolo)', '(grupo)', '(equipo)']);
-});
-prueba('nota o cartel', () => {
+prueba('un «se busca» se llama así aunque su título diga solo «Bajista»', () => {
     assert.ok(esNota({ title: 'Se busca bajista' })); assert.ok(esNota({ title: 'Técnico para la gira' })); assert.ok(esNota({ title: 'Lo que sea', para: 'grupo' }));
     assert.ok(!esNota({ title: 'DJ para unos 40' })); assert.ok(!esNota({ title: 'Boda en Sitges' }));
+    assert.equal(rotulo({ title: 'Bajista' }), 'Se busca bajista'); assert.equal(rotulo({ title: 'Se busca bajista' }), 'Se busca bajista'); assert.equal(rotulo({ title: 'Boda en Sitges' }), 'Boda en Sitges');
+});
+prueba('lo que se escribe al preguntar a varios', () => {
+    assert.match(mensajeDe({ ...FRASE_VACIA, falta: 'bajista', cuando: '2026-12-26', donde: 'Girona' }, HOY), /bolo el sábado \(Girona\) y me falta alguien que toque el bajo/);
+    assert.match(mensajeDe({ ...FRASE_VACIA, falta: 'banda', donde: 'Girona' }, HOY), /Me falta una banda en Girona\./);
 });
 prueba('las ciudades, las que más salen antes', () => assert.deepEqual(ciudadesDe(d).slice(0, 2), ['Barcelona', 'Girona']));
-prueba('nada se pisa ni se sale, del móvil a la pantalla grande', () => {
-    const muchas = Array.from({ length: 6 }, (_, k) => con({}).secciones[0].piezas.map(p => ({ ...p, clave: `${p.clave}${k}` }))).flat();
-    for (const ancho of [320, 358, 700, 1000, 1360, 1480]) {
-        const r = rejaDe(ancho), { sitios, alto } = colgar(muchas, r);
-        assert.equal(sitios.length, muchas.length);
-        for (const a of sitios) {
-            assert.ok(a.x >= 0 && a.x + a.ancho <= ancho + 1, `${a.clave} se sale (${ancho})`);
-            assert.ok(a.y + a.alto <= alto + 1);
-            for (const b of sitios) if (a !== b) assert.ok(a.x + a.ancho <= b.x || b.x + b.ancho <= a.x || a.y + a.alto <= b.y || b.y + b.alto <= a.y, `${a.clave} pisa ${b.clave} (${ancho})`);
-        }
-        // Sin agujeros: lo que se cuelga llena al menos el 70 % de la pared
-        const lleno = sitios.reduce((s, x) => s + (x.ancho + r.hx) * (x.alto + r.hy), 0) / ((ancho + r.hx) * (alto + r.hy));
-        assert.ok(lleno > 0.7, `medio vacía a ${ancho}: ${lleno.toFixed(2)}`);
-    }
-    assert.ok(altoDe(muchas[0]) > 1);
-});
 console.log(`${n} pruebas bien`);

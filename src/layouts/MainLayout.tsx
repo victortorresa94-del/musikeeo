@@ -1,5 +1,6 @@
 import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from '../components/layout/ErrorBoundary';
 import { MenuArriba } from '../components/layout/MenuArriba';
 import { TopBar } from '../components/layout/TopBar';
 import { BottomNav } from '../components/layout/BottomNav';
@@ -22,9 +23,11 @@ export const MainLayout = () => {
             <MenuArriba />
             <TopBar />
             <main className={`flex-1 min-w-0 ${conBarraPropia(pathname) ? 'pb-0' : 'pb-pie'} md:pb-0 relative z-0`}>
-                <Suspense fallback={<div className="min-h-[80vh]" />}>
-                    <Outlet />
-                </Suspense>
+                <ErrorBoundary ruta={pathname}>
+                    <Suspense fallback={<div className="min-h-[80vh]" />}>
+                        <Outlet />
+                    </Suspense>
+                </ErrorBoundary>
             </main>
             <BottomNav />
         </div>

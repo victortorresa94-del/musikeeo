@@ -150,13 +150,14 @@ export function componer(f: Frase, d: DatosOferta, hoy: Date, talCual = false): 
         const tocan = new Set(gente.filter(g => g.agenda === 'ocupada').map(g => g.clave));
         const suyas = piezas.filter(p => !tocan.has(p.clave) && dice(p) && aqui(p)), fuera = piezas.filter(p => !tocan.has(p.clave) && !(dice(p) && aqui(p)));
         const libres = gente.filter(g => g.agenda === 'libre' && g.cerca).length, n = piezas.length, varios = minus(que.varios);
+        const todos = n === 1 ? que.nombre.replace(/^(un|una) /, '1 ') : `${n} ${varios}`, cuales = [q && `con «${q}»`, en.trim()].filter(Boolean).join(' ');
         return {
             cuantos: suyas.length,
             resumen: !n ? `Aún no hay ${varios} en Musikeeo.`
                 : !suyas.length ? q ? `No hay ${varios} con «${q}»${en}.` : `En ${f.donde} aún no hay ${varios}. Hay más lejos.`
-                    : [`${n === 1 ? que.nombre.replace(/^(un|una) /, '1 ') : `${n} ${varios}`}${!q && suyas.length === n ? en : ''}`, (q || suyas.length < n) && `${suyas.length} ${q ? `con «${q}»` : en.trim()}`, cuando && libres > 0 && `${libres} con ${cuando} libre`].filter(Boolean).join(', '),
+                    : [suyas.length === n && cuales ? `${todos} ${cuales}` : todos, suyas.length < n && cuales && `${suyas.length} ${cuales}`, cuando && libres > 0 && `${libres} con ${cuando} libre`].filter(Boolean).join(', '),
             secciones: [
-                ...seccion('suyas', '', suyas), ...seccion('fuera', q ? 'Otros que también' : LEJOS, fuera),
+                ...seccion('suyas', '', suyas), ...seccion('fuera', q ? `Más ${varios}` : LEJOS, fuera),
                 ...seccion('tocan', `${mayus(cuando)} ya tocan`, piezas.filter(p => tocan.has(p.clave))),
                 ...seccion('tambien', `También buscan ${varios}`, d.bolos.filter(e => buscan(e, que)).map(deBolo)),
             ],

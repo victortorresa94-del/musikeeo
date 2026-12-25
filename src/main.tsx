@@ -2,7 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
-import { ErrorBoundary } from './components/ErrorBoundary.tsx'
+import { ErrorBoundary } from './components/layout/ErrorBoundary.tsx'
 import { initSentry } from './lib/sentry'
 import { volverSiHaceFalta } from './lib/directo'
 
