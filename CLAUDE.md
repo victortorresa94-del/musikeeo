@@ -3,7 +3,10 @@
 ## Identity
 PWA connecting musicians, sound techs, promoters & instrument stores across Spain/Europe.
 Vision: #1 live music network in Europe → expand to LATAM.
+Producto (Víctor, 25-dic-2026): **el Glovo/Rappi, el Wallapop y el Instagram de la música**. Se pide una banda, se compra y se alquila equipo, y se mira. Ni Amazon ni LinkedIn (el LinkedIn de la música es Artiverse).
 Tagline: "Conecta. Crea. Suena."
+
+> 📌 **LA APP Y LA WEB, rehechas en diciembre de 2026 → [`docs/APP-Y-WEB.md`](docs/APP-Y-WEB.md):** qué manda Víctor, qué se descartó, navegación, direcciones, piezas comunes, pedidos y mensajes, la web, cómo se prueba y las trampas. Léelo antes de tocar cualquier pantalla.
 
 ## Stack
 - Frontend: React 19 + Vite + TypeScript
@@ -15,12 +18,12 @@ Tagline: "Conecta. Crea. Suena."
 
 ## Branding
 - Primary: amarillo #FFD60A (token `primary` en src/index.css). Decidido 2026-10: el verde #82FF1F queda solo en theme-color/manifest
-- Tema: CLARO por defecto (fondo blanco); oscuro opcional (clave `musikeeo-theme-v3`, se aplica en `index.html` antes de pintar). La home (/home) sigue siempre oscura
+- Tema: CLARO por defecto (fondo blanco); oscuro opcional (clave `musikeeo-theme-v3`, se aplica en `index.html` antes de pintar). La web pública es siempre clara, con papel crema y amarillo (`src/web.css`)
 - Colores SOLO por tokens con su pareja claro/oscuro (src/index.css): `bg-fill`, `bg-fill-strong`, `border-hairline(-strong)`, `bg-sheet`, `bg-chrome`, `text-primary-ink` (amarillo como texto: oro oscuro en claro), sombras `shadow-e1/e2/e3`, pulsación `.pulsable`. Nada de `bg-white/…`, `text-white` (salvo sobre fotos), `text-gray-*`, `brand-*` ni hex a pelo (skills de Aura Storage: equipo-design-system, uiux-app-premium)
 - Diseño nuevo: primero se SUEÑA en Aura Studio (3-4 conceptos, se elige) y luego se maqueta
-- Background: #0A0A0A
-- Fonts (decidido 21-oct-2026 sobre el sueño de Explorar que le gustó): la letra del iPhone (SF Pro vía `-apple-system`) y su gemela Inter (variable 400–800, en /public/fonts) en Android y PC, para toda la app (`font-sans`/`font-heading`). Texto a 500, negrita a 750 (tailwind `fontWeight.bold`). Manrope SOLO en los titulares grandes de la portada (`font-display`); se descartó Manrope para todo porque «no para todo ni tan grande»
-- Style: Dark, limpio, estilo iOS. Amarillo SOLO para la acción principal de cada pantalla; chips, pestañas y controles segmentados en blanco/gris (seleccionado = blanco con texto negro). Barra inferior estilo iOS sin píldoras de color. Títulos grandes de página a 28px (no más: «ni tan grande»). Botones: h-9 rounded-full (compactos) o h-[52px] rounded-[14px] (principales). Nada de brillos ni sombras de color
+- Fondo: blanco en claro, #0A0A0A en oscuro
+- Fonts (decidido 21-oct-2026 sobre el sueño de Explorar que le gustó): la letra del iPhone (SF Pro vía `-apple-system`) y su gemela Inter (variable 400–800, en /public/fonts) en Android y PC, para toda la app (`font-sans`/`font-heading`). Texto a 500, negrita a 750 (tailwind `fontWeight.bold`). Manrope SOLO en los titulares de la web pública; se descartó Manrope para todo porque «no para todo ni tan grande»
+- Style: claro, limpio, estilo iOS. Los botones, títulos y campos salen SIEMPRE de `src/components/ui/estilos.ts`: nombre de pantalla a 30 px (36 en PC), de bloque a 22 (26), peso 800; botones en píldora de 52 px. Amarillo SOLO para la acción principal de cada pantalla (y el fondo del inicio en el móvil, su dibujo A); pestañas y filtros en gris, el elegido en negro. Nada de brillos ni sombras de color
 
 ## Business Model
 - Freemium base
@@ -35,13 +38,13 @@ Tagline: "Conecta. Crea. Suena."
 - Tienda de instrumentos
 
 ## AI Modules
-- Rodrigo: floating chatbot (RodrigoFloatingChat) + page (/rodrigo)
-  - Engine: rodrigoEngine.ts → openrouter.ts (wrapper cliente, nombre histórico) → POST /api/chat (Vercel serverless) → api.moonshot.ai
+- Rodrigo: la pantalla `/rodrigo` (`src/pages/rodrigo/Rodrigo.tsx`, piezas en `src/components/rodrigo/`)
+  - Camino: `useRodrigo` → `services/rodrigoService.ts` → POST /api/chat (Vercel serverless) → api.moonshot.ai. Lo que contesta lo lee `src/lib/rodrigo.ts` (sin React, con pruebas)
   - Model: kimi-k2-turbo-preview (override con env KIMI_MODEL)
   - API key: KIMI_API_KEY (Vercel env var, never in frontend bundle)
-  - Prompt real: `api/chat.ts` (RODRIGO_SYSTEM_PROMPT del servidor; `src/lib/rodrigoPrompt.ts` es una copia antigua)
+  - Prompt: `api/chat.ts` (RODRIGO_SYSTEM_PROMPT). Conexión con Kimi: `api/_kimi.ts`, compartida con `api/leer-perfil.ts`
   - Plan «Rodrigo con cerebro» (memoria por músico, repertorios por chat, Spotify): `docs/PLAN-RODRIGO-CEREBRO.md` (sin construir)
-  - Borradores desde el chat: Rodrigo emite bloques `[CREAR_ANUNCIO]`, `[PUBLISH_EVENT]` (bolo) y `[CREAR_PERFIL]` → `rodrigoEngine.parseResponse` → `RodrigoDraftCard` (resumen + «Publicar»). Nada se publica sin que el usuario pulse; publica con su sesión vía `src/services/rodrigoActions.ts` (mismos campos que los formularios). Sin sesión → login y vuelta
+  - Lo que encuentra se pinta con lo que hay guardado de verdad (no puede colar a nadie que no exista). Lo que escribe (un bolo, un anuncio, una ficha) llega como borrador a la pantalla de publicar o a tu ficha: nada se publica sin que la persona pulse
 
 ## Architecture Rules
 - All pages in `src/pages/`
@@ -64,10 +67,13 @@ Tagline: "Conecta. Crea. Suena."
 
 ## Dev Workflow
 ```bash
-npm run dev       # local dev server
-npm run build     # production build
-git push origin main  # triggers Vercel auto-deploy
+npm run dev       # local dev server (VITE_EMULADORES=1 → emuladores de Firebase)
+npm test          # todas las pruebas de scripts/**/*.test.ts, 2 s (npm test trato: solo esas)
+npm run lint
+npm run build     # production build (tsc + vite + las páginas de la web)
+git push origin main  # triggers Vercel auto-deploy = PRODUCCIÓN
 ```
+Una rama tiene su enlace propio en Vercel. Víctor ve lo nuevo ahí antes de que llegue a `main`.
 
 ## Environment Variables (never commit)
 - VITE_FIREBASE_API_KEY
@@ -82,9 +88,9 @@ git push origin main  # triggers Vercel auto-deploy
 - KIMI_BASE_URL ← opcional; si se fija se prueba primero. Ante 401 se prueban en orden api.moonshot.ai → api.moonshot.cn → api.kimi.com/coding (modelo kimi-for-coding) y se recuerda el que funcione
 
 ## Acceso
-- Navegar es público: /home, /feed, /explorar(/:categoría), /eventos(/:id), /market/:id, /profile/:id, /artist/:slug, /reels
-- Explorar = el marketplace (Explorar + Mercado unidos): categorías en `src/config/categorias.ts` (una tabla para hub, vista, buscador), iconos 3D en `public/images/categorias/` recortados del sueño elegido (concepto A + cabecera «por momento» de C). /discover, /artistas, /sonido y /market redirigen. Barra: Feed · Explorar · Bolos · Perfil
-- Requieren cuenta (RequireAuthCompleted → /login con `state.from` y vuelta tras entrar): /messages, /mapa, /market/create, /eventos/crear, /projects, /profile; /publicar requiere sesión (RequireAuthSimple)
+- Navegar es público: la web (/, /contratar, /musicos, /salas, /tecnicos, /preguntas, /historia) y en la app /inicio, /explorar(/:que), /market(/:id), /eventos(/:id), /se-busca, /feed, /reels, /artist/:slug, /profile/:id, /rodrigo
+- Barra del móvil: Inicio · Mercado · ＋ · Feed · Tú. Menú del PC, arriba: Inicio · Mercado · Bolos · Feed · Canciones. Una tabla: `src/components/layout/destinos.ts`. Lo que se puede pedir, otra: `src/config/faltas.ts`. Las direcciones de antes (/discover, /artistas, /sonido, /explorar/bandas, /market?category=…) llevan a su sitio nuevo
+- Requieren cuenta (→ /login con `state.from` y vuelta tras entrar): /messages, /mapa, /profile, /panel/*. Publicar, pedir y apuntarse se pueden empezar sin cuenta: se pide al enviar y no se pierde lo escrito
 - /cancionero es público y funciona sin cuenta (ver «Cancionero»)
 - /taller (13-nov, bolo de Pallejà): la chuleta del taller «El viaje de la rumba», abierta y sin cuenta. Es `public/paginas/taller-rumba.txt` pintada en un iframe con srcDoc (`pages/Taller.tsx`): no se abre como página suelta porque el service worker guarda cada navegación como /index.html y pisaría la app guardada. Sin letras (no van al repo)
 
@@ -139,6 +145,25 @@ Project is in active development. Architecture is solid, marketplace sprint in p
 - `VITE_EMULADORES=1` (solo `npm run dev`) conecta a los emuladores; `VITE_FIREBASE_*` + `VITE_ENTORNO=pruebas` montan el entorno de pruebas con la misma app
 
 ## SESSION LOG
+
+### 2026-12-24 y 25 (Rediseño entero: la app y la web, en la rama `claude/project-thread-rnd9ca`)
+
+> Víctor: *«Hagamos un rediseño completo de musikeeo»* · *«quiero que vayas un paso más allá y crees un nuevo UI, UX»* · *«Lo que ya funciona en el mundo»*. Todo el detalle, en `docs/APP-Y-WEB.md`.
+
+**✅ Hecho:**
+- La app rehecha como Glovo + Wallapop + Instagram: inicio para pedir (su dibujo A en el móvil), mercado, bolos, feed, fichas con carta, pedidos y trato en los mensajes, «Mis bolos», «Tú», publicar y Rodrigo. En el PC, menú arriba.
+- La web rehecha: portada (la furgoneta y la cinta) y seis páginas, escritas al publicar (se leen sin JavaScript).
+- El Cancionero por dentro no se ha tocado, salvo los márgenes en tableta y que la actualización sin cobertura es «entera o nada».
+- Enlaces con foto y nombre en WhatsApp (`api/enlace.ts`), el mapa dibujado por nosotros, `npm test`, páginas legales y pantalla de error nuevas.
+- **Fallos de la app anterior, arreglados aquí:** quien publicaba un bolo no veía quién se apuntaba; no se podían subir fotos de más de 5 MB; el calendario no guardaba los días; borrar la cuenta dejaba la ficha a la vista; salas y técnicos no podían cambiar su foto; si se cortaba la red bajando una versión nueva, el Cancionero podía no abrir.
+
+**🚫 Descartado por él:** el «muro» de papeles y la carretera como inicio («Eso no es una app, tío»), y el dibujo A en el PC.
+
+**❌ Pendiente:**
+- Víctor: ver el enlace y decir que sí. Hasta entonces, nada en `main`.
+- Víctor: desplegar las reglas (nuevo: retirar tu solicitud a un bolo, leer tus comentarios y `escenarios`).
+- Qué hacer con el contenido de demostración, ahora que no hay bolos abiertos ni publicaciones de verdad.
+- El vídeo promocional en código, cuando él diga.
 
 ### 2026-11-13 (Cancionero, víspera del bolo de Pallejà: editar en su sitio, Tocar a mano, su cancionero limpio, a `main`)
 
@@ -301,7 +326,7 @@ Project is in active development. Architecture is solid, marketplace sprint in p
 
 **❌ Pendiente:**
 - **Víctor: desplegar las reglas** (`firebase deploy --only firestore --project musikeeo-8e766`), incluida la nueva de `mapa`.
-- **Víctor: crear la clave gratuita de CARTO** (carto.com/basemaps/apikey) y ponerla en Vercel como `VITE_CARTO_KEY`. Sin ella, el mapa sale con la marca de agua «API key required».
+- ~~Clave de CARTO~~: ya no hace falta, desde el 25-dic el mapa lo dibujamos nosotros (`scripts/mapa/dibujo.mjs`).
 - Vista previa de Vercel (26-oct): `/api/chat` y `/api/leer-perfil` arrancan bien (los imports `.js` → `.ts` se resuelven). Falta probar una lectura real con Kimi y una web de verdad.
 - Ninguna de las dos pantallas nuevas se soñó en Aura Studio (había prisa).
 - Mapa: la zona fija vive en cada dispositivo; los «ahora» caducados se quedan en Firestore hasta que su dueño vuelve a abrir la app; el nombre y la foto del mapa no siguen al perfil.

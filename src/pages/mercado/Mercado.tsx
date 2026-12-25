@@ -9,17 +9,20 @@ import { Circulos } from '../../components/tarjetas/Circulos';
 import { CampoBuscar, Pastilla, Vacio } from '../../components/tarjetas/Controles';
 import { Listado } from '../../components/tarjetas/Listado';
 import { TarjetaPieza } from '../../components/tarjetas/TarjetaPieza';
-import { conFiltros, faltaDe } from '../../config/faltas';
+import { conFiltros, faltaDe, FALTAS } from '../../config/faltas';
 import { useLista } from '../../hooks/useLista';
 import { useOferta } from '../../hooks/useOferta';
 import { useHoy } from '../../hooks/useHoy';
 import { useTitulo } from '../../hooks/useTitulo';
 import { ciudadesDe } from '../../lib/oferta';
 
+// Los enlaces de antes (/market?category=pa_sonido) decían la categoría del anuncio
+const deAntes = (categoria: string | null) => FALTAS.find(f => f.id !== 'equipo' && f.mercado?.some(c => c === categoria));
+
 /** El mercado: equipo que se vende, y el que se alquila o se presta */
 export default function Mercado() {
     const { uid, cargando, datos, senal } = useOferta(), hoy = useHoy(), [params] = useSearchParams();
-    const alquilar = params.get('modo') === 'alquiler', cat = faltaDe(params.get('cat')), familia = cat?.tipo === 'equipo' && cat.mercado ? cat : undefined;
+    const alquilar = params.get('modo') === 'alquiler', cat = faltaDe(params.get('cat')) ?? deAntes(params.get('category')), familia = cat?.tipo === 'equipo' && cat.mercado ? cat : undefined;
     // Lo de esta pestaña y esta familia; los demás filtros van encima
     const suyos = useMemo(() => ({ ...datos, anuncios: datos.anuncios.filter(l => (l.type !== 'venta') === alquilar && (!familia || familia.mercado!.includes(l.category))) }), [datos, alquilar, familia]);
     const l = useLista('equipo', suyos, hoy), ciudades = useMemo(() => ciudadesDe(datos), [datos]);

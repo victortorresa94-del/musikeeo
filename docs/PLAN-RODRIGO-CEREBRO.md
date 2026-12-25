@@ -13,9 +13,9 @@ Hoy Rodrigo es un chat que sabe de Musikeeo en general. La idea es que se acuerd
 
 ## Qué hay hoy
 
-- **Rodrigo** en el chat flotante y en `/rodrigo`. El camino es `rodrigoEngine.ts` → `POST /api/chat` (Vercel) → Kimi (Moonshot). El prompt está en `api/chat.ts` y la conexión con Kimi en `api/_kimi.ts`.
+- **Rodrigo** tiene su pantalla, `/rodrigo` (el chat flotante se quitó en diciembre de 2026). El camino es `services/rodrigoService.ts` → `POST /api/chat` (Vercel) → Kimi (Moonshot), y lo que contesta lo lee `src/lib/rodrigo.ts`. El prompt está en `api/chat.ts` y la conexión con Kimi en `api/_kimi.ts`.
 - **Sin memoria:** cada petición lleva el historial que manda el móvil, con un tope de unos 6000 caracteres. No sabe nada del usuario.
-- **Borradores con «Publicar»:** Rodrigo escribe bloques `[CREAR_ANUNCIO]`, `[PUBLISH_EVENT]` y `[CREAR_PERFIL]`. El móvil los enseña como tarjeta y no se guarda nada hasta que la persona pulsa (`src/services/rodrigoActions.ts`). Es la base buena: **Rodrigo propone y la persona confirma**.
+- **Borradores:** Rodrigo escribe bloques `[CREAR_ANUNCIO]`, `[PUBLISH_EVENT]` y `[CREAR_PERFIL]`. Llegan rellenos a la pantalla de publicar o a tu ficha, y no se guarda nada hasta que la persona pulsa. Es la base buena: **Rodrigo propone y la persona confirma**.
 - **El cancionero tiene ya los datos que hacen falta:** ficha (tono, capo, canta, proyectos, estilo, energía, estado), duración y bpm. Las cuentas de lógica están en `src/lib/biblioteca.ts`: filtrar, duración del set, reparto de voces y tonos seguidos.
 
 ## Qué faltaría

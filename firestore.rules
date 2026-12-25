@@ -119,7 +119,7 @@ service cloud.firestore {
           && (!('compartido' in request.resource.data) || request.resource.data.compartido is map);
       }
 
-      // Quién toca en cada fecha de la ruta y qué falta (el escenario). Privado, solo su dueño
+      // Quién toca en cada uno de tus bolos y a quién te falta encontrar. Privado, solo su dueño
       match /escenarios/{escenarioId} {
         allow read, delete: if isOwner(userId);
         allow create, update: if isOwner(userId)
