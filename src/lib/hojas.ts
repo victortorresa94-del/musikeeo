@@ -1,5 +1,5 @@
 // Las hojas del calendario de una ficha («¿Para cuándo?»): los días por los que tiene sentido
-// preguntar. Sin React ni Firebase (scripts/muro/hojas.test.ts).
+// preguntar. Sin React ni Firebase (scripts/app/hojas.test.ts).
 import type { Cita } from './agenda';
 import { dia, diasHasta, enTexto } from './dias';
 

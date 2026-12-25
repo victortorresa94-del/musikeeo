@@ -136,11 +136,10 @@ export interface Event {
     para?: 'grupo';          // no es un bolo suelto: buscan a alguien para su grupo
     sinDia?: true;           // no hay un día concreto; `date` es hasta cuándo sigue publicado
     // Lo que se dijo al publicarlo (lib/colgar): qué se busca (id de config/faltas y sus palabras, «una
-    // banda de rumba»), para qué («una boda») y el color del papel
+    // banda de rumba») y para qué («una boda»)
     falta?: string;
     pide?: string;
     motivo?: string;
-    papel?: 'amarillo' | 'azul' | 'coral' | 'verde' | 'crema' | 'rosa';
 }
 
 export interface MarketItem {

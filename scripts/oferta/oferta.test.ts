@@ -1,5 +1,5 @@
 // El muro: la frase ordena sin esconder, nada se inventa y ninguna pieza pisa a otra. Se prueba solo:
-//   node_modules/.bin/esbuild scripts/muro/muro.test.ts --bundle --platform=node '--define:import.meta.env={"MODE":"test"}' | node
+//   node_modules/.bin/esbuild scripts/app/muro.test.ts --bundle --platform=node '--define:import.meta.env={"MODE":"test"}' | node
 import assert from 'node:assert/strict';
 import { altoDe, ciudadesDe, colgar, componer, esNota, OFERTA_VACIA, rejaDe, type DatosOferta, type Pieza } from '../../src/lib/oferta';
 import { FRASE_VACIA, type Frase } from '../../src/lib/frase';

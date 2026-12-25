@@ -1,5 +1,5 @@
-// «Afinar» en el muro: solo se ofrece lo que hay, y lo que se aprieta se cumple. Se prueba solo:
-//   node_modules/.bin/esbuild scripts/muro/afinar.test.ts --bundle --platform=node '--define:import.meta.env={"MODE":"test"}' | node
+// Los filtros del mercado: solo se ofrece lo que hay, y lo que se aprieta se cumple. Se prueba solo:
+//   node_modules/.bin/esbuild scripts/oferta/afinar.test.ts --bundle --platform=node '--define:import.meta.env={"MODE":"test"}' | node
 import assert from 'node:assert/strict';
 import { faltaDe } from '../../src/config/faltas';
 import { afinar, cuantosPuestos, escribirAfinado, facetasDe, leerAfinado, llevaSonido, sePuedeAfinar, SIN_AFINAR, type Afinado } from '../../src/lib/afinar';

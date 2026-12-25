@@ -62,7 +62,7 @@ export function QueSuena() {
                         <span className="block">¿Qué suena en</span>
                         <span className="block whitespace-nowrap"><Elige nombre="Qué celebras" opciones={OCASIONES.map(x => x.texto)} puesta={o} alPoner={setO} className="qs-elige" style={{ '--largo': ocasion.texto.length } as React.CSSProperties} />?</span>
                     </div>
-                    <p className="bajada mt-5 max-w-[23em] font-medium">Elige un disco y mira quién se sube. Publica tu fecha y te escriben los que pueden ir.</p>
+                    <p className="bajada mt-5 max-w-[23em] font-medium max-lg:[text-wrap:balance]">Elige un disco y mira quién se sube. Publica tu fecha y te escriben los que pueden ir.</p>
                     <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
                         <a href={publicarFecha(ocasion, musica)} className="boton boton-amarillo">Publicar mi fecha</a>
                         <a href={verQuienToca(musica)} className="py-2 font-semibold underline decoration-2 underline-offset-[5px]">Ver quién toca</a>

@@ -1,4 +1,4 @@
-// Las hojas del calendario y los textos de un anuncio: node_modules/.bin/esbuild scripts/muro/hojas.test.ts --bundle --platform=node '--define:import.meta.env={"MODE":"test"}' --log-level=error | node
+// Las hojas del calendario y los textos de un anuncio: node_modules/.bin/esbuild scripts/app/hojas.test.ts --bundle --platform=node '--define:import.meta.env={"MODE":"test"}' --log-level=error | node
 import assert from 'node:assert/strict';
 import { comoSale, preguntaPor } from '../../src/lib/anuncio';
 import { elDiaDe, hojasPara } from '../../src/lib/hojas';

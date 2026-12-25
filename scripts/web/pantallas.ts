@@ -29,7 +29,7 @@ const { chromium } = createRequire(import.meta.url)('playwright') as typeof impo
 // ─── El bolo de ejemplo ──────────────────────────────────────────────────────
 const SABADO = '2027-06-12', T = '2027-06-01T10:00:00.000Z';
 const CORREO = 'ejemplo-web@musikeeo.test', CLAVE = 'solo-en-el-emulador';
-// A cada persona le tocan su figura (lib/carteles, laSuya) y su color por su uid: estos dan tres distintos
+// A cada persona le tocan su figura (lib/figuras, laSuya) y su color por su uid: estos dan tres distintos
 const NORA = 'web_noraa', LEO = 'web_leol', PAU = 'web_pau';
 
 // La letra es nuestra, escrita para la captura: en la web no va ninguna canción de nadie

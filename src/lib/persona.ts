@@ -1,13 +1,13 @@
 // La ficha de alguien, contada como se contaría hablando: «Banda de Barcelona. Tocan rumba, flamenco
 // y pop. Son 4 y llevan su sonido.» Sale SOLO de lo que ha escrito esa persona: lo que no se sabe, no
-// se dice. Sin React ni Firebase (scripts/muro/persona.test.ts).
+// se dice. Sin React ni Firebase (scripts/app/persona.test.ts).
 import type { Artist } from '../types';
 import type { ProviderConFoto } from '../services/explorarService';
 import type { PublicUserProfile } from '../services/userService';
 import { FALTAS } from '../config/faltas';
 import { ciudadCorta, norm, palabras, precioBolo, raiz } from '../components/bolos/tablon';
 import { estadosDe, paquetesDe, precioDesde, type Paquete } from '../components/ficha-artista/datos';
-import { laSuya } from './carteles';
+import { laSuya } from './figuras';
 import { oficioDe, papelDe } from './escenario';
 import { elDiaDe } from './hojas';
 

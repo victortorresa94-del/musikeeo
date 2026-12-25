@@ -81,7 +81,7 @@ export default {
                 },
             },
             // La letra del iPhone (SF Pro) donde la hay; Inter, su gemela, en Android y PC.
-            // Manrope queda solo para los titulares grandes de la portada (font-display).
+            // Manrope es solo de la web (font-display): la carga src/web.css.
             fontFamily: {
                 heading: ["-apple-system", "BlinkMacSystemFont", "Inter", "'Segoe UI'", "Roboto", "sans-serif"],
                 sans:    ["-apple-system", "BlinkMacSystemFont", "Inter", "'Segoe UI'", "Roboto", "sans-serif"],

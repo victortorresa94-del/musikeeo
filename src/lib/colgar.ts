@@ -1,11 +1,10 @@
 // Publicar algo: lo que se contesta («una banda», «para una boda», «el sábado 2», «en Sitges»,
 // «1.500 €») y lo que sale de ello. Lo leen la pantalla de Publicar y el cartel de la web, que deja
-// aquí lo escrito. Sin React ni Firebase (scripts/muro/colgar.test.ts).
+// aquí lo escrito. Sin React ni Firebase (scripts/app/colgar.test.ts).
 import type { DetallesBolo, Event, Listing, ListingCategory, ListingCondition, ListingType, RentalUnit } from '../types';
 import type { Papel } from '../types/cancionero';
 import { faltaDe, faltaDePapel, type Falta } from '../config/faltas';
 import { ciudadCorta, norm, palabras, raiz } from '../components/bolos/tablon';
-import { PAPELES_COLOR, type ColorPapel } from './carteles';
 import { papelDe } from './escenario';
 import { leerFrase } from './frase';
 import { dia, diasHasta, enTexto } from './dias';
@@ -26,7 +25,7 @@ export interface Borrador {
     precio: number | null; negociable: boolean;
     /** Si no se escribe, sale solo de la frase */
     titulo: string;
-    cuenta: string; detalles: DetallesBolo; color: ColorPapel | '';
+    cuenta: string; detalles: DetallesBolo;
 }
 /** Equipo que se vende, se alquila o se presta */
 export interface BorradorEquipo {
@@ -36,18 +35,12 @@ export interface BorradorEquipo {
 }
 export interface Borradores { bolo: Borrador; grupo: Borrador; equipo: BorradorEquipo }
 
-export const EN_BLANCO: Borrador = { falta: '', pide: '', motivo: '', dia: '', hora: '', sinDia: false, donde: '', precio: null, negociable: false, titulo: '', cuenta: '', detalles: {}, color: '' };
+export const EN_BLANCO: Borrador = { falta: '', pide: '', motivo: '', dia: '', hora: '', sinDia: false, donde: '', precio: null, negociable: false, titulo: '', cuenta: '', detalles: {} };
 export const BORRADORES: Borradores = {
     bolo: EN_BLANCO,
     grupo: { ...EN_BLANCO, motivo: 'mi grupo', sinDia: true, precio: 0 },
     equipo: { trato: 'venta', cosa: '', categoria: '', precio: null, unidad: 'dia', donde: '', estado: 'bueno', cuenta: '', urge: false },
 };
-
-/** El color con el que sale un cartel nuevo: cada vez uno, para que no salgan todos iguales */
-export function otroColor(antes?: ColorPapel | '', n = Math.random()): ColorPapel {
-    const hay = (Object.keys(PAPELES_COLOR) as ColorPapel[]).filter(c => c !== antes && c !== 'crema');
-    return hay[Math.floor(n * hay.length)];
-}
 
 // ─── Guardado a medias ───────────────────────────────────────────────────────
 const CLAVE = 'musikeeo-colgar-v1';
@@ -156,7 +149,7 @@ export function eventoDe(b: Borrador, clase: 'bolo' | 'grupo', de: DeQuien, hoy:
         organizerId: de.uid, organizerName: de.nombre, tags: etiquetasDe(b),
         ...(b.precio ? { price: b.precio } : {}), ...detalles,
         ...(clase === 'grupo' ? { para: 'grupo' as const } : {}), ...(suelto ? { sinDia: true as const } : {}),
-        ...(b.falta ? { falta: b.falta } : {}), ...(b.pide ? { pide: b.pide } : {}), ...(b.motivo ? { motivo: b.motivo } : {}), ...(b.color ? { papel: b.color } : {}),
+        ...(b.falta ? { falta: b.falta } : {}), ...(b.pide ? { pide: b.pide } : {}), ...(b.motivo ? { motivo: b.motivo } : {}),
     };
 }
 /** De vuelta a la frase, para retocarlo */
@@ -165,7 +158,7 @@ export function borradorDe(e: Event, falta?: string): Borrador {
     const b: Borrador = {
         ...EN_BLANCO, falta: e.falta ?? falta ?? '', pide: e.pide ?? faltaDe(e.falta ?? falta)?.nombre ?? '', motivo: e.motivo ?? (e.para === 'grupo' ? 'mi grupo' : MOTIVO_DE[norm(e.type || '')] ?? 'un bolo'),
         dia: e.sinDia ? '' : (e.date || '').slice(0, 10), hora: e.sinDia ? '' : con?.[1] ?? '', sinDia: !!e.sinDia, donde: e.location || '', precio: e.price || 0,
-        negociable: (e.tags || []).some(t => norm(t) === 'negociable'), cuenta: e.description || '', detalles: e.detalles ?? {}, color: e.papel ?? '',
+        negociable: (e.tags || []).some(t => norm(t) === 'negociable'), cuenta: e.description || '', detalles: e.detalles ?? {},
     };
     return { ...b, titulo: e.title === tituloDe(b, e.para ?? 'bolo') ? '' : e.title };
 }
@@ -230,7 +223,6 @@ export function conParametros(b: Borradores, clase: Clase, p: URLSearchParams, h
         ...(de('pide') ? { ...leerPide(de('pide'), hoy, [], clase), ...(que ? { falta: que.id } : {}), titulo: '' } : que ? { falta: que.id, pide: que.nombre, titulo: '' } : {}),
         ...(motivo ? { motivo, ...(motivo === 'esta noche' ? { dia: enTexto(hoy), sinDia: false } : {}) } : {}),
         ...(/^\d{4}-\d{2}-\d{2}$/.test(d) && diasHasta(hoy, d) >= 0 ? { dia: d, sinDia: false } : {}), ...(donde ? { donde } : {}),
-        ...(de('color') in PAPELES_COLOR ? { color: de('color') as ColorPapel } : {}),
     };
     return Object.keys(cambio).length ? { ...b, [clase]: { ...b[clase], ...cambio } } : b;
 }

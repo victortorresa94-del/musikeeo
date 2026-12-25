@@ -4,7 +4,7 @@ import type { Artist } from '../types';
 import type { Cancion, Papel, Puesto } from '../types/cancionero';
 import type { ProviderConFoto } from '../services/explorarService';
 import { norm, palabras, raiz } from '../components/bolos/tablon';
-import { cualToca } from './carteles';
+import { cualToca } from './figuras';
 
 export interface DatosPapel {
     id: Papel;

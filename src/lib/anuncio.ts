@@ -1,5 +1,5 @@
 // Cómo se cuenta un anuncio de equipo en su ficha y lo que se le escribe a quien lo tiene. Sin React
-// ni Firebase (scripts/muro/anuncio.test.ts).
+// ni Firebase.
 import type { Listing, ListingCategory, ListingCondition } from '../types';
 import { ciudadCorta, norm, precioBolo } from '../components/bolos/tablon';
 import { elDiaDe } from './hojas';

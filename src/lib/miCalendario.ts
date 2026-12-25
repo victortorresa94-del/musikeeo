@@ -1,5 +1,5 @@
 // Tu calendario: qué días quieres tocar y cuáles no puedes. Lo lee quien abre tu ficha (lib/hojas).
-// Sin React ni Firebase (scripts/muro/miCalendario.test.ts).
+// Sin React ni Firebase (scripts/app/miCalendario.test.ts).
 import type { DayAvailability } from '../types';
 import { dia, diasHasta, enTexto } from './dias';
 

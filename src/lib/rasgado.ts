@@ -1,18 +1,9 @@
 // Papel rasgado sin imágenes: un polígono de clip-path con el borde roto. Va con semilla, así
 // que sale igual en el HTML ya escrito que en el navegador.
 
-interface Rasgos { arriba?: number; derecha?: number; abajo?: number; izquierda?: number }
+import { azar } from './azar';
 
-/** Azar repetible (mulberry32) */
-export function azar(semilla: number) {
-    let a = semilla >>> 0;
-    return () => {
-        a = (a + 0x6D2B79F5) >>> 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-}
+interface Rasgos { arriba?: number; derecha?: number; abajo?: number; izquierda?: number }
 
 /** Los píxeles que se come cada punto de un borde: una onda larga (el tirón) y picos cortos (la fibra) */
 function borde(n: number, hondo: number, r: () => number): [number, number][] {

@@ -16,13 +16,3 @@ button.en-tarima:focus-visible { outline: 3px solid hsl(var(--foreground)); outl
 @media (hover: hover) and (pointer: fine) { button.en-tarima:hover .figura { transform: scale(1.035); } }
 .es-mini .nota-falta { font-size: clamp(14px, 5cqw, 20px); }
 @media (prefers-reduced-motion: reduce) { .en-tarima .foco { animation: none; } .en-tarima .figura { transition: none; } }
-
-/* Quien sube al escenario: de un salto, y toca */
-@keyframes sube-gente {
-  0% { opacity: 0; transform: translateY(24%) scale(0.6, 0.4); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
-  36% { opacity: 1; transform: translateY(-15%) scale(0.95, 1.08); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
-  62% { transform: scale(1.07, 0.92); }
-  82% { transform: scale(0.985, 1.02); }
-  100% { transform: none; }
-}
-@keyframes toca { from { transform: rotate(-0.9deg); } to { transform: translateY(-0.9%) rotate(0.9deg); } }

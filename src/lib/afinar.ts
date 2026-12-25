@@ -1,6 +1,6 @@
 // «Filtros»: lo que se puede apretar además de la búsqueda (precio, estilo, cuántos sois,
 // estado…). Solo sale lo que existe de verdad en lo que hay publicado. La búsqueda ordena; esto sí esconde.
-// Sin React ni Firebase (scripts/muro/afinar.test.ts).
+// Sin React ni Firebase (scripts/oferta/afinar.test.ts).
 import type { Artist, Event, Listing, ListingCondition, ListingType } from '../types';
 import type { ProviderConFoto } from '../services/explorarService';
 import type { Falta } from '../config/faltas';

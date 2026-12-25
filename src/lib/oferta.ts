@@ -8,7 +8,7 @@ import { FALTAS, faltaDe, type Falta } from '../config/faltas';
 import { ciudadCorta, norm, palabras, raiz } from '../components/bolos/tablon';
 import { candidatos, mensajePara, oficioDe, PAPELES, papelDe, type Candidato } from './escenario';
 import { aDonde, decirCuando, diasDe, type Frase } from './frase';
-import { laSuya } from './carteles';
+import { laSuya } from './figuras';
 import { porGrupos } from './tablonBolos';
 
 // ─── Las piezas ──────────────────────────────────────────────────────────────

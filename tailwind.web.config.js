@@ -16,8 +16,6 @@ export default {
                 noche: { DEFAULT: 'var(--noche)', suave: 'var(--noche-suave)' },
                 tungsteno: 'var(--tungsteno)',
             },
-            // Anton: la letra de imprenta de los carteles de bolo. Solo dentro de un cartel
-            fontFamily: { cartel: ['Anton', 'Impact', 'sans-serif'] },
             spacing: { cab: 'var(--cab)' },
         },
     },

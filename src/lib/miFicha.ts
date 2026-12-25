@@ -1,5 +1,5 @@
 // Tu ficha, retocada donde se lee. Aquí, las palabras que se rodean, lo que aún falta y cómo se pasa lo
-// que escribes a lo que se guarda. Sin React ni Firebase (scripts/muro/miFicha.test.ts).
+// que escribes a lo que se guarda. Sin React ni Firebase (scripts/app/miFicha.test.ts).
 import type { Artist, ServicePackage } from '../types';
 import type { ProviderConFoto } from '../services/explorarService';
 import { norm } from '../components/bolos/tablon';

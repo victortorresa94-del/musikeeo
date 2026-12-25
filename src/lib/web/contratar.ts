@@ -28,7 +28,7 @@ export interface Musica {
     color: Color;
     puestos: Puesto[];
 }
-/** Quien toca. La letra decide cuál de sus figuras sale (lib/carteles, cualToca) */
+/** Quien toca. La letra decide cuál de sus figuras sale (lib/figuras, cualToca) */
 const toca = (...papeles: (Papel | [Papel, string])[]): Puesto[] => papeles.map(p => typeof p === 'string' ? { papel: p, estado: 'listo' } : { papel: p[0], uid: p[1], estado: 'listo' });
 
 export const MUSICAS: Musica[] = [

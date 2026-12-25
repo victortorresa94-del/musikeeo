@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { anuncioDe, borradorDe, BORRADORES, categoriaDe, conParametros, decirDia, decirMotivo, EN_BLANCO, eventoDe, faltaDecir, leerPide, otroColor, tituloDe, type Borrador } from '../../src/lib/colgar';
+import { anuncioDe, borradorDe, BORRADORES, categoriaDe, conParametros, decirDia, decirMotivo, EN_BLANCO, eventoDe, faltaDecir, leerPide, tituloDe, type Borrador } from '../../src/lib/colgar';
 import { titularDe, contestar } from '../../src/components/detalle-bolo/ficha';
 import type { Event } from '../../src/types';
 
@@ -36,12 +36,11 @@ prueba('el titular sale de la frase', () => {
     assert.equal(tituloDe(EN_BLANCO, 'bolo'), '');
 });
 prueba('un bolo se guarda con lo que se ha dicho y nada más', () => {
-    const e = evento(con({ falta: 'banda', pide: 'una banda de rumba', motivo: 'una boda', dia: '2027-01-02', hora: '21:00', donde: 'Sitges', precio: 1500, negociable: true, color: 'coral' }));
+    const e = evento(con({ falta: 'banda', pide: 'una banda de rumba', motivo: 'una boda', dia: '2027-01-02', hora: '21:00', donde: 'Sitges', precio: 1500, negociable: true }));
     assert.equal(e.date, '2027-01-02T21:00');
     assert.equal(e.type, 'Boda / Social');
     assert.deepEqual(e.tags, ['Banda', 'Rumba', 'Negociable']);
     assert.equal(e.price, 1500);
-    assert.equal(e.papel, 'coral');
     assert.ok(!('para' in e) && !('sinDia' in e) && !('detalles' in e) && !Object.values(e).includes(undefined as never));
     assert.equal(titularDe(e, { hoy: HOY }), 'Nau 9 busca una banda de rumba para una boda, el sábado 2 de enero.');
 });
@@ -69,12 +68,12 @@ prueba('dice qué falta, en el orden de la frase', () => {
     assert.deepEqual(faltaDecir({ ...BORRADORES, equipo: { ...BORRADORES.equipo, trato: 'prestamo', cosa: 'Un cable', donde: 'Vic' } }, 'equipo'), []);
 });
 prueba('se puede retocar: del bolo a la frase y de vuelta', () => {
-    const b = con({ falta: 'banda', pide: 'una banda de rumba', motivo: 'una boda', dia: '2027-01-02', hora: '21:00', donde: 'Sitges', precio: 1500, negociable: true, color: 'coral', cuenta: 'En la playa' });
+    const b = con({ falta: 'banda', pide: 'una banda de rumba', motivo: 'una boda', dia: '2027-01-02', hora: '21:00', donde: 'Sitges', precio: 1500, negociable: true, cuenta: 'En la playa' });
     assert.deepEqual(borradorDe(evento(b)), b);
     const viejo = borradorDe({ id: 'x', title: 'Boda en la playa', organizerId: 'u', organizerName: 'Ana', date: '2027-03-06T12:30', location: 'Tarragona', type: 'Boda / Social', price: 900 }, 'dj');
     assert.equal(viejo.titulo, 'Boda en la playa'); assert.equal(viejo.pide, 'un DJ'); assert.equal(viejo.motivo, 'una boda'); assert.equal(viejo.hora, '12:30');
 });
-prueba('el muro y el escenario mandan lo que ya se sabe', () => {
+prueba('la app manda lo que ya se sabe', () => {
     const b = conParametros(BORRADORES, 'grupo', new URLSearchParams('papel=bajo&dia=2027-01-02&donde=Girona'), HOY).grupo;
     assert.equal(b.falta, 'bajista'); assert.equal(b.dia, '2027-01-02'); assert.equal(b.sinDia, false); assert.equal(b.donde, 'Girona');
     assert.equal(conParametros(BORRADORES, 'bolo', new URLSearchParams('dia=2020-01-01'), HOY), BORRADORES);
@@ -86,10 +85,6 @@ prueba('la web manda la frase entera en la dirección', () => {
     assert.deepEqual([n.falta, n.pide, n.motivo, n.dia, n.sinDia], ['alquiler', 'una correa', 'esta noche', '2026-12-24', false]);
     const e = conParametros(BORRADORES, 'equipo', new URLSearchParams({ cosa: 'mi ampli', trato: 'alquiler', donde: 'Reus' }), HOY).equipo;
     assert.deepEqual([e.cosa, e.trato, e.donde], ['Ampli', 'alquiler', 'Reus']);
-});
-prueba('cada cartel nuevo sale de otro color', () => {
-    for (const n of [0, 0.3, 0.6, 0.99]) assert.notEqual(otroColor('amarillo', n), 'amarillo');
-    assert.equal(otroColor('', 0), 'amarillo');
 });
 prueba('el día, dicho como se dice', () => {
     assert.equal(decirDia({ dia: '2026-12-26', hora: '21:00', sinDia: false }, HOY), 'el sábado 26, a las 21:00');

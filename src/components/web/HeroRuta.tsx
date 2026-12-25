@@ -3,7 +3,7 @@ import { cuandoHayaCalma, menosMovimiento } from '../../lib/web/calma';
 import { RUTA_WEB, TITULAR_RUTA } from '../../lib/web/ruta';
 import { Mundo, type MandoMundo } from '../mundo/Mundo';
 import { Pausa, Seguir } from './Iconos';
-import { PapelRasgado } from './Papel';
+import { PapelRasgado } from './PapelRasgado';
 
 const QUES = RUTA_WEB.map(p => p.que), PARAS = RUTA_WEB.map(p => p.para);
 const useMedida = typeof window === 'undefined' ? useEffect : useLayoutEffect;
