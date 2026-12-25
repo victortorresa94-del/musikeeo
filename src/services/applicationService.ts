@@ -95,7 +95,7 @@ export const applicationService = {
         return conQuien(apps);
     },
 
-    /** Quién espera respuesta en cualquiera de los papeles que tienes colgados */
+    /** Quién espera respuesta en cualquiera de los bolos que tienes publicados */
     pendientesDe: async (organizerId: string): Promise<ApplicationWithApplicant[]> => {
         const s = await getDocs(query(collection(db, 'applications'), where('organizerId', '==', organizerId), where('status', '==', 'pending')));
         return conQuien(s.docs.map(d => ({ id: d.id, ...d.data() } as Application)));

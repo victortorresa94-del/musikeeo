@@ -182,7 +182,7 @@ function App() {
               <Route path="/cookies" element={<CookiePolicy />} />
               <Route path="/avisos-derechos" element={<AvisosDerechos />} />
 
-              {/* Entrar, hacerse la cuenta y el primer día: el mismo sitio, con el mismo pase colgado */}
+              {/* Entrar, hacerse la cuenta y el primer día */}
               <Route element={<Entrada />}>
                 <Route element={<RequireAnon />}>
                   <Route path="/login" element={<Login />} />

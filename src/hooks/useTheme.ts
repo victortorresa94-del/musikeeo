@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -11,20 +11,10 @@ const guardado = (): Theme => {
   try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
 };
 
-// Cuántas pantallas piden estar a oscuras, elija lo que elija la persona (el pase del día del bolo)
-let aOscuras = 0;
 export function applyTheme(theme: Theme) {
-  const root = document.documentElement, oscuro = aOscuras > 0 || theme === 'dark';
+  const root = document.documentElement, oscuro = theme === 'dark';
   root.classList.toggle('dark', oscuro);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro ? '#0A0A0A' : '#FFFFFF');
-}
-/** Mientras esta pantalla está puesta, la app va a oscuras; al irse, vuelve a como estaba */
-export function useAOscuras() {
-  useLayoutEffect(() => {
-    aOscuras++;
-    applyTheme(guardado());
-    return () => { aOscuras--; applyTheme(guardado()); };
-  }, []);
 }
 
 export function useTheme() {

@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { applicationService, type ApplicationWithApplicant } from '../services/applicationService';
 
-// Quién espera respuesta en lo que tienes colgado: sale en tu cara, arriba, y en tu perfil. Se lee al
+// Quién espera respuesta en lo que tienes publicado: sale en tu cara, arriba, y en tu perfil. Se lee al
 // entrar y al volver a mirar pasado un minuto; al contestar a alguien se quita al momento.
 interface Leido { de: string | null; lista: ApplicationWithApplicant[]; listo: boolean }
 const NADA: Leido = { de: null, lista: [], listo: false };

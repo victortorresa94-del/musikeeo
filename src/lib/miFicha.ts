@@ -38,7 +38,7 @@ export const sonVarios = (tags: string[], musicos = 0) => musicos > 1 || esBanda
 
 // ─── La carta ────────────────────────────────────────────────────────────────
 export const platoNuevo = (name = '', id = `p_${Date.now().toString(36)}`): ServicePackage => ({ id, name, description: '', price: 0, currency: 'EUR', duration: 0, isActive: true });
-/** Lo más barato de la carta: lo que sale en el muro como «desde» */
+/** Lo más barato de la carta: lo que sale en las tarjetas como «desde» */
 export function desdeDe(carta: ServicePackage[]): number | undefined {
     const ps = carta.filter(p => p.isActive !== false && p.price > 0).map(p => p.price);
     return ps.length ? Math.min(...ps) : undefined;
@@ -99,7 +99,7 @@ export function loQueFalta(f: Ficha, cara: Cara, que: string[], bio = f.bio): Fa
 }
 
 // ─── La primera vez ──────────────────────────────────────────────────────────
-/** Sin colgar hasta que se diga: nadie sale en el muro por abrir una pantalla */
+/** Sin publicar hasta que se diga: nadie sale en las listas por abrir una pantalla */
 export const artistaNuevo = (uid: string, x: Partial<Artist>, ahora = new Date().toISOString()): Artist => ({
     id: `artist_${uid}`, slug: '', userId: uid, artistName: '', isVerified: false, city: '', country: 'España', bio: '', genres: [], tags: [], rating: 0, reviewCount: 0, gigsCompleted: 0,
     packages: [], multimedia: { videos: [], photos: [] }, availability: [], isPublic: false, profileCompleteness: 0, createdAt: ahora, updatedAt: ahora, ...x,

@@ -26,7 +26,7 @@ export interface ChatPreview {
         tipo?: string;
     };
     updatedAt: number;
-    sobre?: Sobre;           // de qué se habla: el papel del muro o la fecha por la que se escribió
+    sobre?: Sobre;           // de qué se habla: el bolo, el anuncio o la fecha por la que se escribió
     contactoLibre?: boolean; // se aceptó una propuesta de bolo: ya no se tapan teléfonos ni emails
     unreadCount?: number; // Calculated locally or stored
     otherUser?: {

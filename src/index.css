@@ -35,12 +35,6 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Las letras de las cosas de papel, y solo dentro de ellas: Anton, la de imprenta de los carteles;
-   Gochi, la del rotulador (etiquetas, nombres, banderas); Courier, la de la máquina de escribir */
-@font-face { font-family: 'Anton'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/anton-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Gochi Hand'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/gochi-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/courier-prime-latin.woff2') format('woff2'); }
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -87,7 +81,6 @@
     --hairline-strong: rgba(14, 14, 20, 0.14);
     --sheet: #FFFFFF;                /* hojas, menús y popovers */
     --chrome: rgba(255, 255, 255, 0.88); /* barras de cristal */
-    --pared: #F3EEE4;                /* la pared del muro */
     /* baldosas pastel (las de Explorar) y su tinta para el texto encima */
     --pastel-mantequilla: #FDEEB9;  --pastel-mantequilla-ink: #6B5000;
     --pastel-cielo: #CEE8FD;        --pastel-cielo-ink: #1B4F7A;
@@ -161,7 +154,6 @@
     --hairline-strong: rgba(255, 255, 255, 0.14);
     --sheet: #161616;
     --chrome: rgba(10, 10, 10, 0.78);
-    --pared: #332E28;
     --pastel-mantequilla: #3A321C;  --pastel-mantequilla-ink: #F5D97A;
     --pastel-cielo: #1C2B3A;        --pastel-cielo-ink: #9CCBF5;
     --pastel-menta: #1D3324;        --pastel-menta-ink: #A6DDB2;
@@ -222,10 +214,6 @@
     z-index: 60;
     pointer-events: none;
   }
-  /* En el muro, las barras son la pared: arriba del todo no se ven y al bajar la esmerilan */
-  html[data-fondo='pared'] { --barra-estado: color-mix(in srgb, var(--pared) 93%, black); --chrome: color-mix(in srgb, var(--pared) 86%, transparent); }
-  /* Con una escena o la pared debajo, la hora y la batería van encima: la escena sube hasta arriba del todo */
-  html[data-escena] { --barra-estado: transparent; }
   /* El inicio del móvil empieza en amarillo: la franja de la hora y la batería, también */
   html[data-barra='amarilla'] { --barra-estado: hsl(var(--primary)); }
 
@@ -403,23 +391,6 @@
   }
 }
 
-/* La pastilla del móvil: en el sitio donde estás, el nombre se abre a su ancho */
-.pestana { transition: background-color 0.28s ease, color 0.28s ease; }
-.pestana-nombre { display: grid; grid-template-columns: 0fr; transition: grid-template-columns 0.34s cubic-bezier(0.2, 0.9, 0.25, 1); }
-.pestana-nombre.abierta { grid-template-columns: 1fr; }
-.pestana-nombre > span { min-width: 0; overflow: hidden; white-space: nowrap; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
-.pestana-nombre.abierta > span { padding: 0 4px 0 8px; }
-@media (prefers-reduced-motion: reduce) { .pestana, .pestana-nombre { transition: none; } }
-
-/* La cabecera del móvil sobre una escena (el cielo de la ruta): sin fondo, y con letra clara de noche.
-   La pantalla lo dice con html[data-escena] mientras la escena está debajo */
-.cabecera .cristal { transition: opacity 0.25s ease; }
-html[data-escena='pared'] .cabecera .cristal { opacity: 0; }
-@media (max-width: 767px) {
-  html[data-escena] .cabecera-movil .cristal { opacity: 0; }
-  html[data-escena='noche'] .cabecera-movil { color: #FCF9F2; }
-}
-
 /* Los avisos («Guardado», «Enlace copiado»): una pastilla negra (blanca en oscuro), sin verdes ni rojos */
 [data-sonner-toaster][data-sonner-theme] {
   --normal-bg: hsl(var(--foreground));
@@ -526,11 +497,3 @@ html.sin-tirar body {
     overscroll-behavior-y: none;
 }
 
-/* Una casilla que se marca a rotulador (los 18 años, las condiciones) */
-.acepto { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; margin-top: 18px; font-size: 15px; line-height: 1.42; color: hsl(var(--muted-foreground)); cursor: pointer; }
-.acepto input { position: absolute; width: 30px; height: 30px; opacity: 0; cursor: pointer; }
-.casilla { width: 30px; height: 30px; border-radius: 8px; background: var(--sheet); box-shadow: 0 0 0 1.5px hsl(var(--foreground) / 0.42); }
-.casilla svg { display: block; width: 36px; height: 36px; margin: -6px 0 0 -1px; overflow: visible; fill: none; stroke: hsl(var(--foreground)); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
-.casilla path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.28s ease; }
-.acepto input:checked + .casilla path { stroke-dashoffset: 0; opacity: 1; }
-.acepto input:focus-visible + .casilla { outline: 3px solid hsl(var(--foreground)); outline-offset: 3px; }

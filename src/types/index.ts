@@ -134,8 +134,8 @@ export interface Event {
     detalles?: DetallesBolo; // lo opcional del paso 3 de Publicar; solo las claves rellenas
     cubierto?: boolean;      // ya hay músico: deja de salir en el tablón
     para?: 'grupo';          // no es un bolo suelto: buscan a alguien para su grupo
-    sinDia?: true;           // no hay un día concreto; `date` es hasta cuándo sigue colgado
-    // Lo que se dijo al colgarlo (lib/colgar): qué se busca (id de config/faltas y sus palabras, «una
+    sinDia?: true;           // no hay un día concreto; `date` es hasta cuándo sigue publicado
+    // Lo que se dijo al publicarlo (lib/colgar): qué se busca (id de config/faltas y sus palabras, «una
     // banda de rumba»), para qué («una boda») y el color del papel
     falta?: string;
     pide?: string;
@@ -186,7 +186,7 @@ export interface PropuestaBolo {
     clase?: 'bolo' | 'equipo'; // sin poner, un bolo
 }
 
-// De qué se habla en una conversación: el papel del muro por el que se escribió, o una fecha
+// De qué se habla en una conversación: el bolo o el anuncio por el que se escribió, o una fecha
 export interface Sobre {
     clase: 'bolo' | 'anuncio' | 'fecha';
     id?: string;               // el bolo o el anuncio

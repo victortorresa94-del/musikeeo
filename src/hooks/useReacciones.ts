@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { useAuth } from '../context/AuthContext';
 import { claveDe, interaccionService, type Contador, type Objetivo } from '../services/interaccionService';
 
-// Los me gusta y los comentarios, una vez para toda la app: lo que se toca en el muro ya está tocado
+// Los me gusta y los comentarios, una vez para toda la app: lo que se toca en el Feed ya está tocado
 // en la ficha, y al revés.
 
 const SIN_CUENTA: Contador = { likes: 0, comentarios: 0 };

@@ -149,7 +149,7 @@ export function fichaDe(e: Event, hoy = new Date()): Ficha {
 // ─── Contado en una frase, para el titular de su página ──────────────────────
 
 const PIDE = FALTAS.filter(f => f.tipo === 'gente' && f.id !== 'musico').map(f => ({ id: f.id, claves: [...(f.papel ? oficioDe(papelDe(f.papel)) : []), ...(f.palabras || [])].map(raiz) }));
-/** A quién se busca: el id de config/faltas (el muro se abre con él puesto). Manda el título; si no lo
+/** A quién se busca: el id de config/faltas (la lista se abre con él puesto). Manda el título; si no lo
  *  dice, las etiquetas. El que busca para su grupo no busca un grupo */
 export function queBusca(e: Event): string | undefined {
     if (faltaDe(e.falta)) return e.falta;

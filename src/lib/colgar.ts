@@ -43,7 +43,7 @@ export const BORRADORES: Borradores = {
     equipo: { trato: 'venta', cosa: '', categoria: '', precio: null, unidad: 'dia', donde: '', estado: 'bueno', cuenta: '', urge: false },
 };
 
-/** El color con el que sale un cartel nuevo: cada vez uno, para que la pared no sea toda igual */
+/** El color con el que sale un cartel nuevo: cada vez uno, para que no salgan todos iguales */
 export function otroColor(antes?: ColorPapel | '', n = Math.random()): ColorPapel {
     const hay = (Object.keys(PAPELES_COLOR) as ColorPapel[]).filter(c => c !== antes && c !== 'crema');
     return hay[Math.floor(n * hay.length)];
@@ -142,7 +142,7 @@ export function faltaDecir(b: Borradores, clase: Clase): Hueco[] {
 }
 
 // ─── De la frase al papel ────────────────────────────────────────────────────
-/** Cuánto sigue colgado lo que no tiene fecha */
+/** Cuánto sigue publicado lo que no tiene fecha */
 const DIAS_COLGADO = 60;
 export type DeQuien = { uid: string; nombre: string };
 
@@ -216,7 +216,7 @@ export const borradorDeAnuncio = (l: Listing): BorradorEquipo => ({
 });
 
 // ─── Lo que llega de otra pantalla ───────────────────────────────────────────
-/** /publicar?para=grupo&falta=bajista&dia=2027-01-02&donde=Girona (el muro, el escenario),
+/** /publicar?para=grupo&falta=bajista&dia=2027-01-02&donde=Girona (una lista, tu bolo),
  *  /publicar?pide=una banda de rumba&motivo=una boda&donde=Sitges o /market/create?cosa=mi ampli (la web) */
 export function conParametros(b: Borradores, clase: Clase, p: URLSearchParams, hoy: Date): Borradores {
     const de = (k: string) => (p.get(k) ?? '').trim().slice(0, 80), donde = de('donde');

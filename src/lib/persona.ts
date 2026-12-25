@@ -32,7 +32,7 @@ export interface Ficha {
     filas: { etiqueta: string; valor: string }[];
     /** Lo que dice su calendario */
     estados: ReadonlyMap<string, string>;
-    /** Lo que es para el muro (config/faltas): de ahí salen los parecidos */
+    /** Lo que es para las listas (config/faltas): de ahí salen los parecidos */
     falta?: string;
     videos: { url: string; titulo: string }[];
     spotify?: string;

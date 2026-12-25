@@ -13,7 +13,7 @@ import { guardarMiFicha, leerMiFicha } from './fichaService';
 import { getProviderByUserId } from './providerService';
 import { userService } from './userService';
 
-// Rodrigo: preguntarle, traer de verdad lo que dice haber visto y colgar la ficha que deja escrita.
+// Rodrigo: preguntarle, traer de verdad lo que dice haber visto y publicar la ficha que deja escrita.
 
 export class SinRespuesta extends Error {
     /** Ha preguntado demasiado seguido */
@@ -35,7 +35,7 @@ export async function preguntarle(mensaje: string, antes: Turno[], hoy: Date): P
     } finally { window.clearTimeout(reloj); }
 }
 
-/** Todo lo que hay colgado. Lo que no se pueda leer, falta y ya está */
+/** Todo lo que hay publicado. Lo que no se pueda leer, falta y ya está */
 export async function loQueHay(): Promise<DatosOferta> {
     const nada = <T,>() => [] as T[];
     const [bolos, artistas, tecnicos, salas, anuncios] = await Promise.all([
@@ -80,7 +80,7 @@ async function buscar(a: string, hoy: Date): Promise<Pieza | null> {
 }
 
 // ─── La ficha que deja escrita ───────────────────────────────────────────────
-/** La cuelga (o cambia la que ya tienes). Devuelve su dirección */
+/** La publica (o cambia la que ya tienes). Devuelve su dirección */
 export async function colgarFicha(f: FichaEscrita, uid: string, perfil: User | null): Promise<string> {
     const papeles = await leerMiFicha(uid, 'musico'), antes = papeles.artista;
     const parche: Partial<Artist> = {

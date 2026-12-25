@@ -14,7 +14,7 @@ export interface Hoja {
 
 const mas = (hoy: Date, n: number) => { const d = dia(enTexto(hoy)); d.setDate(d.getDate() + n); return d; };
 
-/** Primero lo que se ha pedido en el muro y tus fechas; luego los días que tiene libres y, para
+/** Primero lo que se ha buscado y tus fechas; luego los días que tiene libres y, para
  *  completar, los sábados que vienen. Por orden de calendario */
 export function hojasPara({ hoy, pedidos = [], citas = [], estados, max = 6 }: {
     hoy: Date; pedidos?: string[]; citas?: Pick<Cita, 'fecha' | 'titulo' | 'tipo'>[]; estados?: ReadonlyMap<string, string>; max?: number;

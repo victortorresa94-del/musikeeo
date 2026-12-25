@@ -8,7 +8,7 @@ import { interaccionService } from './interaccionService';
 import { userService } from './userService';
 
 // Todo lo que hay de una persona: para descargarlo y para borrarlo. Lo que no se pueda borrar para el
-// borrado ANTES de cerrar la cuenta: nadie se queda sin entrada y con su ficha todavía colgada.
+// borrado ANTES de cerrar la cuenta: nadie se queda sin entrada y con su ficha todavía publicada.
 
 /** Lo que va a su nombre en las colecciones de todos, y con qué campo se encuentra */
 const A_SU_NOMBRE = { listings: 'userId', events: 'organizerId', posts: 'authorId', artists: 'userId', providers: 'userId', organizers: 'userId', applications: 'applicantId' } as const;

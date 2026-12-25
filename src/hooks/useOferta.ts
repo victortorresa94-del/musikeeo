@@ -11,11 +11,11 @@ import { esSala } from '../lib/persona';
 import { rasgosDeAnuncio, rasgosDeArtista, rasgosDeBolo, rasgosDePost, recomendar, type Declarado, type Rasgos, type Senal } from '../lib/recomendador';
 import type { Post } from '../types';
 
-// Lo que hay colgado y lo que haces con ello. Se lee una vez por visita, cada cosa en el orden que
+// Lo que hay publicado y lo que haces con ello. Se lee una vez por visita, cada cosa en el orden que
 // le gusta a cada uno (lib/recomendador): el orden no se mueve mientras miras.
 
 interface Leido { de: number; cambios: number; quien: string; datos: DatosOferta }
-// Al volver de una ficha, el muro sale tal como estaba y en el mismo sitio
+// Al volver de una ficha, la lista sale tal como estaba y en el mismo sitio
 let leido: Leido | null = null;
 const FRESCO = 5 * 60_000;
 const guardado = (quien: string) => leido && leido.quien === quien && leido.cambios === cuantosCambios() && Date.now() - leido.de < FRESCO ? leido : null;
@@ -30,7 +30,7 @@ export function useOferta() {
         let vivo = true;
         const cambios = cuantosCambios(), nada = <T,>() => [] as T[];
         Promise.all([
-            // Sin permiso o sin red, cada cosa por su lado: lo que llegue, se cuelga
+            // Sin permiso o sin red, cada cosa por su lado: lo que llegue, sale
             postService.recent(40).catch(nada<Post>), explorarService.artistas().catch(nada<DatosOferta['artistas'][number]>), explorarService.tecnicos().catch(nada<DatosOferta['tecnicos'][number]>),
             explorarService.salas().catch(nada<DatosOferta['salas'][number]>), eventService.getUpcomingEvents().catch(nada<DatosOferta['bolos'][number]>), explorarService.anuncios().catch(nada<DatosOferta['anuncios'][number]>),
             gustosService.usar(uid),

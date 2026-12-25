@@ -1,4 +1,4 @@
-// Tu calendario de pared: qué días quieres tocar y cuáles no puedes. Lo lee quien abre tu ficha (lib/hojas).
+// Tu calendario: qué días quieres tocar y cuáles no puedes. Lo lee quien abre tu ficha (lib/hojas).
 // Sin React ni Firebase (scripts/muro/miCalendario.test.ts).
 import type { DayAvailability } from '../types';
 import { dia, diasHasta, enTexto } from './dias';

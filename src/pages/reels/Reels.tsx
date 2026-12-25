@@ -1,6 +1,6 @@
 import { useCallback, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -11,8 +11,8 @@ import { interaccionService } from '../../services/interaccionService';
 import { gustosService } from '../../services/gustosService';
 import type { Senal } from '../../lib/recomendador';
 import { useAuth } from '../../context/AuthContext';
-import { AMARILLO, ENLACE } from '../../components/ui/estilos';
 import { HojaComentarios, type DestinoComentarios } from '../../components/feed/HojaComentarios';
+import { Vacio } from '../../components/tarjetas/Controles';
 
 // /reels y /reels/:id: los vídeos reales (publicaciones de vídeo y clips de artista).
 // El visor va en un portal: el contenedor de las páginas lleva transform y descolocaría el fixed.
@@ -57,7 +57,7 @@ export default function Reels() {
         const from = (location.state as { from?: string } | null)?.from;
         if (from) navigate(from);
         else if (location.key !== 'default') navigate(-1);
-        else navigate('/muro');
+        else navigate('/feed');
     };
 
     const toggleLike = async (reel: Reel, liked: boolean) => {
@@ -88,19 +88,7 @@ export default function Reels() {
 
     if (reels.length === 0) {
         // Vacío honesto: todavía no hay vídeos
-        return (
-            <div className="lado flex min-h-[70vh] flex-col items-center justify-center gap-7 py-14 text-center">
-                <img src="/images/figuras/micro.webp" alt="" className="h-[clamp(170px,26vh,260px)] w-auto" />
-                <div>
-                    <h1 className="text-[clamp(30px,3.6vw,48px)] font-bold leading-[1.05] tracking-[-0.03em] text-foreground">Aún no hay vídeos</h1>
-                    <p className="mt-3 text-[17px] text-muted-foreground">Sube uno tocando y serás quien estrene la pared.</p>
-                </div>
-                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-                    <Link to="/muro?subir=1" className={AMARILLO}>Subir un vídeo</Link>
-                    <button type="button" onClick={volver} className={ENLACE}>Volver</button>
-                </div>
-            </div>
-        );
+        return <Vacio objeto="/images/3d/video.webp" titulo="Aún no hay vídeos" a="/feed?subir=1" boton="Subir un vídeo">Sube uno tocando y será el primero.</Vacio>;
     }
 
     const desde = id ? reels.findIndex(r => r.id === id) : -1;

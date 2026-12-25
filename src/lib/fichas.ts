@@ -1,4 +1,4 @@
-// Las fichas de lo que cuelga en el muro. Su código se trae mientras se mira la pared: cuando se
+// Las fichas de lo que sale en las listas. Su código se trae mientras se mira una lista: cuando se
 // toca un papel ya está aquí, y puede viajar hasta su sitio sin esperar
 export const fichas = {
     bolo: () => import('../pages/ficha/Bolo'),

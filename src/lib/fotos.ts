@@ -1,6 +1,6 @@
 import { storageService } from '../services/storageService';
 
-/** Una foto puesta en la pantalla de colgar: ya subida (solo `url`) o recién elegida, por subir */
+/** Una foto puesta en la pantalla de publicar: ya subida (solo `url`) o recién elegida, por subir */
 export interface Foto { url: string; archivo?: File }
 
 /** De los archivos elegidos a fotos que ya se pueden ver */

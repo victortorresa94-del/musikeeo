@@ -4,7 +4,7 @@ import { useMedia } from '../../hooks/useMedia';
 import { cn } from '../../lib/utils';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
 
-/** Algo que se elige (qué, cuándo, dónde, el precio…): en el ordenador cuelga de su botón y en el móvil sube una hoja */
+/** Algo que se elige (qué, cuándo, dónde, el precio…): en el ordenador se abre bajo su botón y en el móvil sube una hoja */
 export function Elige({ titulo, ancho = 'w-[380px]', alLado, className, boton, children }: {
     titulo: string;
     /** El del panel, en el ordenador */
