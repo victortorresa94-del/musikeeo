@@ -1,0 +1,80 @@
+/* La página de quien pone el sonido o el equipo (src/pages/web/Tecnicos.tsx) */
+
+/* ── Vas de negro. Que se te vea: la mesa que enciende las luces ────────── */
+
+html:has(.que-se-vea) .cabecera-alta { color: var(--papel); }
+html:has(.que-se-vea) .cabecera-alta .bg-tinta { background: var(--papel); color: var(--tinta); }
+.que-se-vea { --rec: 92px; --alto: clamp(104px, 16.5svh, 168px); --mesa-h: calc(var(--rec) + 170px); position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: clip; min-height: max(100svh, 600px); padding-top: calc(var(--cab) + 12px); color: var(--papel); background: #0D0D10; }
+.qv-negro { color: #77726A; }                                   /* casi no se ve: 3,9:1 en letra de titular */
+.qv-lado { margin-top: 16px; }
+.qv-escena { position: relative; margin-top: auto; padding-top: 26px; }
+/* La mesa va de lado a lado de la pantalla, aunque los canales no */
+.qv-escena::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: var(--mesa-h); background: linear-gradient(#34302C, #211E1B 14%, #191614); border-top: 2px solid #57524B; }
+/* La barra de los focos, y los conos que caen de ella */
+.qv-barra { position: absolute; z-index: 1; left: -10px; right: -10px; top: 74px; height: 7px; background: linear-gradient(#8C8881, #46434A 45%, #232126); box-shadow: 0 5px 8px rgba(0, 0, 0, 0.7); }
+.qv-canales { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 6px; }
+.qv-canal { position: relative; min-width: 0; }
+.qv-cosa { position: relative; display: flex; align-items: flex-end; justify-content: center; height: calc(var(--alto) + 92px); }
+.qv-cosa > img { position: relative; z-index: 2; width: auto; max-width: 92%; object-fit: contain; object-position: 50% 100%; max-height: var(--alto); filter: brightness(calc(0.1 + var(--v) * 0.98)) saturate(calc(0.4 + var(--v) * 0.65)); }
+.qv-foco { position: absolute; z-index: 3; left: 50%; top: 53px; width: 30px; height: 33px; margin-left: -15px; border-radius: 7px 7px 4px 4px; background: linear-gradient(90deg, #0F0E12, #4A474F 34%, #1C1A20 74%, #0F0E12); box-shadow: inset 0 -5px 0 -1px color-mix(in srgb, #FFE9AE calc(var(--v) * 100%), #26242A), 0 4px 6px rgba(0, 0, 0, 0.6); }
+.qv-cono { position: absolute; left: -45%; right: -45%; top: 82px; bottom: 0; opacity: var(--v); background: linear-gradient(rgba(255, 224, 150, 0.62), rgba(255, 214, 120, 0.2) 62%, rgba(255, 214, 120, 0.13)); clip-path: polygon(45.5% 0, 54.5% 0, 82% 100%, 18% 100%); }
+
+.qv-tira { position: relative; z-index: 2; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: end; align-content: start; gap: 9px 8px; height: var(--mesa-h); padding: 16px 2px 0; box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.06), inset -1px 0 0 rgba(0, 0, 0, 0.7); }
+.qv-vu { display: flex; gap: 3px; padding: 3px; border-radius: 3px; background: #0B0A09; }
+.qv-vu > span { display: flex; flex-direction: column-reverse; gap: 2px; }
+.qv-vu i { width: 6px; height: calc((var(--rec) + 8px) / 12 - 2px); border-radius: 1px; background: #55C463; opacity: calc(0.16 + clamp(0, (var(--v) * 12 - var(--s)) * 1, 0.84)); }
+.qv-vu i:nth-child(n + 8) { background: #FFD60A; }
+.qv-vu i:nth-child(n + 11) { background: #FF5A47; }
+.arriba .qv-vu i:nth-child(n + 6) { animation: qv-late 1.7s steps(1) infinite; animation-delay: calc(var(--n) * -0.43s + var(--s) * 0.05s); }
+.arriba .qv-vu > span + span i { animation-duration: 1.45s; }
+.qv-vu i:nth-child(12) { animation: none !important; opacity: 0.16; }
+@keyframes qv-late { 0%, 100% { opacity: 0.16; } 16%, 50% { opacity: 1; } 28%, 66% { opacity: 0.16; } 78% { opacity: 1; } }
+.qv-carril { position: relative; display: block; width: 44px; height: calc(var(--rec) + 54px); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: linear-gradient(#050404, #050404) center / 5px 96% no-repeat, repeating-linear-gradient(rgba(252, 249, 242, 0.26) 0 1px, transparent 1px 12px) 0 50% / 8px 88% no-repeat, repeating-linear-gradient(rgba(252, 249, 242, 0.26) 0 1px, transparent 1px 12px) 100% 50% / 8px 88% no-repeat; }
+.qv-carril:active { cursor: grabbing; }
+.qv-carril:focus-visible { outline-offset: 2px; border-radius: 8px; }
+.qv-fader { position: absolute; left: 50%; top: 0; width: 34px; height: 54px; margin-left: -17px; border-radius: 5px; background: linear-gradient(#FFFDF7 0 8%, #E6DFD0 9% 44%, #14110D 45% 55%, #EDE6D7 56% 90%, #A89F8D); box-shadow: 0 9px 12px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(0, 0, 0, 0.25); transform: translateY(calc((1 - var(--v)) * var(--rec))); }
+.arriba .qv-fader { background: linear-gradient(#FFF2AE 0 8%, #FFD60A 9% 44%, #14110D 45% 55%, #FFDD36 56% 90%, #C79F00); }
+.qv-mudo { grid-column: 1 / -1; justify-self: center; padding: 2px 7px; border-radius: 3px; background: color-mix(in srgb, #FF4B3A calc((1 - var(--v)) * 100%), #3B3632); color: color-mix(in srgb, #1A0500 calc((1 - var(--v)) * 100%), #8F887D); font-size: 10px; font-weight: 800; letter-spacing: 0.03em; line-height: 1.5; }
+.qv-cinta { grid-column: 1 / -1; justify-self: center; min-width: 66px; padding: 5px 9px 5px; background: url('/images/muro/celo-crema.webp') center / 100% 100%; color: #17130C; font-family: 'Gochi Hand', cursive; font-size: 17px; line-height: 1.1; text-align: center; white-space: nowrap; }
+
+/* Lo que alguien busca, en papel */
+.qv-notas { position: absolute; z-index: 4; pointer-events: none; inset: 14px 16px auto; height: 50px; }
+.qv-nota { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: center; visibility: hidden; }
+.qv-nota > span { padding: 10px 18px 9px; background: #FFE98A url('/images/muro/papel.webp') 20% 60% / 700px auto; background-blend-mode: multiply; color: #14110D; font-family: 'Gochi Hand', cursive; font-size: 21px; line-height: 1.05; text-align: center; white-space: nowrap; box-shadow: 0 10px 18px -4px rgba(0, 0, 0, 0.7); rotate: calc((var(--i) - 2) * 0.7deg - 0.6deg); }
+.qv-nota.cae.es-ultima { visibility: visible; }
+.qv-ejemplo { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); text-align: center; font-size: 13px; color: #A79F92; }
+@media (prefers-reduced-motion: no-preference) { .qv-nota.cae > span { animation: qv-cae 0.6s cubic-bezier(0.3, 0, 0.3, 1) backwards; } }
+@keyframes qv-cae { 0% { opacity: 0; transform: translateY(-40px) rotate(7deg); } 45% { opacity: 1; transform: translateY(4px) rotate(-2.4deg); } 72% { transform: translateY(-1px) rotate(1deg); } }
+
+@media (min-width: 640px) { .qv-vu i { width: 9px; } .qv-cinta { min-width: 96px; font-size: 21px; } }
+@media (min-width: 1024px) {
+  .que-se-vea { --rec: clamp(60px, 11svh, 132px); --alto: clamp(130px, calc(100svh - 644px), 400px); padding-top: calc(var(--cab) + 26px); }
+  .qv-texto { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: 60px; }
+  .qv-lado { margin: 0 0 8px; }
+  .qv-barra { height: 9px; }
+  .qv-foco { width: 40px; height: 44px; margin-left: -20px; }
+  .qv-cono { left: -14%; right: -14%; top: 93px; }
+  .qv-canales { padding: 0 max(24px, calc((100vw - 1400px) / 2 + 24px)); }
+  .qv-tira { gap: 7px 16px; }
+  .qv-vu i { width: 13px; }
+  .qv-carril { width: 74px; }
+  .qv-fader { width: 46px; margin-left: -23px; }
+  .qv-cinta { min-width: 128px; font-size: 24px; }
+  .qv-ejemplo { bottom: 10px; }
+}
+/* Con sitio, cada petición es un papelito pegado en la mesa, al lado de su fader */
+@media (min-width: 1280px) {
+  .que-se-vea { --mesa-h: calc(var(--rec) + 150px); --alto: clamp(140px, calc(100svh - 626px), 420px); --lado: max(24px, calc((100vw - 1400px) / 2 + 24px)); --col: calc((100vw - 2 * var(--lado)) / 5); }
+  .qv-escena { padding-top: 0; }
+  .qv-barra { top: 22px; }
+  .qv-foco { top: 8px; }
+  .qv-cono { top: 49px; }
+  .qv-cosa { height: calc(var(--alto) + 66px); }
+  .qv-tira { grid-template-columns: 1fr 74px 1fr; justify-content: stretch; gap: 5px 14px; }
+  .qv-vu { justify-self: end; }
+  .qv-mudo { grid-column: 3; justify-self: start; align-self: start; margin-top: 2px; font-size: 11px; padding: 3px 8px; }
+  .qv-notas { inset: auto 0 0; height: var(--mesa-h); }
+  .qv-nota { left: calc(var(--lado) + var(--i) * var(--col) + var(--col) / 2 + 40px); right: auto; top: 46px; width: 118px; justify-content: flex-start; }
+  .qv-nota > span { width: 100%; padding: 12px 12px 11px; font-size: 20px; white-space: normal; text-align: left; box-shadow: 0 8px 12px -3px rgba(0, 0, 0, 0.75); }
+  .qv-nota.cae { visibility: visible; }
+}

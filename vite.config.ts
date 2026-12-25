@@ -58,7 +58,7 @@ export default defineConfig({
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/storage'],
           'vendor-ui': ['framer-motion', 'lucide-react', 'sonner'],
-          'vendor-utils': ['zustand', 'zod', 'react-hook-form', '@hookform/resolvers', 'date-fns'],
+          'vendor-utils': ['zustand', 'date-fns'],
         },
       },
     },
