@@ -48,7 +48,7 @@ function Pagina({ f, hoy, ahora, accion, atajos, lado, sinHoras, children }: { f
     const es = esElDia(f, ahora), horario = horarioDe(f), { frase } = momentoDe(f, horario, ahora, f.clase !== 'apuntado'), sitio = dondeEs(f), direccion = f.bolo?.direccion || f.lugar;
     return (
         <Marco vuelve="/mis-bolos"
-            fotos={<div className={cn('flex h-[270px] items-center justify-center max-md:pb-8 max-md:pt-14 md:h-[340px] md:rounded-[24px] xl:h-[380px]', FONDO[f.tipo])}><img src={`/images/mundo/${f.tipo}.webp`} alt="" fetchPriority="high" decoding="async" draggable={false} className="h-full max-w-[84%] object-contain md:h-[82%]" /></div>}
+            fotos={<div className={cn('flex h-[calc(270px+env(safe-area-inset-top))] items-center justify-center max-md:pb-8 max-md:pt-[calc(3.5rem+env(safe-area-inset-top))] md:h-[340px] md:rounded-[24px] xl:h-[380px]', FONDO[f.tipo])}><img src={`/images/mundo/${f.tipo}.webp`} alt="" fetchPriority="high" decoding="async" draggable={false} className="h-full max-w-[84%] object-contain md:h-[82%]" /></div>}
             cabeza={<>
                 <p className="mb-1.5 text-[16px] font-semibold text-primary-ink lg:text-[17px]">{[diaLargo(dia(f.dia)), f.hora].filter(Boolean).join(' · ')}</p>
                 <Nombre>{f.titulo}</Nombre>

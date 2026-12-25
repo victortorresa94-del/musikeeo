@@ -216,6 +216,8 @@
   }
   /* El inicio del móvil empieza en amarillo: la franja de la hora y la batería, también */
   html[data-barra='amarilla'] { --barra-estado: hsl(var(--primary)); }
+  /* Y una foto llega hasta el borde */
+  html[data-barra='foto'] { --barra-estado: transparent; }
 
   /* Sin zoom accidental en iPhone:
      - doble toque: touch-action manipulation (el pellizco con dos dedos sigue funcionando)

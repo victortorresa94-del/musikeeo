@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useFranja } from '../../hooks/useFranja';
 import { useOrdenador } from '../../hooks/useMedia';
 import { cn } from '../../lib/utils';
 import { Icono, type NombreIcono } from '../layout/iconos';
@@ -38,7 +39,7 @@ export function Marco({ fotos, cabeza, vuelve, arriba, barra, lado, abajo, ocupa
     abajo?: ReactNode;
     ocupado?: boolean; children?: ReactNode;
 }) {
-    const navigate = useNavigate(), { key } = useLocation(), grande = useOrdenador();
+    const navigate = useNavigate(), { key } = useLocation(), grande = useOrdenador(), [foto] = useFranja<HTMLDivElement>('foto');
     const volver = () => { if (key !== 'default') navigate(-1); else navigate(vuelve); };
     return (
         <article aria-busy={ocupado} className={cn('lado lg:pb-20', barra ? 'pb-[calc(7rem+env(safe-area-inset-bottom))]' : 'pb-12')}>
@@ -49,7 +50,7 @@ export function Marco({ fotos, cabeza, vuelve, arriba, barra, lado, abajo, ocupa
             <button type="button" onClick={volver} className="mb-3 mt-4 hidden h-11 items-center gap-2 text-[16px] font-semibold text-foreground md:inline-flex"><ArrowLeft className="h-5 w-5" strokeWidth={2.4} />Volver</button>
             <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-16">
                 <div className="min-w-0">
-                    <div className="max-md:-mx-4">{fotos}</div>
+                    <div ref={foto} className="max-md:-mx-4 max-md:mt-[calc(env(safe-area-inset-top)*-1)]">{fotos}</div>
                     <div className="relative max-md:-mx-4 max-md:-mt-7 max-md:rounded-t-[28px] max-md:bg-background max-md:px-4 max-md:pt-6 md:pt-8">
                         {!grande && cabeza}
                         {children}

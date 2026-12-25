@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
@@ -10,6 +10,7 @@ import { Entrar, IrAMensajes } from '../layout/Cabecera';
 import { Icono } from '../layout/iconos';
 import { ElegirDonde } from '../tarjetas/Elegir';
 import { Elige } from '../tarjetas/Elige';
+import { useFranja } from '../../hooks/useFranja';
 import { FRASE_VACIA } from '../../lib/frase';
 import { burbujasDe, type Atajo } from './atajos';
 import './portada.css';
@@ -18,20 +19,7 @@ import './portada.css';
  *  burbujas con lo que se puede pedir */
 export function Portada({ modo, ciudad, ciudades, onCiudad }: { modo?: string; ciudad: string; ciudades: string[]; onCiudad: (c: string) => void }) {
     const { user, userProfile, loading } = useAuth();
-    const amarillo = useRef<HTMLDivElement>(null), [arriba, setArriba] = useState(true);
-    // Mientras el amarillo está arriba, la franja de la hora y la batería va con él; al pasarlo, sale la barra pequeña
-    useEffect(() => {
-        const o = new IntersectionObserver(([e]) => setArriba(e.isIntersecting), { rootMargin: '-96px 0px 0px' });
-        if (amarillo.current) o.observe(amarillo.current);
-        return () => o.disconnect();
-    }, []);
-    useEffect(() => {
-        const raiz = document.documentElement, color = document.querySelector('meta[name="theme-color"]'), antes = color?.getAttribute('content');
-        if (!arriba) return;
-        raiz.dataset.barra = 'amarilla';
-        color?.setAttribute('content', '#FFD60A');
-        return () => { delete raiz.dataset.barra; if (antes) color?.setAttribute('content', antes); };
-    }, [arriba]);
+    const [amarillo, arriba] = useFranja<HTMLDivElement>('amarilla', '#FFD60A');
     const [grande, ...resto] = burbujasDe(modo);
     return (
         <div className="md:hidden">
