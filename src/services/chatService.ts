@@ -13,7 +13,7 @@ import {
     limit
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { type ChatMessage, type Sobre } from '../types';
+import type { ChatMessage, PropuestaBolo, Sobre } from '../types';
 import { taparContacto } from '../lib/fuga';
 import { mismoSobre } from '../lib/trato';
 
@@ -30,6 +30,8 @@ export interface ChatPreview {
     sobre?: Sobre;           // de qué se habla: el bolo, el anuncio o la fecha por la que se escribió
     contactoLibre?: boolean; // se aceptó una propuesta de bolo: ya no se tapan teléfonos ni emails
     tratoEl?: number;        // cuándo se hizo la última propuesta aceptada
+    trato?: PropuestaBolo;   // y lo que se acordó en ella
+    dijo?: Record<string, number>; // cuándo habló cada uno por última vez
     unreadCount?: number; // Calculated locally or stored
     otherUser?: {
         uid: string;
@@ -105,6 +107,7 @@ export const chatService = {
                 timestamp: Date.now(),
                 ...(extra?.tipo ? { tipo: extra.tipo } : {}),
             },
+            [`dijo.${senderId}`]: Date.now(),
             updatedAt: Date.now()
         });
         await lote.commit();
@@ -119,7 +122,7 @@ export const chatService = {
 
     // Al aceptar una propuesta de bolo: desde aquí ya se pueden pasar el teléfono
     liberarContacto: async (chatId: string, propuesta: ChatMessage) => {
-        await updateDoc(doc(db, 'chats', chatId), { contactoLibre: true, tratoEl: propuesta.timestamp });
+        await updateDoc(doc(db, 'chats', chatId), { contactoLibre: true, tratoEl: propuesta.timestamp, ...(propuesta.propuesta ? { trato: propuesta.propuesta } : {}) });
     },
 
     // Start or get existing chat — idempotent: deterministic doc ID from sorted participants

@@ -2,13 +2,17 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useCancionero } from '../../hooks/useCancionero';
+import { useEnMarcha } from '../../hooks/useMensajes';
 import { usePendientes } from '../../hooks/usePendientes';
 import { diasHasta } from '../../lib/dias';
 import { diaDe, paginaDe, type Fecha } from '../../lib/misBolos';
+import { teToca } from '../../lib/trato';
 import { cn } from '../../lib/utils';
+import { ENLACE } from '../ui/estilos';
+import { Pedido } from './Pedido';
 
-// Lo primero que te toca: el bolo que viene, quién espera tu respuesta o, si aún no hay nada, por
-// dónde se empieza. Y al lado, tus canciones.
+// Lo primero que te toca: cómo va lo que has pedido, el bolo que viene, quién espera tu respuesta o,
+// si aún no hay nada, por dónde se empieza. Y al lado, tus canciones.
 
 interface Aviso { imagen: string; titulo: string; linea?: string; a: string; boton: string; aLaFicha?: string }
 
@@ -21,20 +25,27 @@ function deFecha(f: Fecha, hoy: Date): Aviso {
     return { imagen, titulo: tocas, linea: [f.hora, sitio && !f.titulo.includes(sitio) || !sitio ? f.titulo : ''].filter(Boolean).join(' · '), a: set ? `/cancionero/repertorio/${set}${n <= 0 ? '/tocar' : ''}` : ficha, boton: set ? 'Abrir el set' : 'Ver el bolo', aLaFicha: ficha };
 }
 
-export function LoSiguiente({ proxima, hoy, modo, uid }: { /** Tu próximo bolo */ proxima?: Fecha; hoy: Date; modo?: string; uid: string | null }) {
-    const { canciones, repertorios } = useCancionero(), { lista, cuantos } = usePendientes();
-    const aviso: Aviso = cuantos ? { imagen: '/images/figuras/rumbero.webp', titulo: cuantos === 1 ? `${lista[0].applicant?.displayName || 'Alguien'} se ha apuntado` : `${cuantos} se han apuntado`, linea: 'Esperan que les digas algo', a: '/profile', boton: 'Contestar' }
-        : proxima ? deFecha(proxima, hoy)
+export function LoSiguiente({ vienen, hoy, modo, uid }: { /** Tus bolos por venir, el próximo el primero */ vienen: Fecha[]; hoy: Date; modo?: string; uid: string | null }) {
+    const { canciones, repertorios } = useCancionero(), { lista, cuantos } = usePendientes(), { lista: pedidos, mas } = useEnMarcha(hoy, vienen), proxima = vienen.at(0);
+    const aviso: Aviso | null = cuantos ? { imagen: '/images/figuras/rumbero.webp', titulo: cuantos === 1 ? `${lista[0].applicant?.displayName || 'Alguien'} se ha apuntado` : `${cuantos} se han apuntado`, linea: 'Esperan que les digas algo', a: '/profile', boton: 'Contestar' }
+        : proxima ? deFecha(proxima, hoy) : pedidos.length ? null
             : !uid ? { imagen: '/images/figuras/guitarrista.webp', titulo: '¿Tocas o montas equipo?', linea: 'Hazte tu ficha gratis y que te llamen', a: '/register', boton: 'Crear mi ficha' }
                 : modo === 'organizer' ? { imagen: '/images/mundo/boda-noche-m.webp', titulo: '¿Organizas algo?', linea: 'Cuéntalo y te escriben los músicos', a: '/publicar', boton: 'Publicar un bolo' }
                     : { imagen: '/images/3d/calendario.webp', titulo: '¿Cuándo tocas?', linea: 'Apunta tu próximo bolo y tenlo a mano', a: '/mis-bolos?nueva=1', boton: 'Apuntarlo' };
     const n = canciones.length, sets = repertorios.length;
+    // Hoy tocas o alguien espera que le digas algo: lo primero. Si no, va detrás de los pedidos en los que te toca a ti
+    const urge = !!cuantos || !!proxima && diasHasta(hoy, proxima.dia) < 1, detrasDe = urge ? 0 : pedidos.filter(p => teToca(p)).length, son = pedidos.length + (aviso ? 2 : 1);
+    const salen = pedidos.map(p => <Pedido key={p.chat} p={p} />);
+    if (aviso) salen.splice(detrasDe, 0, <Tarjeta key="aviso" {...aviso} oscura />);
     return (
-        <div className="grid gap-3.5 md:grid-cols-2 md:gap-5">
-            <Tarjeta {...aviso} oscura />
-            {n > 0 || modo === 'musician'
-                ? <Tarjeta imagen="/images/cancionero/micro.webp" titulo="Tus canciones" linea={n ? [n === 1 ? 'Una canción' : `${n} canciones`, sets && (sets === 1 ? 'un repertorio' : `${sets} repertorios`)].filter(Boolean).join(' y ') : 'Letras y acordes, también sin cobertura'} a="/cancionero" boton={n ? 'Abrirlas' : 'Empezar'} className={cn(!n && 'max-md:hidden')} />
-                : <Tarjeta imagen="/images/3d/etiqueta.webp" titulo="¿Tienes equipo parado?" linea="Véndelo o alquílalo a quien lo necesita" a="/market/create" boton="Publicarlo" className="max-md:hidden" />}
+        <div>
+            <div className={cn('grid gap-3.5 md:grid-cols-2 md:gap-5', son === 3 && 'md:[&>:first-child]:col-span-2 xl:grid-cols-3 xl:[&>:first-child]:col-span-1')}>
+                {salen}
+                {n > 0 || modo === 'musician'
+                    ? <Tarjeta imagen="/images/cancionero/micro.webp" titulo="Tus canciones" linea={n ? [n === 1 ? 'Una canción' : `${n} canciones`, sets && (sets === 1 ? 'un repertorio' : `${sets} repertorios`)].filter(Boolean).join(' y ') : 'Letras y acordes, también sin cobertura'} a="/cancionero" boton={n ? 'Abrirlas' : 'Empezar'} className={cn(!n && 'max-md:hidden')} />
+                    : <Tarjeta imagen="/images/3d/etiqueta.webp" titulo="¿Tienes equipo parado?" linea="Véndelo o alquílalo a quien lo necesita" a="/market/create" boton="Publicarlo" className="max-md:hidden" />}
+            </div>
+            {mas > 0 && <Link to="/messages" className={cn(ENLACE, 'mt-1')}>{mas === 1 ? 'Y otro más en marcha' : `Y ${mas} más en marcha`}</Link>}
         </div>
     );
 }

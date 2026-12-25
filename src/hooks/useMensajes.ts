@@ -1,29 +1,46 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { anuncioService } from '../services/anuncioService';
 import { chatService, type ChatPreview } from '../services/chatService';
 import { eventService } from '../services/eventService';
 import { userService } from '../services/userService';
+import { enMarcha } from '../lib/trato';
+import { useMisChats } from './useSinLeer';
 import type { ChatMessage, Event, Listing, Sobre } from '../types';
 
 export interface Conocido { nombre: string; foto?: string; ciudad?: string }
 export const otroDe = (c: Pick<ChatPreview, 'participants'>, yo?: string) => c.participants.find(p => p !== yo) ?? '';
 
-/** Tus conversaciones, y el nombre y la foto de con quién son (una lectura por persona) */
-export function useChats(uid?: string) {
-    const [chats, setChats] = useState<ChatPreview[]>([]), [listo, setListo] = useState(false), [gente, setGente] = useState<Record<string, Conocido>>({});
-    const pedidos = useRef(new Set<string>());
+/** El nombre y la foto de quien se vaya pidiendo (una lectura por persona) */
+export function useGente() {
+    const [gente, setGente] = useState<Record<string, Conocido>>({}), pedidos = useRef(new Set<string>());
     const conocer = useCallback((id: string) => {
         if (!id || pedidos.current.has(id)) return;
         pedidos.current.add(id);
         const pon = (c: Conocido) => setGente(g => ({ ...g, [id]: c }));
         userService.getPublicProfile(id).then(p => pon({ nombre: p?.displayName?.trim() || 'Alguien de Musikeeo', foto: p?.photoURL || undefined, ciudad: p?.location?.split(',')[0].trim() }), () => pon({ nombre: 'Alguien de Musikeeo' }));
     }, []);
+    return { gente, conocer };
+}
+
+/** Tus conversaciones, con quién son */
+export function useChats(uid?: string) {
+    const [chats, setChats] = useState<ChatPreview[]>([]), [listo, setListo] = useState(false), { gente, conocer } = useGente();
     useEffect(() => {
         if (!uid) return;
         return chatService.subscribeToChats(uid, l => { setChats(l); setListo(true); l.forEach(c => conocer(otroDe(c, uid))); });
     }, [uid, conocer]);
     return { chats, listo, gente, conocer };
 }
+
+/** Lo que has pedido o te han pedido y está por llegar, con quién */
+export function useEnMarcha(hoy: Date, bolos: { dia: string }[]) {
+    const { uid, chats } = useMisChats(), { gente, conocer } = useGente();
+    const lista = useMemo(() => uid ? enMarcha(chats, uid, hoy, bolos.map(b => b.dia)) : [], [uid, chats, hoy, bolos]);
+    useEffect(() => { lista.slice(0, EN_EL_INICIO).forEach(x => conocer(x.otro)); }, [lista, conocer]);
+    return { lista: lista.slice(0, EN_EL_INICIO).flatMap(x => gente[x.otro] ? [{ ...x, quien: gente[x.otro] }] : []), mas: Math.max(0, lista.length - EN_EL_INICIO) };
+}
+/** Los que caben en el inicio sin taparlo todo; los demás, en los mensajes */
+const EN_EL_INICIO = 2;
 
 const NADA: { id?: string; mensajes: ChatMessage[]; listo: boolean } = { mensajes: [], listo: false };
 /** Lo que se ha dicho en una conversación (lo último, hasta 100) */

@@ -56,7 +56,7 @@ export default function Inicio() {
             <Portada modo={modo} ciudad={ciudad} ciudades={ciudades} onCiudad={setCiudad} />
             <PortadaAncha hoy={hoy} ciudad={ciudad} ciudades={ciudades} onCiudad={setCiudad} />
             <div className="lado space-y-9 pt-6 md:space-y-14 md:pt-12">
-                <LoSiguiente proxima={vienen[0]} hoy={hoy} modo={modo} uid={uid} />
+                <LoSiguiente vienen={vienen} hoy={hoy} modo={modo} uid={uid} />
                 {cargando ? [0, 1].map(i => <Tira key={i} titulo={i ? 'En el mercado' : 'Cerca de ti'}>{Array.from({ length: 6 }, (_, k) => <EnBlanco key={k} />)}</Tira>)
                     : orden.map((id, i) => {
                         const [titulo, a, cosas, ancho] = FILAS[id]();

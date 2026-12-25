@@ -323,10 +323,10 @@ export const BuscadorLupa = ({ className }: { className?: string }) => (
 const EJEMPLOS = ['Bajista para el sábado', 'Banda para una boda', 'Altavoces de alquiler', 'Técnico para esta noche', 'Un sitio donde tocar'];
 /** La pastilla blanca del inicio, con lo que se puede pedir pasando dentro */
 export function BuscadorPastilla({ className, quieta }: { className?: string; /** Sin ejemplos: la de la barra que se queda arriba */ quieta?: boolean }) {
-    const [i, setI] = useState(0);
+    const [n, setN] = useState(0), i = (n + (useAuth().userProfile?.primaryMode === 'organizer' ? 1 : 0)) % EJEMPLOS.length;
     useEffect(() => {
         if (quieta || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const t = window.setInterval(() => { if (!document.hidden) setI(n => (n + 1) % EJEMPLOS.length); }, 3200);
+        const t = window.setInterval(() => { if (!document.hidden) setN(x => x + 1); }, 3200);
         return () => window.clearInterval(t);
     }, [quieta]);
     return (

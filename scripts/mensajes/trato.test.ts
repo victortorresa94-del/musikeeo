@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { aBorrador, aPropuesta, borradorDe, comoVa, deAhora, EN_BLANCO, huboTrato, leerCharla, leerFecha, leerHora, leerPrecio, loHablado, mismoSobre, pasosDe, preguntasDe, queFalta, sobreAnuncio, sobreBolo, sobreFecha, turnoDe } from '../../src/lib/trato';
+import { aBorrador, aPropuesta, borradorDe, comoVa, deAhora, EN_BLANCO, enMarcha, huboTrato, leerCharla, leerFecha, leerHora, leerPrecio, loHablado, mismoSobre, pasosDe, preguntasDe, queFalta, sobreAnuncio, sobreBolo, sobreFecha, turnoDe, type Conversacion } from '../../src/lib/trato';
 import { resumenPropuesta } from '../../src/lib/propuesta';
 import type { ChatMessage, Event, Listing } from '../../src/types';
 
@@ -142,5 +142,26 @@ prueba('de qué se habla, el mismo papel', () => {
     assert.equal(mismoSobre(sobreBolo(boda), { ...sobreBolo(boda) }), true);
     assert.equal(mismoSobre(undefined, sobreBolo(boda)), false);
     assert.equal(mismoSobre({ clase: 'fecha', titulo: 'Bajista', fecha: '2027-01-02' }, { clase: 'fecha', titulo: 'Bajista', fecha: '2027-01-09' }), false);
+});
+prueba('lo que está en marcha, como se ve un pedido', () => {
+    const ayer = hoy.getTime() - 86_400_000, mio = { ...sobreFecha({ titulo: 'Boda', fecha: '2027-01-16', precio: 900 })!, de: 'yo', desde: ayer };
+    const c = (senderId: string, x: Partial<Conversacion> = {}, tipo?: string): Conversacion => ({ id: 'c', participants: ['yo', 'laia'], updatedAt: ayer, sobre: mio, lastMessage: { text: 'Hola', senderId, timestamp: ayer, ...(tipo ? { tipo } : {}) }, ...x });
+    const va = (...cs: Conversacion[]) => enMarcha(cs, 'yo', hoy).map(p => `${p.estado} ${p.va}`);
+    assert.deepEqual(va(c('yo')), ['espera 1']);
+    assert.deepEqual(va(c('laia')), ['dice 2']);
+    assert.deepEqual(va(c('yo', { dijo: { laia: ayer + 5 } })), ['espera 2']);                     // ya contestó y le has vuelto a escribir
+    assert.deepEqual(va(c('yo', { dijo: { laia: ayer - 5 } })), ['espera 1']);                     // lo que dijo era de otra cosa
+    assert.deepEqual(va(c('laia', { sobre: { ...mio, de: 'laia' } })), ['dice 1']);                // te lo piden a ti
+    assert.deepEqual(va(c('laia', {}, 'propuesta')), ['propone 2']);
+    assert.deepEqual(va(c('laia', {}, 'respuesta')), ['no 2']);
+    assert.deepEqual(va(c('yo', {}, 'respuesta')), []);                                            // has dicho que no
+    const trato = { fecha: '2027-01-23', sitio: 'Sitges', cache: 1200, que: 'Boda en Sitges' }, hecho = c('laia', { contactoLibre: true, tratoEl: ayer + 1, trato }, 'respuesta');
+    assert.deepEqual(enMarcha([hecho], 'yo', hoy).map(p => [p.estado, p.va, p.que, p.fecha, p.precio]), [['hecho', 3, 'Boda en Sitges', '2027-01-23', 1200]]);    // manda lo acordado
+    assert.deepEqual(enMarcha([hecho], 'yo', hoy, ['2027-01-23']), []);                            // ya sale en tus bolos
+    assert.deepEqual(enMarcha([hecho], 'yo', new Date(2027, 0, 23, 10)).map(p => p.va), [4]);
+    assert.deepEqual(enMarcha([hecho], 'yo', new Date(2027, 0, 24, 10)), []);
+    assert.deepEqual(va(c('yo', { updatedAt: hoy.getTime() - 40 * 86_400_000 })), []);              // de hace más de un mes
+    assert.deepEqual(va(c('yo', { sobre: undefined })), []);
+    assert.deepEqual(va(hecho, c('yo'), c('laia', {}, 'propuesta')), ['propone 2', 'hecho 3', 'espera 1']);    // primero lo que te toca
 });
 console.log(`mensajes/trato: ${bien} bien`);

@@ -54,14 +54,17 @@ function escuchar(uid: string) {
     };
 }
 
-export function useSinLeer(): number {
+const VACIO: { chats: ChatPreview[]; vistos: Vistos } = { chats: [], vistos: {} };
+/** Tus conversaciones y cuándo abriste cada una, de la misma escucha */
+export function useMisChats() {
     const uid = useAuth().user?.uid;
     const marca = useSyncExternalStore(f => { oyentes.add(f); return () => { oyentes.delete(f); }; }, () => version);
     useEffect(() => (uid ? escuchar(uid) : undefined), [uid]);
-    return useMemo(() => {
-        if (!uid || escucha?.uid !== uid) return 0;
-        const vistos = leerVistos(uid);
-        return escucha.chats.filter(c => chatSinLeer(c, uid, vistos)).length;
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- «marca» avisa de que cambiaron los chats o lo visto
-    }, [uid, marca]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- «marca» avisa de que cambiaron los chats o lo visto
+    return useMemo(() => uid && escucha?.uid === uid ? { uid, chats: escucha.chats, vistos: leerVistos(uid) } : { uid, ...VACIO }, [uid, marca]);
+}
+
+export function useSinLeer(): number {
+    const { uid, chats, vistos } = useMisChats();
+    return uid ? chats.filter(c => chatSinLeer(c, uid, vistos)).length : 0;
 }

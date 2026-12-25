@@ -165,12 +165,45 @@ export const huboTrato = (mensajes: ChatMessage[]) => mensajes.some(r => r.tipo 
 // ─── A quién le toca ─────────────────────────────────────────────────────────
 export type Turno = 'toca' | 'hablando' | 'hecho';
 export interface ConUltimo { lastMessage?: { text: string; senderId: string; timestamp: number; tipo?: string }; contactoLibre?: boolean; tratoEl?: number; sobre?: Sobre }
+/** ¿Está cerrado lo que se habla ahora? Un trato de algo de antes no cuenta */
+const cerrado = (c: ConUltimo) => !!c.contactoLibre && (!c.sobre?.desde || (c.tratoEl ?? 0) >= c.sobre.desde);
 /** Te toca si la otra persona ha dicho algo que no has visto, te ha preguntado algo o te ha propuesto
  *  un trato. Un «perfecto, gracias» ya leído no pide nada */
 export function turnoDe(c: ConUltimo, yo: string, sinLeer: boolean): Turno {
     const u = c.lastMessage;
     if (u && u.senderId !== yo && (sinLeer || u.tipo === 'propuesta' || /^Propuesta de bolo/.test(u.text) || u.text.includes('?'))) return 'toca';
-    return c.contactoLibre && (!c.sobre?.desde || (c.tratoEl ?? 0) >= c.sobre.desde) ? 'hecho' : 'hablando';
+    return cerrado(c) ? 'hecho' : 'hablando';
+}
+
+// ─── Lo que está en marcha ───────────────────────────────────────────────────
+export interface Conversacion extends ConUltimo { id: string; participants: string[]; updatedAt: number; /** Cuándo habló cada uno por última vez */ dijo?: Record<string, number>; /** Lo que se acordó */ trato?: PropuestaBolo }
+export interface EnMarcha {
+    chat: string; otro: string;
+    /** Lo has pedido tú */
+    mio: boolean;
+    estado: 'propone' | 'dice' | 'no' | 'espera' | 'hecho';
+    que: string; fecha?: string; precio?: number; equipo: boolean;
+    /** De los cuatro pasos (pedido, respuesta, trato y el día), por cuál va */
+    va: 1 | 2 | 3 | 4;
+}
+const UN_MES = 30 * 86_400_000;
+/** ¿Espera algo de ti? */
+export const teToca = (x: EnMarcha) => x.estado !== 'espera' && (x.estado !== 'hecho' || x.va === 4);
+/** Lo que has pedido o te han pedido y aún está por llegar, para verlo al entrar como se ve un pedido:
+ *  primero lo que espera algo de ti. `apuntados`, los días que ya tienes en tus bolos: ahí ya se ven */
+export function enMarcha(chats: Conversacion[], yo: string, hoy: Date, apuntados: string[] = []): EnMarcha[] {
+    return [...chats].sort((a, b) => b.updatedAt - a.updatedAt).flatMap((c): EnMarcha[] => {
+        const { sobre: s, lastMessage: u } = c, hecho = cerrado(c), t = hecho ? c.trato : undefined, fecha = t?.fecha ?? s?.fecha;
+        if (!s?.de || !u || (fecha && diasHasta(hoy, fecha) < 0) || (hecho && fecha ? apuntados.includes(fecha) : hoy.getTime() - c.updatedAt > UN_MES)) return [];
+        const suya = u.senderId !== yo, no = !hecho && u.tipo === 'respuesta';
+        if (no && !suya) return [];        // has dicho que no: ya no está en marcha
+        const pedido = c.participants.find(p => p !== s.de) ?? '', contestado = u.senderId === pedido || (c.dijo?.[pedido] ?? 0) >= (s.desde ?? 1);
+        return [{
+            chat: c.id, otro: c.participants.find(p => p !== yo) ?? '', mio: s.de === yo, equipo: t ? t.clase === 'equipo' : deEquipo(s),
+            estado: hecho ? 'hecho' : !suya ? 'espera' : no ? 'no' : u.tipo === 'propuesta' ? 'propone' : 'dice',
+            que: t?.que || s.titulo, fecha, precio: t?.cache ?? s.precio, va: hecho ? fecha && !diasHasta(hoy, fecha) ? 4 : 3 : contestado ? 2 : 1,
+        }];
+    }).sort((a, b) => Number(teToca(b)) - Number(teToca(a)));
 }
 
 // ─── Lo que se pregunta siempre ──────────────────────────────────────────────
