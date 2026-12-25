@@ -1,5 +1,4 @@
-/* La tarima (src/components/escenario/Tarima.tsx): todo en % de su caja, para que valga de miniatura
-   en la ruta y a toda pantalla en el escenario. */
+/* La tarima (src/components/escenario/Tarima.tsx), en % de su caja: vale para cualquier tamaño */
 .tarima { position: relative; container-type: inline-size; user-select: none; -webkit-user-select: none; }
 .tarima-madera { display: block; width: 100%; height: auto; }
 .en-tarima { position: absolute; display: block; padding: 0; background: none; border: 0; color: #14110D; }
@@ -8,34 +7,22 @@
 .en-tarima .pies { position: absolute; left: 4%; right: 4%; bottom: -3.4%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(28, 12, 2, 0.58), rgba(28, 12, 2, 0.26) 60%, transparent); }
 .en-tarima .foco { position: absolute; left: -22%; width: 144%; bottom: -9%; height: 122%; animation: foco-late 3.4s ease-in-out infinite; transform-origin: 50% 0; mix-blend-mode: screen; }
 @keyframes foco-late { 50% { opacity: 0.8; } }
-.nota-falta { position: absolute; left: 50%; bottom: -7%; translate: -50% 0; rotate: -3deg; padding: 0.22em 0.6em 0.28em; background: #FBF7EC; color: #14110D; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: clamp(14px, 2.5cqw, 26px); line-height: 1; white-space: nowrap; box-shadow: 0 1px 1px rgba(40, 24, 6, 0.4), 0 5px 9px -2px rgba(40, 24, 6, 0.42); }
+.nota-falta { position: absolute; left: 50%; bottom: -8%; translate: -50% 0; padding: 0.32em 0.8em 0.38em; border-radius: 99px; background: #FFD60A; color: #14110D; font-size: clamp(13px, 1.9cqw, 18px); font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; box-shadow: 0 4px 12px rgba(20, 10, 0, 0.45); }
 .nota-falta.arriba { bottom: auto; top: 3%; }  /* en la fila de atrás, por encima de las cabezas de delante */
 .nombre-figura { position: absolute; left: 50%; bottom: -8.5%; translate: -50% 0; padding: 0.2em 0.62em; border-radius: 99px; background: rgba(20, 17, 13, 0.82); color: #FCF9F2; font-size: clamp(12px, 1.5cqw, 15px); font-weight: 600; line-height: 1.25; white-space: nowrap; }
 .nombre-figura.arriba { bottom: auto; top: -7%; }
 button.en-tarima { cursor: pointer; }
 button.en-tarima:focus-visible { outline: 3px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 12px; }
-@media (hover: hover) and (pointer: fine) { button.en-tarima:hover .figura { transform: scale(1.035); } button.en-tarima:hover .nota-falta { rotate: 0deg; } }
-button.en-tarima.marcado .nota-falta { background: #FFD60A; }
+@media (hover: hover) and (pointer: fine) { button.en-tarima:hover .figura { transform: scale(1.035); } }
 .es-mini .nota-falta { font-size: clamp(14px, 5cqw, 20px); }
 @media (prefers-reduced-motion: reduce) { .en-tarima .foco { animation: none; } .en-tarima .figura { transition: none; } }
 
-/* Miniatura muy pequeña (la tira de fechas): sin letras, solo quién está y dónde hay luz */
-.es-chica .nota-falta, .es-chica .nombre-figura { display: none; }
-
-/* La balda con los que pueden venir: sus fotos, de pie sobre la madera */
-.elenco { position: relative; }
-.elenco-fotos { position: relative; z-index: 1; display: flex; align-items: flex-end; }
-.balda { position: relative; margin-top: -11px; height: 46px; background: url('/images/muro/balda.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 12px 14px rgba(50, 26, 8, 0.24)); }
-.retrato { transform-origin: 50% 100%; }
-.retrato .colgado-sombra { inset: 4% 1% 0; box-shadow: 0 1px 2px rgba(40, 28, 10, 0.3), 0 6px 12px -2px rgba(40, 28, 10, 0.3), 0 2px 5px rgba(20, 8, 0, 0.4); }
-.retrato.es-fuera .papel-foto { filter: saturate(0.25) brightness(0.96) opacity(0.62); }
-@media (max-width: 767px) {
-  .elenco-fotos { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 14px; padding: 14px calc(50% - var(--foto) / 2) 2px; margin-top: -14px; }
-  .elenco-fotos::-webkit-scrollbar { display: none; }
-  .elenco-fotos > * { scroll-snap-align: center; flex: 0 0 var(--foto); transition: opacity 0.3s ease; }
-  .balda { margin-inline: -24px; height: 42px; background-size: max(100%, 640px) 100%; }
+/* Quien sube al escenario: de un salto, y toca */
+@keyframes sube-gente {
+  0% { opacity: 0; transform: translateY(24%) scale(0.6, 0.4); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  36% { opacity: 1; transform: translateY(-15%) scale(0.95, 1.08); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  62% { transform: scale(1.07, 0.92); }
+  82% { transform: scale(0.985, 1.02); }
+  100% { transform: none; }
 }
-
-.tira-escenario { padding-bottom: 9px; border-bottom: 3px solid transparent; opacity: 0.82; transition: opacity 0.2s ease; }
-.tira-escenario[aria-current] { border-color: hsl(var(--foreground)); opacity: 1; }
-.tira-escenario:hover { opacity: 1; }
+@keyframes toca { from { transform: rotate(-0.9deg); } to { transform: translateY(-0.9%) rotate(0.9deg); } }

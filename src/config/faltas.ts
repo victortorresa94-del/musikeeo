@@ -59,6 +59,19 @@ export const FALTAS: Falta[] = [
 
 export const faltaDe = (id?: string | null): Falta | undefined => FALTAS.find(f => f.id === id);
 export const faltaDePapel = (papel: Papel): Falta => FALTAS.find(f => f.papel === papel) ?? FALTAS[0];
+
+/** Una dirección con lo que lleve detrás. (`p.size` no está en los iPhone de antes de iOS 17) */
+export const conFiltros = (ruta: string, p: URLSearchParams): string => { const t = String(p); return t ? `${ruta}?${t}` : ruta; };
+
+/** La pantalla donde está eso: la gente, las salas y los estudios en /explorar/bajista, los bolos en
+ *  /eventos, el equipo en /market y, si no se sabe qué, el buscador (/explorar?q=…) */
+export function aDonde(f: { falta?: string; cuando?: string; donde?: string; q?: string }): string {
+    const p = new URLSearchParams(), que = faltaDe(f.falta);
+    if (que?.tipo === 'equipo' && que.id === 'alquiler') p.set('modo', 'alquiler');
+    else if (que?.tipo === 'equipo' && que.id !== 'equipo') p.set('cat', que.id);
+    for (const k of ['cuando', 'donde', 'q'] as const) if (f[k]) p.set(k, f[k]);
+    return conFiltros(que?.tipo === 'bolo' ? '/eventos' : que?.tipo === 'equipo' ? '/market' : que ? `/explorar/${que.id}` : '/explorar', p);
+}
 export const GRUPOS_FALTA = ['Gente', 'Bolos y sitios', 'Equipo'] as const;
 
 /** Las direcciones de antes (/explorar/bandas) y a dónde van ahora */

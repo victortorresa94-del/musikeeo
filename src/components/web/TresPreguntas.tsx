@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { menosMovimiento } from '../../lib/web/calma';
-import { Polaroid } from './Cosas';
 import { Seguir } from './Iconos';
 
 const PREGUNTAN = ['¡Hola! ¿Tenéis algún vídeo?', '¿Y de precio, cómo vais?', '¿Sois de por aquí?'];
 
-/** El rotulador que rodea la respuesta */
-const Rodea = ({ si }: { si: boolean }) => si ? <svg aria-hidden viewBox="0 0 100 40" preserveAspectRatio="none" className="tp-rodea"><path d="M58 3.500C30 1.500 4 8 3 20.500 2 33 30 38.500 55 37 80 35.500 98 29 97 18.500 96 8 72 1.500 42 4.500" pathLength={1} /></svg> : null;
-
 /** «Tres preguntas. Un enlace.»: lo que te preguntan siempre por WhatsApp y dónde lo contesta tu ficha.
- *  Tocas la pregunta y se rodea la respuesta */
+ *  Tocas la pregunta y se enciende la respuesta */
 export function TresPreguntas() {
     const [llegan, setLlegan] = useState(4), [cual, setCual] = useState<number | null>(0);
     const seccion = useRef<HTMLElement>(null);
@@ -41,14 +37,14 @@ export function TresPreguntas() {
                     </ul>
                 </div>
                 <div className={`tp-ficha ${llegan > 3 ? 'tp-abierta' : ''}`}>
-                    <span className="tp-foto"><Polaroid figura="rumbero" medida={[570, 860]} nombre="Javi Soto" linea="guitarra y voz" /><img src="/images/muro/celo-amarillo.webp" width={300} height={99} alt="" loading="lazy" className="tp-celo" /></span>
-                    <span className="tp-video"><span className="tp-video-foto"><img src="/images/mundo/bar-noche.webp" width={1000} height={647} alt="" loading="lazy" /><i><Seguir className="h-6 w-6" /></i></span><small>«Salitre», en directo</small><Rodea si={cual === 0} /></span>
-                    <span className="tp-carta">
-                        <b>La carta</b>
-                        {[['Voz y guitarra', '150 €'], ['Con cajón y bajo', '420 €'], ['Cóctel de boda', '200 €']].map(([q, e]) => <span key={q}><span>{q}</span><i /><span>{e}</span></span>)}
-                        <Rodea si={cual === 1} />
+                    <span className="tp-foto fondo-mantequilla"><img src="/images/figuras/rumbero.webp" width={570} height={860} alt="" loading="lazy" /></span>
+                    <span className="tp-nombre"><b>Javi Soto</b>Guitarra y voz · Rumba y pop</span>
+                    <span className={`tp-trozo tp-video ${cual === 0 ? 'tp-esta' : ''}`}><span className="tp-video-foto"><img src="/images/mundo/bar-noche.webp" width={1000} height={647} alt="" loading="lazy" /><i><Seguir className="h-4 w-4" /></i></span><span><b>«Salitre», en directo</b>3 vídeos</span></span>
+                    <span className={`tp-trozo tp-carta ${cual === 1 ? 'tp-esta' : ''}`}>
+                        <b>Su carta</b>
+                        {[['Voz y guitarra', '150 €'], ['Con cajón y bajo', '420 €'], ['Cóctel de boda', '200 €']].map(([q, e]) => <span key={q}><span>{q}</span><span>{e}</span></span>)}
                     </span>
-                    <span className="tp-zona">Sitges, y hasta 60 km<Rodea si={cual === 2} /></span>
+                    <span className={`tp-trozo tp-zona ${cual === 2 ? 'tp-esta' : ''}`}><b>Sitges</b>Va hasta 60 km</span>
                     <span className="tp-ejemplo">Ficha de ejemplo</span>
                 </div>
             </div>

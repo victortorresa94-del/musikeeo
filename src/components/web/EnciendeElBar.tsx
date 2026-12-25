@@ -3,7 +3,7 @@ import { menosMovimiento } from '../../lib/web/calma';
 import { EN_EL_BAR, LETREROS } from '../../lib/web/salas';
 
 /** El bar a oscuras. Al llegar (o tirando del cordón) se enciende, sube el grupo y se ve lo que hace
- *  falta además del grupo, rotulado en cinta como en los bolos de verdad */
+ *  falta además del grupo */
 export function EnciendeElBar() {
     const [luz, setLuz] = useState(false), sinJs = useSyncExternalStore(() => () => {}, () => false, () => true);
     const dibujo = useRef<HTMLDivElement>(null), cordon = useRef<HTMLButtonElement>(null), suya = useRef(false);
@@ -38,7 +38,7 @@ export function EnciendeElBar() {
                         {LETREROS.map(l => <i key={l.texto} aria-hidden className="eb-punto" style={{ left: `${l.a[0]}%`, top: `${l.a[1]}%` }} />)}
                     </div>
                     <ul className="eb-letreros">
-                        {LETREROS.map((l, i) => <li key={l.texto} style={{ '--x': `${l.en[0]}%`, '--y': `${l.en[1]}%`, '--giro': `${l.giro}deg`, '--orden': i } as React.CSSProperties}><a href={l.destino}>{l.texto}</a></li>)}
+                        {LETREROS.map((l, i) => <li key={l.texto} style={{ '--x': `${l.en[0]}%`, '--y': `${l.en[1]}%`, '--orden': i } as React.CSSProperties}><a href={l.destino}>{l.texto}</a></li>)}
                     </ul>
                 </div>
             </div>
@@ -47,7 +47,7 @@ export function EnciendeElBar() {
     );
 }
 
-/** Del trozo de cinta a la cosa: una línea a mano, un poco combada */
+/** Del letrero a la cosa: una línea a mano, un poco combada */
 const hilo = ({ a, en }: { a: [number, number]; en: [number, number] }) => {
     const x = en[0] + (en[0] < 0 ? 22 : 12), y = en[1] + (en[1] < 50 && en[1] > 0 ? 8 : en[1] < 0 ? 8 : 0);
     return `M${x} ${y}Q${(x + a[0]) / 2 + 3} ${(y + a[1]) / 2 - 3} ${a[0]} ${a[1]}`;

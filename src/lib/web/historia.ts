@@ -39,9 +39,9 @@ export const quedan = (minuto: number) => minuto >= 30 ? 'A tocar' : minuto === 
 
 /** Por qué es como es: lo que se decidió aquella noche, con lo que hoy es verdad en la app */
 export const ASI_ES: [string, string][] = [
-    ['Comunidad antes que comisión.', 'Buscar, escribir y colgar es gratis, y el caché es entero de quien toca.'],
-    ['Lo de esta noche, primero.', 'En el muro sale antes lo que más prisa tiene. Una correa también cuenta.'],
-    ['Que dé gusto abrirla.', 'Un cartel tiene que parecer un cartel, no un formulario.'],
-    ['La máquina ayuda, no toca.', 'Rodrigo busca por ti y te deja el anuncio escrito. Colgarlo, lo cuelgas tú.'],
+    ['Comunidad antes que comisión.', 'Buscar, escribir y publicar es gratis, y el caché es entero de quien toca.'],
+    ['Lo de esta noche, primero.', 'Lo que corre prisa sale antes. Una correa también cuenta.'],
+    ['Que dé gusto abrirla.', 'Pedir una banda tiene que ser tan fácil como pedir la cena.'],
+    ['La máquina ayuda, no toca.', 'Rodrigo busca por ti y te deja el anuncio escrito. Publicarlo, lo publicas tú.'],
     ['Las cosas como son.', 'Si alguien acaba de llegar, pone que acaba de llegar. Nada de estrellas inventadas.'],
 ];

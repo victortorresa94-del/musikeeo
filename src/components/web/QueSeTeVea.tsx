@@ -79,7 +79,7 @@ export function QueSeTeVea() {
                     <p className="bajada bajada-heroe max-w-[24em]">Técnico, estudio, alquiler o tienda. Sube lo que haces y te encuentran cuando hace falta, cerca y sin comisión.</p>
                     <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 md:mt-7">
                         <a href="/register" className="boton boton-amarillo">Crear mi ficha</a>
-                        <a href="/muro/bolo" className="enlace py-2">Ver quién busca</a>
+                        <a href="/eventos" className="enlace py-2">Ver quién busca</a>
                     </div>
                 </div>
             </div>

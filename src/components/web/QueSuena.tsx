@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import '../../escenario.css';
 import './contratar.css';
 import { menosMovimiento } from '../../lib/web/calma';
-import { colgarFecha, MUSICAS, OCASIONES, verQuienToca } from '../../lib/web/contratar';
+import { publicarFecha, MUSICAS, OCASIONES, verQuienToca } from '../../lib/web/contratar';
 import { Tarima } from '../escenario/Tarima';
 import { Pausa, Seguir } from './Iconos';
-import { Tira } from './Tira';
+import { Elige } from './Elige';
 
 /** Lo que va sonando solo hasta que alguien toca algo */
 const DEMO = [1, 2, 3, 0];
@@ -60,11 +60,11 @@ export function QueSuena() {
                     <h1 id="titular" className="sr-only">¿Qué suena en tu boda, en tu bar o en tu fiesta?</h1>
                     <div className="titular qs-titular">
                         <span className="block">¿Qué suena en</span>
-                        <span className="block whitespace-nowrap"><Tira nombre="Qué celebras" opciones={OCASIONES.map(x => x.texto)} puesta={o} alPoner={setO} forma={1} className="qs-tira rotate-[-1.2deg]" style={{ '--largo': ocasion.texto.length } as React.CSSProperties} />?</span>
+                        <span className="block whitespace-nowrap"><Elige nombre="Qué celebras" opciones={OCASIONES.map(x => x.texto)} puesta={o} alPoner={setO} className="qs-elige" style={{ '--largo': ocasion.texto.length } as React.CSSProperties} />?</span>
                     </div>
-                    <p className="bajada mt-5 max-w-[23em] font-medium">Elige un disco y mira quién se sube. Cuelga tu fecha y te escriben los que pueden ir.</p>
+                    <p className="bajada mt-5 max-w-[23em] font-medium">Elige un disco y mira quién se sube. Publica tu fecha y te escriben los que pueden ir.</p>
                     <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-                        <a href={colgarFecha(ocasion, musica)} className="boton boton-amarillo">Colgar mi fecha</a>
+                        <a href={publicarFecha(ocasion, musica)} className="boton boton-amarillo">Publicar mi fecha</a>
                         <a href={verQuienToca(musica)} className="py-2 font-semibold underline decoration-2 underline-offset-[5px]">Ver quién toca</a>
                     </div>
                 </div>

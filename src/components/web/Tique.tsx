@@ -1,4 +1,4 @@
-const LINEAS = ['Tu ficha', 'Colgar un bolo', 'Apuntarte a los bolos', 'Escribir a quien quieras', 'Colgar tu equipo', 'Cancionero y repertorios', 'Comisión por bolo'];
+const LINEAS = ['Tu ficha', 'Publicar un bolo', 'Apuntarte a los bolos', 'Escribir a quien quieras', 'Vender o alquilar equipo', 'Cancionero y repertorios', 'Comisión por bolo'];
 
 /** Cuánto cuesta: el tique entero sale de la impresora al llegar, línea a línea */
 export function Tique() {

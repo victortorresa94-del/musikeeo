@@ -1,7 +1,8 @@
+import { Busco } from '../../components/web/Busco';
 import { Carta } from '../../components/web/Carta';
-import { Cartel } from '../../components/web/Cartel';
-import { Cierre } from '../../components/web/Cierre';
+import { Domingo } from '../../components/web/Domingo';
 import { HeroRuta } from '../../components/web/HeroRuta';
+import { Lunes } from '../../components/web/Lunes';
 import { Noche } from '../../components/web/Noche';
 import { Preguntas } from '../../components/web/Preguntas';
 import { Puertas } from '../../components/web/Puertas';
@@ -14,13 +15,14 @@ export default function Portada() {
         <>
             <HeroRuta />
             <Carta />
-            <Cartel />
             <Semana />
+            <Domingo />
+            <Lunes />
             <Noche />
             <Puertas />
             <Tique />
             <Preguntas preguntas={PREGUNTAS['/']} />
-            <Cierre titulo="¿Quién toca el sábado?" accion={['Ver qué hay cerca', '/muro']} segunda={['Publicar lo mío', '/publicar']} />
+            <Busco />
         </>
     );
 }

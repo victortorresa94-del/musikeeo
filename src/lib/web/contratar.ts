@@ -1,8 +1,9 @@
 // La portada de quien contrata: «¿Qué suena en tu boda?». Qué se celebra (y dónde pasa) y qué música:
 // cada una con los que se suben al escenario. Lo elegido llega escrito a /publicar.
+import { aDonde } from '../../config/faltas';
 import type { TipoParada } from '../mundo/paradas';
 import type { Papel, Puesto } from '../../types/cancionero';
-import { enlaceColgar } from './cartel';
+import { enlacePublicar } from './busco';
 import type { Color } from './platos';
 
 export interface Ocasion { id: string; texto: string; motivo: string; sitio: TipoParada; medida: [number, number]; noche?: boolean }
@@ -19,7 +20,7 @@ export interface Musica {
     nombre: string;
     /** Como se pide: «una banda de rumba» */
     pide: string;
-    /** Su sitio en el muro (config/faltas) y, si hace falta, qué más buscar */
+    /** Su sitio en la app (config/faltas) y, si hace falta, qué más buscar */
     falta: string;
     q?: string;
     figura: string;
@@ -39,5 +40,5 @@ export const MUSICAS: Musica[] = [
     { id: 'acustico', nombre: 'Voz y guitarra', pide: 'voz y guitarra', falta: 'cantante', figura: 'cantante', medida: [414, 860], color: 'menta', puestos: toca('voz', ['guitarra', 'r']) },
 ];
 
-export const colgarFecha = (o: Ocasion, m: Musica) => enlaceColgar({ falta: m.falta, pide: m.pide, motivo: o.motivo });
-export const verQuienToca = (m: Musica) => `/muro/${m.falta}${m.q ? `?q=${m.q}` : ''}`;
+export const publicarFecha = (o: Ocasion, m: Musica) => enlacePublicar({ falta: m.falta, pide: m.pide, motivo: o.motivo });
+export const verQuienToca = (m: Musica) => aDonde({ falta: m.falta, q: m.q });

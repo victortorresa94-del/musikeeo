@@ -1,15 +1,15 @@
 import { Atril } from '../../components/web/Atril';
 import { Cierre } from '../../components/web/Cierre';
+import { HayBolo } from '../../components/web/HayBolo';
 import { OsFalta } from '../../components/web/OsFalta';
 import { Preguntas } from '../../components/web/Preguntas';
-import { SeBusca } from '../../components/web/SeBusca';
 import { TresPreguntas } from '../../components/web/TresPreguntas';
 import { PREGUNTAS } from '../../config/webDatos';
 
 export default function Musicos() {
     return (
         <>
-            <SeBusca />
+            <HayBolo />
             <OsFalta />
             <Atril />
             <TresPreguntas />

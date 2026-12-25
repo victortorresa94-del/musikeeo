@@ -1,3 +1,4 @@
+import { Alquila } from '../../components/web/Alquila';
 import { Cierre } from '../../components/web/Cierre';
 import { Preguntas } from '../../components/web/Preguntas';
 import { QueSeTeVea } from '../../components/web/QueSeTeVea';
@@ -9,8 +10,9 @@ export default function Tecnicos() {
         <>
             <QueSeTeVea />
             <Rack />
+            <Alquila />
             <Preguntas preguntas={PREGUNTAS['/tecnicos']} />
-            <Cierre titulo="Fader arriba." accion={['Crear mi ficha', '/register']} segunda={['Colgar mi equipo', '/market/create']} figuras={['altavoz', 'tecnico', 'mesa', 'bateria', 'micro', 'guitarra']} />
+            <Cierre titulo="Fader arriba." accion={['Crear mi ficha', '/register']} segunda={['Alquilar mi equipo', '/market/create?trato=alquiler']} figuras={['altavoz', 'tecnico', 'mesa', 'bateria', 'micro', 'guitarra']} />
         </>
     );
 }

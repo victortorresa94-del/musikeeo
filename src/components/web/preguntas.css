@@ -1,11 +1,11 @@
 /* La página de preguntas (src/pages/web/Preguntas.tsx) */
 
-.pregunta-lo { position: relative; isolation: isolate; overflow: clip; padding: calc(var(--cab) + clamp(28px, 7svh, 84px)) 0 clamp(64px, 9svh, 104px); background: var(--amarillo); text-align: center; }
-.pl-tira { position: relative; isolation: isolate; display: flex; align-items: center; gap: clamp(10px, 1.4vw, 20px); width: min(100%, 940px); height: clamp(68px, 8.5vw, 104px); margin: clamp(22px, 3.6svh, 40px) auto 0; padding: 0 clamp(18px, 3vw, 40px); rotate: -0.8deg; text-align: left; }
-.pl-tira:focus-within::after { content: ''; position: absolute; inset: 7px 8px; z-index: -1; border-radius: 10px; box-shadow: 0 0 0 3px var(--tinta); }
+.pregunta-lo { position: relative; overflow: clip; padding: calc(var(--cab) + clamp(28px, 7svh, 84px)) 0 clamp(44px, 7svh, 84px); border-radius: 0 0 clamp(32px, 4vw, 56px) clamp(32px, 4vw, 56px); background: var(--amarillo); text-align: center; }
+.pl-tira { position: relative; display: flex; align-items: center; gap: clamp(10px, 1.4vw, 20px); width: min(100%, 880px); height: clamp(64px, 7.4vw, 92px); margin: clamp(22px, 3.6svh, 40px) auto 0; padding: 0 clamp(20px, 3vw, 36px); border-radius: 99px; background: #fff; text-align: left; box-shadow: 0 2px 4px rgba(80, 60, 0, 0.14), 0 14px 30px -10px rgba(80, 60, 0, 0.34); }
+.pl-tira:focus-within { box-shadow: 0 0 0 3px var(--tinta); }
 .pl-lupa { flex: none; width: clamp(24px, 2.6vw, 34px); height: auto; }
 .pl-hueco { position: relative; flex: 1; min-width: 0; display: grid; align-items: center; }
-.pl-hueco > * { grid-area: 1 / 1; min-width: 0; font-size: clamp(20px, 3.1vw, 38px); font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+.pl-hueco > * { grid-area: 1 / 1; min-width: 0; font-size: clamp(19px, 2.6vw, 32px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
 .pl-hueco input { width: 100%; height: clamp(52px, 6vw, 72px); background: none; outline: none; -webkit-appearance: none; appearance: none; }
 .pl-hueco input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .pl-ejemplo { overflow: hidden; white-space: nowrap; color: #6B6458; pointer-events: none; }

@@ -1,0 +1,64 @@
+/* Las piezas de la app que enseña la web (Piezas.tsx) */
+
+.tarjeta { position: relative; display: block; padding: 6px 6px 10px; border-radius: 22px; background: #fff; color: var(--tinta); text-align: left; box-shadow: var(--e2); }
+.tarjeta-foto { position: relative; display: block; overflow: hidden; aspect-ratio: 1 / 1.06; border-radius: 17px; }
+.tarjeta-foto > img { position: absolute; left: 50%; top: 9%; width: auto; max-width: none; height: 142%; translate: -50% 0; }
+.tarjeta-foto > b { position: absolute; left: 6px; bottom: 6px; padding: 3px 9px 4px; border-radius: 999px; background: #fff; font-size: 15px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.25; }
+.tarjeta-pie { display: block; padding: 8px 6px 0; line-height: 1.25; }
+.tarjeta-pie > b { display: block; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+.tarjeta-pie > small { display: block; font-size: 14px; color: var(--tinta-suave); }
+
+.cara-redonda { position: relative; display: block; flex: none; overflow: hidden; width: 52px; height: 52px; border-radius: 50%; }
+.cara-redonda > img { position: absolute; left: 50%; top: 10%; width: auto; max-width: none; height: 230%; translate: -50% 0; }
+
+.filas { display: block; padding: 8px 18px 10px; border-radius: 24px; background: #fff; color: var(--tinta); text-align: left; box-shadow: var(--e2); }
+.filas-una { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 11px 0 12px; border-top: 1px solid var(--hilo); font-size: 17px; font-weight: 650; line-height: 1.25; }
+.filas-una:first-child { border-top: 0; }
+.filas-una > small { flex: none; font-size: 15px; font-weight: 500; color: var(--tinta-suave); }
+.filas-una > span { text-align: right; }
+
+/* ── Los tres pasos ─────────────────────────────────────────────────────── */
+
+.pasos { display: grid; gap: 16px; margin-top: clamp(32px, 4vw, 56px); }
+.paso { display: flex; flex-direction: column; overflow: clip; border-radius: 32px; }
+.paso-pieza { position: relative; display: grid; flex: 1; place-items: center; height: 350px; padding: 28px 20px 0; }
+.paso-texto { display: block; padding: 24px 26px 30px; }
+@media (min-width: 1024px) {
+  .pasos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .paso { border-radius: 36px; }
+  .paso-pieza { height: 392px; padding-top: 32px; }
+  .paso-texto { padding: 26px 30px 36px; }
+}
+
+/* Un bolo publicado, como sale en Bolos */
+.pub { position: relative; display: block; width: 256px; padding: 8px 8px 30px; border-radius: 26px; background: #fff; color: var(--tinta); box-shadow: var(--e2); }
+.pub-foto { position: relative; display: block; overflow: hidden; height: 184px; border-radius: 20px; }
+.pub-foto > img { position: absolute; left: 50%; top: 14px; width: auto; max-width: none; height: 290px; translate: -50% 0; }
+.pub-dia { position: absolute; left: 10px; top: 10px; display: grid; justify-items: center; min-width: 50px; padding: 6px 8px 7px; border-radius: 14px; background: #fff; font-size: 13px; font-weight: 600; line-height: 1.1; }
+.pub-dia > b { font-size: 21px; font-weight: 800; letter-spacing: -0.03em; }
+.pub-que { display: block; padding: 11px 8px 0; font-size: 15px; line-height: 1.35; color: var(--tinta-suave); }
+.pub-que > b { display: block; color: var(--tinta); font-size: 18px; font-weight: 750; letter-spacing: -0.02em; }
+.pub-hecho { position: absolute; left: 50%; bottom: -20px; display: flex; align-items: center; gap: 7px; height: 42px; padding: 0 17px 0 13px; border-radius: 999px; background: var(--tinta); color: #fff; font-size: 15px; font-weight: 650; white-space: nowrap; translate: -50% 0; box-shadow: var(--e2); }
+.pub-hecho > svg { color: var(--amarillo); }
+
+/* Los que se apuntan */
+.apuntan { display: grid; gap: 9px; width: min(100%, 318px); }
+.apunta { display: flex; align-items: center; gap: 12px; padding: 9px 16px 9px 9px; border-radius: 22px; background: #fff; color: var(--tinta); font-size: 14px; line-height: 1.3; box-shadow: var(--e1); }
+.apunta > span:nth-child(2) { flex: 1; min-width: 0; color: var(--tinta-suave); }
+.apunta b { display: block; color: var(--tinta); font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+.apunta > strong { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
+.apunta.esta { background: var(--amarillo); box-shadow: var(--e2); scale: 1.045; }
+.apunta.esta > span:nth-child(2) { color: var(--tinta); }
+
+/* La charla y el trato */
+.charla { display: grid; gap: 7px; width: min(100%, 318px); font-size: 16px; line-height: 1.35; }
+.globo { max-width: 84%; padding: 10px 15px 11px; border-radius: 21px 21px 21px 7px; background: #fff; color: var(--tinta); text-align: left; box-shadow: var(--e1); justify-self: start; }
+.globo.mio { border-radius: 21px 21px 7px; background: var(--tinta); color: #fff; justify-self: end; }
+.charla .filas { margin-top: 6px; padding-block: 0 4px; }
+.filas-hecho { display: flex; align-items: center; gap: 8px; margin: 0 -18px; padding: 11px 18px 12px; border-radius: 24px 24px 0 0; background: var(--pastel-menta); color: var(--pastel-menta-ink); font-size: 16px; font-weight: 750; }
+.filas-hecho + .filas-una { border-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Van llegando, uno detrás de otro */
+  .js.vivo .paso .llega { opacity: 0; transform: translateY(18px) scale(0.92); }
+  .js.vivo .paso.dentro .llega { opacity: 1; transform: none; transition: opacity 0.3s ease, transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2); transition-delay: calc(var(--orden, 0) * 140ms + var(--n, 0) * 260ms + 350ms); }
+}

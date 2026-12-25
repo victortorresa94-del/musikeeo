@@ -23,7 +23,7 @@ export const PAGINAS_WEB: PaginaWeb[] = [
     {
         ruta: '/contratar', fichero: 'Contratar', menu: 'Contratar',
         titulo: 'Contratar música en directo para bodas, bares y fiestas | Musikeeo',
-        descripcion: 'Encuentra banda, DJ, violinista o cantante, escúchalos antes y habla con ellos sin intermediarios. O cuelga la fecha y que te escriban ellos.',
+        descripcion: 'Encuentra banda, DJ, violinista o cantante, escúchalos antes y habla con ellos sin intermediarios. O publica la fecha y que te escriban ellos.',
     },
     {
         ruta: '/musicos', fichero: 'Musicos', menu: 'Soy músico',
@@ -33,10 +33,10 @@ export const PAGINAS_WEB: PaginaWeb[] = [
     {
         ruta: '/salas', fichero: 'Salas', menu: 'Tengo una sala',
         titulo: 'Programa música en directo en tu sala o tu bar | Musikeeo',
-        descripcion: 'Cuelga la fecha que te falta, escucha a los músicos que se apuntan y habla directo con ellos. Sin comisión.',
+        descripcion: 'Publica la fecha que te falta, escucha a los músicos que se apuntan y habla directo con ellos. Sin comisión.',
     },
     {
-        ruta: '/tecnicos', fichero: 'Tecnicos', menu: 'Técnicos y equipo',
+        ruta: '/tecnicos', fichero: 'Tecnicos', menu: 'Soy técnico',
         titulo: 'Técnicos, estudios, backline y tiendas de música | Musikeeo',
         descripcion: 'Que te encuentren cuando falta un técnico, un estudio, un ampli o un cable. Tu ficha, tus servicios y lo que vendes o alquilas, gratis.',
     },
@@ -66,9 +66,8 @@ export const RUTAS_WEB = [...PAGINAS_WEB.map(p => p.ruta), ALIAS_PORTADA];
 
 /** Lo público de la app que también tiene que encontrar Google */
 export const RUTAS_APP_PUBLICAS = [
-    '/muro', '/muro/banda', '/muro/cantante', '/muro/guitarrista', '/muro/bajista', '/muro/baterista', '/muro/teclista', '/muro/violinista',
-    '/muro/dj', '/muro/tecnico', '/muro/musico', '/muro/bolo', '/muro/sala', '/muro/estudio',
-    '/muro/altavoces', '/muro/guitarra', '/muro/teclado', '/muro/bateria', '/muro/cuerdas', '/muro/alquiler', '/muro/equipo',
+    '/inicio', '/market', '/eventos', '/se-busca', '/feed', '/explorar',
+    ...['banda', 'cantante', 'guitarrista', 'bajista', 'baterista', 'teclista', 'violinista', 'dj', 'tecnico', 'musico', 'sala', 'estudio'].map(x => `/explorar/${x}`),
     '/publicar', '/market/create', '/cancionero', '/rodrigo',
     '/aviso-legal', '/privacidad', '/cookies', '/terminos', '/avisos-derechos',
 ];

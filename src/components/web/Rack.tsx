@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import './rack.css';
 import { cuandoHayaCalma, menosMovimiento } from '../../lib/web/calma';
 import { cuandoPuede, DIAL, DIAS, loQueHace, PRECIO, SERVICIOS } from '../../lib/web/tecnicos';
-import { Ficha, Polaroid } from './Cosas';
+import { Filas } from './Piezas';
 import { CifrasLed } from './RelojLed';
 
 const quita = <T,>(lista: T[], x: T) => (lista.includes(x) ? lista.filter(y => y !== x) : [...lista, x]);
@@ -28,7 +28,7 @@ function Mando({ valor, alCambiar }: { valor: number; alCambiar: (v: number) => 
 }
 
 /** Tu ficha, en un flight case: interruptores para lo que haces, el dial de una radio para la ciudad, un
- *  mando para el precio y un secuenciador para los días. El papel de al lado dice lo que lee la gente */
+ *  mando para el precio y un secuenciador para los días. La ficha de al lado dice lo que lee la gente */
 export function Rack() {
     const caja = useRef<HTMLDivElement>(null), suyo = useRef(false);
     const [hace, setHace] = useState(['directo', 'luces']), [ciudad, setCiudad] = useState(7), [precio, setPrecio] = useState(180), [dias, setDias] = useState([4, 5]);
@@ -87,9 +87,9 @@ export function Rack() {
                         </div>
                     </div>
                     <div className="rk-lee">
-                        <Ficha titulo="Técnico" className="rk-ficha" filas={[['Hago', <Dicho>{loQueHace(hace)}</Dicho>], ['En', <Dicho>{DIAL[ciudad]}</Dicho>], ['Cobro', <Dicho>{`desde ${precio} €`}</Dicho>], ['Puedo', <Dicho>{cuandoPuede(dias)}</Dicho>]]} />
-                        <Polaroid figura="tecnico" medida={[518, 840]} nombre="Tu foto" linea="y tu nombre" className="rk-foto" />
-                        <span aria-hidden className="rk-celo" />
+                        <span className="rk-foto fondo-cielo"><img src="/images/figuras/tecnico.webp" width={518} height={840} alt="" loading="lazy" /></span>
+                        <span className="rk-quien"><b>Tu nombre</b>Técnico de sonido</span>
+                        <Filas className="rk-filas" filas={[['Hace', <Dicho>{loQueHace(hace)}</Dicho>], ['Está en', <Dicho>{DIAL[ciudad]}</Dicho>], ['Cobra', <Dicho>{`desde ${precio} €`}</Dicho>], ['Puede', <Dicho>{cuandoPuede(dias)}</Dicho>]]} />
                     </div>
                 </div>
             </div>

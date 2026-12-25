@@ -4,6 +4,7 @@ import { AvisoCookies } from './AvisoCookies';
 import { Cerrar, Flecha, MenuRayas } from './Iconos';
 
 const MENU = PAGINAS_WEB.filter(p => p.menu);
+const MERCADO = { ruta: '/market', menu: 'Mercado' };
 /** Quién sale en cada fila del menú del móvil */
 const FIGURA: Record<string, string> = { '/contratar': 'novios', '/musicos': 'rumbero', '/salas': 'sala', '/tecnicos': 'tecnico' };
 
@@ -43,7 +44,7 @@ function Cabecera({ ruta }: { ruta: string }) {
             <div className="ancho flex h-full items-center gap-3 sm:gap-6">
                 <Marca />
                 <nav aria-label="Principal" className="hidden items-center whitespace-nowrap lg:flex xl:ml-12 xl:gap-1">
-                    {MENU.map(p => (
+                    {[...MENU, MERCADO].map(p => (
                         <a key={p.ruta} href={p.ruta} aria-current={p.ruta === ruta ? 'page' : undefined}
                             className="relative rounded-lg px-2.5 py-2.5 text-[15px] font-medium after:absolute after:inset-x-2.5 xl:px-3.5 xl:text-[16px] xl:after:inset-x-3.5 after:bottom-1.5 after:h-[3px] after:origin-left after:scale-x-0 after:rounded-full after:bg-amarillo after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:font-semibold aria-[current=page]:after:scale-x-100">
                             {p.menu}
@@ -75,7 +76,7 @@ function Cabecera({ ruta }: { ruta: string }) {
                             </a>
                         ))}
                         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-[16px] font-medium">
-                            <a href="/muro">El muro</a><a href="/muro/bolo">Bolos</a><a href="/cancionero">Cancionero</a><a href="/preguntas">Preguntas</a><a href="/historia">La historia</a>
+                            <a href="/market">Mercado</a><a href="/eventos">Bolos</a><a href="/feed">Feed</a><a href="/cancionero">Cancionero</a><a href="/preguntas">Preguntas</a><a href="/historia">La historia</a>
                         </div>
                     </nav>
                     <div className={`${sinSesion} grid grid-cols-2 gap-3`}>
@@ -91,7 +92,7 @@ function Cabecera({ ruta }: { ruta: string }) {
 
 const PIE: [string, [string, string][]][] = [
     ['Quién eres', MENU.map((p): [string, string] => [p.menu!, p.ruta])],
-    ['La app', [['El muro', '/muro'], ['Bolos abiertos', '/muro/bolo'], ['Tu ruta', '/ruta'], ['Cancionero', '/cancionero'], ['Vídeos', '/reels'], ['Rodrigo', '/rodrigo']]],
+    ['La app', [['Inicio', '/inicio'], ['Mercado', '/market'], ['Bolos', '/eventos'], ['Feed', '/feed'], ['Cancionero', '/cancionero'], ['Rodrigo', '/rodrigo']]],
     ['Musikeeo', [['La historia', '/historia'], ['Preguntas', '/preguntas'], ['Escríbenos', 'mailto:hola@musikeeo.com'], ['Instagram', 'https://instagram.com/musikeeo']]],
     ['Letra pequeña', [['Aviso legal', '/aviso-legal'], ['Privacidad', '/privacidad'], ['Cookies', '/cookies'], ['Condiciones', '/terminos'], ['Avisos de derechos', '/avisos-derechos']]],
 ];

@@ -9,7 +9,7 @@ import { Circulos } from '../../components/tarjetas/Circulos';
 import { CampoBuscar, Pastilla, Vacio } from '../../components/tarjetas/Controles';
 import { Listado } from '../../components/tarjetas/Listado';
 import { TarjetaPieza } from '../../components/tarjetas/TarjetaPieza';
-import { faltaDe } from '../../config/faltas';
+import { conFiltros, faltaDe } from '../../config/faltas';
 import { useLista } from '../../hooks/useLista';
 import { useOferta } from '../../hooks/useOferta';
 import { useHoy } from '../../hooks/useHoy';
@@ -25,7 +25,7 @@ export default function Mercado() {
     const l = useLista('equipo', suyos, hoy), ciudades = useMemo(() => ciudadesDe(datos), [datos]);
     useTitulo(`${familia?.varios ?? 'Equipo'} ${alquilar ? 'de alquiler' : 'de segunda mano'}`);
 
-    const dir = (id: string) => { const p = new URLSearchParams({ ...(alquilar ? { modo: 'alquiler' } : {}), ...(id ? { cat: id } : {}), ...(l.f.q ? { q: l.f.q } : {}) }); return `/market${p.size ? `?${p}` : ''}`; };
+    const dir = (id: string) => conFiltros('/market', new URLSearchParams({ ...(alquilar ? { modo: 'alquiler' } : {}), ...(id ? { cat: id } : {}), ...(l.f.q ? { q: l.f.q } : {}) }));
     const { secciones, resumen } = l.lista;
     return (
         <div className="lado pb-8 md:pb-10">

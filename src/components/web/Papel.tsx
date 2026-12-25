@@ -12,18 +12,6 @@ export function PapelRasgado({ forma = 0, className = '' }: { forma?: number; cl
     );
 }
 
-const FIBRA = rasgado(8, { derecha: 26, abajo: 16 }, { ancho: 60, alto: 46 }), TINTA = rasgado(8, { derecha: 34, abajo: 24 }, { ancho: 60, alto: 46 });
-
-/** La hoja amarilla pegada en la pared: la fibra blanca asoma por donde se rasgó */
-export function HojaAmarilla({ className = '' }: { className?: string }) {
-    return (
-        <span aria-hidden className={`hoja-pegada absolute ${className}`}>
-            <span className="absolute inset-0 bg-[#fbf7ea]" style={{ clipPath: FIBRA }} />
-            <img src="/images/web/papel-amarillo.webp" alt="" loading="lazy" width={1600} height={905} className="absolute inset-0 h-full w-full bg-amarillo object-cover" style={{ clipPath: TINTA }} />
-        </span>
-    );
-}
-
 const CORTES = [rasgado(5, { abajo: 22 }, { ancho: 70 }), rasgado(12, { arriba: 22 }, { ancho: 70 })];
 
 /** Donde el papel de la página se rompe y deja ver lo de detrás */

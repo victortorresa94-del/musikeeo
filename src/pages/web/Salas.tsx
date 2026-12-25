@@ -12,7 +12,7 @@ export default function Salas() {
             <Pizarra />
             <EnciendeElBar />
             <Preguntas preguntas={PREGUNTAS['/salas']} />
-            <Cierre titulo="El viernes, cubierto." accion={['Colgar una fecha', '/publicar']} segunda={['Ver bandas', '/muro/banda']} figuras={['dj', 'saxofonista', 'banda', 'cantante-2', 'cajon', 'baterista-2']} />
+            <Cierre titulo="El viernes, cubierto." accion={['Publicar una fecha', '/publicar']} segunda={['Ver bandas', '/explorar/banda']} figuras={['dj', 'saxofonista', 'banda', 'cantante-2', 'cajon', 'baterista-2']} />
         </>
     );
 }

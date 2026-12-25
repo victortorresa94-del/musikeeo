@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { menosMovimiento } from '../../lib/web/calma';
-import { SE_APUNTAN, colgarDia, type SeApunta } from '../../lib/web/salas';
-import { Rodeado } from './Cosas';
+import { SE_APUNTAN, publicarDia, type SeApunta } from '../../lib/web/salas';
+import { Cara } from './Piezas';
 
 /** Una línea a tiza: se escribe de izquierda a derecha con la tiza delante */
 const Linea = ({ children, clase, tarda = 0 }: { children: string; clase: string; tarda?: number }) => (
@@ -56,9 +56,9 @@ export function Pizarra() {
                             return (
                                 <li key={s.id} data-entra style={{ '--orden': i } as React.CSSProperties}>
                                     <button type="button" onClick={() => elige(s)} disabled={caido} aria-pressed={es} className={`pz-uno ${es ? 'es-este' : ''} ${caido ? 'es-caido' : ''}`}>
-                                        <span className="pz-foto"><img src={`/images/figuras/m/${s.figura}.webp`} width={s.medida[0]} height={s.medida[1]} alt="" loading="lazy" /></span>
+                                        <Cara figura={s.figura} medida={s.medida} fondo={s.fondo} />
                                         <span className="min-w-0">
-                                            <span className="pz-quien">{es ? <Rodeado>{s.nombre}</Rodeado> : <span>{s.nombre}</span>}<small>{s.linea}</small></span>
+                                            <span className="pz-quien">{s.nombre}<small>{s.linea[0].toUpperCase() + s.linea.slice(1)}</small></span>
                                             <span className="pz-dice">{caido ? s.fallo : s.dice}</span>
                                         </span>
                                         <b className="pz-precio">{s.precio}</b>
@@ -68,7 +68,7 @@ export function Pizarra() {
                         })}
                     </ul>
                     <div aria-live="polite" className="pz-pie">
-                        {hay ? <><b>Viernes cubierto.</b>{quedan > 1 ? <button type="button" onClick={seCaen}>¿Y si se caen?</button> : <button type="button" onClick={otraVez}>Borrar la pizarra</button>}<a href={colgarDia()}>Colgar mi fecha</a></>
+                        {hay ? <><b>Viernes cubierto.</b>{quedan > 1 ? <button type="button" onClick={seCaen}>¿Y si se caen?</button> : <button type="button" onClick={otraVez}>Borrar la pizarra</button>}<a href={publicarDia()}>Publicar mi fecha</a></>
                             : caidos.length ? <b>{quedan === 2 ? 'Los otros dos siguen ahí. Toca a uno.' : 'Queda uno, y puede.'}</b> : <span>Toca a quien te guste. Gente y precios de ejemplo.</span>}
                     </div>
                 </div>

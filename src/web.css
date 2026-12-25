@@ -24,7 +24,6 @@
   font-display: swap;
   src: url('/fonts/anton-latin.woff2') format('woff2');
 }
-@font-face { font-family: 'Gochi Hand'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/gochi-latin.woff2') format('woff2'); }
 
 @tailwind base;
 @tailwind components;
@@ -261,53 +260,34 @@ html:not(.js) .aparece { opacity: 0; }
 .fondo-melocoton { background: var(--pastel-melocoton); }
 .fondo-rosa { background: var(--pastel-rosa); }
 
-/* ── El cartel que se rellena ───────────────────────────────────────────── */
+/* ── Un hueco que se elige (Elige.tsx) y el final amarillo (Cierre.tsx, Busco.tsx) ── */
+
+.elige { position: relative; display: inline-block; }
+.elige.abierta { z-index: 30; }
+.elige-hueco { display: inline-flex; align-items: center; gap: 0.14em; padding: 0.03em 0.26em 0.1em 0.3em; border-radius: 0.32em; background: #fff; color: var(--tinta); white-space: nowrap; box-shadow: 0 1px 2px rgba(60, 45, 20, 0.12), 0 6px 18px rgba(60, 45, 20, 0.1); transition: transform 0.22s var(--salida); }
+.elige-hueco:active { transform: scale(0.97); }
+.elige-flecha { flex-shrink: 0; width: 0.42em; height: 0.42em; margin-top: 0.1em; opacity: 0.55; transition: transform 0.3s var(--salida); }
+.abierta .elige-flecha { transform: rotate(180deg); }
+.elige-lista { position: absolute; left: 50%; top: calc(100% + 10px); width: max-content; min-width: 230px; max-width: calc(100vw - 32px); padding: 8px; border-radius: 22px; background: #fff; color: var(--tinta); box-shadow: var(--e3); font-size: 17px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; text-align: left; translate: -50% 0; scroll-margin: 20px; transform-origin: 50% 0; animation: elige 0.26s var(--salida); }
+@keyframes elige { from { opacity: 0; transform: translateY(-8px) scale(0.96); } }
+.elige-lista button { display: flex; width: 100%; min-height: 46px; align-items: center; justify-content: space-between; gap: 20px; padding: 0 14px; border-radius: 14px; }
+.elige-lista [aria-selected='true'] { font-weight: 700; }
+.elige-lista button:focus-visible { outline-offset: -3px; border-radius: 14px; }
+@media (hover: hover) and (pointer: fine) {
+  .elige-hueco:hover { transform: translateY(-2px); }
+  .elige-lista button:hover { background: var(--papel-hondo); }
+}
+
+.cierre { position: relative; overflow-x: clip; border-radius: clamp(32px, 4vw, 60px) clamp(32px, 4vw, 60px) 0 0; background: var(--amarillo); }
+
+/* ── Papel: las tiras del titular de la portada y las escenas de cada página ── */
 
 .papel-rasgado { filter: drop-shadow(0 1px 1px rgba(40, 30, 0, 0.28)) drop-shadow(0 7px 10px rgba(40, 30, 0, 0.2)); }
-.hoja-pegada { filter: drop-shadow(0 2px 3px rgba(20, 15, 0, 0.35)) drop-shadow(0 10px 18px rgba(20, 15, 0, 0.2)); }
 .desgarro { filter: drop-shadow(0 2px 2px rgba(20, 15, 0, 0.3)) drop-shadow(0 6px 10px rgba(20, 15, 0, 0.2)); }
-
-.frase { --t: min(21vw, 6.4rem); font-size: var(--t); letter-spacing: -0.012em; }
-.renglon { display: flex; align-items: center; column-gap: 0.18em; min-height: 1.2em; }
-.renglon > span:first-child { mix-blend-mode: multiply; }
-.tira-larga, .tira-media { font-size: 0.47em; }
-.tira-corta { font-size: 0.6em; }
-@media (max-width: 767px) { .renglon-doble { flex-direction: column; align-items: flex-start; } }
-.tira { color: var(--tinta); transition: transform 0.25s var(--salida); }
-.tira:active { transform: scale(0.98); }
-@media (min-width: 768px) {
-  .frase { --t: min(8.3vw, 17svh, 10.5rem); }
-  .tira-larga { font-size: 0.54em; }
-  .tira-corta { font-size: 0.78em; }
-  .tira-media { font-size: 0.62em; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .tira:hover { transform: translateY(-3px) rotate(-0.6deg); }
-}
-.abanico > li { animation: abanico 0.38s var(--salida) both; animation-delay: calc(var(--orden) * 22ms); }
-.abanico > li:nth-child(odd) { rotate: -0.7deg; }
-.abanico > li:nth-child(even) { rotate: 0.6deg; margin-left: 8px; }
-.abanico > li + li { margin-top: -7px; }
-@keyframes abanico { from { opacity: 0; transform: translateY(-14px) rotate(-3deg); } }
-
 .cartel { container-type: inline-size; }
-.cartel-pegado { filter: drop-shadow(0 1px 1px rgba(20, 15, 0, 0.45)) drop-shadow(0 6px 10px rgba(20, 15, 0, 0.32)); }
-.pega { animation: pega 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-@keyframes pega {
-  from { opacity: 0; transform: translate(26px, -58px) rotate(9deg) scale(1.14); }
-  35% { opacity: 1; }
-  72% { transform: translate(0, 2px) rotate(-0.8deg) scale(0.994); }
-}
 /* La tinta deja pasar las arrugas del papel */
 .tinta { color: rgba(12, 11, 6, 0.93); mix-blend-mode: multiply; }
 .impresa { filter: grayscale(1) contrast(2.1) brightness(1.12); mix-blend-mode: multiply; }
-
-/* La figura sale del cartel: de plana y de tinta a tenerla delante */
-.de-papel { animation: de-papel 0.78s cubic-bezier(0.2, 0.9, 0.25, 1.12) 0.24s both; transform-origin: 50% 100%; }
-@keyframes de-papel {
-  from { opacity: 0; transform: translate(-46%, -34%) scale(0.52); filter: grayscale(1) contrast(1.6); }
-  40% { opacity: 1; filter: none; }
-}
 .sombra-pies { background: radial-gradient(closest-side, rgba(20, 14, 0, 0.5), rgba(20, 14, 0, 0.22) 55%, transparent); }
 
 /* ── Las puertas ────────────────────────────────────────────────────────── */

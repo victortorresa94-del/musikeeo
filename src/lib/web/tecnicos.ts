@@ -39,12 +39,13 @@ export function cuandoPuede(dias: number[]): string {
 }
 
 // ─── Lo que no usas, que salga a tocar ───────────────────────────────────────
+/** `alto`: cuánto mide respecto al más alto, en %. `dia`: lo que se pide por él, de ejemplo */
 export interface Trasto { id: string; nombre: string; figura: string; medida: [number, number]; alto: number; dia: number }
 export const TRASTOS: Trasto[] = [
-    { id: 'altavoz', nombre: 'Un altavoz', figura: 'altavoz', medida: [336, 640], alto: 100, dia: 25 },
-    { id: 'mesa', nombre: 'Una mesa', figura: 'mesa', medida: [515, 440], alto: 56, dia: 30 },
-    { id: 'guitarra', nombre: 'Una guitarra', figura: 'guitarra', medida: [299, 660], alto: 104, dia: 15 },
-    { id: 'micro', nombre: 'Un micro', figura: 'micro', medida: [270, 580], alto: 70, dia: 6 },
-    { id: 'cable', nombre: 'Un cable', figura: 'cable', medida: [455, 520], alto: 48, dia: 2 },
+    { id: 'altavoz', nombre: 'Altavoz', figura: 'altavoz', medida: [336, 640], alto: 100, dia: 25 },
+    { id: 'mesa', nombre: 'Mesa', figura: 'mesa', medida: [515, 440], alto: 52, dia: 30 },
+    { id: 'guitarra', nombre: 'Guitarra', figura: 'guitarra', medida: [299, 660], alto: 96, dia: 15 },
+    { id: 'micro', nombre: 'Micro', figura: 'micro', medida: [270, 580], alto: 70, dia: 6 },
+    { id: 'bateria', nombre: 'Batería', figura: 'bateria', medida: [669, 580], alto: 74, dia: 45 },
 ];
 export const suma = (ids: string[]) => TRASTOS.filter(t => ids.includes(t.id)).reduce((n, t) => n + t.dia, 0);

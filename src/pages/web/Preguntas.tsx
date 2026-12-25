@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import '../../components/web/preguntas.css';
 import { Cierre } from '../../components/web/Cierre';
 import { Buscar } from '../../components/web/Iconos';
-import { Desgarro, PapelRasgado } from '../../components/web/Papel';
 import { ListaPreguntas } from '../../components/web/Preguntas';
 import { GRUPOS_PREGUNTAS } from '../../config/webDatos';
 import { menosMovimiento } from '../../lib/web/calma';
@@ -37,11 +36,9 @@ export default function Preguntas() {
     return (
         <>
             <section aria-labelledby="t-heroe" className="pregunta-lo">
-                <img src="/images/web/papel-amarillo.webp" alt="" width={1600} height={905} className="absolute inset-0 -z-10 h-full w-full object-cover" />
                 <div className="ancho">
                     <h1 id="t-heroe" className="titular titular-1">Pregunta<br className="sm:hidden" /> lo que quieras.</h1>
                     <form role="search" onSubmit={e => { e.preventDefault(); campo.current?.blur(); }} className="pl-tira">
-                        <PapelRasgado forma={2} />
                         <Buscar className="pl-lupa" />
                         <span className="pl-hueco">
                             <input ref={campo} type="search" value={texto} onChange={e => setTexto(e.target.value)} onFocus={() => setDentro(true)} onBlur={() => setDentro(false)} aria-label="Escribe tu pregunta" aria-controls="respuestas" enterKeyHint="search" autoComplete="off" spellCheck={false} />
@@ -50,7 +47,6 @@ export default function Preguntas() {
                     </form>
                     <p role="status" className="pl-cuantas">{salen ? salen.length ? `${salen.length} ${salen.length === 1 ? 'respuesta' : 'respuestas'}` : 'Esa no la tenemos' : ''}</p>
                 </div>
-                <Desgarro lado="abajo" />
             </section>
 
             <div id="respuestas" className="ancho pl-caja">
@@ -80,7 +76,7 @@ export default function Preguntas() {
                     </>
                 )}
             </div>
-            <Cierre titulo="¿Y si lo ves?" accion={['Ver qué hay cerca', '/muro']} segunda={['Publicar lo mío', '/publicar']} />
+            <Cierre titulo="¿Y si lo ves?" accion={['Ver qué hay cerca', '/inicio']} segunda={['Publicar lo mío', '/publicar']} />
         </>
     );
 }

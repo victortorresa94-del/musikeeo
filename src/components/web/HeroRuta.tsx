@@ -78,7 +78,7 @@ export function HeroRuta() {
                         <span aria-hidden className="renglon-ruta"><span>Consigue</span> <Pegada palabras={QUES} i={i} forma={0} /></span>
                         <span aria-hidden className="renglon-ruta"><span>para</span> <Pegada palabras={PARAS} i={i} forma={2} /></span>
                     </h1>
-                    <p className={`bajada bajada-heroe mx-auto mt-[min(20px,2.2cqh)] max-w-[21em] font-medium transition-colors duration-1000 sm:max-w-none ${esNoche ? 'text-papel' : 'text-[#3b2a18]'}`}>Todo lo que el directo necesita, en un sitio. Gratis y sin comisión.</p>
+                    <p className={`bajada bajada-heroe mx-auto mt-[min(20px,2.2cqh)] max-w-[21em] font-medium transition-colors duration-1000 sm:max-w-none ${esNoche ? 'text-papel' : 'text-[#3b2a18]'}`}>La app de la música en directo. Gratis y sin comisión.</p>
                     <div data-suelto className="pointer-events-auto mx-auto mt-[min(26px,2.8cqh)] flex w-fit items-center justify-center gap-x-5 whitespace-nowrap max-[359px]:gap-x-3">
                         <a href={parada.destino} className="boton boton-amarillo max-[359px]:px-3.5 max-[359px]:text-[16px]">Ver qué hay cerca</a>
                         <a href="/publicar" className="py-2 font-semibold underline decoration-2 underline-offset-[5px] max-sm:text-[16px]">Publicar lo mío</a>

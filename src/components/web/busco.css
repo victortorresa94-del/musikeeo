@@ -1,0 +1,28 @@
+/* ── El final de la portada: Busco … en … para … (Busco.tsx) ──────────────── */
+
+.busco { padding-top: clamp(56px, 8svh, 104px); text-align: center; }
+.busco-frase { display: grid; justify-items: center; row-gap: 0.16em; font-size: min(7.9vw, 3.4rem); line-height: 1.1; text-wrap: nowrap; }
+.busco-frase > span { display: flex; align-items: center; column-gap: 0.24em; }
+.busco-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: clamp(26px, 4svh, 40px); }
+.busco-letra { margin: 18px auto 0; max-width: 30em; text-wrap: balance; }
+
+/* El corro. --x, a cuántos pasos del centro; --e, lo lejos que está */
+.busco-corro { position: relative; --alto: min(36svh, 280px); --paso: min(37vw, 230px); height: calc(var(--alto) + 28px); margin-top: 26px; overflow: clip; overflow-clip-margin: 40px; }
+.busco-uno { position: absolute; bottom: 14px; left: 50%; height: calc(var(--alto) * var(--talla)); transform: translateX(calc(-50% + var(--x) * var(--paso))) scale(var(--e)); transform-origin: 50% 100%; transition: transform 0.8s cubic-bezier(0.3, 1.2, 0.4, 1), opacity 0.25s ease; -webkit-tap-highlight-color: transparent; }
+.busco-uno.fuera { opacity: 0; pointer-events: none; }
+.busco-uno > img { position: relative; width: 100%; height: 100%; }
+.busco-uno > .sombra-pies { position: absolute; left: 4%; right: 4%; bottom: -4%; height: 11%; }
+
+@media (max-width: 639px) {
+  .busco-primera { flex-direction: column; row-gap: 0.12em; }
+}
+@media (min-width: 640px) {
+  .busco-frase { font-size: min(6vw, 9svh, 5.6rem); }
+}
+@media (min-width: 768px) {
+  .busco-corro { --alto: min(40svh, 400px); --paso: min(17.5vw, 250px); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .busco-uno:not(.esta):hover > img { transform: translateY(-3%) scale(1.04); transform-origin: 50% 100%; }
+  .busco-uno > img { transition: transform 0.35s var(--salida); }
+}

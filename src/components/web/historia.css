@@ -49,7 +49,7 @@ html:has(.la-noche) .cabecera-alta .bg-tinta { background: var(--papel); color: 
 @keyframes lh-bate { 20% { transform: rotate(16deg); } 45% { transform: rotate(-11deg); } 70% { transform: rotate(6deg); } }
 
 /* Lejos: la casa donde está la correa */
-.lh-alli { position: absolute; left: 60%; top: -5%; color: var(--amarillo); font-family: 'Gochi Hand', cursive; font-size: clamp(22px, 6vw, 32px); line-height: 1; white-space: nowrap; rotate: -3deg; }
+.lh-alli { position: absolute; left: 60%; top: -5%; color: var(--amarillo); font-size: clamp(18px, 4.6vw, 25px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
 .lh-alli svg { position: absolute; right: calc(100% - 4px); top: 8px; width: clamp(30px, 8vw, 52px); fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* El cierre: el cinturón entra, hace clic y se enciende el escenario */
@@ -93,23 +93,17 @@ html:has(.la-noche) .cabecera-alta .bg-tinta { background: var(--papel); color: 
 /* ── Había una correa cerca: la nota y el balcón ────────────────────────── */
 .habia-una { padding: clamp(72px, 10vw, 150px) 0 clamp(48px, 7vw, 110px); }
 .hu-escena { position: relative; display: grid; gap: 30px; margin-top: 40px; }
-.hu-nota { position: relative; z-index: 2; width: min(82%, 330px); rotate: -2.4deg; container-type: inline-size; }
-.hu-papel { display: block; position: relative; padding: 38px 7cqw 22px; background: #FCFAF3 url('/images/muro/papel.webp') 40% 20% / 170% auto; background-blend-mode: multiply; color: #14110D; box-shadow: 0 2px 3px rgba(40, 28, 10, 0.28), 0 18px 30px -8px rgba(40, 28, 10, 0.34); font-family: 'Courier Prime', 'Courier New', monospace; font-weight: 700; }
-.hu-papel b { display: block; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 16cqw; line-height: 1.06; text-transform: uppercase; }
-.hu-papel small { display: block; margin-top: 12px; font-size: clamp(13px, 5.2cqw, 18px); }
-.hu-cinta { position: absolute; z-index: 1; left: 50%; top: -14px; width: 118px; height: 38px; margin-left: -59px; background: url('/images/muro/celo-amarillo.webp') center / 100% 100%; rotate: 2deg; }
-.hu-tiras { display: flex; margin-top: -1px; }
-.hu-hueco { flex: 1; height: 96px; }
-.hu-tira { position: relative; display: grid; place-items: center; width: 100%; height: 100%; cursor: grab; transform-origin: 50% 0; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 8px 7px rgba(40, 28, 10, 0.2)); }
-.hu-tira > span { display: grid; place-items: center; width: 100%; height: 100%; writing-mode: vertical-rl; background: #F6F1E4; border-left: 1.5px dashed rgba(20, 17, 13, 0.26); font: 700 15.5px / 1 'Courier Prime', monospace; color: #14110D; transform-origin: 50% 0; transition: transform 0.35s var(--salida); }
-.hu-hueco:nth-child(odd) .hu-tira > span { transform: rotate(-1.6deg); }
-.hu-tira:hover > span { transform: rotate(4deg) translateY(4px); }
-.hu-tira.vuela { z-index: 9; pointer-events: none; }
+.hu-anuncio { position: relative; z-index: 2; display: grid; width: min(100%, 330px); margin-inline: auto; padding: 10px; border-radius: 32px; background: #fff; box-shadow: var(--e2); }
+.hu-foto { position: relative; display: grid; place-items: center; overflow: hidden; height: 190px; border-radius: 24px; }
+.hu-foto > img { width: auto; height: 142px; }
+.hu-foto > b { position: absolute; left: 10px; top: 10px; padding: 5px 12px 6px; border-radius: 99px; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.25; }
+.hu-que { padding: 14px 10px 16px; font-size: 16px; line-height: 1.35; color: var(--tinta-suave); }
+.hu-que > b { display: block; color: var(--tinta); font-size: 22px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.2; }
+.hu-anuncio .boton { width: 100%; justify-content: center; gap: 8px; transition: background-color 0.2s ease, color 0.2s ease; }
 .hu-casa { position: relative; width: min(100%, 560px); margin-inline: auto; }
 .hu-casa > img { display: block; width: 100%; height: auto; }
-.hu-mano { position: absolute; left: 43%; top: 32%; width: 0; height: 0; }
-.hu-dice { position: absolute; z-index: 3; right: 1%; top: 41%; padding: 14px 18px 12px; background: #FFE98A url('/images/muro/papel.webp') 20% 60% / 700px auto; background-blend-mode: multiply; color: #14110D; font-family: 'Gochi Hand', cursive; font-size: clamp(22px, 6.6vw, 30px); line-height: 1.06; white-space: nowrap; rotate: 3deg; box-shadow: 0 10px 18px -4px rgba(40, 28, 10, 0.45); transform-origin: 0 0; transition: transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.15s ease; }
-.hu-escena:not(.dicho) .hu-dice { opacity: 0; transform: scale(0.3) rotate(-14deg); }
+.hu-dice { position: absolute; z-index: 3; right: 1%; top: 40%; padding: 13px 20px 15px; border-radius: 24px 24px 24px 7px; background: var(--amarillo); color: var(--tinta); font-size: clamp(19px, 5.4vw, 24px); font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; box-shadow: var(--e2); transform-origin: 0 100%; transition: transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.15s ease; }
+.hu-escena:not(.dicho) .hu-dice { opacity: 0; transform: scale(0.4); }
 /* Él, en la calle: se encoge de hombros hasta que le contestan y entonces corre a la puerta */
 .hu-el { position: absolute; left: 74%; bottom: 3%; height: 23%; transition: left 0.8s cubic-bezier(0.3, 0, 0.3, 1); }
 .hu-el img { position: absolute; left: 0; bottom: 0; width: auto; max-width: none; height: 100%; translate: -50% 0; filter: drop-shadow(0 6px 5px rgba(40, 28, 10, 0.4)); }
@@ -122,25 +116,26 @@ html:has(.la-noche) .cabecera-alta .bg-tinta { background: var(--papel); color: 
 @media (min-width: 1024px) {
   .hu-caja { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); gap: 0 60px; margin-top: 46px; }
   .hu-escena { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: 24px; margin-top: 0; align-items: start; }
-  .hu-nota { width: 100%; margin-top: 60px; }
+  .hu-anuncio { width: 100%; margin-top: 60px; }
   .hu-casa { width: 100%; }
-  .hu-dice { font-size: clamp(22px, 2.2vw, 32px); }
+  .hu-dice { font-size: clamp(20px, 1.8vw, 26px); }
 }
 
-/* ── Por eso es como es: un set pegado con cinta ────────────────────────── */
-.asi-es { padding: clamp(20px, 4vw, 60px) 0 clamp(90px, 11vw, 170px); }
-.ae-caja { position: relative; }
-.ae-hoja { position: relative; max-width: 900px; padding: clamp(44px, 5vw, 70px) clamp(22px, 6vw, 84px) clamp(34px, 4vw, 54px); background: #FFFEFA url('/images/muro/papel.webp') 60% 30% / 1500px auto; background-blend-mode: multiply; color: #14110D; rotate: -0.7deg; box-shadow: 0 2px 4px rgba(40, 28, 10, 0.24), 0 30px 50px -14px rgba(40, 28, 10, 0.34); }
-.ae-celo { position: absolute; width: clamp(84px, 11vw, 150px); height: clamp(30px, 4vw, 50px); background: url('/images/muro/celo-negro.webp') center / 100% 100%; }
-.ae-hoja h2 { font-family: 'Gochi Hand', cursive; font-weight: 400; font-size: clamp(24px, 2.6vw, 34px); color: #4F483D; }
-.ae-lista { margin-top: clamp(12px, 1.6vw, 22px); }
-.ae-lista li { display: grid; gap: 5px; padding: clamp(12px, 1.2vw, 17px) 0; }
-.ae-lista b { font-family: 'Gochi Hand', cursive; font-weight: 400; font-size: clamp(33px, 3.6vw, 52px); line-height: 1; letter-spacing: -0.01em; }
-.ae-lista b > span { background: linear-gradient(#FFD60A, #FFD60A) 0 88% / 100% 0.3em no-repeat; transition: background-size 0.8s var(--salida) 0.25s; }
+/* ── Por eso es como es ─────────────────────────────────────────────────── */
+.asi-es { padding: clamp(20px, 4vw, 60px) 0 clamp(80px, 10vw, 150px); }
+.ae-lista { margin-top: 26px; }
+.ae-lista li { display: grid; gap: 8px; padding: clamp(20px, 2.1vw, 30px) 0; border-top: 1px solid var(--hilo); }
+.ae-lista li:first-child { border-top: 0; }
+.ae-lista b { font-size: clamp(26px, 3vw, 42px); }
+.ae-lista b > span { padding-right: 0.08em; background: linear-gradient(#FFD60A, #FFD60A) 0 92% / 100% 0.3em no-repeat; transition: background-size 0.8s var(--salida) 0.25s; }
 .js.vivo .ae-lista [data-entra]:not(.dentro) b > span { background-size: 0 0.3em; }
-.ae-lista p { font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem); line-height: 1.42; color: #4F483D; }
-.ae-firma { margin: 14px 0 0 auto; width: max-content; font-family: 'Gochi Hand', cursive; font-size: clamp(25px, 3vw, 36px); color: #1D3FA8; rotate: -3deg; }
-.ae-guitarra { position: absolute; right: clamp(20px, 3vw, 60px); bottom: -46px; width: auto; height: 640px; filter: drop-shadow(0 22px 18px rgba(40, 28, 10, 0.35)); }
-.ae-cable { position: absolute; right: clamp(230px, 20vw, 300px); bottom: -58px; width: 190px; height: auto; filter: drop-shadow(0 12px 10px rgba(40, 28, 10, 0.35)); }
-@media (max-width: 1199px) { .ae-guitarra, .ae-cable { display: none; } }
-@media (min-width: 1200px) { .ae-hoja { margin-left: 3%; } }
+.ae-lista p { font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem); line-height: 1.42; color: var(--tinta-suave); }
+.ae-firma { margin-top: 12px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.ae-guitarra, .ae-cable { display: none; }
+@media (min-width: 1024px) {
+  .ae-caja { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); gap: 80px; }
+  .ae-lado { position: sticky; top: calc(var(--cab) + 48px); align-self: start; height: min(720px, calc(100svh - var(--cab) - 80px)); }
+  .ae-lista { margin-top: -18px; }
+  .ae-guitarra { position: absolute; left: 50%; bottom: 0; display: block; width: auto; height: 68%; translate: -50% 0; filter: drop-shadow(0 22px 18px rgba(40, 28, 10, 0.3)); }
+  .ae-cable { position: absolute; left: 14%; bottom: -14px; display: block; width: min(27%, 170px); height: auto; filter: drop-shadow(0 12px 10px rgba(40, 28, 10, 0.3)); }
+}
