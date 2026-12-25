@@ -70,7 +70,7 @@ export function useOferta() {
     /** Lo que haces aquí, para que mañana salga antes lo que te va */
     const senal = useCallback((clave: string, s: Senal) => { const r = rasgos.get(clave); if (r) gustosService.registrar(r, s); }, [rasgos]);
 
-    const cuelga = useCallback((p: Post) => cambia(e => ({ datos: { ...e.datos, posts: [p, ...e.datos.posts] } })), [cambia]);
+    const cuelga = useCallback((p: Post) => cambia(e => ({ datos: { ...e.datos, posts: [p, ...e.datos.posts.filter(x => x.id !== p.id)] } })), [cambia]);
     const descuelga = useCallback((p: Post) => cambia(e => ({ datos: { ...e.datos, posts: e.datos.posts.filter(x => x.id !== p.id) } })), [cambia]);
 
     return { uid, cargando: !estado, datos, senal, cuelga, descuelga };

@@ -19,7 +19,7 @@ import { cuantosPuestos } from '../../lib/afinar';
 import { aDonde, deDireccion, diasDe } from '../../lib/frase';
 import { ciudadesDe, mensajeDe, type Persona } from '../../lib/oferta';
 import { recuerdaPedido } from '../../lib/pedido';
-import { mayuscula, minuscula } from '../../lib/texto';
+import { enCorto, mayuscula, minuscula } from '../../lib/texto';
 import { sobreFecha } from '../../lib/trato';
 
 // Quien va por libre, por lo que toca
@@ -82,7 +82,7 @@ function Lista({ falta }: { falta: Falta }) {
                 <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--pie)+10px)] z-40 flex justify-center px-4 md:bottom-7">
                     <button type="button" onClick={() => setPreguntando(true)} className="pulsable pointer-events-auto flex h-[60px] items-center gap-3 rounded-full bg-primary pl-3 pr-7 text-[18px] font-semibold text-primary-foreground shadow-e3">
                         <span className="flex -space-x-3">{van.slice(0, 3).map(g => <img key={g.uid} src={g.foto || g.dibujo} alt="" className="h-10 w-10 rounded-full bg-background object-cover object-top ring-2 ring-primary" />)}</span>
-                        {van.length === 1 ? `Preguntar a ${van[0].nombre.split(' ')[0]}` : `Preguntar a los ${van.length}`}
+                        {van.length === 1 ? `Preguntar a ${enCorto(van[0].nombre, 18)}` : `Preguntar a los ${van.length}`}
                     </button>
                 </div>
             )}

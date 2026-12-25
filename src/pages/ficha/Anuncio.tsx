@@ -27,6 +27,7 @@ import { diasDe } from '../../lib/frase';
 import { hojasPara } from '../../lib/hojas';
 import { pasar } from '../../lib/pasar';
 import { loPedido } from '../../lib/pedido';
+import { enCorto } from '../../lib/texto';
 import { sobreAnuncio } from '../../lib/trato';
 import { cn } from '../../lib/utils';
 import { visto } from '../../lib/vistos';
@@ -82,7 +83,7 @@ function Ficha({ id }: { id: string }) {
     if (l === null) return <div className="lado pt-16 md:pt-10"><Vacio objeto="/images/3d/etiqueta.webp" titulo="Esto ya no está" a="/market" boton="Ver el mercado">Puede que se haya vendido o que el enlace esté mal.</Vacio></div>;
     if (!l) return <MarcoEnBlanco vuelve="/market" />;
 
-    const nombre = l.userName || quien?.displayName || 'quien lo tiene', corto = nombre.length > 16 ? nombre.split(' ')[0] : nombre, foto = l.userAvatar || quien?.photoURL;
+    const nombre = l.userName || quien?.displayName || 'quien lo tiene', corto = enCorto(nombre, 16), foto = l.userAvatar || quien?.photoURL;
     const fuera = l.available === false, guardado = ids.has(id), seAlquila = l.type !== 'venta', titulo = l.title.replace(/\s+/g, ' ').trim(), { cifra, lapso } = precioDeAnuncio(l), hace = l.createdAt ? haceCuanto(l.createdAt) : '', ciudad = ciudadCorta(l.userLocation);
     const cita = dia ? agenda.citas.find(c => c.fecha === dia && c.tipo !== 'tarea') : undefined;
     const abierta = params.has('preguntar') && !mio && !fuera && !enviado;

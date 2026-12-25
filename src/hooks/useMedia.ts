@@ -12,3 +12,7 @@ export function useMedia(consulta: string): boolean {
 
 /** Hay sitio para columnas a los lados (el mismo corte que lg de Tailwind) */
 export const useOrdenador = () => useMedia('(min-width: 1024px)');
+
+const oir = (f: () => void) => { window.addEventListener('online', f); window.addEventListener('offline', f); return () => { window.removeEventListener('online', f); window.removeEventListener('offline', f); }; };
+/** ¿Hay conexión? Lo que dice el móvil: con cobertura mala puede decir que sí */
+export const useHayRed = () => useSyncExternalStore(oir, () => navigator.onLine, () => true);

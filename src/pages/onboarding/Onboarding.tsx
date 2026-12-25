@@ -11,6 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import { ponPase, tirarPase, useMiPase } from '../../hooks/useMiPase';
 import { useTitulo } from '../../hooks/useTitulo';
 import { esBanda, pasoDe } from '../../lib/miPase';
+import { enCorto } from '../../lib/texto';
 import { guardarPase } from '../../services/altaService';
 
 const espera = (ms: number) => new Promise<void>(ok => { window.setTimeout(ok, ms); });
@@ -82,7 +83,7 @@ function Guardando({ cuenta, from }: { cuenta: Cuenta; from?: string }) {
                 <Avatar src={x.foto?.url ?? cuenta.photoURL} name={x.nombre} className="h-[128px] w-[128px] text-[52px]" />
                 <span aria-hidden className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-background">{como === 'va' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-6 w-6" strokeWidth={3} />}</span>
             </span>
-            <h1 className={`${TITULO} mt-7`}>{como === 'va' ? 'Preparándolo todo' : `Listo, ${esBanda(x) ? x.nombre.trim() : x.nombre.trim().split(/\s+/)[0]}`}</h1>
+            <h1 className={`${TITULO} mt-7`}>{como === 'va' ? 'Preparándolo todo' : `Listo, ${esBanda(x) || x.rol === 'sala' || x.rol === 'tienda' ? x.nombre.trim() : enCorto(x.nombre)}`}</h1>
             <p className="mt-2 text-[17px] leading-snug text-muted-foreground">{como === 'va' ? 'Un segundo.' : esBanda(x) ? 'Ya estáis dentro.' : 'Ya estás dentro.'}</p>
         </div>
     );

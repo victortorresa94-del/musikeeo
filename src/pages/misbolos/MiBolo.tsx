@@ -24,6 +24,7 @@ import { dia, diaLargo } from '../../lib/dias';
 import { esElDia, momentoDe, pasoDe, setDeAhora } from '../../lib/elDia';
 import { papelDe } from '../../lib/escenario';
 import { faltan, horarioDe, paginaDe, setsDe, type Fecha } from '../../lib/misBolos';
+import { enCorto } from '../../lib/texto';
 import { cn } from '../../lib/utils';
 
 /** Un bolo tuyo: cuándo y dónde, a qué hora es cada cosa, qué tocáis, quién va y qué queda por hacer.
@@ -110,7 +111,7 @@ function Propio({ f, hoy, uid }: { f: Fecha; hoy: Date; uid: string | null }) {
 /** El de otra persona que te ha dicho que sí */
 function DeOtro({ f, hoy }: { f: Fecha; hoy: Date }) {
     const navigate = useNavigate(), ahora = useAhora(), { crearBolo } = useCancionero(), e = f.evento!, { organizador, escribirA } = useBolo(e.id, e);
-    const quien = organizador?.displayName || e.organizerName || 'Quien organiza', corto = quien.length > 16 ? quien.split(' ')[0] : quien;
+    const quien = organizador?.displayName || e.organizerName || 'Quien organiza', corto = enCorto(quien, 16);
     // Con su set, su gente y sus tareas, como cualquier otro de tus bolos
     const montarlo = () => { const b = crearBolo({ titulo: f.titulo, fecha: f.dia, lugar: f.lugar || undefined, horario: horarioDe(f), contacto: quien }); navigate(`/mis-bolos/bolo_${b.id}`, { replace: true }); };
     const suyo = <Quien a={`/profile/${e.organizerId}`} foto={organizador?.photoURL} nombre={quien} linea="Lo organiza" />;

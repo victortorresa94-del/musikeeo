@@ -9,6 +9,14 @@ export function enDirecto(ruta: string): boolean {
     return /^\/cancionero\/.+/.test(ruta) || /^\/(grupo|bolo|taller)(\/|$)/.test(ruta);
 }
 
+// Dónde se está rellenando algo: publicar, vender, hacerse la cuenta o cambiar la ficha
+const SE_RELLENA = /^\/(publicar|market\/create|register|onboarding|panel|login)(\/|$)/;
+/** ¿Hay algo a medias en la pantalla? Una hoja abierta, un mensaje sin enviar, un vídeo subiendo… Recargar lo perdería */
+export function aMedias(ruta: string): boolean {
+    if (SE_RELLENA.test(ruta) || document.querySelector('[data-hoja], [data-editar-en-sitio], [data-subiendo], [role=dialog][aria-modal=true]')) return true;
+    return [...document.querySelectorAll('textarea')].some(t => !!t.value.trim());
+}
+
 // Las rutas a las que merece la pena volver si el iPhone cierra la app a mitad del bolo
 const VOLVER = /^\/cancionero\/(repertorio\/[^/]+(\/tocar)?|[^/]+)$/;
 const CLAVE = 'musikeeo-directo';

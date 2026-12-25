@@ -4,7 +4,7 @@ import { faltaDe } from '../../config/faltas';
 import { aDonde, diasDe, FRASE_VACIA } from '../../lib/frase';
 import { duenioDe, mensajeDe } from '../../lib/oferta';
 import type { Turno } from '../../lib/rodrigo';
-import { mayuscula } from '../../lib/texto';
+import { enCorto, mayuscula } from '../../lib/texto';
 import { sobreFecha } from '../../lib/trato';
 import { cn } from '../../lib/utils';
 import { traer, traida } from '../../services/rodrigoService';
@@ -36,7 +36,7 @@ export function Hallados({ t, uid, hoy, preguntando, alPreguntar, className }: {
             <div className="mt-4 flex flex-wrap gap-2.5">
                 {gente.length > 0 && (
                     <button type="button" disabled={!elegidos.length} onClick={() => alPreguntar(true)} className={cn(elegidos.length ? AMARILLO : GRIS, 'h-12 px-6 text-[16px]')}>
-                        {!elegidos.length ? 'Marca a quién' : elegidos.length === 1 ? `Preguntar a ${elegidos[0].nombre.length > 18 ? elegidos[0].nombre.split(' ')[0] : elegidos[0].nombre}` : `Preguntar a ${CUANTOS[elegidos.length] ?? 'todos'}`}
+                        {!elegidos.length ? 'Marca a quién' : elegidos.length === 1 ? `Preguntar a ${enCorto(elegidos[0].nombre, 18)}` : `Preguntar a ${CUANTOS[elegidos.length] ?? 'todos'}`}
                     </button>
                 )}
                 {f.falta && <Link to={aDonde({ ...f, q: '' })} className={cn(GRIS, 'h-12 px-6 text-[16px]')}>Ver más</Link>}

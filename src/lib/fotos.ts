@@ -9,7 +9,7 @@ export const leerFotos = (archivos: FileList | null): Foto[] => [...(archivos ??
 // Las del móvil pesan 4 u 8 MB y no se admiten más de 5: antes de subirlas se dejan en lo que se va
 // a ver. Si el navegador no sabe leer una, se sube tal cual
 const LADO = 1600;
-async function encoger(f: File): Promise<File> {
+export async function achicar(f: File): Promise<File> {
     if (f.type === 'image/gif') return f;
     try {
         // Con su giro ya puesto: el móvil la guarda tumbada y lo apunta aparte
@@ -28,6 +28,6 @@ async function encoger(f: File): Promise<File> {
 /** Sube a `carpeta` las que falten y devuelve las direcciones, en el mismo orden */
 export const subirFotos = (fotos: Foto[], carpeta: string): Promise<string[]> => Promise.all(fotos.map(async ({ url, archivo }, i) => {
     if (!archivo) return url;
-    const f = await encoger(archivo);
+    const f = await achicar(archivo);
     return storageService.uploadFile(f, `${carpeta}/${i}_${f.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`);
 }));

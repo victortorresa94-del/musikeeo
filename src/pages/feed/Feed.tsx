@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { HojaComentarios, type DestinoComentarios } from '../../components/feed/HojaComentarios';
-import { NewPostSheet } from '../../components/feed/NewPostSheet';
+import { FilaSubida, HojaSubir } from '../../components/feed/HojaSubir';
 import { Publicacion, PublicacionEnBlanco } from '../../components/feed/Publicacion';
 import { publiDeArtista, publiDePost, trenzar, type Publi } from '../../components/feed/publi';
 import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
@@ -23,6 +23,7 @@ import { useOferta } from '../../hooks/useOferta';
 import { useReacciones } from '../../hooks/useReacciones';
 import { useTitulo } from '../../hooks/useTitulo';
 import { esNota, personaDe } from '../../lib/oferta';
+import { laSubida, recogeHecho, suscribir } from '../../lib/subida';
 import { cn } from '../../lib/utils';
 import { claveDe } from '../../services/interaccionService';
 import { postService } from '../../services/postService';
@@ -47,6 +48,10 @@ export default function Feed() {
 
     const subir = useCallback(() => setParams(p => { const n = new URLSearchParams(p); n.set('subir', '1'); return n; }), [setParams]);
     const pideSubir = params.get('subir') === '1';
+    const cierraSubir = useCallback(() => setParams(p => { const n = new URLSearchParams(p); n.delete('subir'); return n; }, { replace: true }), [setParams]);
+    // Lo que se está subiendo se ve arriba y, al acabar, sale el primero
+    const subida = useSyncExternalStore(suscribir, laSubida);
+    useEffect(() => { const p = subida ? null : recogeHecho(); if (p) cuelga(p); }, [subida, cuelga]);
     useEffect(() => { if (pideSubir && !loading && !user) navigate('/login', { replace: true, state: { from: '/feed?subir=1' } }); }, [pideSubir, loading, user, navigate]);
 
     const alGustar = useCallback((x: Publi, on: boolean) => { if (uid) senal(x.clave, on ? 'me_gusta' : 'quitar_me_gusta'); void meGusta(x.objetivo, on); }, [uid, senal, meGusta]);
@@ -95,6 +100,7 @@ export default function Feed() {
                 </nav>
 
                 <div className="mt-5 space-y-7 md:mt-8 md:space-y-12">
+                    {subida && <FilaSubida s={subida} />}
                     {cargando ? [0, 1].map(i => <PublicacionEnBlanco key={i} />) : publis.map((x, i) => (
                         <div key={x.clave} className="space-y-7 md:space-y-12">
                             <Publicacion x={x} cuenta={cuenta(x.clave)} gusta={gusta(x.clave)} prioridad={i === 0} alGustar={alGustar} alComentar={alComentar} alAbrir={alAbrir} alPerfil={alPerfil} alVer={alVer} alMas={x.post ? alMas : undefined} />
@@ -148,7 +154,7 @@ export default function Feed() {
                 )}
             </Hoja>
             <HojaComentarios destino={comentarios} onCerrar={cierraComentarios} onComentado={d => { const c = claveDe(d.objetivo); mueve(c, 'comentarios', 1); senal(c, 'comentar'); }} onBorrado={d => mueve(claveDe(d.objetivo), 'comentarios', -1)} />
-            <NewPostSheet open={pideSubir && !!user} onClose={() => setParams(p => { const n = new URLSearchParams(p); n.delete('subir'); return n; }, { replace: true })} onPosted={cuelga} />
+            <HojaSubir abierta={pideSubir && !!user} onCerrar={cierraSubir} />
             <Visor posts={datos.posts} artistas={datos.artistas} senal={senal} alQuitar={descuelga} />
         </div>
     );

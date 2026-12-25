@@ -10,6 +10,7 @@ import { estadosDe, paquetesDe, precioDesde, type Paquete } from '../components/
 import { laSuya } from './figuras';
 import { oficioDe, papelDe } from './escenario';
 import { elDiaDe } from './hojas';
+import { enCorto } from './texto';
 
 export type Clase = 'musico' | 'tecnico' | 'tienda' | 'sala' | 'organizador' | 'persona';
 export interface Ficha {
@@ -88,7 +89,7 @@ export function llevaSonido(a: Pick<Artist, 'tags' | 'ficha'>): boolean {
 
 const SOLO_NOMBRE = /^(dj|mc)\s+/i;
 /** «DJ Marta Vidal» → «Marta»; una banda o un negocio, por su nombre entero */
-const tratoDe = (nombre: string, varios: boolean) => varios ? nombre : nombre.replace(SOLO_NOMBRE, '').split(/\s+/)[0] || nombre;
+const tratoDe = (nombre: string, varios: boolean) => varios ? nombre : enCorto(nombre.replace(SOLO_NOMBRE, '')) || nombre;
 
 const NEGOCIO = /\b(sala|club|teatro|auditorio|bar|cafe|cafeteria|pub|restaurante|hotel|terraza|finca|masia|bodas|eventos|producciones|festival|festes|fiestas|ayuntamiento|ajuntament|asociacion|estudio|estudios|records|sonido|audio|luthier|musica|tienda|agencia)\b/;
 const esNegocio = (nombre: string) => NEGOCIO.test(norm(nombre));
@@ -180,7 +181,7 @@ export const esSala = (s: { uid: string; displayName: string; bio?: string; skil
 /** El botón: «Pedir presupuesto», «Preguntar por el sábado 2», «Escribir a Sala La Fragua» */
 export function comoSePide(f: Pick<Ficha, 'clase' | 'trato'>, fecha?: string): string {
     if (f.clase === 'musico' || f.clase === 'tecnico') return fecha ? `Preguntar por ${elDiaDe(fecha, true)}` : 'Pedir presupuesto';
-    return `${f.clase === 'tienda' ? 'Preguntar' : 'Escribir'} a ${f.trato.length > 20 ? f.trato.split(' ')[0] : f.trato}`;
+    return `${f.clase === 'tienda' ? 'Preguntar' : 'Escribir'} a ${enCorto(f.trato, 20)}`;
 }
 
 /** El mensaje, ya escrito, para retocarlo antes de enviarlo */

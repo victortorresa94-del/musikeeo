@@ -21,13 +21,14 @@ import { chatSinLeer, leerVistos, marcarChatVisto } from '../../hooks/useSinLeer
 import { useTitulo } from '../../hooks/useTitulo';
 import { taparContacto } from '../../lib/fuga';
 import { resumenPropuesta, taparPropuesta } from '../../lib/propuesta';
+import { enCorto } from '../../lib/texto';
 import { deAhora, huboTrato, preguntasDe, turnoDe, type Turno } from '../../lib/trato';
 import { norm } from '../../components/bolos/tablon';
 import { cn } from '../../lib/utils';
 import { chatService } from '../../services/chatService';
 import type { ChatMessage, PropuestaBolo } from '../../types';
 
-const corto = (n: string) => n.length > 14 ? n.split(' ')[0] : n;
+const corto = (n: string) => enCorto(n, 14);
 const FILTROS: { id: Turno | 'todos'; dice: string }[] = [{ id: 'todos', dice: 'Todos' }, { id: 'toca', dice: 'Te toca' }, { id: 'hecho', dice: 'Trato hecho' }];
 
 /** Los mensajes: con quién hablas, lo que os vais diciendo y cómo va lo que has pedido */

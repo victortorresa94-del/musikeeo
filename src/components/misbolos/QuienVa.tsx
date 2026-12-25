@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useCancionero } from '../../hooks/useCancionero';
 import { candidatos, colocar, FORMACIONES, mensajePara, montar, papelDe, vocesDelSet, type Candidato } from '../../lib/escenario';
 import { diaDe, type Fecha } from '../../lib/misBolos';
+import { enCorto } from '../../lib/texto';
 import { sobreFecha } from '../../lib/trato';
 import { cn } from '../../lib/utils';
 import { explorarService, type ProviderConFoto } from '../../services/explorarService';
@@ -106,7 +107,7 @@ export function QuienVa({ f, hoy, uid, sets, esHoy }: { f: Fecha; hoy: Date; uid
             <HojaPuesto puesto={preguntar ? undefined : puesto} donde={f.ciudad} gente={deEste} cargando={!gente} porUid={porUid} conocidos={conocidos} mensaje={mensaje}
                 publicar={`/publicar?para=grupo&papel=${puesto?.papel}&dia=${f.dia}${f.ciudad ? `&donde=${encodeURIComponent(f.ciudad)}` : ''}`}
                 onCerrar={() => abre(null)} alCambiar={p => cambiar(n, p)} alQuitar={quitar} alPreguntar={setPreguntar} />
-            <HojaPreguntar gente={preguntar && [preguntar]} titulo={preguntar ? `Preguntar a ${preguntar.nombre.split(' ')[0]}` : undefined} texto={mensaje} onCerrar={() => setPreguntar(null)} alPreguntar={preguntado}
+            <HojaPreguntar gente={preguntar && [preguntar]} titulo={preguntar ? `Preguntar a ${enCorto(preguntar.nombre, 18)}` : undefined} texto={mensaje} onCerrar={() => setPreguntar(null)} alPreguntar={preguntado}
                 sobre={puesto && sobreFecha({ titulo: `${papelDe(puesto.papel).nombre}${f.titulo !== 'Bolo' ? `, ${f.titulo}` : ''}`, fecha: f.dia, hora: f.hora, sitio: f.ciudad || f.lugar })} />
         </Parte>
     );
