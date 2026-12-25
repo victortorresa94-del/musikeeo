@@ -58,7 +58,8 @@ export function LaNoche() {
         };
         const pide = () => { marco ||= requestAnimationFrame(pinta); };
         const talla = new ResizeObserver(() => { setQuieta(quieto); mide(); });
-        talla.observe(c);
+        // También cada bloque: si la letra llega tarde, el rastro se mueve con él aunque la página mida lo mismo
+        [c, ...c.querySelectorAll('.lh-texto, .lh-dibujo')].forEach(e => talla.observe(e));
         if (!quieto) addEventListener('scroll', pide, { passive: true });
         return () => { talla.disconnect(); cancelAnimationFrame(marco); clearTimeout(parado); removeEventListener('scroll', pide); };
     }, []);
@@ -99,7 +100,7 @@ export function LaNoche() {
                     <p className="lh-hora"><time>21:37</time></p>
                     <h2 id="t-tiendas" className="titular titular-2">Tres tiendas.<br /> Las tres, cerradas.</h2>
                     <p className="bajada lh-bajada">Es sábado por la noche. Claro que están cerradas.</p>
-                    <Paso x="calc(100% - 22px)" y="50%" className="lg:hidden" />
+                    <Paso x="calc(100% - 1px)" y="50%" className="lg:hidden" />
                 </div>
                 <div className="lh-dibujo">
                     <Foto n="tiendas" alto={709} alt="Tres tiendas de música con la persiana bajada, de noche" />
@@ -113,12 +114,12 @@ export function LaNoche() {
                     <p className="lh-hora"><time>21:44</time></p>
                     <h2 id="t-lejos" className="titular titular-2">En Wallapop hay una.<br /> A 40 minutos.</h2>
                     <p className="bajada lh-bajada">Ida y vuelta, una hora y veinte. No llega.</p>
-                    <Paso x="calc(100% - 22px)" y="50%" className="lg:hidden" />
+                    <Paso x="calc(100% - 1px)" y="50%" className="lg:hidden" />
                 </div>
                 <div className="lh-dibujo lh-lejos">
                     <Foto n="lejos" alto={867} alt="Una carretera que sube dando curvas hasta una casa muy pequeña, con la luz encendida" />
                     <span aria-hidden className="lh-alli"><svg viewBox="0 0 90 40"><path d="M86 8C60 2 30 6 8 26M8 26l4-17M8 26l17-1" /></svg>la correa, aquí</span>
-                    <Paso x="47%" y="86%" minuto={14} />
+                    <Paso x="calc(100% - 1px)" y="7%" className="lg:hidden" /><Paso x="47%" y="86%" minuto={14} />
                 </div>
             </section>
 
@@ -127,7 +128,7 @@ export function LaNoche() {
                     <p className="lh-hora"><time>21:53</time></p>
                     <h2 id="t-coche" className="titular titular-2">Queda el coche de su madre.</h2>
                     <p className="bajada lh-bajada">Un Ford Focus. Y en un Ford Focus hay cinturones de seguridad.</p>
-                    <Paso x="calc(100% - 22px)" y="50%" className="lg:hidden" />
+                    <Paso x="calc(100% - 1px)" y="50%" className="lg:hidden" />
                 </div>
                 <div className="lh-dibujo lh-coche"><Foto n="coche" alto={624} alt="Un coche con la puerta abierta y el cinturón de seguridad colgando fuera" /><Paso x="99%" y="34%" className="max-lg:hidden" /><Paso x="69%" y="93%" minuto={23} /><Paso x="52.6%" y="84.5%" correa /></div>
             </section>

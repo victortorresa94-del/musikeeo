@@ -49,7 +49,7 @@ html:has(.la-noche) .cabecera-alta .bg-tinta { background: var(--papel); color: 
 @keyframes lh-bate { 20% { transform: rotate(16deg); } 45% { transform: rotate(-11deg); } 70% { transform: rotate(6deg); } }
 
 /* Lejos: la casa donde está la correa */
-.lh-alli { position: absolute; left: 60%; top: -5%; color: var(--amarillo); font-size: clamp(18px, 4.6vw, 25px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+.lh-alli { position: absolute; left: 60%; top: -5%; color: var(--amarillo); font-size: clamp(14px, 4.6vw, 25px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
 .lh-alli svg { position: absolute; right: calc(100% - 4px); top: 8px; width: clamp(30px, 8vw, 52px); fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* El cierre: el cinturón entra, hace clic y se enciende el escenario */
@@ -76,6 +76,9 @@ html:has(.la-noche) .cabecera-alta .bg-tinta { background: var(--papel); color: 
   .lh-vuelta .lh-dibujo { width: 108%; margin-inline: -4%; }
   .lh-coche { width: 112%; margin-inline: -6%; }
   .lh-primera .lh-dibujo { margin-top: auto; }
+  /* El rastro baja por la derecha: el texto le deja su carril */
+  .lh-texto > .lh-bajada { max-width: min(25em, 100% - 34px); }
+  .lh-texto > .titular-2 { font-size: clamp(1.8rem, 9.1vw, 3.4rem); }
 }
 @media (min-width: 1024px) {
   .la-noche { --ancho: 46px; padding-bottom: 60px; }

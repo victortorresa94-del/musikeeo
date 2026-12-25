@@ -12,8 +12,8 @@ export function Tique() {
                 </div>
                 <div data-entra="tique" className="impresora relative mx-auto w-full max-w-[430px] pb-16 md:pb-24">
                     <span aria-hidden className="ranura relative z-10 block" />
-                    <div className="tique-largo relative mx-[5%] -mt-[9px]">
-                        <div className="ticket bg-white whitespace-nowrap px-5 pb-10 pt-9 font-mono text-[13px] sm:px-8 sm:text-[15px]">
+                    <div className="tique-largo relative mx-[5%] -mt-[9px] [container-type:inline-size]">
+                        <div className="ticket bg-white whitespace-nowrap px-[6.5cqw] pb-10 pt-9 font-mono text-[clamp(10.5px,4.2cqw,15px)]">
                             <img src="/logo-musikeeo.png?v=6" alt="" loading="lazy" width={48} height={48} className="mx-auto h-12 w-12 rounded-xl grayscale" />
                             <p className="mt-3 text-center font-display text-[22px] font-extrabold tracking-[-0.03em]">Musikeeo</p>
                             <dl className="mt-6 space-y-2.5 border-t border-dashed border-tinta/30 pt-5">

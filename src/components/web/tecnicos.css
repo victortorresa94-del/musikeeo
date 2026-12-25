@@ -85,9 +85,9 @@ html:has(.que-se-vea) .cabecera-alta .bg-tinta { background: var(--papel); color
 
 /* ── Lo que no usas, que salga a tocar ──────────────────────────────────── */
 
-.aq-caja { display: grid; }
-.aq-suma { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 26px; }
-.aq-suma > p { font-size: 17px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.aq-caja { display: grid; grid-template-columns: minmax(0, 1fr); }
+.aq-suma { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 10px; margin-top: 26px; }
+.aq-suma > p { font-size: 15px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
 .aq-suma b { display: block; font-family: var(--titular, Manrope), Inter, sans-serif; font-size: 46px; font-weight: 800; letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
 .aq-escena { position: relative; isolation: isolate; margin-top: 34px; }
 /* El suelo: de lado a lado de la pantalla */
@@ -108,7 +108,7 @@ html:has(.que-se-vea) .cabecera-alta .bg-tinta { background: var(--papel); color
 @keyframes aq-sube { from { transform: translateY(0.24em); opacity: 0.2; } }
 @keyframes aq-vuelve { from { transform: scale(0.6); opacity: 0; } }
 @media (hover: hover) and (pointer: fine) { .aq-cosa .aq-sitio { transition: translate 0.3s var(--salida); } .aq-cosa:hover .aq-sitio { translate: 0 -7px; } }
-@media (min-width: 640px) { .aq-sitio { height: 190px; } .aq-pie { font-size: 15px; } .aq-pie b { font-size: 18px; } }
+@media (min-width: 640px) { .aq-suma > p { font-size: 17px; } .aq-sitio { height: 190px; } .aq-pie { font-size: 15px; } .aq-pie b { font-size: 18px; } }
 @media (min-width: 1024px) {
   .aq-caja { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 60px; }
   .aq-suma { margin: 0; gap: 36px; }

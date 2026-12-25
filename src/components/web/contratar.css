@@ -62,7 +62,8 @@
   .qs-disco:not([aria-pressed='true']):hover .vinilo { transform: translateX(16%); }
   .qs-disco:not([aria-pressed='true']):hover { color: var(--tinta); }
 }
-@media (max-height: 700px) and (max-width: 639px) { .qs-texto .bajada { display: none; } }
+/* En un móvil bajito el escenario llega hasta los botones: se queda el que importa */
+@media (max-height: 700px) and (max-width: 639px) { .qs-texto .bajada, .qs-texto .boton + a { display: none; } }
 
 /* A lo ancho: la frase a la izquierda y el escenario a la derecha */
 @media (min-aspect-ratio: 5/4) {

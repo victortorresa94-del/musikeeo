@@ -106,7 +106,7 @@ function Pie() {
                         <p className="text-[15px] font-semibold text-noche-suave">{titulo}</p>
                         <ul className="mt-3 space-y-0.5">
                             {enlaces.map(([n, a]) => (
-                                <li key={a}><a href={a} {...(a.startsWith('https') ? { target: '_blank', rel: 'noreferrer' } : {})} className="inline-block py-1.5 text-[17px] font-medium decoration-amarillo decoration-2 underline-offset-[5px] hover:underline">{n}</a></li>
+                                <li key={a}><a href={a} {...(a.startsWith('https') ? { target: '_blank', rel: 'noreferrer' } : {})} className="inline-block py-[9px] text-[17px] font-medium decoration-amarillo decoration-2 underline-offset-[5px] hover:underline">{n}</a></li>
                             ))}
                         </ul>
                     </div>

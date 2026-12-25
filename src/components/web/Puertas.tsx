@@ -13,7 +13,7 @@ export function Puertas() {
         <section aria-labelledby="t-puertas" className="relative overflow-x-clip py-20 md:py-28">
             <div className="ancho">
                 <h2 id="t-puertas" data-entra className="titular titular-2 max-w-[13em]">¿De qué lado del escenario estás?</h2>
-                <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-12 md:mt-24 lg:grid-cols-4 lg:gap-x-10">
+                <ul className="mt-14 grid grid-cols-2 gap-x-5 gap-y-14 sm:grid-cols-4 md:mt-24 lg:gap-x-10">
                     {PUERTAS.map((p, i) => (
                         <li key={p.ruta} data-entra="puerta" style={{ '--orden': i } as React.CSSProperties}>
                             <a href={p.ruta} className={`puerta puerta-${p.color} group block`}>

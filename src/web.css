@@ -176,6 +176,10 @@
 .pegada-esta, .pegada-entra { transform: translateX(-50%) rotate(-1.3deg); }
 .renglon-ruta + .renglon-ruta .pegada-esta, .renglon-ruta + .renglon-ruta .pegada-entra { transform: translateX(-50%) rotate(1.1deg); }
 .pegada .papel-rasgado { inset: 0.05em 0 -0.03em; }
+/* Sin medir todavía (o sin código): la palabra ocupa ella misma su sitio, a la misma altura */
+.pegada:not([style]) { contain: layout; }
+.pegada:not([style]) > .pegada-esta { position: relative; left: 0; display: inline-block; transform: rotate(-1.3deg); }
+.renglon-ruta + .renglon-ruta .pegada:not([style]) > .pegada-esta { transform: rotate(1.1deg); }
 .pegada-regla { position: absolute; visibility: hidden; pointer-events: none; display: block; }
 .pegada-regla > span { position: absolute; left: 0; top: 0; white-space: nowrap; }
 .pegada-entra { animation: pegada-entra 0.52s cubic-bezier(0.2, 0.9, 0.3, 1) 0.1s both; }
@@ -291,13 +295,16 @@ html:not(.js) .aparece { opacity: 0; }
 
 /* ── Las puertas ────────────────────────────────────────────────────────── */
 
+/* La perspectiva va con el ancho de la puerta: la hoja abierta sobresale siempre lo mismo */
+.puerta { container-type: inline-size; }
+@media (min-width: 1024px) { .puerta .marco { perspective: 500cqw; } }
 .puerta-mantequilla { --c: #F5CF5B; }
 .puerta-cielo { --c: #92C5EE; }
 .puerta-menta { --c: #92CFA4; }
 .puerta-lavanda { --c: #B9A3EE; }
 .marco {
   --m: clamp(9px, 1.1vw, 18px);
-  perspective: 1500px; perspective-origin: 60% 90%;
+  perspective: 900cqw; perspective-origin: 60% 90%;
   border: var(--m) solid color-mix(in oklab, var(--c), #fff 14%); border-bottom: 0;
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c), #000 22%), 0 1px 0 color-mix(in oklab, var(--c), #000 25%);
 }
