@@ -11,7 +11,7 @@ function Marca({ className = '' }: { className?: string }) {
     return (
         <a href="/home" aria-label="Musikeeo, portada" className={`flex shrink-0 items-center gap-2.5 ${className}`}>
             <img src="/logo-musikeeo.png?v=6" alt="" width={44} height={44} className="h-9 w-9 rounded-[10px] lg:h-11 lg:w-11 lg:rounded-xl" />
-            <span className="font-display text-[21px] font-extrabold tracking-[-0.04em] lg:text-[25px]">Musikeeo</span>
+            <span className="font-display text-[21px] font-extrabold tracking-[-0.04em] max-[359px]:hidden lg:text-[25px]">Musikeeo</span>
         </a>
     );
 }
@@ -42,10 +42,10 @@ function Cabecera({ ruta }: { ruta: string }) {
         <header className={`fixed inset-x-0 top-0 z-50 h-cab transition-[transform,background-color,box-shadow] duration-300 focus-within:translate-y-0 ${escondida ? '-translate-y-full' : ''} ${bajada ? 'bg-papel shadow-[0_1px_0_var(--hilo)]' : 'cabecera-alta'}`}>
             <div className="ancho flex h-full items-center gap-3 sm:gap-6">
                 <Marca />
-                <nav aria-label="Principal" className="ml-2 hidden items-center gap-1 whitespace-nowrap lg:flex xl:ml-12">
+                <nav aria-label="Principal" className="hidden items-center whitespace-nowrap lg:flex xl:ml-12 xl:gap-1">
                     {MENU.map(p => (
                         <a key={p.ruta} href={p.ruta} aria-current={p.ruta === ruta ? 'page' : undefined}
-                            className="relative rounded-lg px-3.5 py-2.5 text-[16px] font-medium after:absolute after:inset-x-3.5 after:bottom-1.5 after:h-[3px] after:origin-left after:scale-x-0 after:rounded-full after:bg-amarillo after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:font-semibold aria-[current=page]:after:scale-x-100">
+                            className="relative rounded-lg px-2.5 py-2.5 text-[15px] font-medium after:absolute after:inset-x-2.5 xl:px-3.5 xl:text-[16px] xl:after:inset-x-3.5 after:bottom-1.5 after:h-[3px] after:origin-left after:scale-x-0 after:rounded-full after:bg-amarillo after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:font-semibold aria-[current=page]:after:scale-x-100">
                             {p.menu}
                         </a>
                     ))}

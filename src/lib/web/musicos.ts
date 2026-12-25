@@ -1,0 +1,72 @@
+// La página de quien toca (src/pages/web/Musicos.tsx): lo que busca el papel gigante, los bolos de
+// sus tiras y la canción del atril. Todo es de ejemplo y la página lo dice. Sin React.
+import { detectarTono, leerCancion, nombreTono, usaBemoles } from '../acordes';
+
+export interface Toca { quien: string; figura: string; medida: [number, number] }
+export const TOCAS: Toca[] = [
+    { quien: 'guitarrista', figura: 'guitarrista', medida: [515, 860] },
+    { quien: 'bajista', figura: 'bajista', medida: [504, 860] },
+    { quien: 'cantante', figura: 'cantante-2', medida: [491, 860] },
+    { quien: 'batería', figura: 'baterista-2', medida: [700, 780] },
+    { quien: 'teclista', figura: 'teclista', medida: [549, 860] },
+    { quien: 'violinista', figura: 'violinista', medida: [450, 860] },
+    { quien: 'saxofonista', figura: 'saxofonista', medida: [340, 860] },
+    { quien: 'trompetista', figura: 'trompetista', medida: [458, 860] },
+    { quien: 'DJ', figura: 'dj', medida: [525, 860] },
+];
+
+/** Palabras cortas: en la tira caben nueve letras por línea */
+export interface TiraBolo { dia: string; hora: string; que: string; donde: string; paga: string }
+export const TIRAS: TiraBolo[] = [
+    { dia: 'Sáb', hora: '21:30', que: 'Rumba en un bar', donde: 'Gràcia', paga: '120 €' },
+    { dia: 'Vie', hora: '22:00', que: 'Cubrir una baja', donde: 'Girona', paga: '150 €' },
+    { dia: 'Dom', hora: '13:00', que: 'Vermut en la plaza', donde: 'Sitges', paga: '100 €' },
+    { dia: 'Sáb', hora: '19:00', que: 'Cóctel de boda', donde: 'Figueres', paga: '200 €' },
+    { dia: 'Mar', hora: '19:30', que: 'Grupo busca fijo', donde: 'Sants', paga: 'Hablar' },
+    { dia: 'Jue', hora: '21:00', que: 'Cena con música', donde: 'Madrid', paga: '130 €' },
+    { dia: 'Sáb', hora: '23:30', que: 'Fiesta mayor', donde: 'Vic', paga: '180 €' },
+    { dia: 'Vie', hora: '20:30', que: 'Boda en la playa', donde: 'València', paga: '220 €' },
+];
+
+/** Escrita para la web: no es de nadie más. En la app, las letras las pone cada uno */
+export const SALITRE = `[Intro]
+Am  G  F  E
+
+[Estrofa]
+Am                G
+Dejamos la arena dentro del coche,
+F                E
+las llaves colgando de la pared,
+Am              G
+bailas con el pelo lleno de noche,
+F               E
+cantando bajito lo que no sé.
+
+[Estribillo]
+F           G
+Que sepa a salitre,
+C           Am
+que suene a verano,
+F             G
+que no se nos quite
+E
+la sal de las manos.
+
+[Estrofa]
+Am             G
+Un perro dormido sobre la barca,
+F               E
+la radio perdida entre dos canciones,
+Am             G
+y el pueblo que enciende, cuando descansa,
+F                 E
+un puñado de luces en los balcones.`;
+
+export const CANCION = leerCancion(SALITRE);
+const TONO = detectarTono(CANCION.acordes) ?? { raiz: 9, menor: true };
+
+/** El tono en que suena, y cómo nombrar los acordes ahí (sostenidos o bemoles, como en la app) */
+export function enTono(semitonos: number) {
+    const bemoles = usaBemoles(TONO, semitonos, 'auto');
+    return { nombre: nombreTono(TONO, semitonos, 'americana', bemoles), opciones: { semitonos, notacion: 'original' as const, bemoles } };
+}

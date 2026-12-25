@@ -28,15 +28,7 @@
 /* Suben de un salto, uno detrás de otro, y tocan */
 .sube-gente .en-tarima { animation: sube-gente 0.62s linear both; animation-delay: calc(80ms + var(--k, 0) * 95ms); transform-origin: 50% 100%; }
 .sube-gente .en-tarima:nth-child(3) { --k: 1; } .sube-gente .en-tarima:nth-child(4) { --k: 2; } .sube-gente .en-tarima:nth-child(5) { --k: 3; } .sube-gente .en-tarima:nth-child(6) { --k: 4; }
-@keyframes sube-gente {
-  0% { opacity: 0; transform: translateY(24%) scale(0.6, 0.4); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
-  36% { opacity: 1; transform: translateY(-15%) scale(0.95, 1.08); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
-  62% { transform: scale(1.07, 0.92); }
-  82% { transform: scale(0.985, 1.02); }
-  100% { transform: none; }
-}
 .sube-gente .figura { animation: toca calc(1s + var(--k, 0) * 0.13s) ease-in-out calc(0.9s + var(--k, 0) * 0.1s) infinite alternate; }
-@keyframes toca { from { transform: rotate(-0.9deg); } to { transform: translateY(-0.9%) rotate(0.9deg); } }
 .esta-quieta .figura { animation-play-state: paused; }
 .se-van { position: absolute; inset: 0; pointer-events: none; }
 .se-van .tarima-madera { visibility: hidden; }
