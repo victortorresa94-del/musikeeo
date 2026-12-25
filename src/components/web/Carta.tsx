@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as Puntero } from 'react';
 import type { Cinta } from '../../lib/web/cinta';
-import { cuandoHayaCalma, puede3D } from '../../lib/web/calma';
+import { useEscena3D } from '../../lib/web/escenas';
 import { PLATOS } from '../../lib/web/platos';
 import { Comanda } from './Comanda';
 import { Mas } from './Iconos';
@@ -12,54 +12,30 @@ export function Carta() {
     const lienzo = useRef<HTMLCanvasElement>(null);
     const etiqueta = useRef<HTMLButtonElement>(null);
     const seccion = useRef<HTMLElement>(null);
-    const cinta = useRef<Cinta | null>(null);
     const gesto = useRef<{ x: number; y: number; arrastra: boolean } | null>(null);
     const [viva, setViva] = useState(false);
     const [foco, setFoco] = useState(0);
     const [cogidos, setCogidos] = useState<string[]>([]);
 
-    useEffect(() => {
-        const c = lienzo.current, s = seccion.current;
-        if (!c || !s || !puede3D()) return;
-        let fuera = false, ojo: IntersectionObserver | undefined;
-        let alto = window.innerWidth < 640;
-        const monta = async () => {
-            const { montaCinta } = await import('../../lib/web/cinta');
-            if (fuera) return;
-            try {
-                cinta.current = montaCinta(c, PLATOS, {
-                    alEnfocar: setFoco,
-                    alEmpezar: () => setViva(true),
-                    alMover: (x, y, escala, balanceo) => {
-                        const e = etiqueta.current;
-                        if (!e) return;
-                        // Siempre entera: si el borde del plato queda en la esquina, el papel se mete hacia dentro
-                        const dentro = Math.min(x - 18, c.clientWidth - e.offsetWidth - 14), baja = Math.min(y + 16, c.clientHeight - e.offsetHeight - 16);
-                        e.style.visibility = 'visible';
-                        e.style.transform = `translate3d(${dentro}px, ${baja}px, 0) rotate(${Math.max(-22, Math.min(22, balanceo * 7)) + 2}deg) scale(${Math.min(1, 0.72 + escala * 0.16)})`;
-                    },
-                }, { alto });
-            } catch { return; }     // sin WebGL de verdad: se queda la imagen
-            const mira = () => cinta.current?.pausa(document.hidden || !visible);
-            let visible = true;
-            ojo = new IntersectionObserver(([e]) => { visible = e.isIntersecting; mira(); }, { rootMargin: '80px' });
-            ojo.observe(s);
-            document.addEventListener('visibilitychange', mira);
-            limpia = () => document.removeEventListener('visibilitychange', mira);
-        };
-        let limpia = () => {};
-        // El 3D se pide cuando la cinta está cerca, no al abrir la página
-        let deja = () => {};
-        const cerca = new IntersectionObserver(([e]) => { if (e.isIntersecting) { cerca.disconnect(); deja = cuandoHayaCalma(() => void monta()); } }, { rootMargin: '900px 0px' });
-        cerca.observe(s);
-        // De móvil a tableta (o al girar) cambia el encuadre: se monta otra vez
-        const gira = () => {
-            if ((window.innerWidth < 640) === alto || !cinta.current) return;
-            alto = !alto; ojo?.disconnect(); limpia(); cinta.current.destruye(); cinta.current = null; setViva(false); void monta();
-        };
-        window.addEventListener('resize', gira);
-        return () => { fuera = true; cerca.disconnect(); deja(); limpia(); ojo?.disconnect(); window.removeEventListener('resize', gira); cinta.current?.destruye(); cinta.current = null; };
-    }, []);
+    const cinta = useEscena3D<Cinta>(seccion, {
+        forma: () => window.innerWidth < 640,
+        alSoltar: () => setViva(false),
+        monta: async () => {
+            const { montaCinta } = await import('../../lib/web/cinta'), c = lienzo.current!;
+            return montaCinta(c, PLATOS, {
+                alEnfocar: setFoco,
+                alEmpezar: () => setViva(true),
+                alMover: (x, y, escala, balanceo) => {
+                    const e = etiqueta.current;
+                    if (!e) return;
+                    // Siempre entera: si el borde del plato queda en la esquina, el papel se mete hacia dentro
+                    const dentro = Math.min(x - 18, c.clientWidth - e.offsetWidth - 14), baja = Math.min(y + 16, c.clientHeight - e.offsetHeight - 16);
+                    e.style.visibility = 'visible';
+                    e.style.transform = `translate3d(${dentro}px, ${baja}px, 0) rotate(${Math.max(-22, Math.min(22, balanceo * 7)) + 2}deg) scale(${Math.min(1, 0.72 + escala * 0.16)})`;
+                },
+            }, { alto: window.innerWidth < 640 });
+        },
+    });
 
     const coge = (i: number) => {
         const p = PLATOS[i % PLATOS.length];
@@ -118,7 +94,7 @@ export function Carta() {
 
     // En el móvil la comanda sale por abajo: la cinta sube para dejarle sitio
     const hay = cogidos.length > 0;
-    useEffect(() => { cinta.current?.aparta(hay && window.innerWidth < 640 ? 96 : 0); }, [hay, viva]);
+    useEffect(() => { cinta.current?.aparta(hay && window.innerWidth < 640 ? 96 : 0); }, [cinta, hay, viva]);
 
     const enfocado = PLATOS[foco % PLATOS.length];
     const comanda = cogidos.map(id => PLATOS.find(p => p.id === id)!);

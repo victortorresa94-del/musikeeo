@@ -5,6 +5,7 @@ import { HeroRuta } from '../../components/web/HeroRuta';
 import { Noche } from '../../components/web/Noche';
 import { Preguntas } from '../../components/web/Preguntas';
 import { Puertas } from '../../components/web/Puertas';
+import { Semana } from '../../components/web/Semana';
 import { Tique } from '../../components/web/Tique';
 import { PREGUNTAS } from '../../config/webDatos';
 
@@ -14,8 +15,9 @@ export default function Portada() {
             <HeroRuta />
             <Carta />
             <Cartel />
-            <Puertas />
+            <Semana />
             <Noche />
+            <Puertas />
             <Tique />
             <Preguntas preguntas={PREGUNTAS['/']} />
             <Cierre titulo="¿Quién toca el sábado?" accion={['Ver qué hay cerca', '/muro']} segunda={['Publicar lo mío', '/publicar']} />

@@ -24,6 +24,7 @@
   font-display: swap;
   src: url('/fonts/anton-latin.woff2') format('woff2');
 }
+@font-face { font-family: 'Gochi Hand'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/gochi-latin.woff2') format('woff2'); }
 
 @tailwind base;
 @tailwind components;
@@ -353,9 +354,108 @@ html:not(.js) .aparece { opacity: 0; }
   .puerta:hover .inquilino { transform: scale(1.07); }
 }
 
+/* ── Un bolo, de martes a sábado ─────────────────────────────────────────── */
+
+/* Sin JavaScript o con menos movimiento: cada día con su foto, uno debajo de otro */
+.semana { background: var(--pastel-cielo); }
+.semana-plano { display: grid; row-gap: 28px; margin: 0 auto; max-width: 1400px; padding: 36px 20px 72px; }
+.semana-textos, .semana-hueco { display: contents; }
+.semana-textos > li { order: calc(var(--i) * 2); align-self: center; }
+.semana-hueco > picture { order: calc(var(--i) * 2 + 1); border-radius: 28px; background: color-mix(in oklab, var(--pastel-cielo), #fff 45%); margin-bottom: 28px; }
+.semana-hueco > picture:last-child { background: var(--noche); }
+.semana-hueco img { width: 100%; height: auto; }
+.semana-fecha { font-family: 'Gochi Hand', cursive; font-size: 26px; line-height: 1; margin-bottom: 10px; }
+.semana-textos .bajada { margin-top: 12px; max-width: 25em; }
+.semana-tira, .semana-lienzo { display: none; }
+.semana-pie { order: 99; font-size: 14px; color: var(--tinta-suave); }
+@media (min-width: 1024px) {
+  .semana-plano { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); column-gap: 56px; padding: 96px 40px; }
+  .semana-titulo, .semana-pie { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .semana { transition: background-color 0.7s ease, color 0.5s ease; }
+  .js .semana[data-dia='1'] { background: var(--pastel-lavanda); }
+  .js .semana[data-dia='2'] { background: var(--pastel-menta); }
+  .js .semana[data-dia='3'] { background: var(--pastel-melocoton); }
+  .js .semana[data-dia='4'] { background: var(--noche); color: var(--papel); }
+  .js .semana-pista { height: 430svh; }
+  .js .semana-plano {
+    position: sticky; top: 0; height: 100svh; min-height: 330px; max-width: none; margin: 0; row-gap: 0; overflow: clip;
+    grid-template: 'hueco' minmax(0, 1fr) 'textos' auto 'tira' auto / minmax(0, 1fr);
+    padding: 6px 0 calc(16px + env(safe-area-inset-bottom));
+  }
+  .js .semana-lienzo { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.4s ease; }
+  .js .viva > .semana-lienzo { opacity: 1; }
+  .js .semana-hueco { display: block; position: relative; grid-area: hueco; container-type: size; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .js .semana-hueco:active { cursor: grabbing; }
+  /* La foto calza con lo que pinta el 3D: el mismo encuadre, con lo que sobresale */
+  .js .semana-hueco > picture { display: none; position: absolute; inset: 0; margin: 0; border-radius: 0; background: none; pointer-events: none; transition: opacity 0.4s ease 0.15s; }
+  .js .semana-hueco > picture.ahora { display: block; }
+  .js .viva .semana-hueco > picture { opacity: 0; }
+  .js .semana-hueco img { --alto: min(100cqh, 100cqw / 3.7 * 4.86); position: absolute; left: 50%; top: 50%; width: auto; max-width: none; height: calc(var(--alto) * 6.4 / 4.86); translate: -50% -50%; -webkit-mask: linear-gradient(transparent, #000 7% 94%, transparent); mask: linear-gradient(transparent, #000 7% 94%, transparent); }
+
+  .js .semana-textos { display: grid; grid-area: textos; position: relative; padding: 0 20px; }
+  .js .semana-textos > li { grid-area: 1 / 1; align-self: start; opacity: 0; transform: translateY(18px); transition: opacity 0.22s ease, transform 0.4s var(--salida); }
+  .js .semana-textos > .antes { transform: translateY(-18px); }
+  .js .semana-textos > .ahora { opacity: 1; transform: none; transition-delay: 0.14s; }
+  .js .semana-textos .bajada { margin-top: 8px; font-size: 16px; line-height: 1.4; }
+  .js .semana-fecha { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .js .semana-pie { display: none; }
+
+  /* La tira del calendario: los días se tachan según pasan y el sábado está rodeado desde el principio */
+  .js .semana-tira { display: block; grid-area: tira; position: relative; width: max-content; margin: 30px 20px 0; rotate: -0.7deg; color: #14110D; filter: drop-shadow(0 1px 1px rgba(40, 28, 10, 0.3)) drop-shadow(0 8px 12px rgba(40, 28, 10, 0.18)); }
+}
+.semana-tira > ol { display: flex; border-radius: 2px; background: radial-gradient(circle, rgba(20, 17, 13, 0.55) 1.1px, transparent 1.5px) 3px 2px / 8.5px 7px repeat-x, linear-gradient(#EFE9DA 0 10px, transparent 10px), #FCFBF7; }
+.semana-tira li + li { border-left: 1px dashed rgba(20, 17, 13, 0.16); }
+.semana-tira button { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(66px, calc((100vw - 40px) / 5)); height: 66px; padding-top: 9px; font-size: 13px; font-weight: 600; line-height: 1; }
+.semana-tira button b { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 27px; line-height: 1.16; }
+/* Hoy, con el fluorescente */
+.semana-tira button::before { content: ''; position: absolute; z-index: -1; inset: 15px 7px 5px; border-radius: 3px 6px 4px 7px; background: var(--amarillo); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.3s var(--salida); }
+.semana-tira button[aria-current]::before { transform: rotate(-1.5deg); }
+.tachon, .rodeado { position: absolute; overflow: visible; fill: none; stroke: #14110D; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tachon { inset: 14px 8px 4px; width: calc(100% - 16px); height: calc(100% - 18px); stroke-width: 4.6; }
+.tachon path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.22s ease-in, opacity 0s 0.22s; }
+.tachado .tachon path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.24s ease-out, opacity 0s; }
+.tachado .tachon path + path { transition-delay: 0.2s, 0.2s; }
+.tachado > b, .tachado > span { opacity: 0.55; }
+.rodeado { left: -3px; top: 7px; width: calc(100% + 7px); height: calc(100% - 4px); stroke-width: 3px; }
+.semana-boda { position: absolute; left: calc(100% + 12px); top: 50%; font-family: 'Gochi Hand', cursive; font-size: 24px; line-height: 1; white-space: nowrap; rotate: -5deg; translate: 0 -30%; transition: color 0.5s ease; }
+.semana[data-dia='4'] .semana-boda { color: var(--papel); }
+@media (max-width: 459px) { .semana-boda { left: auto; right: 6px; top: -23px; font-size: 21px; translate: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .semana-tira button { transition: background-color 0.16s ease; }
+  .semana-tira button:not([aria-current]):hover { background: rgba(255, 214, 10, 0.28); }
+}
+@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .js .semana-hueco img { --alto: min(100cqh, 100cqw / 5.1 * 5.5); height: calc(var(--alto) * 6.8 / 5.5); }
+  .js .semana-textos { padding: 0 40px; }
+  .js .semana-tira { margin: 26px 40px 0; }
+  .semana-tira button { width: 78px; height: 80px; font-size: 14px; }
+  .semana-tira button b { font-size: 34px; }
+}
+/* A lo ancho: el texto a la izquierda y el móvil a la derecha (también un teléfono tumbado) */
+@media (min-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference), (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .js .semana-plano {
+    grid-template: '. hueco' 1fr 'titulo hueco' auto 'tira hueco' auto 'textos hueco' auto '. hueco' 1fr / minmax(0, 0.82fr) minmax(0, 1.18fr);
+    column-gap: 24px; width: 100%; max-width: 1400px; margin: 0 auto; padding: 0 40px; overflow: visible;
+  }
+  .js .semana-lienzo { left: 50%; right: auto; width: 100vw; translate: -50% 0; }
+  .js .semana-hueco { height: calc(100svh - 24px); align-self: center; }
+  .js .semana-titulo { grid-area: titulo; }
+  .js .semana-textos { padding: 0; margin-top: 30px; }
+  .js .semana-tira { margin: 34px 0 0; }
+  .js .semana-textos .bajada { margin-top: 12px; font-size: clamp(1rem, 0.86rem + 0.5vw, 1.3125rem); }
+  .js .semana-pie { display: block; position: absolute; left: 0; bottom: 24px; transition: color 0.5s ease; }
+  .js .semana[data-dia='4'] .semana-pie { color: var(--noche-suave); }
+}
+@media (min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+  .js .semana-hueco { margin-top: calc(var(--cab) * 0.5); height: calc(100svh - var(--cab)); }
+}
+
 /* ── La noche de la correa ──────────────────────────────────────────────── */
 
-.noche { height: 420svh; }
+.noche { height: 330svh; }
 /* La foto cubre la pantalla y el reloj va pegado a ella: por eso la caja lleva su proporción */
 .noche-foto { --h: max(100%, 56.55vw); height: var(--h); aspect-ratio: 2200 / 1244; right: 0; top: 50%; transform: translateY(-50%) scale(calc(1 + var(--noche, 0) * 0.05)); transform-origin: 78% 40%; }
 .noche-reloj { left: 68.4%; top: 24%; width: 13.4%; }

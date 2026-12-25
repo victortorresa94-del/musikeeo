@@ -23,8 +23,6 @@ const ANCHO = 2.06, ALTO = 4.34, GRUESO = 0.23, RADIO = 0.32;
 const PX = 1.918 / 390;                 // lo que mide un punto de la pantalla
 const CARA = GRUESO / 2 + 0.004;        // dónde está el cristal
 const SUELO = -2.36;
-/** Lo que cabe de alto en el hueco que le deja la página */
-const VISTA = 5.5;
 
 const enX = (x: number) => (x - 195) * PX, enY = (y: number) => (422 - y) * PX;
 
@@ -43,13 +41,24 @@ export interface Semana3D {
     destruye: () => void;
 }
 
+interface Pose { pos: V3; giro: V3; talla: number }
+/** Dos encuadres. `vista` es lo que se ve de alto en el hueco que deja la página y `abre`, lo que hace falta
+ *  de ancho. De pie en un móvil no sobra sitio a los lados: el teléfono va más grande y las cosas, encima */
+export const ANCHO_ENTERO = { vista: 5.5, abre: 5.1, sube: 0 }, ESTRECHO = { vista: 4.86, abre: 3.7, sube: 0.09 };
 /** Cómo está el móvil cada día */
-const POSES: { pos: V3; giro: V3; talla: number }[] = [
+const POSES: Pose[] = [
     { pos: [0.42, 0, -0.55], giro: [0, -0.5, 0], talla: 1 },
     { pos: [-0.62, 0.1, -0.75], giro: [0, 0.3, 0], talla: 0.96 },
     { pos: [0.5, 0, -0.55], giro: [0, -0.3, 0.02], talla: 1 },
     { pos: [-0.72, -0.86, 0], giro: [0, 0.12, 0], talla: 0.62 },
     { pos: [0.98, 0, -0.95], giro: [0, -0.46, 0], talla: 0.96 },
+];
+const POSES_ESTRECHO: Pose[] = [
+    { pos: [0.36, 0, -0.5], giro: [0, -0.44, 0], talla: 1 },
+    { pos: [0, 0.16, -1], giro: [0, 0.14, 0], talla: 0.92 },
+    { pos: [0.4, 0, -0.55], giro: [0, -0.24, 0.02], talla: 1 },
+    { pos: [-0.43, -0.98, 0], giro: [0, 0.1, 0], talla: 0.48 },
+    { pos: [0.66, 0, -0.95], giro: [0, -0.42, 0], talla: 1 },
 ];
 
 const TAU = Math.PI * 2;
@@ -150,7 +159,7 @@ function barraDeEstado(x: CanvasRenderingContext2D, hora: string, tinta: string)
 
 const foto = (url: string) => new Promise<HTMLImageElement>((bien, mal) => { const i = new Image(); i.onload = () => bien(i); i.onerror = mal; i.src = url; });
 
-export function montaSemana(lienzo: HTMLCanvasElement, hueco: HTMLElement, avisos: { alEmpezar?: () => void } = {}, opciones: { pixeles?: number; guarda?: boolean; quieta?: boolean } = {}): Semana3D & { lista: Promise<void> } {
+export function montaSemana(lienzo: HTMLCanvasElement, hueco: HTMLElement, avisos: { alEmpezar?: () => void } = {}, opciones: { estrecho?: boolean; pixeles?: number; guarda?: boolean; quieta?: boolean } = {}): Semana3D & { lista: Promise<void> } {
     const pintor = new WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opciones.guarda });
     pintor.outputColorSpace = SRGBColorSpace;
     pintor.toneMapping = NeutralToneMapping;
@@ -159,7 +168,9 @@ export function montaSemana(lienzo: HTMLCanvasElement, hueco: HTMLElement, aviso
     pintor.shadowMap.type = PCFShadowMap;
     pintor.localClippingEnabled = true;
     pintor.setClearColor(0x000000, 0);
-    const chico = window.innerWidth < 768;
+    const chico = window.innerWidth < 768, estrecho = !!opciones.estrecho, marca = estrecho ? ESTRECHO : ANCHO_ENTERO, poses = estrecho ? POSES_ESTRECHO : POSES;
+    /** Lo que cambia de un encuadre a otro */
+    const segun = <T>(ancho: T, movil: T) => (estrecho ? movil : ancho);
 
     const escena = new Scene(), fabrica = new PMREMGenerator(pintor), sala = estudio(), entorno = fabrica.fromScene(sala, 0.03);
     escena.environment = entorno.texture;
@@ -338,7 +349,7 @@ void main(){
         });
         const nota = recorte(`${FOTOS}nota.webp`, 0.5);
         escena.add(nota);
-        sale(0, 0.35, 0.95, [nota], vuela(nota, medidas.martes.piezas.nota, nota.ancho * 0.93, { pos: [-1.62, 1.32, 0.95], giro: [0, 0.05, 0.09] }, 0.7));
+        sale(0, 0.35, 0.95, [nota], vuela(nota, medidas.martes.piezas.nota, nota.ancho * 0.93, segun({ pos: [-1.62, 1.32, 0.95] as V3, giro: [0, 0.05, 0.09] as V3, talla: 1 }, { pos: [-1.02, 0.55, 1.05], giro: [0, 0.05, 0.08], talla: 0.7 }), 0.7));
 
         // Miércoles: el escenario sale entero, con el hueco del bajo iluminado, y vienen tres
         const tarima = new Group(), suelo = new Group(), ALTURA = 0.15;
@@ -362,26 +373,26 @@ void main(){
         const falta = recorte(`${FOTOS}falta.webp`, 0.17); falta.position.set(0.5, 0.3, 0.2); falta.rotation.set(-0.2, 0, 0.07); falta.castShadow = false;
         suelo.add(haz, charco, falta);
         tarima.add(suelo); escena.add(tarima);
-        const saleTarima = vuela(tarima, medidas.miercoles.piezas.tarima, 2, { pos: [-0.62, -1.18, 1.5], giro: [0, 0, 0], talla: 1.42 }, 0.5, 1);
+        const ESCENARIO = segun<V3>([-0.62, -1.18, 1.5], [0, -1.12, 1.2]);
+        const saleTarima = vuela(tarima, medidas.miercoles.piezas.tarima, 2, { pos: ESCENARIO, giro: [0, 0, 0], talla: segun(1.42, 1.3) }, 0.5, 1);
         sale(1, 0, 1.15, [tarima], t => {
             saleTarima(t);
             const e = suave(limita(t * 1.2, 0, 1));
             tarima.scale.z *= 0.05 + 0.95 * e;            // empieza siendo un dibujo y coge cuerpo
             suelo.rotation.x = 0.42 - 0.24 * e; suelo.position.y = -0.2 * (1 - e);
         });
-        const bajoTarima = pisada(3.6, 1.7, 0.4); bajoTarima.position.set(-0.62, SUELO + 0.006, 1.5); escena.add(bajoTarima);
+        const bajoTarima = pisada(segun(3.6, 3.2), 1.7, 0.4); bajoTarima.position.set(ESCENARIO[0], SUELO + 0.006, ESCENARIO[2]); escena.add(bajoTarima);
         sale(1, 0.3, 0.8, [bajoTarima], t => { (bajoTarima.material as MeshBasicMaterial).opacity = 0.3 * t; });
-        ([[2, [2.2, 0.2, 0.55], -0.13], [3, [1.72, -1.0, 1.35], -0.05], [1, [1.32, 1.12, 1.2], 0.07]] as [number, V3, number][]).forEach(([n, pos, giro], i) => {
+        segun<[number, V3, number][]>([[2, [2.2, 0.2, 0.55], -0.13], [3, [1.72, -1.0, 1.35], -0.05], [1, [1.32, 1.12, 1.2], 0.07]], [[2, [0.04, 0.74, 0.5], -0.03], [3, [1.17, 0.6, 0.85], -0.08], [1, [-1.13, 0.62, 0.85], 0.07]]).forEach(([n, pos, giro], i) => {
             const r = recorte(`${FOTOS}retrato-${n}.webp`, 1.92); escena.add(r);
-            sale(1, 0.75 + i * 0.13, 0.85, [r], vuela(r, medidas.miercoles.piezas.retrato, r.ancho * 0.69, { pos, giro: [0, -0.1, giro] }, 0.8, 2 + i));
+            sale(1, 0.75 + i * 0.13, 0.85, [r], vuela(r, medidas.miercoles.piezas.retrato, r.ancho * 0.69, { pos, giro: [0, segun(-0.1, 0), giro], talla: segun(1, 0.76) }, 0.8, 2 + i));
         });
 
         // Jueves: la tira de arriba se desenrolla en el trato, y el sello del chat le cae encima
         const trato = new Group(), hoja = recorte(`${FOTOS}trato.webp`, 2.86, { papel: true }); hoja.receiveShadow = true;
         hoja.position.y = -hoja.alto / 2; trato.add(hoja); escena.add(trato);
         const sello = recorte(`${FOTOS}sello.webp`, 0.62, { sombra: false }); sello.renderOrder = 2; trato.add(sello);
-        const T: V3 = [-1.02, 1.28, 1.25];
-        const saleTrato = vuela(trato, medidas.jueves.piezas.tira, hoja.ancho * 0.97, { pos: T, giro: [-0.04, 0.12, 0.05] }, 0.5, 3);
+        const saleTrato = vuela(trato, medidas.jueves.piezas.tira, hoja.ancho * 0.97, segun({ pos: [-1.02, 1.28, 1.25] as V3, giro: [-0.04, 0.12, 0.05] as V3, talla: 1 }, { pos: [-0.72, 1.02, 1.2], giro: [-0.04, 0.1, 0.05], talla: 0.84 }), 0.5, 3);
         let golpe = 0;
         sale(2, 0, 1.05, [trato], (t, dt) => {
             saleTrato(t);
@@ -399,14 +410,14 @@ void main(){
             sello.position.lerpVectors(v0, v1.set(...FIN), u); sello.position.z += Math.sin(Math.PI * u) * 1.15;
             sello.rotation.set(0, 0, 0.14 * u); sello.scale.setScalar(0.92 + Math.sin(Math.PI * u) * 0.5);
         });
-        const nora = recorte(`${FIGURAS}bajista.webp`, 2.0, { pie: true }); nora.position.set(1.95, SUELO, 1.25);
-        const bajoNora = pisada(1.05, 0.42, 0.5); bajoNora.position.set(1.95, SUELO + 0.006, 1.23); escena.add(nora, bajoNora);
-        sale(2, 0.35, 0.7, [nora, bajoNora], brota(nora));
+        const nora = recorte(`${FIGURAS}bajista.webp`, 2.0, { pie: true }); const [xN, tN] = segun([1.95, 1], [1.22, 0.86]); nora.position.set(xN, SUELO, 1.25);
+        const bajoNora = pisada(1.05 * tN, 0.42, 0.5); bajoNora.position.set(xN, SUELO + 0.006, 1.23); escena.add(nora, bajoNora);
+        sale(2, 0.35, 0.7, [nora, bajoNora], brota(nora, tN));
         const dice = recorte(`${FOTOS}papel-nora.webp`, 0.47); escena.add(dice);
-        sale(2, 0.6, 0.85, [dice], vuela(dice, medidas.jueves.piezas.papel, dice.ancho * 0.96, { pos: [1.86, 0.2, 1.4], giro: [0, -0.1, -0.05] }, 0.4, 5));
+        sale(2, 0.6, 0.85, [dice], vuela(dice, medidas.jueves.piezas.papel, dice.ancho * 0.96, segun({ pos: [1.86, 0.2, 1.4] as V3, giro: [0, -0.1, -0.05] as V3, talla: 1 }, { pos: [0.98, 0.02, 1.5], giro: [0, 0, -0.05], talla: 0.8 }), 0.4, 5));
 
         // Viernes: el móvil se reparte en cuatro, uno por músico, cada uno con lo suyo
-        const SITIOS: { x: number; z: number; giro: number }[] = [{ x: -2.12, z: 0.42, giro: 0.36 }, { x: 0.72, z: 0, giro: -0.12 }, { x: 2.12, z: 0.42, giro: -0.36 }];
+        const D = segun(1, 0.6), SITIOS: { x: number; z: number; giro: number }[] = [{ x: -2.12 * D, z: segun(0.42, 0.24), giro: 0.36 }, { x: 0.72 * D, z: 0, giro: -0.12 }, { x: 2.12 * D, z: segun(0.42, 0.24), giro: -0.36 }];
         grupo.forEach((t, i) => {
             const m = movil(guarda(new MeshBasicMaterial({ map: t, toneMapped: false }))), a = SITIOS[i]; otros.push(m); escena.add(m);
             sale(3, 0.12 + (i === 1 ? 0 : 0.12), 0.95, [m], u => {
@@ -417,13 +428,13 @@ void main(){
             });
         });
         ([['cantante', -2.12, 1.2], ['guitarrista-2', -0.72, 0.85], ['bajista', 0.72, 0.85], ['baterista', 2.12, 1.2]] as [string, number, number][]).forEach(([n, x, z], i) => {
-            const f = recorte(`${FIGURAS}${n}.webp`, n === 'baterista' ? 0.98 : 1.16, { pie: true }), s = pisada(f.ancho * 1.05, 0.3, 0.5);
-            f.position.set(x, SUELO, z); s.position.set(x, SUELO + 0.006, z - 0.02); escena.add(f, s);
+            const f = recorte(`${FIGURAS}${n}.webp`, (n === 'baterista' ? 0.98 : 1.16) * segun(1, 0.86), { pie: true }), s = pisada(f.ancho * 1.05, 0.3, 0.5);
+            f.position.set(x * D, SUELO, z); s.position.set(x * D, SUELO + 0.006, z - 0.02); escena.add(f, s);
             sale(3, 0.55 + i * 0.09, 0.6, [f, s], brota(f));
         });
         const set = recorte(`${FOTOS}set.webp`, 2.06, { papel: true }); escena.add(set);
         comba(set, (x, y) => 0.09 * x * x - 0.06 * Math.pow(y / 2.06 - 0.5, 2));
-        sale(3, 0.3, 1, [set], vuela(set, [195, 400, 300, 424], set.ancho * 0.92, { pos: [0, 1.62, 0.35], giro: [-0.06, 0, -0.035] }, 0.6, 7));
+        sale(3, 0.3, 1, [set], vuela(set, [195, 400, 300, 424], set.ancho * 0.92, { pos: [0, segun(1.62, 1.22), 0.35], giro: [-0.06, 0, -0.035], talla: segun(1, 0.98) }, 0.6, 7));
 
         // Sábado: cae el pase, colgado de su cinta, y se balancea
         const cuelga = new Group(), pase = recorte(`${FOTOS}pase.webp`, 2.92, { brilla: true }), cinta = hojas.get('/images/muro/cinta-pase.webp')!.t;
@@ -438,7 +449,7 @@ void main(){
             const e = llega(t, 0.7);
             if (t < 0.06) { angulo = 0.34; va = 0; vira = 0.9; vv = 0; }
             va += (-angulo * 12 - va * 1.15) * dt; angulo += va * dt; vv += (-vira * 9 - vv * 1.7) * dt; vira += vv * dt;
-            cuelga.position.set(-1.05, 3.55 + (1 - e) * 5, 1.3);
+            cuelga.position.set(...segun<V3>([-1.05, 3.55, 1.3], [-0.66, 3.04, 1.1])); cuelga.position.y += (1 - e) * 5; cuelga.scale.setScalar(segun(1, 0.84));
             cuelga.rotation.set(0, vira + 0.1 + Math.sin(tiempo * 0.8) * 0.05, angulo + Math.sin(tiempo * 0.9) * 0.012);
         });
         return { golpea: () => { golpe = 1; } };
@@ -488,7 +499,7 @@ void main(){
 
     // ── Moverse ──
     let W = 1, H = 1, mx = 0, my = 0, smx = 0, smy = 0, mano = 0, vMano = 0, cogido = false, entrada = 0, sEntrada = 0, temblor = 0;
-    const pose = { pos: new Vector3(...POSES[0].pos), giro: new Vector3(...POSES[0].giro), talla: 1, vGiro: 0 };
+    const pose = { pos: new Vector3(...poses[0].pos), giro: new Vector3(...poses[0].giro), talla: 1, vGiro: 0 };
 
     function ponPantalla(n: number, ya = false) {
         const p = pantallas[n]; if (!p) return;
@@ -502,8 +513,8 @@ void main(){
         pintor.setPixelRatio(opciones.pixeles ?? Math.min(window.devicePixelRatio || 1, chico ? 2 : 1.75, tope));
         pintor.setSize(W, H, false);
         // El hueco manda: el móvil cabe en él y su centro es el centro de la escena
-        const alto = Math.min(h.height, h.width / 5.1 * VISTA), cx = h.left + h.width / 2 - r.left, cy = h.top + h.height / 2 - r.top;
-        camara.fov = 2 * Math.atan(VISTA / 2 / lejos * H / alto) * 360 / TAU;
+        const alto = Math.min(h.height, h.width / marca.abre * marca.vista), cx = h.left + h.width / 2 - r.left, cy = h.top + h.height / 2 - r.top - marca.sube * alto / marca.vista;
+        camara.fov = 2 * Math.atan(marca.vista / 2 / lejos * H / alto) * 360 / TAU;
         camara.aspect = W / H;
         camara.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
         camara.updateProjectionMatrix();
@@ -517,7 +528,7 @@ void main(){
         sEntrada = hacia(sEntrada, entrada, 9, dt);
         if (!cogido) { vMano += (-mano * 34 - vMano * 7.5) * dt; mano += vMano * dt; }
         temblor = hacia(temblor, 0, 8, dt);
-        const a = POSES[actual], k = 5.2;
+        const a = poses[actual], k = 5.2;
         pose.pos.set(hacia(pose.pos.x, a.pos[0], k, dt), hacia(pose.pos.y, a.pos[1], k, dt), hacia(pose.pos.z, a.pos[2], k, dt));
         // El giro lleva muelle: se pasa y vuelve
         pose.vGiro += ((a.giro[1] - pose.giro.y) * 58 - pose.vGiro * 11) * dt; pose.giro.y += pose.vGiro * dt;
@@ -586,7 +597,7 @@ void main(){
         pinta: (n, segundos = 6) => {
             // De cero y a pasos fijos: siempre sale la misma foto
             actual = n; reloj = 0; tiempo = 0; activa = true; entrada = sEntrada = 1; noche = n === 4 ? 1 : 0; temblor = 0; mano = 0;
-            const a = POSES[n]; pose.pos.set(...a.pos); pose.giro.set(...a.giro); pose.vGiro = 0; pose.talla = a.talla;
+            const a = poses[n]; pose.pos.set(...a.pos); pose.giro.set(...a.giro); pose.vGiro = 0; pose.talla = a.talla;
             piezas.forEach(p => { p.t = 0; }); ponPantalla(n, true);
             for (let i = 0; i < Math.round(segundos * 60); i++) { mueve(1 / 60); if (n === 4 || n === 2 || i % 30 === 0) coloca(1 / 60); }
             coloca(0); pintor.render(escena, camara);
