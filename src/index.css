@@ -176,6 +176,12 @@
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.15s ease !important;
   }
 
+  /* La gente y los objetos de arcilla van de negro: sobre fondo oscuro se les sube un poco la luz y se
+     les pone un filo claro, para que se vean enteros y no solo la cara */
+  .dark :is(img[src*="/images/figuras/"], img[src*="/images/3d/"], img[src*="/images/mundo/"]):not(.grayscale) {
+    filter: contrast(0.86) brightness(1.14) drop-shadow(0 0 1px rgb(255 255 255 / 0.5));
+  }
+
   /* But NOT animations — don't slow down motion components */
   [class*="animate-"], [class*="motion"] {
     transition: none !important;

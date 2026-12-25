@@ -122,9 +122,12 @@ export default function Profile() {
                 </Link>
                 <Baldosa a="/mis-bolos" objeto="/images/3d/bolos.webp" fondo="bg-pastel-lavanda" nombre="Mis bolos" numero={vienen.length} />
                 <Baldosa a="/messages" objeto="/images/perfil/mensajes.webp" fondo="bg-pastel-cielo" nombre="Mensajes" numero={sinLeer} />
-                <Baldosa a="/panel/calendario" objeto="/images/3d/calendario.webp" fondo="bg-pastel-rosa" nombre="Calendario" />
+                {/* Quien programa no tiene días libres que enseñar: lo suyo es publicar */}
+                {modo === 'organizer' ? <Baldosa a="/publicar" objeto="/images/3d/escenario.webp" fondo="bg-pastel-rosa" nombre="Publicar un bolo" /> : <Baldosa a="/panel/calendario" objeto="/images/3d/calendario.webp" fondo="bg-pastel-rosa" nombre="Calendario" />}
                 <Baldosa a="/mapa" objeto="/images/perfil/mapa.webp" fondo="bg-pastel-menta" nombre="Musikeers cerca" />
-                {modo === 'musician' ? <Baldosa a="/panel/multimedia" objeto="/images/3d/video.webp" fondo="bg-pastel-melocoton" nombre="Fotos y vídeos" /> : <Baldosa a={editar} objeto="/images/perfil/editar-perfil.webp" fondo="bg-pastel-melocoton" nombre="Editar perfil" />}
+                {modo === 'musician' && <Baldosa a="/panel/multimedia" objeto="/images/3d/video.webp" fondo="bg-pastel-melocoton" nombre="Fotos y vídeos" />}
+                {modo === 'provider' && <Baldosa a="/market/create" objeto="/images/3d/flightcase.webp" fondo="bg-pastel-melocoton" nombre="Vender o alquilar" />}
+                {modo === 'organizer' && <Baldosa a="/explorar/banda" objeto="/images/3d/banda.webp" fondo="bg-pastel-melocoton" nombre="Buscar bandas" />}
                 <Baldosa a="/panel/ajustes" objeto="/images/perfil/ajustes.webp" fondo="bg-fill-strong" nombre="Ajustes" />
             </nav>
 

@@ -22,7 +22,9 @@ export const Escribir = ({ titulo, bajada, atras, alLado, lado, barra, ocupado, 
     <article aria-busy={ocupado} className={cn('lado md:pb-20', barra ? 'pb-[calc(8rem+env(safe-area-inset-bottom))]' : 'pb-14')}>
         <div className="mx-auto grid max-w-[1060px] gap-x-[88px] lg:grid-cols-[minmax(0,1fr)_320px]">
             <div className="min-w-0">
-                <Cabecera titulo={titulo} bajada={bajada} atras={atras} alLado={alLado ?? <></>} />
+                <Cabecera titulo={titulo} bajada={bajada && <span className="max-md:hidden">{bajada}</span>} atras={atras} alLado={alLado ?? <></>} />
+                {/* En el móvil, debajo y a lo ancho: al lado de «Se guarda sola» se partía en dos */}
+                {bajada && <p className="mt-3 text-[16px] leading-snug text-muted-foreground md:hidden">{bajada}</p>}
                 {children}
             </div>
             {lado && <aside className="hidden lg:block"><div className="sticky top-[calc(var(--menu)+36px)]">{lado}</div></aside>}
