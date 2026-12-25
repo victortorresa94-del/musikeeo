@@ -106,6 +106,8 @@ Descripción: {1-2 frases útiles para quien lo quiera, en una sola línea}
 Urgente: {sí | no}
 [/CREAR_ANUNCIO]
 
+Qué va en cada categoría: amplis, altavoces, mesas y monitores, en pa_sonido. Micros e interfaces, en recording. Violines y chelos, en cuerdas. Cables, pedales, correas, fundas y juegos de cuerdas, en accesorios.
+
 2) BOLO O «SE BUSCA» — mínimo: qué busca, para qué, cuándo y ciudad. Si es un bolo pagado, también cuánto paga.
 
 [PUBLISH_EVENT]
