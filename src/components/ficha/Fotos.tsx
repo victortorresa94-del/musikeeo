@@ -26,7 +26,7 @@ export function Fotos({ fotos, figura, clave, de, video, cara, holgura = 'h-[84%
     const caja = useRef<HTMLDivElement>(null), [cual, setCual] = useState(0), [entera, setEntera] = useState(false), [malas, setMalas] = useState<string[]>([]), [sinVideo, setSinVideo] = useState(false);
     const van = fotos.filter(f => !malas.includes(f)), conVideo = !!video && !sinVideo, n = van.length + (conVideo ? 1 : 0), alto = 'aspect-square md:aspect-auto md:h-[min(560px,60vh)]';
     const a = (i: number, suave = true) => caja.current?.scrollTo({ left: caja.current.clientWidth * i, behavior: suave ? 'smooth' : 'instant' });
-    if (!n) return <div className="relative"><Foto figura={figura} clave={clave} prioridad className={cn(alto, 'rounded-none md:rounded-[24px]')} holgura={holgura} />{children}</div>;
+    if (!n) return <div className="relative"><Foto figura={figura} clave={clave} prioridad grande className={cn(alto, 'rounded-none md:rounded-[24px]')} holgura={holgura} />{children}</div>;
     return (
         <div>
             <div className="group relative overflow-hidden md:rounded-[24px]">

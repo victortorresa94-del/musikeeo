@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Keyb
 import './tecnicos.css';
 import { menosMovimiento } from '../../lib/web/calma';
 import { CANALES } from '../../lib/web/tecnicos';
+import { figuraLigera } from '../../lib/ligera';
 
 const LUCES = 12, SUBIDO = 0.55;
 const suave = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -93,7 +94,7 @@ export function QueSeTeVea() {
                         <li key={c.id} className={`qv-canal ${sube[i] ? 'arriba' : ''}`} style={{ '--v': i ? 0 : 1, '--n': i } as CSSProperties}>
                             <span aria-hidden className="qv-cosa">
                                 <span className="qv-cono" /><span className="qv-foco" />
-                                <img src={`/images/figuras/${c.figura}.webp`} width={c.medida[0]} height={c.medida[1]} alt="" style={{ height: `${c.alto * 100}%` }} draggable={false} />
+                                <img {...figuraLigera(c.figura)} width={c.medida[0]} height={c.medida[1]} alt="" style={{ height: `${c.alto * 100}%` }} draggable={false} />
                             </span>
                             <span className="qv-tira">
                                 <span aria-hidden className="qv-vu">{[0, 1].map(k => <span key={k}>{Array.from({ length: LUCES }, (_, s) => <i key={s} style={{ '--s': s } as CSSProperties} />)}</span>)}</span>

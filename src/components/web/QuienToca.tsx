@@ -3,6 +3,7 @@ import './salas.css';
 import { menosMovimiento } from '../../lib/web/calma';
 import { publicarDia, MES_ESCRITO, mesDeSala, mesQueViene, seDice, sumaMeses, type Noche } from '../../lib/web/salas';
 import { Flecha, Hecho, Mas } from './Iconos';
+import { figuraLigera } from '../../lib/ligera';
 
 const LETRA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const nada = () => () => {};
@@ -70,17 +71,17 @@ export function QuienToca() {
                                 const estilo = { gridColumnStart: i ? undefined : m.mes.empieza + 1, '--orden': c ? orden.indexOf(d.fecha) : 0 } as CSSProperties;
                                 if ((m.mes.empieza + i) % 7 < 4) return <span key={d.fecha} className="qt-dia" style={estilo}>{d.n}</span>;
                                 return (
-                                    <button key={d.fecha} type="button" onClick={ev => toca(d.fecha, ev.currentTarget)} style={estilo} className={`qt-dia qt-finde ${hueco ? 'es-hueco' : ''}`}
-                                        aria-label={`${seDice(d.fecha, true)}: ${c ? `${c.que}, ${c.hora}` : puesto ? 'publicado' : 'libre'}`}>
+                                    <button key={d.fecha} type="button" onClick={ev => toca(d.fecha, ev.currentTarget)} style={estilo} className={`qt-dia qt-finde ${hueco ? 'es-hueco' : ''}`}>
+                                        <span className="sr-only">{seDice(d.fecha, true)}: {c ? `${c.hora}, ` : puesto || hueco ? '' : 'libre'}</span>
                                         {c ? <Toca c={c} /> : puesto ? <span className="qt-toca qt-puesto"><Hecho className="h-8 w-8" /><b>Publicado</b></span> : hueco ? <span className="qt-libre"><Mas className="h-7 w-7" /><b>{caida ? 'Se cae' : 'Libre'}</b></span> : null}
-                                        <span className="qt-n">{d.n}</span>
+                                        <span aria-hidden className="qt-n">{d.n}</span>
                                     </button>
                                 );
                             })}
                         </div>
                         <p aria-live="polite" className="qt-dice">{dice}</p>
                     </div>
-                    <img src="/images/figuras/sala.webp" width={500} height={776} alt="" className="qt-ella" />
+                    <img {...figuraLigera('sala')} width={500} height={776} alt="" className="qt-ella" />
                     <p className="qt-ejemplo">Con noches de ejemplo.</p>
                 </div>
             </div>

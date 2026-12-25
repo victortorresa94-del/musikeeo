@@ -1,12 +1,15 @@
 import { useState, type ReactNode } from 'react';
+import { enChico } from '../../lib/ligera';
 import { cn } from '../../lib/utils';
 
 const FONDOS = ['bg-pastel-mantequilla', 'bg-pastel-cielo', 'bg-pastel-menta', 'bg-pastel-lavanda', 'bg-pastel-melocoton', 'bg-pastel-rosa'];
 const fondoDe = (clave: string) => FONDOS[[...clave].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % FONDOS.length];
 
 /** La foto de una tarjeta. Sin foto (o si no carga), su figura sobre un color: nunca una cara inventada */
-export function Foto({ src, figura, clave, prioridad, className = 'aspect-square', holgura = 'h-[82%] w-[82%]', children }: {
+export function Foto({ src, figura, clave, prioridad, grande, className = 'aspect-square', holgura = 'h-[82%] w-[82%]', children }: {
     src?: string; figura: string; clave: string; prioridad?: boolean;
+    /** Ocupa media pantalla: la figura va entera, no la de las tarjetas */
+    grande?: boolean;
     /** La proporción y lo que haga falta: «aspect-[4/3]» */
     className?: string;
     /** Lo que ocupa la figura dentro de su color */
@@ -17,7 +20,7 @@ export function Foto({ src, figura, clave, prioridad, className = 'aspect-square
     const foto = src && src !== rota ? src : undefined;
     return (
         <span className={cn('relative block overflow-hidden rounded-[18px]', foto ? 'bg-fill' : fondoDe(clave), className)}>
-            <img src={foto ?? figura} alt="" loading={prioridad ? undefined : 'lazy'} fetchPriority={prioridad ? 'high' : undefined} decoding="async" draggable={false} onError={() => { if (foto) setRota(foto); }}
+            <img src={foto ?? (grande ? figura : enChico(figura))} alt="" loading={prioridad ? undefined : 'lazy'} fetchPriority={prioridad ? 'high' : undefined} decoding="async" draggable={false} onError={() => { if (foto) setRota(foto); }}
                 className={foto ? 'absolute inset-0 h-full w-full object-cover' : cn('absolute inset-0 m-auto object-contain', holgura)} />
             {children}
         </span>

@@ -61,7 +61,7 @@ export default function Preguntas() {
                             <ul>
                                 {GRUPOS_PREGUNTAS.map(g => {
                                     const [f, w, h] = QUIEN[g.ruta];
-                                    return <li key={g.ruta}><a href={`#${ancla(g.ruta)}`}><span className="pl-cara"><img src={`/images/figuras/${f}.webp`} width={w} height={h} alt="" /></span>{g.titulo}</a></li>;
+                                    return <li key={g.ruta}><a href={`#${ancla(g.ruta)}`}><span className="pl-cara"><img src={`/images/figuras/m/${f}.webp`} width={w} height={h} alt="" /></span>{g.titulo}</a></li>;
                                 })}
                             </ul>
                         </nav>

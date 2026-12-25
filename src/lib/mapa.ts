@@ -5,6 +5,7 @@
 
 import { BARRIOS, CIUDADES, type Lugar } from './barrios';
 import { caja, centro, esGeohash, PRECISION_MAPA } from './geohash';
+import { enChico } from './ligera';
 import { figuraMusico } from './oferta';
 
 export type Papel = 'musico' | 'tecnico' | 'sala' | 'tienda' | 'otro';
@@ -171,7 +172,7 @@ export function lineaDe(p: Pick<PuntoMapa, 'papel' | 'etiquetas'>): string {
 /** Sin foto, su figura de barro */
 export function figuraDe(p: Pick<PuntoMapa, 'papel' | 'etiquetas'>): string {
     const f = p.papel === 'musico' ? figuraMusico(p.etiquetas) : p.papel === 'otro' ? '/images/3d/calendario.webp' : `/images/figuras/${{ tecnico: 'tecnico', sala: 'sala', tienda: 'guitarra' }[p.papel]}.webp`;
-    return f.replace('/figuras/', '/figuras/m/');
+    return enChico(f);
 }
 
 /** «Gràcia, Barcelona» → «Gràcia» */

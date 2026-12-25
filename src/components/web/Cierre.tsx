@@ -1,3 +1,5 @@
+import { figuraLigera } from '../../lib/ligera';
+
 const TODAS = ['rumbero', 'violinista', 'banda', 'dj', 'cantante', 'tecnico', 'novios'];
 
 /** El final de cada página: qué hacer ahora, y todos asomando por abajo */
@@ -12,7 +14,7 @@ export function Cierre({ titulo, accion, segunda, figuras = TODAS }: { titulo: s
                 </div>
             </div>
             <ul aria-hidden data-entra="saludo" className="saludo mt-12 flex items-end justify-center">
-                {figuras.map((f, i) => <li key={f} style={{ '--orden': i } as React.CSSProperties}><img src={`/images/figuras/${f}.webp`} alt="" loading="lazy" className="h-[min(33vw,19rem)] w-auto max-w-none" /></li>)}
+                {figuras.map((f, i) => <li key={f} style={{ '--orden': i } as React.CSSProperties}><img {...figuraLigera(f)} alt="" loading="lazy" className="h-[min(33vw,19rem)] w-auto max-w-none" /></li>)}
             </ul>
         </section>
     );

@@ -134,7 +134,7 @@ export function LaNoche() {
             </section>
 
             <section aria-labelledby="t-toco" className="ancho lh-final">
-                <button type="button" onClick={suelta} aria-label="Soltar el cinturón" className="lh-cierre"><span aria-hidden>PRESS</span><Paso x="50%" y="-18px" correa /></button>
+                <button type="button" onClick={suelta} aria-label="PRESS: soltar el cinturón" className="lh-cierre"><span aria-hidden>PRESS</span><Paso x="50%" y="-18px" correa /></button>
                 <p className="lh-hora"><time>22:00</time></p>
                 <h2 id="t-toco" className="titular titular-1">Y tocó.</h2>
                 <div className="lh-dibujo lh-bolo"><Foto n="bolo" alto={974} alt="Víctor en el escenario, tocando con un cinturón de coche cruzado en el pecho" /></div>

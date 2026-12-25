@@ -15,10 +15,12 @@
 .qs-colinas { position: absolute; z-index: -4; inset: auto 0 6cqh; height: 16cqh; }
 .qs-colinas > i { position: absolute; inset: 0; background: url('/images/mundo/colinas.webp') 30% 100% / auto 100% repeat-x; }
 .qs-colinas > .qs-noche { background-image: url('/images/mundo/colinas-noche.webp'); }
+@media (max-width: 767px) { .qs-colinas > i { background-image: url('/images/mundo/colinas-m.webp'); } .qs-colinas > .qs-noche { background-image: url('/images/mundo/colinas-noche-m.webp'); } }
 .qs-suelo { position: absolute; z-index: -4; inset: auto 0 0; height: 6.4cqh; background: linear-gradient(#B98B36, #8E6726); transition: filter 1.2s ease; }
 .es-noche .qs-suelo { filter: brightness(0.24) saturate(0.6) hue-rotate(190deg); }
 .qs-cerca { position: absolute; z-index: 2; inset: auto 0 -1px; height: 12cqh; background: url('/images/mundo/cerca.webp') 12% 100% / auto 84% repeat-x, url('/images/mundo/cerca.webp') 71% 100% / auto 100% repeat-x; pointer-events: none; transition: filter 1.2s ease; }
 .es-noche .qs-cerca { filter: brightness(0.3) saturate(0.6); }
+@media (max-width: 767px) { .qs-cerca { background-image: url('/images/mundo/cerca-m.webp'), url('/images/mundo/cerca-m.webp'); } }
 
 .qs-sitio { position: absolute; z-index: -3; left: var(--x); bottom: calc(var(--pie) + var(--w) * 0.225); width: calc(var(--w) * 0.86); height: auto; translate: -50% 0; opacity: 0; transform: translateY(5%) scale(0.97); transform-origin: 50% 100%; transition: opacity 0.5s ease, transform 0.7s var(--salida); }
 .qs-sitio.esta { opacity: 1; transform: none; }
@@ -30,7 +32,7 @@
 .sube-gente .en-tarima:nth-child(3) { --k: 1; } .sube-gente .en-tarima:nth-child(4) { --k: 2; } .sube-gente .en-tarima:nth-child(5) { --k: 3; } .sube-gente .en-tarima:nth-child(6) { --k: 4; }
 .sube-gente .figura { animation: toca calc(1s + var(--k, 0) * 0.13s) ease-in-out calc(0.9s + var(--k, 0) * 0.1s) infinite alternate; }
 .esta-quieta .figura { animation-play-state: paused; }
-.se-van { position: absolute; inset: 0; pointer-events: none; }
+.qs-tarima > .se-van { position: absolute; inset: 0; pointer-events: none; }
 .se-van .tarima-madera { visibility: hidden; }
 .se-van .en-tarima { animation: se-van 0.26s cubic-bezier(0.6, 0, 0.9, 0.5) both; transform-origin: 50% 100%; }
 @keyframes se-van { to { opacity: 0; transform: translateY(12%) scale(0.7, 0.2); } }
@@ -87,6 +89,7 @@
 
 .peaje { --alto: clamp(150px, 27vw, 340px); --moneda: calc(var(--alto) * 0.3); --va: 0; position: relative; height: calc(var(--alto) * 1.36); margin: clamp(28px, 4vw, 56px) auto 0; max-width: 1240px; }
 .peaje::before { content: ''; position: absolute; left: 50%; bottom: 0; width: 100vw; height: calc(var(--alto) * 0.5); margin-left: -50vw; background: url('/images/mundo/carretera.webp') 50% 0 / auto 100% repeat-x; }
+@media (max-width: 767px) { .peaje::before { background-image: url('/images/mundo/carretera-m.webp'); } }
 .peaje > img { position: absolute; bottom: calc(var(--alto) * 0.33); width: auto; height: var(--alto); }
 .peaje > .peaje-paga { left: 7%; height: calc(var(--alto) * 0.95); }
 .peaje > .peaje-cobra { right: 9%; }

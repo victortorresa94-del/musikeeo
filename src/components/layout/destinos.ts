@@ -33,7 +33,7 @@ export const enMiCuenta = (pathname: string) => /^\/(panel|profile\/?$)/.test(pa
 export interface Publicable { id: string; titulo: string; bajada: string; a: string; objeto: string; fondo: string }
 export const PUBLICABLES: Publicable[] = [
     { id: 'bolo', titulo: 'Un bolo', bajada: 'Buscas banda, DJ o técnico para una fecha', a: '/publicar', objeto: '/images/3d/bolos.webp', fondo: 'bg-pastel-mantequilla' },
-    { id: 'grupo', titulo: 'Se busca', bajada: 'Un bajista para tu grupo, un estudio, una correa para hoy', a: '/publicar?para=grupo', objeto: '/images/figuras/bajista.webp', fondo: 'bg-pastel-lavanda' },
+    { id: 'grupo', titulo: 'Se busca', bajada: 'Un bajista para tu grupo, un estudio, una correa para hoy', a: '/publicar?para=grupo', objeto: '/images/figuras/m/bajista.webp', fondo: 'bg-pastel-lavanda' },
     { id: 'equipo', titulo: 'Equipo', bajada: 'Lo vendes, lo alquilas o lo prestas', a: '/market/create', objeto: '/images/3d/etiqueta.webp', fondo: 'bg-pastel-menta' },
     { id: 'video', titulo: 'Un vídeo o una foto', bajada: 'Para que te vean tocar', a: '/feed?subir=1', objeto: '/images/3d/video.webp', fondo: 'bg-pastel-cielo' },
     { id: 'fecha', titulo: 'Un bolo que ya tienes', bajada: 'Se queda en tus bolos y solo lo ves tú', a: '/mis-bolos?nueva=1', objeto: '/images/3d/calendario.webp', fondo: 'bg-pastel-melocoton' },

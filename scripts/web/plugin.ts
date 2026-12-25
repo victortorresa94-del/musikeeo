@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -48,6 +48,23 @@ const sitemap = () => {
 /** Lo que exporta src/web-servidor.tsx */
 interface Servidor { pintar: (ruta: string) => { html: string; cabeza: string } }
 
+/** Las pantallas por las que más se entra a la app. Su código se pide en cuanto llega el HTML, a la vez que
+    el de la app: si no, hasta que no ha llegado y arrancado todo lo demás no se sabe ni cuál hace falta */
+const ENTRADAS: Record<string, string> = {
+  '/app': 'inicio/Inicio', '/inicio': 'inicio/Inicio', '/market': 'mercado/Mercado', '/market/*': 'ficha/Anuncio', '/eventos': 'mercado/Bolos', '/eventos/*': 'ficha/Bolo',
+  '/explorar/*': 'explorar/Categoria', '/artist/*': 'ficha/Persona', '/profile/*': 'ficha/Persona', '/feed': 'feed/Feed', '/cancionero': 'cancionero/Cancionero',
+}
+const pideYa = (deRuta: Record<string, string[]>) => `<script>
+    (function (m) {
+      var r = location.pathname.replace(/(.)\\/+$/, '$1');
+      (m[r] || m[r.replace(/[^/]+$/, '*')] || []).forEach(function (f) {
+        var e = document.createElement('link');
+        e.rel = 'modulepreload'; e.crossOrigin = ''; e.href = '/' + f;
+        document.head.appendChild(e);
+      });
+    })(${JSON.stringify(deRuta)});
+  </script>`
+
 export function web(): Plugin {
   let raiz = process.cwd()
   let salida = 'dist'
@@ -55,6 +72,7 @@ export function web(): Plugin {
   /** Por fichero de página: su trozo de código y los que arrastra, para pedirlos ya en el HTML, y su
       hoja de estilos, para que el texto escrito no salga ni un momento sin vestir */
   const piezas = new Map<string, { codigo: string[]; estilos: string[] }>()
+  const pantallas = new Map<string, string[]>()
 
   return {
     name: 'musikeeo-web',
@@ -91,7 +109,14 @@ export function web(): Plugin {
     generateBundle(_, trozos) {
       for (const t of Object.values(trozos)) {
         if (t.type !== 'chunk' || !t.facadeModuleId) continue
-        const fichero = /\/src\/pages\/web\/(\w+)\.tsx$/.exec(t.facadeModuleId.split('?')[0])?.[1]
+        const pantalla = /\/src\/pages\/(\w+\/\w+)\.tsx$/.exec(t.facadeModuleId.split('?')[0])?.[1]
+        if (pantalla) {
+          const todos = new Set<string>()
+          const suma = (f: string) => { const x = trozos[f]; if (x?.type === 'chunk' && !todos.has(f)) { todos.add(f); x.imports.forEach(suma) } }
+          suma(t.fileName)
+          pantallas.set(pantalla, [...todos])
+        }
+        const fichero = /^web\/(\w+)$/.exec(pantalla ?? '')?.[1]
         if (!fichero) continue
         const suyos = [t, ...t.imports.map(i => trozos[i])].filter(x => x?.type === 'chunk')
         piezas.set(fichero, {
@@ -108,7 +133,10 @@ export function web(): Plugin {
         const plantillaWeb = join(salida, 'web.html')
         if (!existsSync(plantillaWeb)) return
         const plantilla = readFileSync(plantillaWeb, 'utf8')
-        renameSync(join(salida, 'index.html'), join(salida, 'app.html'))
+        const app = readFileSync(join(salida, 'index.html'), 'utf8')
+        const deRuta = Object.fromEntries(Object.entries(ENTRADAS).map(([ruta, f]) => [ruta, (pantallas.get(f) ?? []).filter(x => !app.includes(x))]))
+        writeFileSync(join(salida, 'app.html'), app.replace('</head>', () => `  ${pideYa(deRuta)}\n</head>`))
+        rmSync(join(salida, 'index.html'))
         rmSync(plantillaWeb)
 
         // El contenido de cada página, pintado aquí. Si algo falla no se cae el despliegue: las

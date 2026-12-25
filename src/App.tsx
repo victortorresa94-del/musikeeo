@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useLocation, 
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { useEffect, useLayoutEffect, Suspense, lazy } from 'react';
 import { MainLayout } from './layouts/MainLayout';
+import { YaEsta } from './components/layout/YaEsta';
 import { useAutoUpdate } from './hooks/useAutoUpdate';
 import { THEME_KEY, applyTheme } from './hooks/useTheme';
 import { RUTAS_WEB } from './config/web';
@@ -264,6 +265,7 @@ function App() {
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
+            <YaEsta />
           </Suspense>
           <Suspense fallback={null}>
             <CookieBanner />

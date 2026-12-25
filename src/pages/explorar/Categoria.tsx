@@ -17,6 +17,7 @@ import { useHoy } from '../../hooks/useHoy';
 import { useTitulo } from '../../hooks/useTitulo';
 import { cuantosPuestos } from '../../lib/afinar';
 import { aDonde, deDireccion, diasDe } from '../../lib/frase';
+import { enChico } from '../../lib/ligera';
 import { ciudadesDe, mensajeDe, type Persona } from '../../lib/oferta';
 import { recuerdaPedido } from '../../lib/pedido';
 import { enCorto, mayuscula, minuscula } from '../../lib/texto';
@@ -60,7 +61,7 @@ function Lista({ falta }: { falta: Falta }) {
         <div className="lado pb-8 md:pb-10">
             <Cabecera titulo={falta.varios} atras={INICIO} />
             <CampoBuscar valor={f.q} pista={PISTA[falta.id] ?? 'Rumba, jazz, pop…'} alBuscar={q => l.pide({ q })} className="mt-3.5 md:mt-6 md:max-w-[560px]" />
-            {porLibre && <Circulos etiqueta="Qué toca" className="mt-4 md:mt-6" cosas={TOCAN.map(([id, nombre, fondo]) => ({ id, nombre, fondo, imagen: faltaDe(id)!.objeto.replace('/figuras/', '/figuras/m/'), a: aDonde({ falta: id === falta.id ? 'musico' : id, q: f.q, cuando: f.cuando }), puesto: id === falta.id }))} />}
+            {porLibre && <Circulos etiqueta="Qué toca" className="mt-4 md:mt-6" cosas={TOCAN.map(([id, nombre, fondo]) => ({ id, nombre, fondo, imagen: enChico(faltaDe(id)!.objeto), a: aDonde({ falta: id === falta.id ? 'musico' : id, q: f.q, cuando: f.cuando }), puesto: id === falta.id }))} />}
             <div className="mt-2 md:mt-4">
                 <BarraLista l={l} hoy={hoy} ciudades={ciudades} sinCuando={!deGente}>
                     {!porLibre && fac.estilos.slice(0, 6).map(e => <Pastilla key={e} puesta={af.estilos.includes(e)} onClick={() => l.filtra({ estilos: af.estilos.includes(e) ? af.estilos.filter(x => x !== e) : [...af.estilos, e] })}>{e}</Pastilla>)}
@@ -81,7 +82,7 @@ function Lista({ falta }: { falta: Falta }) {
             {van.length > 0 && !preguntando && (
                 <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--pie)+10px)] z-40 flex justify-center px-4 md:bottom-7">
                     <button type="button" onClick={() => setPreguntando(true)} className="pulsable pointer-events-auto flex h-[60px] items-center gap-3 rounded-full bg-primary pl-3 pr-7 text-[18px] font-semibold text-primary-foreground shadow-e3">
-                        <span className="flex -space-x-3">{van.slice(0, 3).map(g => <img key={g.uid} src={g.foto || g.dibujo} alt="" className="h-10 w-10 rounded-full bg-background object-cover object-top ring-2 ring-primary" />)}</span>
+                        <span className="flex -space-x-3">{van.slice(0, 3).map(g => <img key={g.uid} src={g.foto || enChico(g.dibujo)} alt="" className="h-10 w-10 rounded-full bg-background object-cover object-top ring-2 ring-primary" />)}</span>
                         {van.length === 1 ? `Preguntar a ${enCorto(van[0].nombre, 18)}` : `Preguntar a los ${van.length}`}
                     </button>
                 </div>

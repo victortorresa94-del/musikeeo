@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { FALTAS, GRUPOS_FALTA, type Falta } from '../../config/faltas';
 import { leerFrase, type Frase } from '../../lib/frase';
+import { enChico } from '../../lib/ligera';
 import { dia, enTexto } from '../../lib/dias';
 import { proximosFindes } from '../../lib/tablonBolos';
 import { mayuscula } from '../../lib/texto';
@@ -61,7 +62,7 @@ export function RejaFaltas({ puesta, alElegir, vale, abajo }: { puesta: string; 
                             <div className={cn('grid grid-cols-2 gap-x-1', i === 1 && 'md:grid-cols-1')}>
                                 {salen.filter(x => x.grupo === g).map(x => (
                                     <Opcion key={x.id} puesta={x.id === puesta} onClick={() => alElegir(x)}>
-                                        <img src={x.objeto.replace('/figuras/', '/figuras/m/')} alt="" loading="lazy" decoding="async" className={cn('h-10 w-10 shrink-0 object-contain', x.objeto.includes('/categorias/') && 'rounded-xl object-cover')} />
+                                        <img src={enChico(x.objeto)} alt="" loading="lazy" decoding="async" className={cn('h-10 w-10 shrink-0 object-contain', x.objeto.includes('/categorias/') && 'rounded-xl object-cover')} />
                                         <span className="min-w-0 leading-tight">{mayuscula(x.nombre.replace(/^(un|una) /, ''))}</span>
                                     </Opcion>
                                 ))}

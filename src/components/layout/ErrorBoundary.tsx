@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { quitaArranque } from '../../lib/arranque';
 import { Sentry } from '../../lib/sentry';
 import { cn } from '../../lib/utils';
 import { AMARILLO, ENLACE, SECCION } from '../ui/estilos';
@@ -15,6 +16,7 @@ export class ErrorBoundary extends Component<{ children?: ReactNode; ruta?: stri
     static getDerivedStateFromError(error: Error) { return { error }; }
 
     componentDidCatch(error: Error, info: ErrorInfo) {
+        quitaArranque();
         // Si es por un despliegue se recarga UNA vez en vez de enseñar el error (la regla, en index.html)
         const recargar = (window as unknown as { __mkRecargaUnaVez?: () => boolean }).__mkRecargaUnaVez;
         if (PIEZA.test(error?.message ?? '') && recargar?.()) return;

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { colocar, papelDe, TARIMA } from '../../lib/escenario';
+import { figuraLigera, ligera } from '../../lib/ligera';
 import type { Puesto } from '../../types/cancionero';
 
 const pc = (n: number, de: number) => `${((n / de) * 100).toFixed(2)}%`;
@@ -10,7 +11,7 @@ export function Tarima({ puestos, mini, alTocar, marcado, className = '' }: { pu
     const [W, H] = TARIMA;
     return (
         <div className={`tarima ${mini ? 'es-mini' : ''} ${className}`}>
-            <img src={mini ? '/images/mundo/tarima-m.webp' : '/images/mundo/tarima.webp'} width={mini ? 860 : W} height={mini ? 446 : H} alt="" decoding="async" className="tarima-madera" />
+            <img {...(mini ? { src: '/images/mundo/tarima-m.webp' } : ligera('/images/mundo/tarima', 860, W, '62vw'))} width={mini ? 860 : W} height={mini ? 446 : H} alt="" decoding="async" className="tarima-madera" />
             {colocar(puestos).map(c => {
                 const p = papelDe(c.puesto.papel), listo = c.puesto.estado === 'listo', nombre = c.puesto.nombre;
                 const etiqueta = listo ? `${p.nombre}${nombre ? `, ${nombre}` : ''}` : c.puesto.estado === 'preguntado' ? `${p.nombre}: preguntado` : `Falta ${p.nombre.toLowerCase()}`;
@@ -21,7 +22,7 @@ export function Tarima({ puestos, mini, alTocar, marcado, className = '' }: { pu
                         {(listo || c.puesto.estado === 'preguntado') && (
                             <>
                                 <i aria-hidden className="pies" />
-                                <img src={`/images/figuras/${mini ? 'm/' : ''}${c.figura}.webp`} width={c.medida[0]} height={c.medida[1]} alt="" decoding="async" className={listo ? 'figura' : 'figura es-duda'} />
+                                <img {...(mini ? { src: `/images/figuras/m/${c.figura}.webp` } : figuraLigera(c.figura))} width={c.medida[0]} height={c.medida[1]} alt="" decoding="async" className={listo ? 'figura' : 'figura es-duda'} />
                             </>
                         )}
                         {!listo && <span aria-hidden className={`nota-falta ${c.y < 460 ? 'arriba' : ''}`}>{c.puesto.estado === 'preguntado' ? '¿Viene?' : `Falta ${p.nombre === 'DJ' ? 'DJ' : p.nombre.toLowerCase()}`}</span>}

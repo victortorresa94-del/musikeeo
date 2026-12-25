@@ -72,7 +72,7 @@ function Cabecera({ ruta }: { ruta: string }) {
                             <a key={p.ruta} href={p.ruta} aria-current={p.ruta === ruta ? 'page' : undefined} style={{ '--orden': i } as React.CSSProperties}
                                 className="fila-menu flex h-[84px] items-center justify-between border-b border-hilo">
                                 <span className="titular text-[29px]">{p.menu}</span>
-                                <img src={`/images/figuras/${FIGURA[p.ruta]}.webp`} alt="" className="h-[72px] w-auto self-end" />
+                                <img src={`/images/figuras/m/${FIGURA[p.ruta]}.webp`} alt="" className="h-[72px] w-auto self-end" />
                             </a>
                         ))}
                         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-[16px] font-medium">

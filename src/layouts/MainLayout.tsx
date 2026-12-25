@@ -4,6 +4,7 @@ import { ErrorBoundary } from '../components/layout/ErrorBoundary';
 import { MenuArriba } from '../components/layout/MenuArriba';
 import { TopBar } from '../components/layout/TopBar';
 import { BottomNav } from '../components/layout/BottomNav';
+import { YaEsta } from '../components/layout/YaEsta';
 import { traerFichas } from '../lib/fichas';
 import { conBarraPropia } from '../lib/rutas';
 
@@ -24,8 +25,9 @@ export const MainLayout = () => {
             <TopBar />
             <main className={`flex-1 min-w-0 ${conBarraPropia(pathname) ? 'pb-0' : 'pb-pie'} md:pb-0 relative z-0`}>
                 <ErrorBoundary ruta={pathname}>
-                    <Suspense fallback={<div className="min-h-[80vh]" />}>
+                    <Suspense fallback={<div data-espera className="min-h-[80vh]" />}>
                         <Outlet />
+                        <YaEsta />
                     </Suspense>
                 </ErrorBoundary>
             </main>

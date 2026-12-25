@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { menosMovimiento } from '../../lib/web/calma';
 import { suma, TRASTOS } from '../../lib/web/tecnicos';
+import { figuraLigera } from '../../lib/ligera';
 
 /** «Lo que no usas, que salga a tocar»: tocas lo que tienes parado, salta a la furgoneta y sube lo que
  *  da al día. Tocar el hueco lo trae de vuelta */
@@ -63,7 +64,7 @@ export function Alquila() {
                             return (
                                 <li key={t.id}>
                                     <button type="button" data-cosa={t.id} aria-pressed={fuera} onClick={() => { suya.current = true; if (fuera) vuelve(t.id); else sale(t.id); }} className="aq-cosa">
-                                        <span className="aq-sitio"><img src={`/images/figuras/${t.figura}.webp`} width={t.medida[0]} height={t.medida[1]} alt="" loading="lazy" draggable={false} style={{ height: `${t.alto}%` }} /></span>
+                                        <span className="aq-sitio"><img {...figuraLigera(t.figura)} width={t.medida[0]} height={t.medida[1]} alt="" loading="lazy" draggable={false} style={{ height: `${t.alto}%` }} /></span>
                                         <span className="aq-pie"><b>{t.nombre}</b><span>{fuera ? 'Alquilado' : `${t.dia} € al día`}</span></span>
                                     </button>
                                 </li>

@@ -1,7 +1,7 @@
 /* ── Soy guitarrista. ¿Hay bolo? (HayBolo.tsx) ────────────────────────────── */
 
 .hay-bolo { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100svh; min-height: 704px; max-height: 1080px; padding-top: calc(var(--cab) + clamp(8px, 3svh, 36px)); overflow-x: clip; background: var(--pastel-cielo); text-align: center; }
-.hb-titular { position: relative; z-index: 4; font-size: min(9.4vw, 7svh, 6rem); line-height: 1.16; }
+.titular.hb-titular { position: relative; z-index: 4; font-size: min(9.4vw, 7svh, 6rem); line-height: 1.16; }
 .hb-letra { margin: clamp(10px, 1.8svh, 18px) auto 0; max-width: 27em; text-wrap: balance; }
 .hb-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: clamp(16px, 2.6svh, 28px); }
 .hb-escena { position: relative; flex: 1; min-height: 290px; container-type: size; margin-top: clamp(12px, 2.4svh, 28px); }
@@ -35,7 +35,7 @@
 .hb-si[aria-pressed='true'] { background: var(--pastel-menta); color: var(--pastel-menta-ink); }
 .hb-ejemplo { position: relative; padding-bottom: 14px; font-size: 14px; color: var(--tinta-suave); }
 
-@media (min-width: 640px) { .hay-bolo { min-height: 620px; } .hb-titular { font-size: min(7.4vw, 9.4svh, 6rem); line-height: 1.12; } }
+@media (min-width: 640px) { .hay-bolo { min-height: 620px; } .titular.hb-titular { font-size: min(7.4vw, 9.4svh, 6rem); line-height: 1.12; } }
 /* A lo ancho, dos a cada lado */
 @media (min-width: 900px) {
   .hb-yo { bottom: 26px; height: calc((100cqh - 30px) * var(--talla)); }

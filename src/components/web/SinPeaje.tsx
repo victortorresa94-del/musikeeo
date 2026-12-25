@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useProgreso } from '../../lib/web/progreso';
+import { figuraLigera } from '../../lib/ligera';
 
 const entre = (a: number, b: number, v: number) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 
@@ -19,8 +20,8 @@ export function SinPeaje() {
             </div>
             <div ref={camino} aria-hidden className="peaje">
                 <i className="sombra-pies left-[6%] w-[calc(var(--alto)*0.6)]" /><i className="sombra-pies right-[8.6%] w-[calc(var(--alto)*0.42)]" />
-                <img src="/images/figuras/novios.webp" width={478} height={785} alt="" loading="lazy" className="peaje-paga" />
-                <img src="/images/figuras/saxofonista.webp" width={340} height={860} alt="" loading="lazy" className="peaje-cobra" />
+                <img {...figuraLigera('novios')} width={478} height={785} alt="" loading="lazy" className="peaje-paga" />
+                <img {...figuraLigera('saxofonista')} width={340} height={860} alt="" loading="lazy" className="peaje-cobra" />
                 <span className="barrera"><span className="barrera-cartel"><small>Comisión</small>0 €</span><i className="barrera-poste" /><i className="barrera-palo" /></span>
                 <span className="peaje-moneda"><b>180 €</b></span>
             </div>

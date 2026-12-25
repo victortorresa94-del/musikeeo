@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import '../../escenario.css';
 import './contratar.css';
+import { ligera } from '../../lib/ligera';
 import { menosMovimiento } from '../../lib/web/calma';
 import { publicarFecha, MUSICAS, OCASIONES, verQuienToca } from '../../lib/web/contratar';
 import { Tarima } from '../escenario/Tarima';
@@ -46,10 +47,10 @@ export function QueSuena() {
     return (
         <section ref={seccion} aria-labelledby="titular" onPointerDown={() => setSuya(true)} className={`que-suena ${ocasion.noche ? 'es-noche en-oscuro' : ''} ${quieta ? 'esta-quieta' : ''}`}>
             <div className="qs-escena">
-                <div aria-hidden className="qs-cielo"><img src="/images/mundo/cielo.webp" width={2000} height={1131} alt="" /><img src="/images/mundo/cielo-noche.webp" width={2000} height={1131} alt="" loading="lazy" className="qs-noche" /></div>
+                <div aria-hidden className="qs-cielo"><img {...ligera('/images/mundo/cielo', 1400, 2000, '2000px')} width={2000} height={1131} alt="" fetchPriority="high" /><img {...ligera('/images/mundo/cielo-noche', 1400, 2000, '2000px')} width={2000} height={1131} alt="" loading="lazy" className="qs-noche" /></div>
                 <div aria-hidden className="qs-colinas"><i /><i className="qs-noche" /></div>
                 <div aria-hidden className="qs-suelo" />
-                {OCASIONES.map((x, n) => <img key={x.id} src={n === o || n < 2 ? `/images/mundo/${x.sitio}${x.noche ? '-noche' : ''}.webp` : undefined} width={x.medida[0]} height={x.medida[1]} alt="" loading={n ? 'lazy' : undefined} draggable={false} className={`qs-sitio ${n === o ? 'esta' : ''}`} />)}
+                {OCASIONES.map((x, n) => <img key={x.id} {...(n === o || n < 2 ? ligera(`/images/mundo/${x.sitio}${x.noche ? '-noche' : ''}`, 800, x.medida[0], '50vw') : {})} width={x.medida[0]} height={x.medida[1]} alt="" loading={n ? 'lazy' : undefined} fetchPriority={n ? undefined : 'high'} draggable={false} className={`qs-sitio ${n === o ? 'esta' : ''}`} />)}
                 <div className="qs-tarima">
                     <Tarima key={musica.id} puestos={musica.puestos} className="sube-gente" />
                     {m.antes !== null && <Tarima key={`se-van-${MUSICAS[m.antes].id}`} puestos={MUSICAS[m.antes].puestos} className="se-van" />}

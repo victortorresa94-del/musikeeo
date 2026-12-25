@@ -5,7 +5,7 @@ export const FAMILIAS: { id: string; nombre: string; imagen: string; entera?: bo
     { id: 'altavoces', nombre: 'Sonido', ...de('altavoces') },
     { id: 'teclado', nombre: 'Teclados', ...de('teclados') },
     { id: 'bateria', nombre: 'Baterías', ...de('bateria') },
-    { id: 'cables', nombre: 'Accesorios', imagen: '/images/figuras/cable.webp', fondo: 'bg-pastel-rosa' },
+    { id: 'cables', nombre: 'Accesorios', imagen: '/images/figuras/m/cable.webp', fondo: 'bg-pastel-rosa' },
     { id: 'cuerdas', nombre: 'Cuerda', ...de('cuerdas') },
-    { id: 'viento', nombre: 'Viento', imagen: '/images/figuras/saxofonista.webp', fondo: 'bg-pastel-cielo' },
+    { id: 'viento', nombre: 'Viento', imagen: '/images/figuras/m/saxofonista.webp', fondo: 'bg-pastel-cielo' },
 ];

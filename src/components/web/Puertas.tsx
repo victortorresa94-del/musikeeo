@@ -1,4 +1,5 @@
 import { Flecha } from './Iconos';
+import { figuraLigera } from '../../lib/ligera';
 
 const PUERTAS = [
     { ruta: '/contratar', titulo: 'Contrato música', texto: 'Una boda, un bar o la cena de la empresa.', figura: 'novios', medida: [478, 785], color: 'mantequilla', alto: 'h-[76%]' },
@@ -19,7 +20,7 @@ export function Puertas() {
                             <a href={p.ruta} className={`puerta puerta-${p.color} group block`}>
                                 <span aria-hidden className="marco relative block aspect-[10/17]">
                                     <span className="cuarto absolute inset-0 overflow-hidden">
-                                        <img src={`/images/figuras/${p.figura}.webp`} alt="" loading="lazy" width={p.medida[0]} height={p.medida[1]} className={`inquilino absolute bottom-[4%] left-1/2 w-auto max-w-none ${p.alto}`} />
+                                        <img {...figuraLigera(p.figura)} alt="" loading="lazy" width={p.medida[0]} height={p.medida[1]} className={`inquilino absolute bottom-[4%] left-1/2 w-auto max-w-none ${p.alto}`} />
                                     </span>
                                     <span className="hoja absolute inset-0"><span className="plafon plafon-alto" /><span className="plafon plafon-bajo" /><span className="pomo" /></span>
                                 </span>

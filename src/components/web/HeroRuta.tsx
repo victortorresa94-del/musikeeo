@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { figuraLigera } from '../../lib/ligera';
 import { cuandoHayaCalma, menosMovimiento } from '../../lib/web/calma';
 import { RUTA_WEB, TITULAR_RUTA } from '../../lib/web/ruta';
 import { Mundo, type MandoMundo } from '../mundo/Mundo';
@@ -68,7 +69,7 @@ export function HeroRuta() {
                     return (
                         <span aria-hidden className={`aparece ${llegada === n && i === n ? 'esta' : ''}`} style={{ left: `${f.x}%`, bottom: `${f.y}%`, height: `${f.alto}%`, aspectRatio: f.m.join('/') }}>
                             <i className="sombra-pies" />
-                            <img src={`/images/figuras/${f.n}.webp`} width={f.m[0]} height={f.m[1]} alt="" draggable={false} loading={n ? 'lazy' : 'eager'} />
+                            <img {...figuraLigera(f.n)} width={f.m[0]} height={f.m[1]} alt="" draggable={false} loading={n ? 'lazy' : 'eager'} />
                         </span>
                     );
                 }}>
