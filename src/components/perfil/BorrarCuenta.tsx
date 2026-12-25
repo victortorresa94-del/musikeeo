@@ -4,8 +4,8 @@ import type { User as Cuenta } from 'firebase/auth';
 import { errorDe } from '../../lib/miPase';
 import { borrarCuenta, entraCon } from '../../services/cuentaService';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
-import { Campo } from '../entrar/Cuenta';
-import { BOTON, ENLACE } from '../ui/estilos';
+import { Campo } from '../ui/campos';
+import { BOTON, ENLACE, ENTRADA, MAL } from '../ui/estilos';
 
 /** Borrar la cuenta: qué se va, qué se queda, y volver a decir quién eres antes de hacerlo */
 export function BorrarCuenta({ cuenta, abierta, onCerrar, alDescargar }: { cuenta: Cuenta; abierta: boolean; onCerrar: () => void; alDescargar: () => void }) {
@@ -28,11 +28,11 @@ export function BorrarCuenta({ cuenta, abierta, onCerrar, alDescargar }: { cuent
     return (
         <Hoja abierta={abierta} onCerrar={cerrar} titulo="Borrar la cuenta" izquierda={<BotonHoja onClick={cerrar} disabled={va}>Cancelar</BotonHoja>}>
             <form onSubmit={e => void borra(e)} noValidate className="px-5 pb-6 pt-2">
-                <p className="text-[18px] font-semibold leading-snug text-foreground">Se borra tu ficha, lo que tienes colgado, tus canciones y tus fechas. No se puede deshacer.</p>
+                <p className="text-[18px] font-semibold leading-snug text-foreground">Se borra tu ficha, lo que has publicado, tus canciones y tus fechas. No se puede deshacer.</p>
                 <p className="mt-2 text-[16px] leading-snug text-muted-foreground">Lo que has escrito a otras personas se queda en su conversación.</p>
                 <button type="button" onClick={alDescargar} className={`${ENLACE} mt-1`}>Quedarme antes una copia</button>
-                {con === 'clave' && <Campo que="Tu contraseña"><input type="password" name="password" value={clave} onChange={e => setClave(e.target.value)} autoComplete="current-password" disabled={va} /></Campo>}
-                {error && <p role="alert" className="mt-4 text-[17px] font-semibold leading-snug text-destructive">{error}</p>}
+                {con === 'clave' && <Campo que="Tu contraseña" className="mt-4"><input type="password" name="password" value={clave} onChange={e => setClave(e.target.value)} autoComplete="current-password" disabled={va} className={ENTRADA} /></Campo>}
+                {error && <p role="alert" className={`${MAL} mt-4`}>{error}</p>}
                 <button type="submit" aria-busy={va} className={`${BOTON} mt-5 w-full bg-destructive text-destructive-foreground`}>{va ? <><Loader2 className="mr-2.5 h-5 w-5 animate-spin" aria-hidden /> Borrando</> : con === 'clave' ? 'Borrar mi cuenta' : 'Borrarla con mi cuenta de Google'}</button>
             </form>
         </Hoja>

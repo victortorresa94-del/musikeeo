@@ -18,3 +18,8 @@ export const SECCION = 'text-[22px] font-extrabold leading-tight tracking-[-0.03
 export const CAMPO = 'h-[52px] w-full rounded-full bg-fill pl-12 pr-4 text-[16px] font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/70';
 
 export const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+
+/** Donde se escribe: gris, sin borde, y al tocarlo se rodea de negro */
+export const ENTRADA = 'h-[54px] w-full min-w-0 rounded-[16px] bg-fill px-4 text-[17px] text-foreground placeholder:text-muted-foreground/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground';
+/** Un aviso de que algo falta o no ha ido bien */
+export const MAL = 'text-[16px] font-semibold leading-snug text-destructive';

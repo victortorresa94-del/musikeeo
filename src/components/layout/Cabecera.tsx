@@ -42,7 +42,13 @@ export function Atras({ a = INICIO, className }: { a?: string; className?: strin
 
 /** La cabecera de una pantalla: su nombre en grande y, en el móvil, los atajos. Las que cuelgan de
  *  otra (una categoría, tus bolos) llevan la flecha de volver */
-export function Cabecera({ titulo, bajada, acciones, atras, className }: { titulo: ReactNode; bajada?: ReactNode; acciones?: ReactNode; /** A dónde vuelve si se entró por un enlace */ atras?: string; className?: string }) {
+export function Cabecera({ titulo, bajada, acciones, atras, alLado, className }: {
+    titulo: ReactNode; bajada?: ReactNode; acciones?: ReactNode;
+    /** A dónde vuelve si se entró por un enlace */
+    atras?: string;
+    /** Lo de la derecha, en vez de los atajos: «Guardado» */
+    alLado?: ReactNode; className?: string;
+}) {
     return (
         <header className={cn('flex min-h-[44px] items-center justify-between gap-4 pt-3 md:pt-9', className)}>
             {atras && <Atras a={atras} className="md:hidden" />}
@@ -50,7 +56,7 @@ export function Cabecera({ titulo, bajada, acciones, atras, className }: { titul
                 <h1 className={cn(TITULO, atras && 'max-md:text-[24px]')}>{titulo}</h1>
                 {bajada && <p className="mt-1 text-[16px] text-muted-foreground md:text-[17px]">{bajada}</p>}
             </div>
-            <Atajos>{acciones}</Atajos>
+            {alLado ?? <Atajos>{acciones}</Atajos>}
         </header>
     );
 }

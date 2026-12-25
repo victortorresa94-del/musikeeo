@@ -4,12 +4,11 @@ import { cn } from '../../lib/utils';
 import { MAX_TEXTO_PEGADO, normalizarEnlace, type FichaPropuesta, type PropuestaPerfil, type RespuestaLeerPerfil } from '../../lib/leerPerfil';
 import { leerPerfilRemoto, type EntradaLeerPerfil } from '../../services/leerPerfilService';
 import type { RedesArtista } from '../../types';
-import { Campo } from '../entrar/Cuenta';
-import { AMARILLO, ENLACE } from '../ui/estilos';
-import '../../entrar.css';
+import { Campo, Casilla } from '../ui/campos';
+import { AMARILLO, ENLACE, ENTRADA, MAL } from '../ui/estilos';
 
 // «¿Tienes web o Instagram? Lo rellenamos»: va dentro de una hoja. La página la lee el servidor, aquí
-// se enseña lo que pone, línea a línea, y la persona tacha lo que no quiere antes de llevarlo a su ficha.
+// se enseña lo que pone, línea a línea, y la persona quita lo que no quiere antes de llevarlo a su ficha.
 
 export type CampoPerfil = 'nombre' | 'ciudad' | 'bio' | 'generos' | 'ficha' | 'redes';
 
@@ -141,46 +140,48 @@ export default function RellenarConWeb({ onAplicar, campos = ['nombre', 'ciudad'
     const pon = () => { if (resp) onAplicar(elegido(resp.propuesta, marcados)); };
     const origen = resp?.fuente === 'texto' ? 'tu texto' : resp?.fuente === 'instagram' ? 'tu Instagram' : 'tu web';
     return (
-        <div className="px-4 pb-7">
+        <div className="px-5 pb-7 pt-2">
             {!hay && <form onSubmit={e => { e.preventDefault(); leerEnlace(); }}>
                 <Campo que="Tu web o tu Instagram"><input id={`${id}-enlace`} value={enlace} onChange={e => { setEnlace(e.target.value.slice(0, 2048)); setError(''); }} disabled={ocupado}
-                    type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="go" placeholder="tuweb.com o @tuinstagram" /></Campo>
+                    type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="go" placeholder="tuweb.com o @tuinstagram" className={ENTRADA} /></Campo>
                 {!verTexto && <button type="submit" disabled={ocupado || !enlace.trim()} aria-busy={ocupado} className={cn(AMARILLO, 'mt-4 w-full disabled:opacity-45')}>{ocupado ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Leyendo" /> : 'Leerla'}</button>}
             </form>}
 
             <div aria-live="polite">
                 {ocupado && <p className="mt-3 text-[16px] text-muted-foreground">{leyendo === 'instagram' ? 'Leyendo tu Instagram.' : leyendo === 'texto' ? 'Leyendo tu texto.' : 'Leyendo tu web.'}</p>}
-                {error && !ocupado && <p className="mt-3 text-[17px] font-semibold leading-snug text-destructive">{error}</p>}
+                {error && !ocupado && <p className={cn(MAL, 'mt-3')}>{error}</p>}
                 {resp?.aviso && fase === 'propuesta' && <p className="mt-3 text-[17px] font-semibold leading-snug text-foreground">{resp.aviso}</p>}
             </div>
 
             {fase === 'inicio' && !verTexto && <p className="mt-2 text-center"><button type="button" onClick={() => setVerTexto(true)} className={ENLACE}>No tengo, pego un texto</button></p>}
             {verTexto && (
-                <div className="campo">
-                    <label><span className="campo-que">Tu presentación, o el texto de tu web</span>
-                        <textarea value={texto} onChange={e => setTexto(e.target.value.slice(0, MAX_TEXTO_PEGADO))} rows={5} disabled={ocupado} placeholder="Somos una banda de rumba de Barcelona. Tocamos en bodas y fiestas." /></label>
+                <div className="mt-5">
+                    <Campo que="Tu presentación, o el texto de tu web"><textarea value={texto} onChange={e => setTexto(e.target.value.slice(0, MAX_TEXTO_PEGADO))} rows={5} disabled={ocupado} placeholder="Somos una banda de rumba de Barcelona. Tocamos en bodas y fiestas." className={cn(ENTRADA, 'h-auto resize-none py-3.5 leading-snug')} /></Campo>
                     <button type="button" onClick={() => void leer({ texto })} disabled={ocupado || texto.trim().length < 20} aria-busy={ocupado} className={cn(AMARILLO, 'mt-4 w-full disabled:opacity-45')}>{ocupado ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Leyendo" /> : 'Leerlo'}</button>
                     {hay && <p className="mt-1 text-center"><button type="button" onClick={pon} className={ENLACE}>Poner solo el enlace</button></p>}
                 </div>
             )}
 
             {leido && (
-                <div className="leido">
-                    <p className="text-[17px] leading-snug text-foreground/75">{resp.modo === 'ia' ? `Lo ha redactado una IA con lo que pone ${origen}, así que léelo.` : `Esto pone ${origen}.`} Quita lo que no quieras.</p>
-                    <ul>
-                        {filas.map(f => (
-                            <li key={f.clave}>
-                                <label className="acepto">
-                                    <input type="checkbox" checked={marcados.has(f.clave)} onChange={() => alternar(f.clave)} />
-                                    <span aria-hidden className="casilla"><svg viewBox="0 0 36 36"><path pathLength={1} d="M7 19.500 14.500 27.500 31 6.500" /></svg></span>
-                                    <span className={marcados.has(f.clave) ? undefined : 'es-fuera'}><b>{f.etiqueta}</b><span className="leido-valor">{f.valor}</span>{f.ahora && <small>{f.ahora}</small>}</span>
-                                </label>
-                            </li>
-                        ))}
+                <>
+                    <p className="text-[17px] leading-snug text-muted-foreground">{resp.modo === 'ia' ? `Lo ha redactado una IA con lo que pone ${origen}, así que léelo.` : `Esto pone ${origen}.`} Quita lo que no quieras.</p>
+                    <ul className="mt-3 divide-y divide-hairline">
+                        {filas.map(f => {
+                            const va = marcados.has(f.clave);
+                            return (
+                                <li key={f.clave} className="py-3.5">
+                                    <Casilla puesta={va} alCambiar={() => alternar(f.clave)} className="items-start">
+                                        <span className="block text-[15px] text-muted-foreground">{f.etiqueta}</span>
+                                        <span className={cn('mt-0.5 block text-[17px] leading-snug [overflow-wrap:anywhere]', va ? 'text-foreground' : 'text-muted-foreground line-through')}>{f.valor}</span>
+                                        {f.ahora && <span className="mt-1 block text-[14px] leading-snug">{f.ahora}</span>}
+                                    </Casilla>
+                                </li>
+                            );
+                        })}
                     </ul>
-                    <button type="button" onClick={pon} disabled={!marcados.size} className={cn(AMARILLO, 'mt-6 w-full disabled:opacity-45')}>Ponerlo en mi ficha</button>
+                    <button type="button" onClick={pon} disabled={!marcados.size} className={cn(AMARILLO, 'mt-5 w-full disabled:opacity-45')}>Ponerlo en mi ficha</button>
                     <p className="mt-1 text-center"><button type="button" onClick={reiniciar} className={ENLACE}>Leer otra</button></p>
-                </div>
+                </>
             )}
         </div>
     );

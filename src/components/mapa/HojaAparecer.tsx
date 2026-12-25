@@ -9,21 +9,14 @@ import { FalloUbicacion, pedirUbicacion } from '../../lib/ubicacion';
 import { cn } from '../../lib/utils';
 import { mapaLocal, mapaService, type Ficha } from '../../services/mapaService';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
-import { Redondel } from '../muro/Redondel';
-import { AMARILLO, ENLACE } from '../ui/estilos';
-import { FotoVecino } from './Vecino';
-import '../../muro.css';
-import './mapa.css';
+import { Avatar } from '../ui/Avatar';
+import { Casilla, Radio } from '../ui/campos';
+import { AMARILLO, ENLACE, MAL } from '../ui/estilos';
 
 export const TEXTO_PRIVACIDAD = 'Sales en una zona de medio kilómetro, nunca en tu calle, y te quitas cuando quieras.';
 
-/** «Tengo 18 años o más», con su tic a rotulador */
 export const CasillaMayor = ({ puesta, alPoner }: { puesta: boolean; alPoner: (si: boolean) => void }) => (
-    <label className="acepto items-center !text-[16px] !text-current">
-        <input type="checkbox" checked={puesta} onChange={e => alPoner(e.target.checked)} />
-        <span aria-hidden className="casilla"><svg viewBox="0 0 36 36"><path pathLength={1} d="M7 19.500 14.500 27.500 31 6.500" /></svg></span>
-        <span>Tengo 18 años o más</span>
-    </label>
+    <Casilla puesta={puesta} alCambiar={alPoner} className="mt-4"><span className="text-[16px] font-medium text-foreground">Tengo 18 años o más</span></Casilla>
 );
 
 type Donde = 'ahora' | 'barrio' | 'mapa';
@@ -88,21 +81,18 @@ function Como({ onCerrar, mio, onElegirEnMapa, onHecho }: { onCerrar: () => void
 
     return (
         <div className="px-5 pb-6 pt-1">
-            <div className="flex min-h-[92px] items-center gap-5">
-                {quien && <FotoVecino p={{ uid: uid ?? '', ...quien }} />}
-                <p className="min-w-0 flex-1 text-[16px] leading-snug text-muted-foreground">{quien && <><b className="block truncate text-[19px] font-bold text-foreground">{quien.nombre}</b>{lineaDe(quien)}</>}</p>
+            {quien && (
+                <div className="flex items-center gap-4">
+                    <Avatar src={quien.foto} name={quien.nombre} className="h-14 w-14 text-[22px]" />
+                    <p className="min-w-0 flex-1 text-[15px] leading-snug text-muted-foreground"><b className="block truncate text-[18px] font-bold text-foreground">{quien.nombre}</b>{lineaDe(quien)}</p>
+                </div>
+            )}
+            <div role="radiogroup" aria-label="Dónde sales" className="mt-5 grid gap-2.5">
+                {DONDE.map(([id, titulo, nota]) => <Radio key={id} puesta={donde === id} titulo={titulo} nota={nota} onClick={() => setDonde(id)} />)}
             </div>
-            <div role="radiogroup" aria-label="Dónde sales" className="mt-3 grid">
-                {DONDE.map(([id, titulo, nota]) => (
-                    <button key={id} type="button" role="radio" aria-checked={donde === id} onClick={() => setDonde(id)} className="rounded-[12px] py-2.5 text-left">
-                        <span className="relative inline-block text-[19px] font-semibold leading-snug text-foreground">{titulo}{donde === id && <Redondel className="es-de-texto" />}</span>
-                        <span className="mt-0.5 block text-[15px] leading-snug text-muted-foreground">{nota}</span>
-                    </button>
-                ))}
-            </div>
-            <p className="mt-3 text-[15px] leading-snug text-muted-foreground">{TEXTO_PRIVACIDAD} Tu posición exacta no sale de tu móvil. <Link to="/privacidad#mapa" className="font-semibold text-foreground underline decoration-foreground/25 decoration-2 underline-offset-4">Cómo se guarda</Link></p>
+            <p className="mt-4 text-[15px] leading-snug text-muted-foreground">{TEXTO_PRIVACIDAD} Tu posición exacta no sale de tu móvil. <Link to="/privacidad#mapa" className="font-semibold text-foreground underline decoration-foreground/25 decoration-2 underline-offset-4">Cómo se guarda</Link></p>
             {!punto && <CasillaMayor puesta={mayor} alPoner={setMayor} />}
-            {error && <p role="alert" className="mt-3 text-[15px] font-medium text-destructive">{error}</p>}
+            {error && <p role="alert" className={cn(MAL, 'mt-3')}>{error}</p>}
             <button type="button" onClick={() => void pon()} disabled={mirando || mio.guardando || (!punto && !mayor)} aria-busy={mirando} className={cn(AMARILLO, 'mt-5 w-full disabled:opacity-45')}>{mirando ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Mirando dónde estás" /> : dice}</button>
             {punto && <p className="mt-2 text-center"><button type="button" onClick={() => void quita()} disabled={mio.guardando} className={`${ENLACE} !text-destructive`}>Quitarme del mapa</button></p>}
         </div>

@@ -3,8 +3,7 @@ import { sendPasswordResetEmail } from 'firebase/auth';
 import { Loader2 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { Correo } from '../../components/entrar/Cuenta';
-import { Titular } from '../../components/muro/Descolgado';
-import { AMARILLO, GRIS } from '../../components/ui/estilos';
+import { AMARILLO, GRIS, MAL, TITULO } from '../../components/ui/estilos';
 import { useTitulo } from '../../hooks/useTitulo';
 import { auth } from '../../lib/firebase';
 import { correoVale, errorDe } from '../../lib/miPase';
@@ -25,19 +24,19 @@ export default function ForgotPassword() {
     };
     if (enviado) return (
         <>
-            <Titular>Mira tu correo.</Titular>
-            <p className="mt-3 max-w-[40ch] break-words text-[18px] leading-snug text-foreground/80 md:text-[20px]">Si hay una cuenta con {correo.trim()}, te llega un enlace para poner otra contraseña. Mira también en la carpeta de correo no deseado.</p>
-            <Link to="/login" state={state} className={`${GRIS} mt-7`}>Volver a entrar</Link>
+            <h1 className={TITULO}>Mira tu correo</h1>
+            <p className="mt-2 break-words text-[17px] leading-snug text-muted-foreground">Si hay una cuenta con {correo.trim()}, te llega un enlace para poner otra contraseña. Mira también en la carpeta de correo no deseado.</p>
+            <Link to="/login" state={state} className={`${GRIS} mt-7 w-full`}>Volver a entrar</Link>
         </>
     );
     return (
         <>
-            <Titular>Ponemos otra contraseña.</Titular>
-            <p className="mt-3 max-w-[40ch] text-[18px] leading-snug text-foreground/80 md:text-[20px]">Te mandamos un enlace al correo con el que entras.</p>
-            <form onSubmit={e => void manda(e)} noValidate className="mt-6 max-w-[460px]">
+            <h1 className={TITULO}>Pon otra contraseña</h1>
+            <p className="mt-2 text-[17px] leading-snug text-muted-foreground">Te mandamos un enlace al correo con el que entras.</p>
+            <form onSubmit={e => void manda(e)} noValidate className="mt-6 space-y-4">
                 <Correo valor={correo} alEscribir={setCorreo} />
-                {error && <p role="alert" className="mt-4 text-[17px] font-semibold leading-snug text-destructive">{error}</p>}
-                <button type="submit" aria-busy={va} className={`${AMARILLO} mt-5 w-full`}>{va ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Enviando" /> : 'Mandarme el enlace'}</button>
+                {error && <p role="alert" className={MAL}>{error}</p>}
+                <button type="submit" aria-busy={va} className={`${AMARILLO} w-full`}>{va ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Enviando" /> : 'Mandarme el enlace'}</button>
             </form>
         </>
     );

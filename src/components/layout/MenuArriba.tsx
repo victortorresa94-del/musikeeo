@@ -16,8 +16,8 @@ export function MenuArriba() {
     const { user, loading } = useAuth();
     // Al volver del login, a la página donde estaba
     const vuelta = { from: pathname + search };
-    // En el inicio, el buscador grande está en la página
-    const enInicio = pathname === INICIO;
+    // Donde la página ya tiene su buscador, aquí no se repite
+    const suyo = pathname === INICIO || /^\/(market|eventos|se-busca|explorar(\/[^/]+)?)\/?$/.test(pathname);
 
     return (
         <header className="cabecera hidden md:block sticky top-0 z-40 h-menu border-b border-hairline">
@@ -43,7 +43,7 @@ export function MenuArriba() {
 
                 {/* Mientras no se sabe si hay sesión, el hueco se queda: nada salta al llegar */}
                 <div className={cn('ml-auto min-w-0 flex items-center justify-end gap-2 lg:gap-3', loading && 'min-w-[148px]')}>
-                    {!enInicio && <><BuscadorArriba className="hidden lg:block w-[232px] xl:w-[300px]" /><BuscadorLupa className="lg:hidden" /></>}
+                    {!suyo && <><BuscadorArriba className="hidden lg:block w-[232px] xl:w-[300px]" /><BuscadorLupa className="lg:hidden" /></>}
                     {!loading && user && <><IrAMensajes className="hover:bg-fill" /><PublicarAlgo /><MenuCuenta activa={enMiCuenta(pathname)} /></>}
                     {!loading && !user && (
                         <>

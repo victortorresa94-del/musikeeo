@@ -3,8 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { horaCorta } from '../../lib/mapa';
 import { useMiPuntoMapa } from '../../hooks/useMiPuntoMapa';
-import { Filita } from '../colgar/Extras';
+import { Interruptor } from '../ui/campos';
 import { ENLACE } from '../ui/estilos';
+import { FilaCon } from '../ui/filitas';
 import { HojaAparecer, TEXTO_PRIVACIDAD } from './HojaAparecer';
 
 /** «En el mapa» en los ajustes: el mismo interruptor que en el mapa. Encenderlo abre la hoja (zona,
@@ -28,16 +29,12 @@ export function AjusteMapa() {
             : `Sales en ${p.zona || 'tu zona'} (zona aproximada).`;
 
     return (
-        <Filita que="En el mapa" sinCampo>
-            <div className="py-2.5">
-                <div className="flex min-h-[36px] items-center gap-4">
-                    <p className="min-w-0 flex-1 text-[17px] leading-snug text-foreground" data-testid="estado-ajuste-mapa">{mio.cargando ? 'Mirando…' : estado}</p>
-                    <button type="button" role="switch" aria-checked={encendido} aria-label="Salir en el mapa" onClick={() => void cambiar()} disabled={mio.cargando || mio.guardando} className="interruptor"><span /></button>
-                </div>
-                <p className="mt-1 max-w-[34em] text-[15px] leading-snug text-muted-foreground">{TEXTO_PRIVACIDAD} Solo para mayores de 18 años.</p>
-                {encendido && <p className="flex flex-wrap gap-x-6"><Link to="/mapa" className={ENLACE}>Ver el mapa</Link><button type="button" onClick={() => setHoja(true)} className={ENLACE}>Cambiar la zona</button></p>}
-            </div>
+        <div>
+            <FilaCon nombre="Salir en el mapa" nota={<><span data-testid="estado-ajuste-mapa" className="block">{mio.cargando ? 'Mirando…' : estado}</span><span className="mt-1 block">{TEXTO_PRIVACIDAD} Solo para mayores de 18 años.</span></>}>
+                <Interruptor puesto={encendido} etiqueta="Salir en el mapa" ocupado={mio.cargando || mio.guardando} onClick={() => void cambiar()} />
+            </FilaCon>
+            {encendido && <p className="flex flex-wrap gap-x-6 px-4 pb-2 md:px-5"><Link to="/mapa" className={ENLACE}>Ver el mapa</Link><button type="button" onClick={() => setHoja(true)} className={ENLACE}>Cambiar la zona</button></p>}
             <HojaAparecer abierta={hoja} onCerrar={() => setHoja(false)} mio={mio} onElegirEnMapa={() => navigate('/mapa?elegir=zona')} />
-        </Filita>
+        </div>
     );
 }

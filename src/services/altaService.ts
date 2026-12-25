@@ -9,11 +9,11 @@ import { createOrganizer } from './organizerService';
 import { createProvider } from './providerService';
 import { userService } from './userService';
 
-// El alta: del pase que se ha rellenado a la cuenta y a la ficha que ven los demás.
+// El alta: de lo que se ha rellenado a la cuenta y a la ficha que ven los demás.
 
 const aTiempo = <T>(p: Promise<T>, ms: number): Promise<T> => Promise.race([p, new Promise<never>((_, no) => window.setTimeout(() => no(new Error('Tarda demasiado')), ms))]);
 
-/** Lo que sale en el muro. Quien solo busca música no tiene ficha */
+/** La ficha que ven los demás. Quien solo busca música no la necesita */
 async function ponerFicha(uid: string, r: DatosRol, x: PaseAMedias, foto: string) {
     const nombre = x.nombre.trim(), ciudad = x.ciudad.trim();
     if (r.id === 'musico') {
@@ -32,7 +32,7 @@ async function ponerFicha(uid: string, r: DatosRol, x: PaseAMedias, foto: string
     }
 }
 
-/** Guarda el pase en la cuenta. Sin `conFicha` («Ahora no»), entra sin salir en el muro.
+/** Lo guarda en la cuenta. Sin `conFicha` («Ahora no»), entra sin ficha.
  *  Si la foto no sube, el resto se guarda igual y se dice */
 export async function guardarPase(cuenta: Cuenta, x: PaseAMedias, conFicha: boolean): Promise<{ sinFoto: boolean }> {
     const { uid } = cuenta, r = rolDe(x.rol);

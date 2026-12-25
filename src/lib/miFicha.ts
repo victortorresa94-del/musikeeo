@@ -3,7 +3,7 @@
 import type { Artist, ServicePackage } from '../types';
 import type { ProviderConFoto } from '../services/explorarService';
 import { norm } from '../components/bolos/tablon';
-import { esBanda, EN_BLANCO, MAX_PALABRAS, rolDe, type Palabra, type Relleno, type Rol } from './miPase';
+import { esBanda, EN_BLANCO, rolDe, type Palabra, type Rol } from './miPase';
 import type { Ficha } from './persona';
 
 /** Qué ficha se retoca: en cada una se guardan cosas distintas */
@@ -31,13 +31,7 @@ export function rolDeCara(cara: Cara, puestas: string[] = []): Rol {
 /** Las que se ofrecen y, detrás, las que puso a mano */
 export function palabrasPara(rol: Rol, puestas: string[]): Palabra[] {
     const de = rolDe(rol)!.palabras;
-    return [...de, ...puestas.filter(x => !de.some(p => igual(p.guarda, x)) && !igual(x, 'Tienda')).map(x => ({ dice: x, guarda: x, pase: x }))];
-}
-/** El pase de quien ya tiene cuenta: su nombre, lo que se ha rodeado y dónde */
-export function paseDe(cara: Cara, nombre: string, ciudad: string, puestas: string[]): Relleno {
-    const rol = rolDeCara(cara, puestas), de = rolDe(rol)!.palabras;
-    const que = puestas.filter(x => !igual(x, 'Tienda')).map(x => de.find(p => igual(p.guarda, x))?.guarda ?? x.charAt(0).toUpperCase() + x.slice(1));
-    return { ...EN_BLANCO, rol, nombre, ciudad, que: que.slice(0, MAX_PALABRAS), listo: true };
+    return [...de, ...puestas.filter(x => !de.some(p => igual(p.guarda, x)) && !igual(x, 'Tienda')).map(x => ({ dice: x, guarda: x }))];
 }
 /** «Somos» o «Soy» */
 export const sonVarios = (tags: string[], musicos = 0) => musicos > 1 || esBanda({ ...EN_BLANCO, rol: 'musico', que: tags });

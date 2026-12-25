@@ -1,49 +1,41 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sendEmailVerification, sendPasswordResetEmail } from 'firebase/auth';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../hooks/useTheme';
 import { useTitulo } from '../../hooks/useTitulo';
 import { auth } from '../../lib/firebase';
 import { subirFotos, type Foto } from '../../lib/fotos';
-import { CARA_DE, paseDe } from '../../lib/miFicha';
-import { enElPase, errorDe } from '../../lib/miPase';
+import { errorDe } from '../../lib/miPase';
 import type { UserMode } from '../../types';
 import { descargarMisDatos, entraCon } from '../../services/cuentaService';
-import { leerMiFicha } from '../../services/fichaService';
 import { userService } from '../../services/userService';
+import { PonerFoto } from '../../components/colgar/Extras';
+import { Cabecera } from '../../components/layout/Cabecera';
+import { Icono } from '../../components/layout/iconos';
 import { PieLegal } from '../../components/layout/PieLegal';
 import { SelectorTema } from '../../components/layout/MenuCuenta';
-import { CAMPO_FILA, Filita, Filitas } from '../../components/colgar/Extras';
-import { PaseNuevo } from '../../components/entrar/PaseNuevo';
 import { AjusteMapa } from '../../components/mapa/AjusteMapa';
-import { Redondo, Titular, Trazo } from '../../components/muro/Descolgado';
-import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
-import { Redondel } from '../../components/muro/Redondel';
 import { BorrarCuenta } from '../../components/perfil/BorrarCuenta';
-import { ENLACE, GRIS } from '../../components/ui/estilos';
-import '../../entrar.css';
-import '../../mificha.css';
+import { Avatar } from '../../components/ui/Avatar';
+import { Bloque, Campo, Eleccion } from '../../components/ui/campos';
+import { ENLACE, ENTRADA } from '../../components/ui/estilos';
+import { FilaBoton, FilaCon, Filitas } from '../../components/ui/filitas';
+import { cn } from '../../lib/utils';
 
 const MODOS: { modo: UserMode; dice: string }[] = [{ modo: 'musician', dice: 'Toco' }, { modo: 'provider', dice: 'Sonido, luces o equipo' }, { modo: 'organizer', dice: 'Programo música' }];
 type Guardado = '' | 'Guardando…' | 'Guardado' | 'mal';
 
-/** Los ajustes, con tu pase delante: lo que cambias se imprime en él. Se guardan solos */
-export default function Ajustes() {
-    const { user, userProfile, logout, refreshProfile } = useAuth(), { isDark, setLight, setDark } = useTheme(), navigate = useNavigate(), uid = user?.uid;
-    const modo = userProfile?.primaryMode || 'musician', cara = CARA_DE[modo];
-    const [nombre, setNombre] = useState(userProfile?.displayName || user?.displayName || ''), [ciudad, setCiudad] = useState(userProfile?.location ?? '');
-    const [foto, setFoto] = useState(''), [puestas, setPuestas] = useState<string[]>(userProfile?.skills ?? []), [estado, setEstado] = useState<Guardado>(''), [borrar, setBorrar] = useState(false), [copiando, setCopiando] = useState(false);
-    useTitulo('Ajustes');
+const CORTO = 'pulsable h-10 shrink-0 rounded-full bg-background px-4 text-[15px] font-semibold text-foreground';
 
-    // Lo que hace lo dice su ficha, que es donde lo va cambiando
-    useEffect(() => {
-        if (!uid) return;
-        let vivo = true;
-        void leerMiFicha(uid, cara).then(p => { if (vivo) setPuestas(p.artista?.tags ?? p.proveedor?.services ?? p.perfil?.skills ?? []); }).catch(() => { /* el pase sale con lo que hay */ });
-        return () => { vivo = false; };
-    }, [uid, cara]);
+/** Los ajustes: tus datos, cómo entras y lo de la app. Se guardan solos */
+export default function Ajustes() {
+    const { user, userProfile, logout, refreshProfile } = useAuth(), { isDark, setLight, setDark } = useTheme(), uid = user?.uid;
+    const modo = userProfile?.primaryMode || 'musician';
+    const [nombre, setNombre] = useState(userProfile?.displayName || user?.displayName || ''), [ciudad, setCiudad] = useState(userProfile?.location ?? '');
+    const [foto, setFoto] = useState(''), [estado, setEstado] = useState<Guardado>(''), [borrar, setBorrar] = useState(false), [copiando, setCopiando] = useState(false);
+    useTitulo('Ajustes');
 
     // ── Se guarda solo, poco después de dejar de escribir ──
     const cola = useRef<{ displayName?: string; location?: string; photoURL?: string }>({}), reloj = useRef(0);
@@ -68,9 +60,8 @@ export default function Ajustes() {
     }, []);
 
     if (!user) return null;
-    const pase = enElPase(paseDe(cara, nombre, ciudad, puestas)), con = entraCon(user), corto = nombre.trim().length < 2, correo = user.email ?? '', arroba = correo.indexOf('@') + 1;
+    const con = entraCon(user), corto = nombre.trim().length < 2, correo = user.email ?? '', cara = foto || userProfile?.photoURL || user.photoURL || undefined;
     const desde = userProfile?.createdAt ? new Date(userProfile.createdAt).getFullYear() : 0;
-    const volver = () => { const i = (window.history.state as { idx?: number } | null)?.idx ?? 0; if (i > 0) navigate(-1); else navigate('/profile'); };
 
     const ponFoto = async (f: Foto) => {
         setFoto(f.url); setEstado('Guardando…');
@@ -98,45 +89,48 @@ export default function Ajustes() {
     };
 
     return (
-        <div className="lado ajustes">
-            <ParedDeFondo />
-            <div className="ajustes-volver md:hidden"><Redondo onClick={volver} etiqueta="Volver"><Trazo n="atras" /></Redondo></div>
-            <div className="entrada-pase"><PaseNuevo paso="datos" fondo={pase.fondo} figura={pase.figura} foto={foto || userProfile?.photoURL || user.photoURL || undefined} nombre={nombre.trim()} que={pase.que} banda={pase.banda} nota={desde ? `desde ${desde}` : ''} alPonerFoto={f => void ponFoto(f)} /></div>
-            <div className="ajustes-texto">
-                <button type="button" onClick={volver} className="mb-3 hidden h-11 items-center gap-2 text-[16px] font-semibold text-foreground/75 hover:text-foreground md:inline-flex"><Trazo n="atras" className="h-5 w-5" /> Volver</button>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-                    <Titular>Ajustes</Titular>
-                    <p role="status" className={`text-[15px] md:text-[16px] ${estado === 'mal' ? 'font-semibold text-destructive' : 'text-muted-foreground'}`}>{estado === 'mal' ? <>No se ha guardado. <button type="button" onClick={() => void guarda()} className="min-h-[44px] underline underline-offset-4">Probar otra vez</button></> : estado}</p>
+        <div className="lado pb-10 md:pb-16">
+            <div className="mx-auto max-w-[620px]">
+                <Cabecera titulo="Ajustes" atras="/profile" alLado={
+                    <p role="status" className={cn('shrink-0 text-right text-[15px]', estado === 'mal' ? 'font-semibold text-destructive' : 'text-muted-foreground')}>{estado === 'mal' ? <button type="button" onClick={() => void guarda()} className="min-h-[44px] underline underline-offset-4">No se ha guardado. Probar otra vez</button> : estado}</p>
+                } />
+
+                <div className="mt-6 flex items-center gap-5 md:mt-8">
+                    <PonerFoto alElegir={([f]) => void ponFoto(f)} className="pulsable relative shrink-0 rounded-full">
+                        <span className="sr-only">{cara ? 'Cambiar la foto' : 'Poner tu foto'}</span>
+                        <Avatar src={cara} name={nombre.trim() || 'Tú'} className="h-[84px] w-[84px] text-[34px]" />
+                        <span aria-hidden className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background ring-[3px] ring-background"><Icono n="mas" className="h-[18px] w-[18px]" /></span>
+                    </PonerFoto>
+                    <div className="min-w-0">
+                        <p className="line-clamp-2 text-[21px] font-bold leading-tight tracking-[-0.02em] text-foreground [overflow-wrap:anywhere]">{nombre.trim() || 'Sin nombre'}</p>
+                        <p className="mt-1 text-[15px] text-muted-foreground">{desde ? `En Musikeeo desde ${desde}` : correo}</p>
+                    </div>
                 </div>
 
-                <div className="mt-5"><Filitas>
-                    <Filita que="Nombre"><input value={nombre} maxLength={80} autoComplete="name" aria-invalid={corto} placeholder="Tu nombre" className={CAMPO_FILA} onChange={e => { setNombre(e.target.value); if (e.target.value.trim().length >= 2) cambia({ displayName: e.target.value.trim() }); }} /></Filita>
-                    <Filita que="Ciudad"><input value={ciudad} maxLength={60} autoComplete="address-level2" placeholder="Girona" className={CAMPO_FILA} onChange={e => { setCiudad(e.target.value); cambia({ location: e.target.value.trim() }); }} /></Filita>
-                    <Filita que="Qué haces" sinCampo><div role="radiogroup" aria-label="Qué haces" className="ajustes-hace">{MODOS.map(m => <button key={m.modo} type="button" role="radio" aria-checked={m.modo === modo} onClick={() => void cambiaModo(m.modo)}>{m.dice}{m.modo === modo && <Redondel />}</button>)}</div></Filita>
-                </Filitas></div>
-                <p className={`mt-3 max-w-[38em] text-[16px] leading-snug ${corto ? 'font-semibold text-destructive' : 'text-muted-foreground'}`}>{corto ? 'Falta tu nombre: sin él no se guarda.' : cara === 'sala' ? 'Con este nombre sales en el muro y en los mensajes.' : <>Con este nombre escribes y comentas. El que sale en el muro es el de <Link to="/panel" className="font-semibold text-foreground underline underline-offset-4">tu ficha</Link>.</>}</p>
+                <div className="mt-7 space-y-6">
+                    <Campo que="Nombre" nota={corto ? <span className="font-semibold text-destructive">Falta tu nombre: sin él no se guarda.</span> : modo === 'organizer' ? 'Con este nombre publicas y escribes.' : <>Con este nombre escribes y comentas. El de tu ficha se cambia en <Link to="/panel" className="font-semibold text-foreground underline underline-offset-4">tu perfil</Link>.</>}>
+                        <input value={nombre} maxLength={80} autoComplete="name" aria-invalid={corto} placeholder="Tu nombre" className={ENTRADA} onChange={e => { setNombre(e.target.value); if (e.target.value.trim().length >= 2) cambia({ displayName: e.target.value.trim() }); }} />
+                    </Campo>
+                    <Campo que="Ciudad"><input value={ciudad} maxLength={60} autoComplete="address-level2" placeholder="Girona" className={ENTRADA} onChange={e => { setCiudad(e.target.value); cambia({ location: e.target.value.trim() }); }} /></Campo>
+                    <Bloque que="Qué haces"><div className="flex flex-wrap gap-2">{MODOS.map(m => <Eleccion key={m.modo} puesta={m.modo === modo} onClick={() => void cambiaModo(m.modo)}>{m.dice}</Eleccion>)}</div></Bloque>
+                </div>
 
-                <h2 className="ajustes-de">Para entrar</h2>
-                <Filitas>
-                    <Filita que="Correo" sinCampo><div className="flex flex-wrap items-center gap-x-5 py-[6px]"><p className="min-h-[44px] py-[10px] text-[17px] leading-snug text-foreground [overflow-wrap:anywhere]">{correo.slice(0, arroba)}<wbr />{correo.slice(arroba)}</p>{!user.emailVerified && <button type="button" onClick={() => void confirma()} className={ENLACE}>Confirmarlo</button>}</div></Filita>
-                    <Filita que="Contraseña" sinCampo>{con === 'clave' ? <span className="py-[6px]"><button type="button" onClick={() => void clave()} className={ENLACE}>Cambiarla</button></span> : <p className="py-4 text-[17px] leading-snug text-foreground">Entras con Google</p>}</Filita>
+                <Filitas titulo="Tu cuenta" className="mt-11">
+                    <FilaCon nombre="Correo" nota={<span className="[overflow-wrap:anywhere]">{correo}</span>}>{!user.emailVerified && <button type="button" onClick={() => void confirma()} className={CORTO}>Confirmar</button>}</FilaCon>
+                    <FilaCon nombre="Contraseña" nota={con === 'clave' ? 'Te mandamos un enlace para cambiarla' : 'Entras con Google'}>{con === 'clave' && <button type="button" onClick={() => void clave()} className={CORTO}>Cambiar</button>}</FilaCon>
                 </Filitas>
 
-                <h2 className="ajustes-de">En la app</h2>
-                <Filitas>
-                    <Filita que="Aspecto" sinCampo><span className="justify-self-start py-[10px]"><SelectorTema isDark={isDark} claro={setLight} oscuro={setDark} /></span></Filita>
+                <Filitas titulo="La app" className="mt-9">
+                    <FilaCon nombre="Aspecto"><SelectorTema isDark={isDark} claro={setLight} oscuro={setDark} /></FilaCon>
                     <AjusteMapa />
                 </Filitas>
 
-                <h2 className="ajustes-de">Lo tuyo</h2>
-                <Filitas>
-                    <Filita que="Tus datos" sinCampo><p className="pb-1.5 pt-4 text-[17px] leading-snug text-foreground">Tu ficha, lo colgado, canciones y fechas, en un fichero.<br /><button type="button" onClick={() => void descarga()} disabled={copiando} className={`${ENLACE} disabled:opacity-60`}>{copiando ? 'Juntándolo todo…' : 'Descargarlos'}</button></p></Filita>
+                <Filitas titulo="Tus datos" className="mt-9">
+                    <FilaBoton nombre={copiando ? 'Juntándolo todo…' : 'Descargar mis datos'} nota="Tu ficha, lo publicado, canciones y fechas" onClick={() => void descarga()} ocupado={copiando} />
+                    <FilaBoton nombre="Cerrar sesión" onClick={() => void logout()} />
                 </Filitas>
-                <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
-                    <button type="button" onClick={() => void logout()} className={GRIS}>Cerrar sesión</button>
-                    <button type="button" onClick={() => setBorrar(true)} className={`${ENLACE} !text-destructive`}>Borrar la cuenta</button>
-                </div>
-                <PieLegal className="mt-14" />
+                <button type="button" onClick={() => setBorrar(true)} className={`${ENLACE} mt-4 !text-destructive`}>Borrar la cuenta</button>
+                <PieLegal className="mt-12" />
             </div>
             <BorrarCuenta cuenta={user} abierta={borrar} onCerrar={() => setBorrar(false)} alDescargar={() => void descarga()} />
         </div>

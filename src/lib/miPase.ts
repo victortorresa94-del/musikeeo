@@ -1,18 +1,14 @@
-// Tu pase: lo primero que se hace en Musikeeo. Se rellena una frase («Me llamo Nuria y soy bajista en
-// Girona») y sale el pase que luego cuelga el día del bolo. Aquí, qué se pregunta a cada uno, qué dice
-// el pase y a dónde se va después. Sin React ni Firebase (scripts/entrar/miPase.test.ts).
+// Hacerse la cuenta: qué haces, cómo te llamas y con qué entras. Aquí, qué se pregunta a cada uno, en
+// qué paso se está y qué se dice cuando algo falla. Sin React ni Firebase (scripts/entrar/miPase.test.ts).
 import type { PropuestaPerfil } from './leerPerfil';
 import type { UserMode } from '../types';
 
 export type Rol = 'musico' | 'tecnico' | 'sala' | 'tienda' | 'cliente';
 export interface Palabra {
-    /** Como va en la frase: «bajista», «un bar con música» */
+    /** Como se ofrece: «bajista», «un bar con música» */
     dice: string;
-    /** Lo que se guarda en la ficha: por esta palabra se le encuentra en el muro y en el mapa */
+    /** Lo que se guarda en la ficha: por esta palabra se le encuentra */
     guarda: string;
-    /** Como va en el pase */
-    pase: string;
-    figura?: string;
 }
 export interface DatosRol {
     id: Rol;
@@ -20,41 +16,36 @@ export interface DatosRol {
     eligo: string;
     bajada: string;
     modo: UserMode;
-    /** Lo primero que le sirve */
-    destino: string;
-    /** Lo que pone en la banda negra del pase */
-    banda: string;
     figura: string;
-    /** El papel de detrás de la figura */
+    /** El color de detrás de la figura */
     fondo: string;
-    /** Lo que une los huecos: el nombre, lo que hace y la ciudad */
-    une: [string, string, string];
-    /** Lo mismo cuando son varios */
-    unen?: [string, string, string];
+    titulo: string;
+    /** Cómo se le pide el nombre, lo que hace y dónde */
+    pide: [string, string, string];
     ejemplo: string;
     palabras: Palabra[];
     /** Se puede escribir otra que no esté */
     otra?: string;
 }
 
-const p = (dice: string, figura?: string, guarda = dice.charAt(0).toUpperCase() + dice.slice(1), pase = guarda): Palabra => ({ dice, guarda, pase, figura });
+const p = (dice: string, guarda = dice.charAt(0).toUpperCase() + dice.slice(1)): Palabra => ({ dice, guarda });
 
 export const ROLES: DatosRol[] = [
-    { id: 'musico', eligo: 'Toco', bajada: 'Solo, en una banda o pinchando', modo: 'musician', destino: '/ruta', banda: 'Artista', figura: 'guitarrista', fondo: '#FDE7A0',
-      une: ['Me llamo', 'y soy', 'en'], unen: ['Somos', 'y somos', 'en'], ejemplo: 'Nuria Soler', otra: 'otra cosa',
-      palabras: [p('cantante', 'cantante'), p('guitarrista', 'guitarrista'), p('bajista', 'bajista'), p('batería', 'baterista'), p('teclista', 'teclista'), p('percusionista', 'cajon'), p('violinista', 'violinista'), p('saxofonista', 'saxofonista'), p('trompetista', 'trompetista'), p('DJ', 'dj'), p('una banda', 'banda', 'Banda')] },
-    { id: 'tecnico', eligo: 'Hago sonido o luces', bajada: 'En directo o en el estudio', modo: 'provider', destino: '/ruta', banda: 'Técnica', figura: 'tecnico', fondo: '#CEE8FD',
-      une: ['Me llamo', 'y hago', 'en'], ejemplo: 'Marc Soler', otra: 'otra cosa',
-      palabras: [p('sonido', 'tecnico'), p('luces', 'tecnico'), p('backline', 'altavoz'), p('grabación', 'micro'), p('alquiler de equipo', 'mesa', 'Alquiler de PA', 'Alquiler')] },
-    { id: 'sala', eligo: 'Programo en una sala o un bar', bajada: 'Conciertos, festivales, bodas', modo: 'organizer', destino: '/publicar', banda: 'Sala', figura: 'sala', fondo: '#FDD6C8',
-      une: ['Programo en', 'que es', 'en'], ejemplo: 'La Fragua',
-      palabras: [p('una sala de conciertos', 'sala', 'Sala de conciertos'), p('un bar con música', 'sala', 'Bar con música'), p('una promotora', 'sala', 'Promotor', 'Promotora'), p('un festival', 'sala', 'Festival'), p('un sitio de bodas', 'novios', 'Bodas y eventos', 'Bodas')] },
-    { id: 'tienda', eligo: 'Vendo o alquilo equipo', bajada: 'Tienda, taller o tu propio material', modo: 'provider', destino: '/market/create', banda: 'Tienda', figura: 'guitarra', fondo: '#D8F1DD',
-      une: ['Somos', 'y tenemos', 'en'], ejemplo: 'Guitarras Gràcia',
-      palabras: [p('guitarras', 'guitarra'), p('teclados', 'piano'), p('baterías', 'bateria', 'Batería', 'Baterías'), p('sonido', 'altavoz'), p('alquiler', 'mesa')] },
-    { id: 'cliente', eligo: 'Busco música para una fiesta', bajada: 'Una boda, tu empresa, tu local', modo: 'organizer', destino: '/muro/banda', banda: 'Organización', figura: 'novios', fondo: '#FDDCEC',
-      une: ['Me llamo', 'y busco música para', 'en'], ejemplo: 'Laia Ferrer',
-      palabras: [p('una boda', 'novios', 'Boda', 'Una boda'), p('una fiesta', 'banda', 'Fiesta privada', 'Una fiesta'), p('mi empresa', 'dj', 'Evento de empresa', 'Un evento de empresa'), p('mi local', 'sala', 'Mi local')] },
+    { id: 'musico', eligo: 'Toco', bajada: 'Solo, en una banda o pinchando', modo: 'musician', figura: 'guitarrista', fondo: 'bg-pastel-mantequilla',
+      titulo: 'Preséntate', pide: ['Tu nombre o el de tu banda', 'Qué tocas', 'Tu ciudad'], ejemplo: 'Nuria Soler', otra: 'otra cosa',
+      palabras: [p('cantante'), p('guitarrista'), p('bajista'), p('batería'), p('teclista'), p('percusionista'), p('violinista'), p('saxofonista'), p('trompetista'), p('DJ'), p('una banda', 'Banda')] },
+    { id: 'tecnico', eligo: 'Hago sonido o luces', bajada: 'En directo o en el estudio', modo: 'provider', figura: 'tecnico', fondo: 'bg-pastel-cielo',
+      titulo: 'Preséntate', pide: ['Tu nombre o el de tu empresa', 'Qué haces', 'Tu ciudad'], ejemplo: 'Marc Soler', otra: 'otra cosa',
+      palabras: [p('sonido'), p('luces'), p('backline'), p('grabación'), p('alquiler de equipo', 'Alquiler de PA')] },
+    { id: 'sala', eligo: 'Programo en una sala o un bar', bajada: 'Conciertos, festivales, bodas', modo: 'organizer', figura: 'sala', fondo: 'bg-pastel-lavanda',
+      titulo: 'Presenta tu sitio', pide: ['Cómo se llama', 'Qué es', 'Dónde está'], ejemplo: 'La Fragua',
+      palabras: [p('una sala de conciertos', 'Sala de conciertos'), p('un bar con música', 'Bar con música'), p('una promotora', 'Promotor'), p('un festival', 'Festival'), p('un sitio de bodas', 'Bodas y eventos')] },
+    { id: 'tienda', eligo: 'Vendo o alquilo equipo', bajada: 'Tienda, taller o tu propio material', modo: 'provider', figura: 'guitarra', fondo: 'bg-pastel-menta',
+      titulo: 'Presenta tu tienda', pide: ['Cómo se llama', 'Qué tenéis', 'Dónde está'], ejemplo: 'Guitarras Gràcia',
+      palabras: [p('guitarras'), p('teclados'), p('baterías', 'Batería'), p('sonido'), p('alquiler')] },
+    { id: 'cliente', eligo: 'Busco música para una fiesta', bajada: 'Una boda, tu empresa, tu local', modo: 'organizer', figura: 'novios', fondo: 'bg-pastel-rosa',
+      titulo: 'Preséntate', pide: ['Tu nombre', 'Para qué buscas música', 'Tu ciudad'], ejemplo: 'Laia Ferrer',
+      palabras: [p('una boda', 'Boda'), p('una fiesta', 'Fiesta privada'), p('mi empresa', 'Evento de empresa'), p('mi local')] },
 ];
 export const rolDe = (id?: string | null) => ROLES.find(r => r.id === id);
 
@@ -73,10 +64,8 @@ export interface Relleno {
 export const EN_BLANCO: Relleno = { rol: null, nombre: '', ciudad: '', que: [], web: null, listo: false };
 export const MAX_PALABRAS = 3;
 
-const palabraDe = (r: DatosRol, guarda: string): Palabra => r.palabras.find(x => x.guarda === guarda) ?? { dice: guarda, guarda, pase: guarda };
 /** Son varios: «Somos Rumba Sur» */
 export const esBanda = (x: Relleno) => x.rol === 'musico' && x.que.some(q => /^(banda|orquesta|grupo|coro|charanga|d[uú]o|tr[ií]o|cuarteto|quinteto)\b/i.test(q));
-export const uneDe = (r: DatosRol, x: Relleno) => (esBanda(x) && r.unen) || r.une;
 
 /** Poner o quitar una palabra. La cuarta quita la primera: siempre se puede cambiar de idea de un toque */
 export function alternar(que: string[], palabra: string): string[] {
@@ -84,22 +73,12 @@ export function alternar(que: string[], palabra: string): string[] {
     return [...que, palabra].slice(-MAX_PALABRAS);
 }
 
-const lista = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${/^h?i(?!e)/i.test(xs[xs.length - 1]) ? 'e' : 'y'} ${xs[xs.length - 1]}`;
-const minus = (s: string) => /^(DJ|PA)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
-
-/** Lo que va impreso: «Bajista y cantante en Girona» */
-export function enElPase(x: Relleno): { figura: string; fondo: string; banda: string; que: string } {
-    const r = rolDe(x.rol) ?? ROLES[0], ps = x.que.map(q => palabraDe(r, q)), ciudad = x.ciudad.trim();
-    const que = ps.length ? lista(ps.map((q, i) => i ? minus(q.pase) : q.pase)) : '';
-    return { figura: ps.find(q => q.figura)?.figura ?? (ps.length && r.id === 'musico' ? 'rumbero' : r.figura), fondo: r.fondo, banda: r.banda, que: [que, ciudad && (que ? `en ${ciudad}` : ciudad)].filter(Boolean).join(' ') };
-}
-
 /** Lo que falta por decir para poder guardarlo. La ciudad ayuda, pero no obliga */
 export const falta = (x: Relleno): ('nombre' | 'que')[] => [...(x.nombre.trim().length < 2 ? ['nombre' as const] : []), ...(x.que.length ? [] : ['que' as const])];
 export const completo = (x: Relleno) => !!rolDe(x.rol) && falta(x).length === 0;
 
 export type Paso = 'rol' | 'datos' | 'cuenta' | 'entrar' | 'olvido' | 'listo';
-/** En qué pantalla se está: el pase cuelga en todas menos en la primera */
+/** En qué pantalla se está */
 export function pasoDe(ruta: string, busca: string, x: Relleno): Paso {
     if (ruta === '/login') return 'entrar';
     if (ruta === '/forgot-password') return 'olvido';
@@ -112,14 +91,14 @@ export function pasoDe(ruta: string, busca: string, x: Relleno): Paso {
 /** Por qué se le pide entrar: lo que estaba haciendo no se ha perdido */
 export function razonDe(from?: string): string {
     const r = (from ?? '').split('?')[0];
-    if (r === '/market/create') return 'Lo que has puesto está guardado. Entra y lo colgamos.';
-    if (r === '/publicar') return 'Tu cartel está guardado. Entra y lo colgamos.';
+    if (r === '/market/create' || r === '/publicar') return 'Lo que has puesto está guardado. Entra y lo publicamos.';
     if (r.startsWith('/eventos/')) return 'Entra y te apuntas al bolo.';
-    if (/^\/(market|artist|profile)\/./.test(r)) return 'Entra y se lo preguntas.';
+    if (/^\/(artist|profile)\/./.test(r)) return 'Entra y se lo pides.';
+    if (/^\/market\/./.test(r)) return 'Entra y se lo preguntas.';
     if (r === '/messages') return 'Entra para ver tus mensajes.';
-    if (r.startsWith('/ruta')) return 'Entra y tus fechas estarán en todos tus aparatos.';
+    if (r.startsWith('/ruta')) return 'Entra y tus bolos estarán en todos tus aparatos.';
     if (r.startsWith('/cancionero')) return 'Entra y tus canciones estarán en todos tus aparatos.';
-    if (r === '/muro' || r.startsWith('/muro/') || r.startsWith('/reels')) return 'Entra para guardar lo que te gusta.';
+    if (r === '/feed' || r.startsWith('/reels')) return 'Entra para guardar lo que te gusta.';
     if (r === '/mapa') return 'Entra para ver quién toca cerca.';
     return '';
 }

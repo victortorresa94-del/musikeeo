@@ -4,25 +4,17 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { correoVale, errorDe } from '../../lib/miPase';
 import { cn } from '../../lib/utils';
-import { AMARILLO, BOTON } from '../ui/estilos';
+import { Campo, Casilla } from '../ui/campos';
+import { AMARILLO, BOTON, ENTRADA, MAL } from '../ui/estilos';
 
 const LEGAL = 'font-semibold text-foreground underline decoration-foreground/30 decoration-2 underline-offset-4';
 const codigoDe = (e: unknown) => (e as { code?: string } | null)?.code;
 
-/** Un campo escrito en la pared: su nombre arriba y el hueco en papel */
-export function Campo({ que, children, al }: { que: string; children: ReactNode; al?: ReactNode }) {
-    return (
-        <div className="campo">
-            <label><span className="campo-que">{que}</span>{children}</label>
-            {al}
-        </div>
-    );
-}
 export const Correo = ({ valor, alEscribir }: { valor: string; alEscribir: (t: string) => void }) => (
-    <Campo que="Tu correo"><input type="email" name="email" value={valor} onChange={e => alEscribir(e.target.value)} autoComplete="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="nuria@correo.es" required /></Campo>
+    <Campo que="Tu correo"><input type="email" name="email" value={valor} onChange={e => alEscribir(e.target.value)} autoComplete="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="nuria@correo.es" required className={ENTRADA} /></Campo>
 );
 
-/** Google, o correo y contraseña. La misma hoja para entrar y para guardar un pase nuevo */
+/** Google, o correo y contraseña: la misma hoja para entrar y para hacerse la cuenta */
 export function ConQue({ nueva, boton, pie, alSeguir }: { nueva?: boolean; boton: string; pie?: ReactNode; alSeguir: (correo: string, clave: string) => Promise<void> }) {
     const { loginWithGoogle } = useAuth();
     const [correo, setCorreo] = useState(''), [clave, setClave] = useState(''), [ver, setVer] = useState(false), [acepta, setAcepta] = useState(false);
@@ -42,26 +34,20 @@ export function ConQue({ nueva, boton, pie, alSeguir }: { nueva?: boolean; boton
     };
     const terminos = <><Link to="/terminos" target="_blank" className={LEGAL}>términos</Link> y la <Link to="/privacidad" target="_blank" className={LEGAL}>política de privacidad</Link></>;
     return (
-        <div className="mt-7 max-w-[460px]">
-            <button type="button" onClick={() => void prueba('google', loginWithGoogle)} aria-busy={va === 'google'} className={cn(BOTON, 'w-full gap-3 bg-sheet text-foreground shadow-e2')}>
+        <div className="mt-6">
+            <button type="button" onClick={() => void prueba('google', loginWithGoogle)} aria-busy={va === 'google'} className={cn(BOTON, 'w-full gap-3 border border-hairline-strong bg-background text-foreground')}>
                 {va === 'google' ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Entrando" /> : <><Google /> Seguir con Google</>}
             </button>
             <p className="mt-3 text-[14px] leading-snug text-muted-foreground">Al seguir con Google aceptas los {terminos}.</p>
-            <form onSubmit={manda} noValidate className="mt-6">
-                <p className="font-mano text-[25px] leading-none text-foreground">o con tu correo</p>
+            <p className="my-5 flex items-center gap-4 text-[15px] text-muted-foreground before:h-px before:flex-1 before:bg-hairline-strong after:h-px after:flex-1 after:bg-hairline-strong">o con tu correo</p>
+            <form onSubmit={manda} noValidate className="space-y-4">
                 <Correo valor={correo} alEscribir={setCorreo} />
-                <Campo que="Contraseña" al={<button type="button" onClick={() => setVer(v => !v)} aria-pressed={ver} className="campo-ver">{ver ? 'Ocultar' : 'Ver'}</button>}>
-                    <input type={ver ? 'text' : 'password'} name="password" value={clave} onChange={e => setClave(e.target.value)} autoComplete={nueva ? 'new-password' : 'current-password'} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={nueva ? 'Seis letras o más' : ''} required />
+                <Campo que="Contraseña" al={<button type="button" onClick={() => setVer(v => !v)} aria-pressed={ver} className="h-11 rounded-full px-3 text-[15px] font-semibold text-foreground">{ver ? 'Ocultar' : 'Ver'}</button>}>
+                    <input type={ver ? 'text' : 'password'} name="password" value={clave} onChange={e => setClave(e.target.value)} autoComplete={nueva ? 'new-password' : 'current-password'} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={nueva ? 'Seis letras o más' : ''} required className={cn(ENTRADA, 'pr-24')} />
                 </Campo>
-                {nueva && (
-                    <label className="acepto">
-                        <input type="checkbox" checked={acepta} onChange={e => setAcepta(e.target.checked)} />
-                        <span aria-hidden className="casilla"><svg viewBox="0 0 24 24"><path d="M5 13.500 10 18.500 20 5.500" pathLength={1} /></svg></span>
-                        <span>He leído y acepto los {terminos}. Confirmo que tengo al menos 14 años.</span>
-                    </label>
-                )}
-                {error && <p role="alert" className="mt-4 text-[17px] font-semibold leading-snug text-destructive">{error}{yaHay && <> <Link to="/login" className="underline underline-offset-4">Entrar con ella</Link></>}</p>}
-                <button type="submit" aria-busy={va === 'correo'} className={cn(AMARILLO, 'mt-5 w-full')}>{va === 'correo' ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Un momento" /> : boton}</button>
+                {nueva && <Casilla puesta={acepta} alCambiar={setAcepta}>He leído y acepto los {terminos}. Confirmo que tengo al menos 14 años.</Casilla>}
+                {error && <p role="alert" className={MAL}>{error}{yaHay && <> <Link to="/login" className="underline underline-offset-4">Entrar con ella</Link></>}</p>}
+                <button type="submit" aria-busy={va === 'correo'} className={cn(AMARILLO, 'w-full')}>{va === 'correo' ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Un momento" /> : boton}</button>
             </form>
             {pie}
         </div>
