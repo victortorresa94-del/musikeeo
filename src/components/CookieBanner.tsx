@@ -20,16 +20,16 @@ export default function CookieBanner() {
                     transition={{ type: 'spring', stiffness: 320, damping: 32 }}
                     role="dialog"
                     aria-label="Aviso de cookies"
-                    className={cn('fixed inset-x-3 z-[60] rounded-[18px] bg-sheet p-4 shadow-e3 ring-1 ring-hairline md:inset-x-auto md:bottom-5 md:right-5 md:w-[380px]',
+                    className={cn('fixed inset-x-3 z-[60] rounded-[20px] bg-sheet p-3 shadow-e3 ring-1 ring-hairline md:inset-x-auto md:bottom-5 md:right-5 md:w-[380px]',
                         conBarraPropia(pathname) ? 'bottom-[calc(92px+env(safe-area-inset-bottom))]' : 'bottom-[calc(var(--pie)+6px)]')}
                 >
-                    <p className="text-[15px] leading-snug text-foreground">
-                        Usamos las cookies justas para que esto funcione. Con tu permiso, también contamos visitas para mejorar.{' '}
+                    <p className="px-1.5 pt-0.5 text-[14px] leading-snug text-foreground">
+                        Cookies, las justas. ¿Nos dejas contar también las visitas?{' '}
                         <Link to="/cookies" className="font-semibold underline decoration-1 underline-offset-[3px]">Saber más</Link>
                     </p>
-                    <div className="mt-3 grid grid-cols-2 gap-2">
-                        <button type="button" onClick={reject} className="pulsable h-11 rounded-xl bg-fill text-[15px] font-semibold text-foreground">Solo las justas</button>
-                        <button type="button" onClick={accept} className="pulsable h-11 rounded-xl bg-foreground text-[15px] font-semibold text-background">Vale, todas</button>
+                    <div className="mt-2.5 grid grid-cols-2 gap-2">
+                        <button type="button" onClick={reject} className="pulsable h-11 rounded-full bg-fill text-[15px] font-semibold text-foreground">Solo las justas</button>
+                        <button type="button" onClick={accept} className="pulsable h-11 rounded-full bg-foreground text-[15px] font-semibold text-background">Vale, todas</button>
                     </div>
                 </motion.section>
             )}

@@ -35,7 +35,10 @@ export default function Bolos() {
                 </>
             )}
             {!cargando && !secciones.length
-                ? <Vacio objeto="/images/3d/bolos.webp" titulo={hay ? 'No hay ninguno así' : 'Ahora mismo no hay bolos abiertos'} boton="Publicar un bolo" a="/publicar">{hay ? 'Prueba con otra fecha u otra ciudad.' : '¿Organizas algo? Publícalo gratis y te escriben los músicos.'}</Vacio>
+                ? <><Vacio objeto="/images/3d/bolos.webp" titulo={hay ? 'No hay ninguno así' : 'Ahora mismo no hay bolos abiertos'} boton="Publicar un bolo" a="/publicar">{hay ? 'Prueba con otra fecha u otra ciudad.' : '¿Organizas algo? Publícalo gratis y te escriben los músicos.'}</Vacio>
+                    {/* Quien viene a buscar bolo se lleva algo que hacer: que le llamen */}
+                    {!hay && <Oferta titulo="¿Tocas o montas equipo?" bajada={uid ? 'Pon tu carta y tus días libres, y te llaman a ti.' : 'Hazte tu ficha gratis y te llaman a ti.'} boton={uid ? 'Ver mi ficha' : 'Crear mi ficha'} a={uid ? '/profile' : '/register'} objeto="/images/figuras/guitarrista.webp" fondo="bg-pastel-mantequilla" className="mt-4" />}
+                </>
                 : (
                     <>
                         <Listado filas ancha secciones={secciones} cargando={cargando} pinta={(p, o) => <TarjetaPieza p={p} uid={uid} senal={senal} {...o} />} />

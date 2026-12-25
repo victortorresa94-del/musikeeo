@@ -160,7 +160,10 @@ export function componer(f: Frase, d: DatosOferta, hoy: Date, talCual = false): 
     }
 
     if (que?.tipo === 'bolo') {
-        const con = d.bolos.filter(e => !e.sinDia), sin = d.bolos.filter(e => e.sinDia), pasan = (e: Event) => eseDia(e) && enSitio(e.location, f.donde) && dice(deBolo(e));
+        // Una agenda se lee por fechas, salvo que se haya pedido otro orden
+        const con = d.bolos.filter(e => !e.sinDia), sin = d.bolos.filter(e => e.sinDia);
+        if (!talCual) con.sort((a, b) => a.date.localeCompare(b.date));
+        const pasan = (e: Event) => eseDia(e) && enSitio(e.location, f.donde) && dice(deBolo(e));
         const suyos = con.filter(pasan), n = d.bolos.length, hayFiltro = !!(cuando || f.donde || q), bolos = (x: number) => `${x} ${x === 1 ? 'bolo' : 'bolos'}`;
         const finde = con.filter(e => diasDe('finde', hoy).includes(e.date.slice(0, 10))).length;
         const resto = con.filter(e => !pasan(e)), eseDiaLejos = cuando && f.donde ? resto.filter(eseDia) : [], otros = resto.filter(e => !eseDiaLejos.includes(e));
