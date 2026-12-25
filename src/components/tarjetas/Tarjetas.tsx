@@ -125,27 +125,32 @@ export const TarjetaBolo = memo(function TarjetaBolo({ e, mio, estado, dicho, pr
     );
 });
 
-/** Un bolo, en su fila: la foto a un lado y, al otro, cuándo, qué, dónde y cuánto */
-export const FilaBolo = memo(function FilaBolo({ e, mio, estado, dicho, prioridad, alAbrir }: DeBolo) {
-    const { ids, alternar } = useGuardados('bolo'), puesto = ids.has(e.id), sello = dicho ?? selloDe(e, mio, estado), etiquetas = etiquetasDe(e, 2);
+/** La fila de algo con fecha: cuándo, qué, dónde y lo que pagan. La misma para un bolo que para un «se busca» */
+function FilaConFecha({ e, mio, alAbrir, foto, titulo, sub, pie, sello }: Pick<DeBolo, 'e' | 'mio' | 'alAbrir'> & { foto: ReactNode; titulo: string; sub: (string | undefined)[]; pie?: string; sello?: string | null }) {
+    const { ids, alternar } = useGuardados('bolo'), puesto = ids.has(e.id);
     return (
         <article className="relative">
             <Link to={`/eventos/${e.id}`} onClick={alAbrir} className="flex items-center gap-4 rounded-[18px] active:opacity-80">
-                <Foto src={e.imageUrl} figura={escenaDe(e)} clave={e.id} prioridad={prioridad} className="h-[112px] w-[112px] shrink-0" holgura="h-[90%] w-[90%]" />
+                {foto}
                 <span className="min-w-0 flex-1 pr-9">
                     <span className="block text-[14px] font-semibold text-primary-ink first-letter:uppercase">{cuandoDe(e)}</span>
-                    <span className="mt-0.5 line-clamp-2 text-[17px] font-bold leading-[1.2] tracking-[-0.015em] text-foreground">{e.title}</span>
-                    <span className={cn(LINEA, 'mt-0.5')}>{[ciudadCorta(e.location), ...etiquetas].filter(Boolean).slice(0, 2).join(' · ')}</span>
-                    <span className="mt-1 flex items-center gap-2"><span className="text-[16px] font-bold text-foreground">{pagan(e)}</span>{sello && <Etiqueta>{sello}</Etiqueta>}</span>
+                    <span className="mt-0.5 line-clamp-2 text-[17px] font-bold leading-[1.2] tracking-[-0.015em] text-foreground">{titulo}</span>
+                    <span className={cn(LINEA, 'mt-0.5')}>{sub.filter(Boolean).slice(0, 2).join(' · ')}</span>
+                    <span className="mt-1 flex items-center gap-2"><span className="truncate text-[16px] font-bold text-foreground">{pie}</span>{sello && <Etiqueta>{sello}</Etiqueta>}</span>
                 </span>
             </Link>
             {!mio && (
-                <button type="button" aria-pressed={puesto} aria-label={`Guardar: ${e.title}`} onClick={() => alternar(e.id)} className="absolute -right-2.5 top-0 flex h-11 w-11 items-center justify-center text-foreground active:scale-90">
+                <button type="button" aria-pressed={puesto} aria-label={`Guardar: ${titulo}`} onClick={() => alternar(e.id)} className="absolute -right-2.5 top-0 flex h-11 w-11 items-center justify-center text-foreground active:scale-90">
                     <Icono n="corazon" lleno={puesto} className={cn('h-6 w-6', puesto && 'text-[#F0284A]')} />
                 </button>
             )}
         </article>
     );
+}
+/** Un bolo, en su fila: la foto a un lado y, al otro, cuándo, qué, dónde y cuánto */
+export const FilaBolo = memo(function FilaBolo({ e, mio, estado, dicho, prioridad, alAbrir }: DeBolo) {
+    return <FilaConFecha e={e} mio={mio} alAbrir={alAbrir} titulo={e.title} sub={[ciudadCorta(e.location), ...etiquetasDe(e, 2)]} pie={pagan(e)} sello={dicho ?? selloDe(e, mio, estado)}
+        foto={<Foto src={e.imageUrl} figura={escenaDe(e)} clave={e.id} prioridad={prioridad} className="h-[112px] w-[112px] shrink-0" holgura="h-[90%] w-[90%]" />} />;
 });
 
 /** Un «se busca», en su cuadro: la figura de quien falta */
@@ -162,20 +167,8 @@ export const TarjetaSeBusca = memo(function TarjetaSeBusca({ e, mio, estado, dic
 
 /** Un «se busca», en su fila: qué piden, cuándo, dónde y quién lo pide */
 export const FilaSeBusca = memo(function FilaSeBusca({ e, mio, estado, dicho, prioridad, alAbrir }: DeBolo) {
-    const sello = dicho ?? selloDe(e, mio, estado);
-    return (
-        <Link to={`/eventos/${e.id}`} onClick={alAbrir} className="flex items-center gap-4 rounded-[18px] active:opacity-80">
-            <Foto figura={figuraSeBusca(e)} clave={e.id} prioridad={prioridad} className="h-[104px] w-[104px] shrink-0" holgura="h-[92%] w-[92%]" />
-            <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-[17px] font-bold leading-[1.2] tracking-[-0.015em] text-foreground">{rotulo(e)}</span>
-                <span className={cn(LINEA, 'mt-1')}>{[cuandoDe(e), ciudadCorta(e.location)].filter(Boolean).join(' · ')}</span>
-                <span className="mt-1 flex items-center gap-2">
-                    <span className="truncate text-[15px] font-semibold text-foreground">{e.price ? precioBolo(e.price) : e.organizerName}</span>
-                    {sello && <Etiqueta>{sello}</Etiqueta>}
-                </span>
-            </span>
-        </Link>
-    );
+    return <FilaConFecha e={e} mio={mio} alAbrir={alAbrir} titulo={rotulo(e)} sub={[ciudadCorta(e.location), ...etiquetasDe(e, 1)]} pie={e.price ? precioBolo(e.price) : e.organizerName} sello={dicho ?? selloDe(e, mio, estado)}
+        foto={<Foto figura={figuraSeBusca(e)} clave={e.id} prioridad={prioridad} className="h-[112px] w-[112px] shrink-0" holgura="h-[92%] w-[92%]" />} />;
 });
 
 /** Una palabra corta al lado de otra cosa: «Apuntado», «Nuevo» */

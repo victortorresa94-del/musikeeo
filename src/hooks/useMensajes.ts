@@ -17,7 +17,7 @@ export function useGente() {
         if (!id || pedidos.current.has(id)) return;
         pedidos.current.add(id);
         const pon = (c: Conocido) => setGente(g => ({ ...g, [id]: c }));
-        userService.getPublicProfile(id).then(p => pon({ nombre: p?.displayName?.trim() || 'Alguien de Musikeeo', foto: p?.photoURL || undefined, ciudad: p?.location?.split(',')[0].trim() }), () => pon({ nombre: 'Alguien de Musikeeo' }));
+        userService.getPublicProfile(id).then(p => pon({ nombre: p?.displayName?.trim() || 'Alguien de Musikeeo', foto: p?.photoURL || undefined, ciudad: p?.location?.split(',')[0].trim() }), () => { pedidos.current.delete(id); pon({ nombre: 'Alguien de Musikeeo' }); }); // sin red: se vuelve a probar
     }, []);
     return { gente, conocer };
 }
