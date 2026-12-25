@@ -6,6 +6,7 @@ import type { Artist, Event, Listing, Post } from '../types';
 import type { ProviderConFoto, Sala } from '../services/explorarService';
 import { FALTAS, faltaDe, type Falta } from '../config/faltas';
 import { ciudadCorta, norm, palabras, raiz } from '../components/bolos/tablon';
+import { deVerdadPrimero, esEjemplo } from './ejemplo';
 import { candidatos, mensajePara, oficioDe, PAPELES, papelDe, type Candidato } from './escenario';
 import { aDonde, decirCuando, diasDe, type Frase } from './frase';
 import { laSuya } from './figuras';
@@ -21,6 +22,8 @@ export interface Persona extends Candidato {
     /** Lo que dice su calendario del día que se pide */
     agenda?: 'libre' | 'ocupada';
     texto: string;
+    /** De muestra: se ve, pero no se le puede preguntar */
+    ejemplo: boolean;
 }
 export type Pieza =
     | { tipo: 'bolo'; clave: string; e: Event } | { tipo: 'nota'; clave: string; e: Event }
@@ -65,7 +68,7 @@ export function personaDe(a: Artist, { donde = '', dias = [], puntos = 0 }: { do
     const agenda = new Map((a.availability || []).map(d => [d.date, d.status]));
     const estados = dias.map(d => agenda.get(d)).filter(Boolean);
     return {
-        clave: `artista_${a.id}`, uid: a.userId, nombre: a.artistName, foto: a.profilePhoto || a.coverPhoto, ciudad: ciudadCorta(a.city),
+        clave: `artista_${a.id}`, uid: a.userId, ejemplo: esEjemplo(a), nombre: a.artistName, foto: a.profilePhoto || a.coverPhoto, ciudad: ciudadCorta(a.city),
         estilos: (a.genres || []).slice(0, 2).join(' y '), precio: a.priceFrom, a: `/artist/${a.slug}`, clip: a.clipUrl, poster: a.clipPoster,
         cerca: enSitio(a.city, donde), puntos, dibujo: laSuya(dibujoDe(bolsa(...(a.tags || []), a.artistName, ...(a.genres || [])), '/images/figuras/rumbero.webp'), a.userId),
         agenda: !estados.length ? undefined : estados.includes('available') ? 'libre' : estados.length === dias.length ? 'ocupada' : undefined,
@@ -74,7 +77,7 @@ export function personaDe(a: Artist, { donde = '', dias = [], puntos = 0 }: { do
 }
 export function personaDeTecnico(t: ProviderConFoto, { donde = '', puntos = 0 }: { donde?: string; puntos?: number } = {}): Persona {
     return {
-        clave: `tecnico_${t.userId}`, uid: t.userId, nombre: t.businessName, foto: t.photoURL, ciudad: ciudadCorta(t.city) || (t.coverageAreas || [])[0] || '',
+        clave: `tecnico_${t.userId}`, uid: t.userId, ejemplo: esEjemplo(t), nombre: t.businessName, foto: t.photoURL, ciudad: ciudadCorta(t.city) || (t.coverageAreas || [])[0] || '',
         estilos: (t.services || []).slice(0, 2).join(' y '), precio: t.priceFrom, a: `/profile/${t.userId}`,
         cerca: enSitio([t.city, ...(t.coverageAreas || [])].join(' '), donde), puntos, dibujo: '/images/figuras/tecnico.webp',
         texto: norm([t.businessName, t.city, t.bio, ...(t.services || []), ...(t.equipmentTypes || []), ...(t.coverageAreas || [])].filter(Boolean).join(' ')),
@@ -84,7 +87,8 @@ export function personaDeTecnico(t: ProviderConFoto, { donde = '', puntos = 0 }:
 /** ¿Está ahí? Sin decir dónde, todo vale */
 export const enSitio = (lugar: string | undefined, donde: string) => !donde || !!lugar && norm(lugar).includes(norm(ciudadCorta(donde)));
 
-/** La gente que cubre lo que falta: los de cerca y con ese día libre, primero; quien ya toca ese día, al final */
+/** La gente que cubre lo que falta: los de cerca y con ese día libre, primero; quien ya toca ese día, al final.
+ *  Los de muestra, detrás de todos los de verdad */
 export function gentePara(f: Falta, d: DatosOferta, donde = '', dias: string[] = [], talCual = false): Persona[] {
     const porUid = new Map(d.artistas.map(a => [a.userId, a])), tecnicos = new Map(d.tecnicos.map(t => [t.userId, t]));
     let gente: Persona[];
@@ -107,7 +111,7 @@ export function gentePara(f: Falta, d: DatosOferta, donde = '', dias: string[] =
     // Si se ha pedido «lo más barato», manda ese orden y no el de lo que más encaja
     const sitio = new Map(talCual ? [...d.artistas, ...d.tecnicos].map((x, i) => [x.userId, -i]) : []);
     const nota = (g: Persona) => talCual ? sitio.get(g.uid) ?? 0 : g.puntos + (g.agenda === 'libre' ? 5 : g.agenda === 'ocupada' ? -10 : 0);
-    return gente.map(g => ({ ...g, dibujo: f.id === 'musico' ? g.dibujo : laSuya(f.objeto, g.uid) })).sort((a, b) => nota(b) - nota(a));
+    return gente.map(g => ({ ...g, dibujo: f.id === 'musico' ? g.dibujo : laSuya(f.objeto, g.uid) })).sort((a, b) => Number(a.ejemplo) - Number(b.ejemplo) || nota(b) - nota(a));
 }
 
 /** Lo que ha publicado una sola persona */
@@ -185,7 +189,7 @@ export function componer(f: Frase, d: DatosOferta, hoy: Date, talCual = false): 
     }
 
     if (que) {
-        const equipo = que.tipo === 'equipo', todas = equipo ? d.anuncios.filter(l => esDeEso(l, que)).map(deAnuncio) : d.salas.map(deSala);
+        const equipo = que.tipo === 'equipo', todas = equipo ? deVerdadPrimero(d.anuncios.filter(l => esDeEso(l, que))).map(deAnuncio) : d.salas.map(deSala);
         const suyas = todas.filter(p => aqui(p) && dice(p)), fuera = todas.filter(p => !suyas.includes(p)), n = suyas.length, cosas = equipo ? ['anuncio', 'anuncios'] : ['local', 'locales'];
         return {
             cuantos: n,

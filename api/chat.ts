@@ -106,6 +106,8 @@ Descripción: {1-2 frases útiles para quien lo quiera, en una sola línea}
 Urgente: {sí | no}
 [/CREAR_ANUNCIO]
 
+Qué va en cada categoría: amplis, altavoces, mesas y monitores, en pa_sonido. Micros e interfaces, en recording. Violines y chelos, en cuerdas. Cables, pedales, correas, fundas y juegos de cuerdas, en accesorios.
+
 2) BOLO O «SE BUSCA» — mínimo: qué busca, para qué, cuándo y ciudad. Si es un bolo pagado, también cuánto paga.
 
 [PUBLISH_EVENT]
@@ -171,22 +173,22 @@ async function getCatalog(): Promise<string> {
   if (catalogCache && Date.now() - catalogCache.at < CATALOG_TTL_MS) return catalogCache.text;
   try {
     const hoy = new Date().toISOString().slice(0, 10);
-    const [artists, providers, events, listings] = await Promise.all([
+    const [artists, providers, events, listings] = (await Promise.all([
       runQuery('artists', publicos),
       runQuery('providers', publicos),
       // Los que vienen, el más cercano primero: sin orden salían 40 cualesquiera
       runQuery('events', { where: { fieldFilter: { field: { fieldPath: 'date' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: hoy } } }, orderBy: [{ field: { fieldPath: 'date' }, direction: 'ASCENDING' }] }),
       runQuery('listings', { where: { fieldFilter: { field: { fieldPath: 'available' }, op: 'EQUAL', value: { booleanValue: true } } } }),
-    ]);
-    const test = (x: Fila) => /Contenido de prueba de Musikeeo/.test(`${x.bio || ''} ${x.description || ''}`) ? ' (PRUEBA)' : '';
+      // Los de muestra se ven en la app con su etiqueta, pero detrás no hay nadie: Rodrigo no los recomienda
+    ])).map(filas => filas.filter(x => x.seed !== true));
     const fila = (...partes: unknown[]) => `- ${partes.filter(Boolean).join(' · ')}`;
     const lista = (v: unknown, n = 4) => (Array.isArray(v) ? v.slice(0, n).join(', ') : '');
     // Los de antes llevan la hora de Londres («…Z»): se dice la de aquí
     const cuando = (d: unknown) => (/Z$/.test(String(d)) ? new Date(String(d)).toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }) : String(d).replace('T', ' ')).slice(0, 16);
     const euros = (n: unknown, antes = '') => (n ? `${antes}${n} €` : '');
-    const a = artists.filter(x => x.artistName && x.slug).slice(0, 30).map(x => fila(`${x.artistName}${test(x)}`, lista(x.tags), lista(x.genres), x.city, euros(x.priceFrom, 'desde '), `/artist/${x.slug}`));
-    const t = providers.filter(x => x.businessName && x.userId).slice(0, 15).map(x => fila(`${x.businessName}${test(x)}`, lista(x.services, 6), x.city || lista(x.coverageAreas, 2), euros(x.priceFrom, 'desde '), `/profile/${x.userId}`));
-    const e = events.filter(x => x.title && !x.cubierto).slice(0, 25).map(x => fila(`${x.title}${test(x)}`, x.sinDia ? 'sin fecha fija' : cuando(x.date), x.location, euros(x.price), `/eventos/${x.id}`));
+    const a = artists.filter(x => x.artistName && x.slug).slice(0, 30).map(x => fila(x.artistName, lista(x.tags), lista(x.genres), x.city, euros(x.priceFrom, 'desde '), `/artist/${x.slug}`));
+    const t = providers.filter(x => x.businessName && x.userId).slice(0, 15).map(x => fila(x.businessName, lista(x.services, 6), x.city || lista(x.coverageAreas, 2), euros(x.priceFrom, 'desde '), `/profile/${x.userId}`));
+    const e = events.filter(x => x.title && !x.cubierto).slice(0, 25).map(x => fila(x.title, x.sinDia ? 'sin fecha fija' : cuando(x.date), x.location, euros(x.price), `/eventos/${x.id}`));
     const l = listings.filter(x => x.title).slice(0, 25).map(x => fila(x.title, x.type === 'prestamo' ? 'se presta' : x.type === 'alquiler' ? `alquiler, ${x.price} € ${x.priceUnit === 'semana' ? 'a la semana' : x.priceUnit === 'total' ? 'en total' : 'al día'}` : `venta, ${x.price} €`, x.userLocation, `/market/${x.id}`));
     const bloque = (titulo: string, filas: string[]) => `${titulo}:\n${filas.length ? filas.join('\n') : '(todavía nada)'}`;
     const text = `CATÁLOGO REAL DE MUSIKEEO
@@ -199,7 +201,7 @@ ${bloque('BOLOS ABIERTOS Y «SE BUSCA»', e)}
 
 ${bloque('EQUIPO', l)}
 
-Los marcados (PRUEBA) son de ejemplo: si los recomiendas, avisa de que son de prueba.`;
+En la app también salen fichas y anuncios con la etiqueta «Ejemplo»: son para que se vea cómo queda, detrás no hay nadie y no se les puede pedir nada. Si te preguntan por uno que no está en este catálogo, dilo así y ofrece dejar escrito lo que buscan.`;
     catalogCache = { text, at: Date.now() };
     return text;
   } catch (err) {

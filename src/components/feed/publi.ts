@@ -1,6 +1,7 @@
 import type { Artist, Post } from '../../types';
 import type { Objetivo } from '../../services/interaccionService';
 import { idReelArtista } from '../../services/reelsReales';
+import { esEjemplo } from '../../lib/ejemplo';
 import { ciudadCorta, haceCuanto } from '../bolos/tablon';
 
 /** Una publicación del Feed: lo que sube la gente y los vídeos de los artistas se ven igual */
@@ -22,9 +23,9 @@ export const publiDePost = (p: Post, artista?: Artist): Publi => ({
 });
 export const publiDeArtista = (a: Artist): Publi => ({
     clave: `artista_${a.id}`, objetivo: { tipo: 'artista', refId: a.id, duenioId: a.userId }, autor: a.artistName, foto: a.profilePhoto || a.coverPhoto, a: `/artist/${a.slug}`,
-    linea: [(a.genres || []).slice(0, 2).map((g, i) => i ? g.toLowerCase() : g).join(' y '), ciudadCorta(a.city)].filter(Boolean).join(' · '),
+    linea: [esEjemplo(a) && 'Ejemplo', (a.genres || []).slice(0, 2).map((g, i) => i ? g.toLowerCase() : g).join(' y '), ciudadCorta(a.city)].filter(Boolean).join(' · '),
     video: !!a.clipUrl, src: a.clipUrl || a.coverPhoto || a.profilePhoto || '', poster: a.clipPoster || a.coverPhoto || a.profilePhoto, texto: a.bio?.replace(/\s+/g, ' ').trim(),
-    abre: a.clipUrl ? { campo: 'reel', id: idReelArtista(a) } : undefined, compartir: `/artist/${a.slug}`, pedir: `/artist/${a.slug}?pedir=1`,
+    abre: a.clipUrl ? { campo: 'reel', id: idReelArtista(a) } : undefined, compartir: `/artist/${a.slug}`, pedir: esEjemplo(a) ? undefined : `/artist/${a.slug}?pedir=1`,
 });
 /** Una de cada lista, por turnos */
 export function trenzar<T>(...listas: T[][]): T[] {

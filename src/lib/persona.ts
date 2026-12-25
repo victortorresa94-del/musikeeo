@@ -7,6 +7,7 @@ import type { PublicUserProfile } from '../services/userService';
 import { FALTAS } from '../config/faltas';
 import { ciudadCorta, norm, palabras, precioBolo, raiz } from '../components/bolos/tablon';
 import { estadosDe, paquetesDe, precioDesde, type Paquete } from '../components/ficha-artista/datos';
+import { esEjemplo } from './ejemplo';
 import { laSuya } from './figuras';
 import { oficioDe, papelDe } from './escenario';
 import { elDiaDe } from './hojas';
@@ -42,6 +43,8 @@ export interface Ficha {
     revisada: boolean;
     /** La ve cualquiera, o solo su dueño */
     publica: boolean;
+    /** De muestra: se ve, pero no se le puede pedir nada */
+    ejemplo: boolean;
 }
 
 const texto = (v: unknown) => typeof v === 'string' ? v.trim() : '';
@@ -127,7 +130,7 @@ function deArtista(a: Artist, perfil: PublicUserProfile | null): Ficha {
         videos: (Array.isArray(a.multimedia?.videos) ? a.multimedia.videos : []).filter(v => /^https?:\/\//.test(texto(v?.url))).map(v => ({ url: v.url, titulo: texto(v.title) || 'Vídeo' })),
         spotify: a.multimedia?.spotifyVisible && a.multimedia.spotifyUri ? a.multimedia.spotifyUri : undefined,
         resenas: a.reviewCount > 0 && a.rating > 0 ? `${a.rating.toLocaleString('es-ES', { maximumFractionDigits: 1 })} en ${a.reviewCount} ${a.reviewCount === 1 ? 'reseña' : 'reseñas'}` : '',
-        revisada: !!a.isVerified, publica: a.isPublic !== false,
+        revisada: !!a.isVerified, publica: a.isPublic !== false, ejemplo: esEjemplo(a) || esEjemplo(perfil),
     };
 }
 
@@ -144,7 +147,7 @@ function deProveedor(t: ProviderConFoto, perfil: PublicUserProfile | null): Fich
         fotos: unicas([t.photoURL, entera(perfil?.photoURL)]), dibujo: tienda ? '/images/figuras/guitarra.webp' : graba && !suena ? '/images/figuras/micro.webp' : '/images/figuras/tecnico.webp',
         precio: precioDesde(t, carta), carta, estados: estadosDe({ availability: t.availability ?? [] }), falta: tienda ? undefined : graba && !suena ? 'estudio' : 'tecnico',
         filas: [{ etiqueta: varios ? 'Hacen' : 'Hace', valor: mayus(enLista(servicios.filter(s => !/^(tienda|sonido)$/i.test(s)).map(minus))) }, { etiqueta: tienda ? 'Tienen' : varios ? 'Llevan' : 'Lleva', valor: mayus(enLista(lista(t.equipmentTypes).map(minus))) }].filter(x => x.valor),
-        videos: [], resenas: '', revisada: !!perfil?.verified, publica: t.isPublic !== false,
+        videos: [], resenas: '', revisada: !!perfil?.verified, publica: t.isPublic !== false, ejemplo: esEjemplo(t) || esEjemplo(perfil),
     };
 }
 
@@ -162,7 +165,7 @@ function dePerfil(p: PublicUserProfile): Ficha {
     return {
         uid: p.uid, clase, nombre, varios, trato: tratoDe(nombre, varios), ciudad, bio, frase: es, fotos: unicas([entera(p.photoURL)]),
         dibujo: clase === 'sala' ? '/images/figuras/sala.webp' : bodas && organiza ? '/images/figuras/novios.webp' : organiza ? '/images/3d/calendario.webp' : '/images/figuras/rumbero.webp',
-        precio: null, carta: [], estados: new Map(), falta: clase === 'sala' ? 'sala' : undefined, filas: [], videos: [], resenas: '', revisada: !!p.verified, publica: true,
+        precio: null, carta: [], estados: new Map(), falta: clase === 'sala' ? 'sala' : undefined, filas: [], videos: [], resenas: '', revisada: !!p.verified, publica: true, ejemplo: esEjemplo(p),
     };
 }
 

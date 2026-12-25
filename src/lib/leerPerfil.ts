@@ -563,7 +563,7 @@ const CLAVES_GENERO: Record<string, string[]> = {
     Blues: ['blues'],
     Flamenco: ['flamenco', 'flamenca', 'flamencos', 'flamencas', 'bulerias', 'sevillanas', 'cante jondo'],
     Rumba: ['rumba', 'rumbas', 'rumbera', 'rumbero', 'rumberos', 'rumberas'],
-    'Clásica': ['musica clasica', 'cuarteto de cuerda', 'musica de camara', 'orquesta de camara', 'canto lirico', 'musica lirica', 'barroca', 'barroco', 'sinfonica'],
+    'Clásica': ['musica clasica', 'musica classica', 'quartet de corda', 'musica de cambra', 'cuarteto de cuerda', 'musica de camara', 'orquesta de camara', 'canto lirico', 'musica lirica', 'barroca', 'barroco', 'sinfonica'],
     'Electrónica': ['electronica', 'electronic', 'edm', 'electro'],
     House: ['house', 'deep house', 'tech house'],
     Techno: ['techno', 'tecno'],
@@ -581,7 +581,7 @@ const CLAVES_GENERO: Record<string, string[]> = {
     Metal: ['metal', 'heavy metal', 'heavy', 'thrash'],
     Punk: ['punk', 'punk rock', 'hardcore'],
     Gospel: ['gospel'],
-    Versiones: ['versiones', 'covers', 'cover band', 'tributo', 'banda tributo'],
+    Versiones: ['versiones', 'versions', 'covers', 'cover band', 'tributo', 'banda tributo', 'tribut'],
 };
 
 /** Cuenta apariciones de palabras enteras; las largas primero y sin contar dos veces el mismo trozo */
@@ -678,31 +678,30 @@ function musicosDe(textoPlano: string, principal?: EntidadLd): number | undefine
     return undefined;
 }
 
+// En castellano y en catalán: medio Musikeeo escribe su bio en catalán
 const OCASIONES: Record<string, string[]> = {
-    Bodas: ['boda', 'bodas', 'ceremonia', 'ceremonias', 'casamiento', 'novios'],
-    Fiestas: ['fiesta privada', 'fiestas privadas', 'fiesta', 'fiestas', 'cumpleanos', 'aniversario', 'aniversarios', 'despedida', 'despedidas'],
-    Salas: ['salas', 'sala de conciertos', 'salas de conciertos', 'clubs', 'clubes'],
-    Festivales: ['festival', 'festivales'],
-    Terrazas: ['terraza', 'terrazas', 'bares', 'restaurantes', 'vermut', 'vermuts', 'chiringuito', 'chiringuitos'],
-    Empresas: ['eventos de empresa', 'evento de empresa', 'empresas', 'eventos corporativos', 'corporativo', 'corporativos', 'congresos', 'convenciones'],
+    Bodas: ['boda', 'bodas', 'ceremonia', 'ceremonias', 'casamiento', 'novios', 'bodes', 'casament', 'casaments', 'nuvis'],
+    Fiestas: ['fiesta privada', 'fiestas privadas', 'fiesta', 'fiestas', 'cumpleanos', 'aniversario', 'aniversarios', 'despedida', 'despedidas', 'festa', 'festes', 'aniversari', 'aniversaris', 'comiat', 'comiats'],
+    Salas: ['salas', 'sala de conciertos', 'salas de conciertos', 'clubs', 'clubes', 'sala de concerts', 'sales de concerts'],
+    Festivales: ['festival', 'festivales', 'festivals'],
+    Terrazas: ['terraza', 'terrazas', 'bares', 'restaurantes', 'vermut', 'vermuts', 'chiringuito', 'chiringuitos', 'terrasses', 'bars', 'restaurants', 'xiringuito', 'xiringuitos'],
+    Empresas: ['eventos de empresa', 'evento de empresa', 'empresas', 'eventos corporativos', 'corporativo', 'corporativos', 'congresos', 'convenciones', 'empreses', 'esdeveniments d empresa', 'corporatius', 'congressos'],
 };
 const TODAS_CLAVES_OCASION = Object.entries(OCASIONES).flatMap(([de, cs]) => cs.map(clave => ({ clave, de })));
 
 const IDIOMAS: Record<string, string> = {
     castellano: 'castellano', espanol: 'castellano', catalan: 'catalán', ingles: 'inglés', english: 'inglés', frances: 'francés',
     italiano: 'italiano', portugues: 'portugués', aleman: 'alemán', euskera: 'euskera', gallego: 'gallego', valenciano: 'valenciano',
+    castella: 'castellano', catala: 'catalán', angles: 'inglés',
 };
 
+/** Los idiomas que dice el texto, en el orden en que salen */
+const idiomasEn = (textoPlano: string) => [...new Set(Object.entries(IDIOMAS).map(([clave, nombre]) => ({ nombre, i: textoPlano.indexOf(` ${clave} `) }))
+    .filter(x => x.i >= 0).sort((a, b) => a.i - b.i).map(x => x.nombre))];
+
 function idiomasDe(texto: string): string {
-    const frases = texto.split(/[.\n!?]+/).filter(f => /idioma|cant(amos|o|an|a|ar)\b|repertorio|interpret|tocamos en|en (castellano|español|catalán|inglés)/i.test(f));
-    const vistos: string[] = [];
-    for (const f of frases) {
-        const p = plano(f);
-        // En el orden en que salen en la frase
-        const en = Object.entries(IDIOMAS).map(([clave, nombre]) => ({ nombre, i: p.indexOf(` ${clave} `) })).filter(x => x.i >= 0).sort((a, b) => a.i - b.i);
-        for (const { nombre } of en) if (!vistos.includes(nombre)) vistos.push(nombre);
-    }
-    return vistos.length ? mayuscula(vistos.join(', ')) : '';
+    const frases = texto.split(/[.\n!?]+/).filter(f => /idioma|cant(amos|o|an|a|ar|em|en)\b|repertori|interpret|tocamos en|en (castell(ano|à)|español|catal(án|à)|ingl[eé]s|anglès)/i.test(f));
+    return mayuscula([...new Set(frases.flatMap(f => idiomasEn(plano(f))))].join(', '));
 }
 
 function equipoDe(textoPlano: string): string {
@@ -892,7 +891,7 @@ export function limpiarPropuesta(raw: unknown): PropuestaPerfil {
 /** ¿Sale esta frase (sin tildes ni signos) en el texto plano? */
 const sale = (fuentePlano: string, valor: string) => { const v = plano(valor).trim(); return !!v && fuentePlano.includes(` ${v} `); };
 
-const NUM_PALABRA: Record<number, string[]> = { 1: ['un', 'uno', 'una', 'solista'], 2: ['dos', 'duo'], 3: ['tres', 'trio'], 4: ['cuatro', 'cuarteto'], 5: ['cinco', 'quinteto'], 6: ['seis', 'sexteto'], 7: ['siete', 'septeto'], 8: ['ocho', 'octeto'], 9: ['nueve'], 10: ['diez'], 11: ['once'], 12: ['doce'] };
+const NUM_PALABRA: Record<number, string[]> = { 1: ['un', 'uno', 'una', 'solista'], 2: ['dos', 'duo'], 3: ['tres', 'trio'], 4: ['cuatro', 'cuarteto', 'quatre', 'quartet'], 5: ['cinco', 'quinteto', 'cinc', 'quintet'], 6: ['seis', 'sexteto', 'sis', 'sextet'], 7: ['siete', 'septeto', 'set', 'septet'], 8: ['ocho', 'octeto', 'vuit', 'octet'], 9: ['nueve', 'nou'], 10: ['diez', 'deu'], 11: ['once'], 12: ['doce'] };
 
 /**
  * Lo que devuelve la IA, comprobado contra la página: un nombre, una ciudad, un estilo, un número
@@ -920,8 +919,8 @@ export function comprobarIA(raw: unknown, d: DatosPagina): PropuestaPerfil {
         if (f.musicos && !(numeros.has(String(f.musicos)) || (NUM_PALABRA[f.musicos] || []).some(w => fuente.includes(` ${w} `))
             || principalDe(d)?.miembros === f.musicos)) delete f.musicos;
         if (f.idiomas) {
-            const vistos = Object.entries(IDIOMAS).filter(([clave]) => plano(f.idiomas!).includes(` ${clave} `) && fuente.includes(` ${clave} `)).map(([, n]) => n);
-            const unicos = [...new Set(vistos)];
+            // La IA lo escribe en castellano aunque la página lo diga en catalán: se compara el idioma, no la palabra
+            const enLaPagina = idiomasEn(fuente), unicos = idiomasEn(plano(f.idiomas)).filter(n => enLaPagina.includes(n));
             if (unicos.length) f.idiomas = mayuscula(unicos.join(', ')); else delete f.idiomas;
         }
         if (f.idealPara) {

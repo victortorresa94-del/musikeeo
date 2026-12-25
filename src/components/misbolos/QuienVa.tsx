@@ -4,6 +4,7 @@ import { Check, ChevronRight, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCancionero } from '../../hooks/useCancionero';
 import { candidatos, colocar, FORMACIONES, mensajePara, montar, papelDe, vocesDelSet, type Candidato } from '../../lib/escenario';
+import { esEjemplo } from '../../lib/ejemplo';
 import { diaDe, type Fecha } from '../../lib/misBolos';
 import { enCorto } from '../../lib/texto';
 import { sobreFecha } from '../../lib/trato';
@@ -28,7 +29,7 @@ export function QuienVa({ f, hoy, uid, sets, esHoy }: { f: Fecha; hoy: Date; uid
     const [sube, setSube] = useState(false), [preguntar, setPreguntar] = useState<Candidato | null>(null);
     useEffect(() => {
         let vivo = true;
-        void Promise.all([explorarService.artistas().catch(() => []), explorarService.tecnicos().catch(() => [])]).then(([artistas, tecnicos]) => { if (vivo) setGente({ artistas, tecnicos }); });
+        void Promise.all([explorarService.artistas().catch(() => []), explorarService.tecnicos().catch(() => [])]).then(([artistas, tecnicos]) => { if (vivo) setGente({ artistas: artistas.filter(a => !esEjemplo(a)), tecnicos: tecnicos.filter(t => !esEjemplo(t)) }); });
         return () => { vivo = false; };
     }, []);
 

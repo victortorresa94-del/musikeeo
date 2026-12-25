@@ -16,7 +16,7 @@ import { TarjetaPieza } from '../../components/tarjetas/TarjetaPieza';
 import { TarjetaAnuncio, TarjetaBolo, TarjetaGente, TarjetaSala, TarjetaSeBusca } from '../../components/tarjetas/Tarjetas';
 import { Tira } from '../../components/tarjetas/Tira';
 import { AMARILLO, ENLACE, ENTRADA, GRIS } from '../../components/ui/estilos';
-import { faltaDe } from '../../config/faltas';
+import { aPublicar, faltaDe } from '../../config/faltas';
 import { useAuth } from '../../context/AuthContext';
 import { useAbrirVisor } from '../../hooks/useAbrirVisor';
 import { useMisPostulaciones } from '../../hooks/useMisPostulaciones';
@@ -25,6 +25,7 @@ import { useHoy } from '../../hooks/useHoy';
 import { useTitulo } from '../../hooks/useTitulo';
 import { leerAgenda } from '../../lib/agenda';
 import { diasHasta } from '../../lib/dias';
+import { AVISO_EJEMPLO } from '../../lib/ejemplo';
 import { diasDe } from '../../lib/frase';
 import { elDiaDe, hojasPara } from '../../lib/hojas';
 import { dePost, esNota, gentePara, OFERTA_VACIA, type DatosOferta } from '../../lib/oferta';
@@ -126,20 +127,23 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
         <div className="lado pt-16 md:pt-10"><Vacio objeto="/images/figuras/micro.webp" titulo={f ? 'Esta ficha está en privado' : 'Aquí no hay nadie'} a="/explorar/banda" boton="Ver quién hay">{f ? 'Solo la ve su dueño hasta que la publique.' : 'Puede que haya borrado su cuenta o que el enlace esté mal.'}</Vacio></div>
     );
 
+    // De una ficha de ejemplo no se pide nada: se mira, y se publica lo que se busca
+    const muestra = f.ejemplo && !mia, sePide = !mia && !enviado && !muestra;
     const conDia = f.clase === 'musico' || f.clase === 'tecnico', clip = quien?.artista?.clipUrl;
     const corazon: Objetivo | null = quien?.artista ? { tipo: 'artista', refId: quien.artista.id, duenioId: f.uid } : null, claveCorazon = corazon ? claveDe(corazon) : '', puesto = !!corazon && gusta(claveCorazon), cuantos = cuenta(claveCorazon).likes;
     const elPlato = f.carta.find(p => p.id === plato), cita = dia ? agenda.citas.find(c => c.fecha === dia && c.tipo !== 'tarea') : undefined, sitio = conDia ? donde ?? cita?.lugar ?? '' : '';
     const compartir = () => void pasar({ titulo: f.nombre, texto: f.frase, ruta }), alCorazon = () => { if (corazon) void meGusta(corazon, !puesto); };
     // Se pide desde la propia ficha o al llegar con `?pedir=1` (el Feed). Qué y cuándo van en la dirección: si hay que entrar, al volver siguen puestos
-    const abierta = (params.has('preguntar') || params.has('pedir')) && !mia && !enviado;
+    const abierta = (params.has('preguntar') || params.has('pedir')) && sePide;
     const pedir = () => setParams({ pedir: '1', ...(dia ? { dia } : {}), ...(plato ? { plato } : {}) }, { replace: true, preventScrollReset: true });
     const alDia = (d: string) => { setDia(d); if (abierta) setParams({ pedir: '1', ...(d ? { dia: d } : {}), ...(plato ? { plato } : {}) }, { replace: true, preventScrollReset: true }); };
     const cierra = () => setParams({}, { replace: true, preventScrollReset: true });
     const cifra = elPlato?.precio ?? null, texto = !conDia ? comoSePide(f) : cifra ? `Pedir · ${precioBolo(cifra)}` : 'Pedir';
     const accion = (clase = '') => mia ? <Link to={f.clase === 'musico' ? '/panel/perfil' : f.clase === 'tecnico' || f.clase === 'tienda' ? '/panel/perfil-tecnico' : '/panel/perfil-organizador'} className={cn(AMARILLO, clase)}>Editar mi ficha</Link>
         : enviado ? <Link to={`/messages?chat=${idDeChat(uid!, f.uid)}`} className={cn(GRIS, clase)}>Ver cómo va</Link>
-            : f.clase === 'persona' ? <Link to={`/messages?userId=${f.uid}`} className={cn(AMARILLO, clase)}>Escribir a {f.trato}</Link>
-                : <button type="button" onClick={pedir} className={cn(AMARILLO, clase)}>{texto}</button>;
+            : muestra ? <Link to={aPublicar(f.falta, { donde: f.ciudad })} className={cn(AMARILLO, clase)}>Publicar lo que buscas</Link>
+                : f.clase === 'persona' ? <Link to={`/messages?userId=${f.uid}`} className={cn(AMARILLO, clase)}>Escribir a {f.trato}</Link>
+                    : <button type="button" onClick={pedir} className={cn(AMARILLO, clase)}>{texto}</button>;
     const alPlato = (pid: string) => setPlato(p => p === pid ? '' : pid);
     const videos = suyo.posts.filter(p => p.mediaType === 'video'), fotos = suyo.posts.filter(p => p.mediaType !== 'video'), larga = f.bio.length > 420;
     const bolos = suyo.bolos.filter(e => !esNota(e)), notas = suyo.bolos.filter(esNota), cerca = parecidos.gente.filter(g => g.ciudad === f.ciudad).length >= 3;
@@ -162,20 +166,21 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
                 {(f.resenas || f.revisada) && <p className="mt-2 text-[16px] font-semibold text-foreground">{[f.resenas, f.revisada && 'Ficha verificada'].filter(Boolean).join(' · ')}</p>}
                 <div role="status">
                     {mia ? <p className="mt-4 rounded-[16px] bg-pastel-cielo px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{f.publica ? 'Así te ve la gente.' : 'Está en privado: solo la ves tú.'}</p>
-                        : enviado && <p className="mt-4 rounded-[16px] bg-pastel-menta px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">Pedido enviado. {f.trato} te {f.varios ? 'contestan' : 'contesta'} en Mensajes.</p>}
+                        : muestra ? <p className="mt-4 rounded-[16px] bg-fill px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{AVISO_EJEMPLO}</p>
+                            : enviado && <p className="mt-4 rounded-[16px] bg-pastel-menta px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">Pedido enviado. {f.trato} te {f.varios ? 'contestan' : 'contesta'} en Mensajes.</p>}
                 </div>
             </>}
             lado={<>
                 {precio && <div className="mt-6">{precio}</div>}
                 {elegido}
-                {conDia && !mia && !enviado && <div className="mt-6"><p className="mb-3 text-[16px] font-bold text-foreground">¿Para cuándo?</p><Dias titulo="¿Para cuándo?" reja hojas={hojas} elegida={dia} hoy={hoy} alElegir={alDia} /></div>}
+                {conDia && sePide && <div className="mt-6"><p className="mb-3 text-[16px] font-bold text-foreground">¿Para cuándo?</p><Dias titulo="¿Para cuándo?" reja hojas={hojas} elegida={dia} hoy={hoy} alElegir={alDia} /></div>}
                 {accion('mt-6 w-full')}
                 <div className="mt-3 flex gap-2.5">{corazon && !mia && <ConNombre n="corazon" puesto={puesto} onClick={alCorazon}>{cuantos > 0 ? cuantos : 'Me gusta'}</ConNombre>}<ConNombre n="enviar" onClick={compartir}>Compartir</ConNombre></div>
-                {conDia && !mia && !enviado && <p className="mt-4 text-center text-[14px] leading-snug text-muted-foreground">Pedir es gratis y no te compromete a nada.</p>}
+                {conDia && sePide && <p className="mt-4 text-center text-[14px] leading-snug text-muted-foreground">Pedir es gratis y no te compromete a nada.</p>}
             </>}
             barra={<>
-                {!mia && !enviado && (elPlato ? <span className="min-w-0"><span className="block truncate text-[15px] font-semibold text-foreground">{elPlato.nombre}</span><span className="block truncate text-[14px] text-muted-foreground">{dia ? elDiaDe(dia, true) : 'Elige el día al pedir'}</span></span> : precio && <span className="shrink-0">{precio}</span>)}
-                {accion(cn('shrink-0', (mia || enviado || !(elPlato || precio)) && 'w-full'))}
+                {sePide && (elPlato ? <span className="min-w-0"><span className="block truncate text-[15px] font-semibold text-foreground">{elPlato.nombre}</span><span className="block truncate text-[14px] text-muted-foreground">{dia ? elDiaDe(dia, true) : 'Elige el día al pedir'}</span></span> : precio && <span className="shrink-0">{precio}</span>)}
+                {accion(cn('shrink-0', !(sePide && (elPlato || precio)) && 'w-full'))}
             </>}
             abajo={<>
                 {bolos.length > 0 && <Tira className="mt-12 md:mt-16" titulo={mia ? 'Tus bolos abiertos' : 'Sus bolos abiertos'} ancho="ancha">{bolos.map(e => <TarjetaBolo key={e.id} e={e} mio={mia} estado={postulaciones.get(e.id)} />)}</Tira>}
@@ -185,7 +190,7 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
                 {!mia && parecidos.salas.length > 0 && <Tira className="mt-12 md:mt-16" titulo="Más sitios donde tocar" a="/explorar/sala">{parecidos.salas.map(s => <TarjetaSala key={s.uid} s={s} />)}</Tira>}
                 <PieLegal className="mt-12 md:mt-16" />
             </>}>
-            {f.carta.length > 0 && <Parte titulo={f.varios ? 'Lo que ofrecen' : 'Lo que ofrece'}><Carta platos={f.carta} elegido={plato} dibujo={f.dibujo} alElegir={mia || enviado ? undefined : p => alPlato(p.id)} /></Parte>}
+            {f.carta.length > 0 && <Parte titulo={f.varios ? 'Lo que ofrecen' : 'Lo que ofrece'}><Carta platos={f.carta} elegido={plato} dibujo={f.dibujo} alElegir={sePide ? p => alPlato(p.id) : undefined} /></Parte>}
             {videos.length + fotos.length > 0 && <Tira className="mt-9 md:mt-11" titulo={videos.length ? fotos.length ? 'Vídeos y fotos' : 'Vídeos' : 'Fotos'}>{[...videos, ...fotos].map(p => <TarjetaPieza key={p.id} p={dePost(p)} uid={uid} />)}</Tira>}
             {f.bio && (
                 <Parte titulo={mia ? 'Sobre ti' : f.varios ? 'Sobre ellos' : `Sobre ${f.trato}`}>

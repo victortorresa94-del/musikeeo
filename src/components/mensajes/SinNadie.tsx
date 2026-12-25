@@ -12,7 +12,7 @@ import { Tira } from '../tarjetas/Tira';
 export function SinNadie() {
     const uid = useAuth().user?.uid, [gente, setGente] = useState<Persona[]>([]);
     useEffect(() => { let vivo = true; explorarService.artistas().then(artistas => { if (vivo) setGente(gentePara(faltaDe('musico')!, { ...OFERTA_VACIA, artistas }, '')); }).catch(() => { /* sin red, sin caras */ }); return () => { vivo = false; }; }, []);
-    const cerca = gente.filter(g => g.uid !== uid && g.foto).slice(0, 10);
+    const cerca = gente.filter(g => g.uid !== uid && g.foto && !g.ejemplo).slice(0, 10);
     return (
         <div className="lado pb-12">
             <Cabecera titulo="Mensajes" atras="/inicio" alLado={<></>} />

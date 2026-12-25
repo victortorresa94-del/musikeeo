@@ -122,7 +122,7 @@ Una rama tiene su enlace propio en Vercel. Víctor ve lo nuevo ahí antes de que
 
 ## Cuenta y datos de prueba (producción, 2026-10)
 - Cuenta de pruebas: victortorresa94+musikeeo-dev@gmail.com (uid YEj8ANe4aEeYDl6Zabg1chbD6oC3), «Musikeeo Dev». La contraseña la tiene Víctor (no va en el repo). Su banda, su técnico y sus 6 anuncios están OCULTOS (isPublic/available false) y sus 4 bolos borrados desde el 22-oct
-- Contenido de demostración para el inversor (22-oct): 14 cuentas `victortorresa94+mk-<slug>@gmail.com` (misma contraseña que la de pruebas): 8 artistas (rumba-sur, lucia-ferrer, marta-vidal, velvet-jam, toni-cortes, quartet-nocturn, sara-llop, los-tremendos), 3 técnicos/tienda (ruido-blanco, marc-soler, guitarras-gracia) y 3 salas (la-fragua, el-tranvia, bodas-mediterraneo); 8 bolos (`events/seed_<sala>_<n>`) y 6 anuncios (`listings/seed_<dueño>_<n>`). Llevan `seed: true` (salvo publicProfiles, que no lo admite) y las fotos están en `public/seed/`. Sin reseñas inventadas: todos salen como «Nuevo». Al inversor se le dice que es contenido de demostración
+- Contenido de demostración para el inversor (22-oct): 14 cuentas `victortorresa94+mk-<slug>@gmail.com` (misma contraseña que la de pruebas): 8 artistas (rumba-sur, lucia-ferrer, marta-vidal, velvet-jam, toni-cortes, quartet-nocturn, sara-llop, los-tremendos), 3 técnicos/tienda (ruido-blanco, marc-soler, guitarras-gracia) y 3 salas (la-fragua, el-tranvia, bodas-mediterraneo); 8 bolos (`events/seed_<sala>_<n>`) y 6 anuncios (`listings/seed_<dueño>_<n>`). Llevan `seed: true` (salvo publicProfiles, que no lo admite) y las fotos están en `public/seed/`. Sin reseñas inventadas: todos salen como «Nuevo». En la app llevan la etiqueta «Ejemplo», van detrás de la gente de verdad y no se les puede pedir nada (`src/lib/ejemplo.ts`). Al inversor se le dice que es contenido de demostración
 - Se creó por la API REST de Firebase (Auth + Firestore) con la sesión de cada cuenta, respetando las reglas
 
 ## Current Status
@@ -161,7 +161,7 @@ Project is in active development. Architecture is solid, marketplace sprint in p
 
 **❌ Pendiente:**
 - Víctor: desplegar las reglas (nuevo: retirar tu solicitud a un bolo, leer tus comentarios y `escenarios`).
-- Qué hacer con el contenido de demostración, ahora que no hay bolos abiertos ni publicaciones de verdad.
+- Traer fichas, bolos y anuncios de verdad. Lo de demostración se queda con la etiqueta «Ejemplo»: lo eligió Víctor el 25-dic («Marcarlos como ejemplo»), antes que quitarlo o dejarlo sin marcar.
 - El vídeo promocional en código, cuando él diga.
 
 ### 2026-11-13 (Cancionero, víspera del bolo de Pallejà: editar en su sitio, Tocar a mano, su cancionero limpio, a `main`)

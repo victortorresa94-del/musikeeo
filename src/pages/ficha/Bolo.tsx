@@ -26,6 +26,7 @@ import { useTitulo } from '../../hooks/useTitulo';
 import { leerAgenda } from '../../lib/agenda';
 import { enlacesMapa } from '../../lib/compartirBolo';
 import { dia, diaLargo, diasHasta } from '../../lib/dias';
+import { esEjemplo } from '../../lib/ejemplo';
 import { aDonde } from '../../lib/frase';
 import { esNota, rotulo } from '../../lib/oferta';
 import { pasar } from '../../lib/pasar';
@@ -76,7 +77,7 @@ function Ficha({ id }: { id: string }) {
 
     const nota = esNota(bolo), lista = nota ? '/se-busca' : '/eventos', ficha = fichaDe(bolo, hoy), quien = bolo.organizerName || b.organizador?.displayName || 'quien organiza', corto = enCorto(quien, 16);
     const pasado = !!bolo.date && diasHasta(hoy, bolo.date) < 0;
-    const cerrado = pasado ? (bolo.sinDia ? 'Este anuncio ha caducado.' : 'Este bolo ya pasó.') : bolo.cubierto ? 'Ya está cubierto.' : ficha.plazo?.cerrado ? 'El plazo se ha cerrado.' : '';
+    const cerrado = pasado ? (bolo.sinDia ? 'Este anuncio ha caducado.' : 'Este bolo ya pasó.') : bolo.cubierto ? 'Ya está cubierto.' : ficha.plazo?.cerrado ? 'El plazo se ha cerrado.' : esEjemplo(bolo) ? 'Es un bolo de ejemplo.' : '';
     const guardado = ids.has(id), busca = queBusca(bolo), n = b.postulaciones?.length ?? 0, dice = contestar(bolo);
     const pide = params.has('apuntarme') || params.has('postularme');
     const hojaAbierta = hoja || (pide && b.conSesion && !mio && !estado && !cerrado);

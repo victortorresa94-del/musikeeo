@@ -16,13 +16,14 @@ import { Sello } from '../../components/tarjetas/Foto';
 import { Etiqueta, TarjetaAnuncio } from '../../components/tarjetas/Tarjetas';
 import { Tira } from '../../components/tarjetas/Tira';
 import { AMARILLO, ENLACE, GRIS } from '../../components/ui/estilos';
-import { faltaDe, FALTAS } from '../../config/faltas';
+import { aPublicar, faltaDe, FALTAS } from '../../config/faltas';
 import { useAuth } from '../../context/AuthContext';
 import { useGuardados } from '../../hooks/useGuardados';
 import { useHoy } from '../../hooks/useHoy';
 import { useTitulo } from '../../hooks/useTitulo';
 import { leerAgenda } from '../../lib/agenda';
 import { comoSale, ESTADO, figuraDeAnuncio, precioDeAnuncio, preguntaPor, yaNoEsta } from '../../lib/anuncio';
+import { AVISO_EJEMPLO, esEjemplo } from '../../lib/ejemplo';
 import { diasDe } from '../../lib/frase';
 import { hojasPara } from '../../lib/hojas';
 import { pasar } from '../../lib/pasar';
@@ -86,7 +87,7 @@ function Ficha({ id }: { id: string }) {
     const nombre = l.userName || quien?.displayName || 'quien lo tiene', corto = enCorto(nombre, 16), foto = l.userAvatar || quien?.photoURL;
     const fuera = l.available === false, guardado = ids.has(id), seAlquila = l.type !== 'venta', titulo = l.title.replace(/\s+/g, ' ').trim(), { cifra, lapso } = precioDeAnuncio(l), hace = l.createdAt ? haceCuanto(l.createdAt) : '', ciudad = ciudadCorta(l.userLocation);
     const cita = dia ? agenda.citas.find(c => c.fecha === dia && c.tipo !== 'tarea') : undefined;
-    const abierta = params.has('preguntar') && !mio && !fuera && !enviado;
+    const muestra = !mio && !fuera && esEjemplo(l), sePide = !mio && !fuera && !enviado && !muestra, abierta = params.has('preguntar') && sePide;
     const compartir = () => void pasar({ titulo, texto: comoSale(l), ruta }), guardar = () => alternar(id);
     const preguntar = () => setParams({ preguntar: '1', ...(dia ? { dia } : {}) }, { replace: true, preventScrollReset: true }), cierra = () => setParams({}, { replace: true, preventScrollReset: true });
     const disponible = async (si: boolean) => {
@@ -99,7 +100,8 @@ function Ficha({ id }: { id: string }) {
     const accion = (clase = '') => mio ? (fuera ? <button type="button" onClick={() => void disponible(true)} className={cn(AMARILLO, clase)}>Volver a publicarlo</button> : <button type="button" onClick={compartir} className={cn(AMARILLO, clase)}>Compartir</button>)
         : enviado ? <Link to={`/messages?chat=${idDeChat(uid!, l.userId)}`} className={cn(GRIS, clase)}>Ver la conversación</Link>
             : fuera ? <Link to={familia ? `/market?cat=${familia.id}` : '/market'} className={cn(GRIS, clase)}>Ver {familia ? `más ${faltaDe(familia.id)!.varios.toLowerCase()}` : 'más equipo'}</Link>
-                : <button type="button" onClick={preguntar} className={cn(AMARILLO, clase)}>{seAlquila ? 'Pedirlo' : `Escribir a ${corto}`}</button>;
+                : muestra ? <Link to={aPublicar(familia?.id ?? 'equipo', { donde: ciudad })} className={cn(AMARILLO, clase)}>Publicar lo que buscas</Link>
+                    : <button type="button" onClick={preguntar} className={cn(AMARILLO, clase)}>{seAlquila ? 'Pedirlo' : `Escribir a ${corto}`}</button>;
     const duenio = !mio && <Quien a={`/profile/${l.userId}`} foto={foto} nombre={nombre} linea={otras.length ? `Tiene ${otras.length} ${otras.length === 1 ? 'anuncio' : 'anuncios'} más` : ciudad} />;
 
     return (
@@ -113,11 +115,12 @@ function Ficha({ id }: { id: string }) {
                 <p className="mt-3.5 flex flex-wrap gap-2">{l.type === 'alquiler' ? <Etiqueta>Se alquila</Etiqueta> : l.type === 'prestamo' ? <Etiqueta>Se presta</Etiqueta> : null}{ESTADO[l.condition] && <Etiqueta>{ESTADO[l.condition]}</Etiqueta>}{l.urgent && <Etiqueta className="bg-pastel-melocoton text-pastel-melocoton-ink">Urge</Etiqueta>}</p>
                 <div role="status">
                     {fuera ? <p className="mt-4 rounded-[16px] bg-fill px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{mio ? 'Ya no sale en el mercado.' : `Ya está ${yaNoEsta(l).toLowerCase()}.`}</p>
-                        : (enviado || (mio && recien)) && <p className="mt-4 rounded-[16px] bg-pastel-menta px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{enviado ? `Mensaje enviado. ${corto} te contesta en Mensajes.` : 'Publicado. Ya sale en el mercado.'}</p>}
+                        : muestra ? <p className="mt-4 rounded-[16px] bg-fill px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{AVISO_EJEMPLO}</p>
+                            : (enviado || (mio && recien)) && <p className="mt-4 rounded-[16px] bg-pastel-menta px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{enviado ? `Mensaje enviado. ${corto} te contesta en Mensajes.` : 'Publicado. Ya sale en el mercado.'}</p>}
                 </div>
             </>}
             lado={<>
-                {seAlquila && !mio && !fuera && !enviado && <div className="mt-6"><p className="mb-3 text-[16px] font-bold text-foreground">¿Para cuándo?</p><Dias titulo="¿Para cuándo lo quieres?" reja hojas={hojas} elegida={dia} hoy={hoy} alElegir={setDia} /></div>}
+                {seAlquila && sePide && <div className="mt-6"><p className="mb-3 text-[16px] font-bold text-foreground">¿Para cuándo?</p><Dias titulo="¿Para cuándo lo quieres?" reja hojas={hojas} elegida={dia} hoy={hoy} alElegir={setDia} /></div>}
                 {accion('mt-6 w-full')}
                 <div className="mt-3 flex gap-2.5">{!mio && <ConNombre n="corazon" puesto={guardado} onClick={guardar}>{guardado ? 'Guardado' : 'Guardar'}</ConNombre>}{(!mio || fuera) && <ConNombre n="enviar" onClick={compartir}>Compartir</ConNombre>}</div>
                 {duenio && <div className="mt-6">{duenio}</div>}

@@ -72,6 +72,14 @@ export function aDonde(f: { falta?: string; cuando?: string; donde?: string; q?:
     for (const k of ['cuando', 'donde', 'q'] as const) if (f[k]) p.set(k, f[k]);
     return conFiltros(que?.tipo === 'bolo' ? '/eventos' : que?.tipo === 'equipo' ? '/market' : que ? `/explorar/${que.id}` : '/explorar', p);
 }
+/** Publicar que se busca eso: una banda o un DJ, para una fecha; lo demás, en un «se busca» */
+export function aPublicar(falta?: string, { dia = '', donde = '' }: { dia?: string; donde?: string } = {}): string {
+    const que = faltaDe(falta), p = new URLSearchParams(!que || que.id === 'banda' || que.id === 'dj' ? '' : 'para=grupo');
+    if (que) p.set('falta', que.id);
+    if (dia) p.set('dia', dia);
+    if (donde) p.set('donde', donde);
+    return conFiltros('/publicar', p);
+}
 export const GRUPOS_FALTA = ['Gente', 'Bolos y sitios', 'Equipo'] as const;
 
 /** Las direcciones de antes (/explorar/bandas) y a dónde van ahora */

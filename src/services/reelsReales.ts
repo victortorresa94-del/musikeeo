@@ -3,6 +3,7 @@ import type { Reel } from '../types/reels';
 import { postService } from './postService';
 import { explorarService } from './explorarService';
 import { claveDe, type Objetivo } from './interaccionService';
+import { esEjemplo } from '../lib/ejemplo';
 import { estilosDe, type Rasgos } from '../lib/recomendador';
 
 // La única fuente de reels: los vídeos que de verdad hay en Musikeeo.
@@ -55,6 +56,7 @@ export function reelDeArtista(a: Artist): Reel {
     return {
         id: idReelArtista(a),
         origen: 'artista',
+        ejemplo: esEjemplo(a),
         videoUrl: a.clipUrl || '',
         thumbnailUrl: a.clipPoster || a.coverPhoto || a.profilePhoto || '',
         description: lineaArtista(a),

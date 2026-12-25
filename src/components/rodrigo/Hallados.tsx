@@ -20,7 +20,7 @@ export function Hallados({ t, uid, hoy, preguntando, alPreguntar, className }: {
     // Tras recargar la página, lo encontrado se vuelve a leer: lo que ya no está, no sale
     useEffect(() => { let vivo = true; if (t.hallazgos?.some(h => traida(h.a) === undefined)) void traer(t.hallazgos, hoy).then(() => { if (vivo) otra(n => n + 1); }); return () => { vivo = false; }; }, [t.hallazgos, hoy]);
     const van = (t.hallazgos ?? []).flatMap(h => { const p = traida(h.a); return p && duenioDe(p) !== uid ? [{ p, porque: h.porque }] : []; });
-    const gente = van.flatMap(({ p }) => p.tipo === 'gente' ? [p.g] : []), elegidos = gente.filter(g => !fuera.includes(g.uid)), f = t.frase ?? FRASE_VACIA, que = faltaDe(f.falta);
+    const gente = van.flatMap(({ p }) => p.tipo === 'gente' && !p.g.ejemplo ? [p.g] : []), elegidos = gente.filter(g => !fuera.includes(g.uid)), f = t.frase ?? FRASE_VACIA, que = faltaDe(f.falta);
     if (!van.length) return null;
     const un = diasDe(f.cuando, hoy);
     return (

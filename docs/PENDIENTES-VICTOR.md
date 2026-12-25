@@ -15,7 +15,7 @@
    - Las de noviembre ya están puestas (Feed, enlace del grupo, mapa). Faltan las de diciembre: retirar tu solicitud a un bolo, guardar en la cuenta a quién te falta para cada bolo y borrar tus comentarios cuando borras la cuenta.
    - Si creas el secreto `FIREBASE_SERVICE_ACCOUNT` en GitHub, se despliegan solas y no hay que volver a hacer esto.
 3. **Poner un tope de gasto en Anthropic**: https://platform.claude.com/settings/spend-limits. Rodrigo contesta sin cuenta a quien entre y lo pagas tú. La app ya frena a quien abusa, pero ese tope es el que no se salta nadie.
-4. **Decidir qué hacer con el contenido de demostración.** Hoy lo son 8 de los 10 artistas y casi todos los anuncios, y no hay ningún bolo abierto ni publicación en el feed. Para enseñarla con orgullo hacen falta fichas y bolos de verdad: los 20 o 30 perfiles de tu red (punto 9) son lo que más se va a notar.
+4. **Traer fichas, bolos y anuncios de verdad.** Hoy la única banda real es Cataleya, y no hay ningún bolo abierto ni publicación en el feed. Las bandas y los anuncios de muestra se quedan, con la etiqueta «Ejemplo» y sin que se les pueda pedir nada (lo elegiste el 25-dic). Los 20 o 30 perfiles de tu red (punto 9) son lo que más se va a notar.
 5. **Borrar de Vercel lo que ya no se usa:** `CARTO_API_KEY` (el mapa lo dibujamos nosotros) y `KIMI_API_KEY` (Rodrigo va con Claude).
 6. **Dossier, lámina «Equipo»:** el papel de Adrián y de David, en una línea cada uno, y el apellido de David.
 7. **Probar en tu iPhone:**

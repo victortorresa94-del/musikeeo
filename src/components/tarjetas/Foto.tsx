@@ -27,9 +27,9 @@ export function Foto({ src, figura, clave, prioridad, grande, className = 'aspec
     );
 }
 
-/** Lo que se dice encima de la foto: «Libre el sábado», «Se alquila» */
+/** Lo que se dice encima de la foto: «Libre el sábado», «Se alquila». «Ejemplo», más callado: manda la foto */
 export const Sello = ({ children, className }: { children: ReactNode; className?: string }) => (
-    <span className={cn('absolute left-2.5 top-2.5 z-[1] flex h-7 max-w-[calc(100%-60px)] items-center truncate rounded-full bg-white px-3 text-[13px] font-bold text-[#0E0E11] shadow-[0_1px_4px_rgba(0,0,0,0.18)]', className)}>{children}</span>
+    <span className={cn('absolute left-2.5 top-2.5 z-[1] flex h-7 max-w-[calc(100%-60px)] items-center truncate rounded-full bg-white px-3 text-[13px] font-bold text-[#0E0E11] shadow-[0_1px_4px_rgba(0,0,0,0.18)]', children === 'Ejemplo' && 'h-[26px] bg-black/50 px-2.5 font-semibold text-white shadow-none', className)}>{children}</span>
 );
 
 /** El corazón de encima de la foto: se guarda sin salir de donde estás */
