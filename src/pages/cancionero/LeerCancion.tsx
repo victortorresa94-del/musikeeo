@@ -389,7 +389,7 @@ function Lector({ cancion }: { cancion: Cancion }) {
         <ConMenu activo={null}>
         <div className="pb-10">
             {/* Cabecera */}
-            <div className="max-w-5xl mx-auto lg:max-w-none px-4 md:px-0 pt-3 md:pt-6">
+            <div className="max-w-5xl mx-auto lg:max-w-none px-4 md:px-7 lg:px-0 pt-3 md:pt-6">
                 <div className="flex items-center justify-between gap-3">
                     {/* Atrás de verdad: a donde estabas (el repertorio, la lista con sus filtros, la búsqueda).
                         Antes iba siempre al inicio del Cancionero (13-nov, Víctor: «le doy a atrás y me lleva
@@ -461,7 +461,7 @@ function Lector({ cancion }: { cancion: Cancion }) {
             </div>
 
             {/* La hoja */}
-            <div className={cn('max-w-5xl mx-auto lg:max-w-none px-4 md:px-0 mt-4', escuchar.abierto && !editando && 'teleprompter siguiendo')}>
+            <div className={cn('max-w-5xl mx-auto lg:max-w-none px-4 md:px-7 lg:px-0 mt-4', escuchar.abierto && !editando && 'teleprompter siguiendo')}>
                 {/* Ficha o chuleta sin letra: buscarla, copiarla y pegarla, y entra en el tono del setlist */}
                 {juntada && (
                     <div className="mb-4 rounded-2xl bg-fill px-4 py-3 flex items-center gap-3">

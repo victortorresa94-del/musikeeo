@@ -217,7 +217,7 @@ function DeEquipo({ q, fotos, ponFotos, ciudades, falta, cambia }: { q: Borrador
             <Bloque que="Categoría">
                 <Elige titulo="Categoría" boton={b => (
                     <button type="button" id={b.id} onClick={b.onClick} aria-haspopup="dialog" aria-expanded={b.abierto} className={cn(ENTRADA, 'flex items-center justify-between text-left')}>
-                        <span className={cn(!categoria && 'text-muted-foreground/75')}>{CATEGORIAS.find(c => c.id === categoria)?.nombre ?? 'Se pone sola al decir qué es'}</span><ChevronDown aria-hidden className="h-5 w-5 text-muted-foreground" />
+                        <span className={cn(!categoria && 'text-muted-foreground')}>{CATEGORIAS.find(c => c.id === categoria)?.nombre ?? 'Se pone sola al decir qué es'}</span><ChevronDown aria-hidden className="h-5 w-5 text-muted-foreground" />
                     </button>
                 )}>{cerrar => <div role="listbox" aria-label="Categoría">{CATEGORIAS.map(c => <Opcion key={c.id} puesta={c.id === categoria} onClick={() => { cambia({ categoria: c.id }); cerrar(); }}>{c.nombre}</Opcion>)}</div>}</Elige>
             </Bloque>

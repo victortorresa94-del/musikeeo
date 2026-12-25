@@ -68,9 +68,9 @@ export default function Feed() {
 
     // Entre publicaciones, de vez en cuando, algo más que mirar
     const entre: Record<number, ReactNode> = {
-        1: bolos.length > 0 && <Tira titulo="Bolos abiertos" a="/eventos" ancho="ancha">{bolos.slice(0, 10).map(e => <TarjetaBolo key={e.id} e={e} mio={e.organizerId === uid} alAbrir={() => senal(`bolo_${e.id}`, 'abrir')} />)}</Tira>,
-        4: datos.anuncios.length > 0 && <Tira titulo="En el mercado" a="/market">{datos.anuncios.slice(0, 10).map(l => <TarjetaAnuncio key={l.id} l={l} mio={l.userId === uid} alAbrir={() => senal(`anuncio_${l.id}`, 'abrir')} />)}</Tira>,
-        8: datos.artistas.length > 6 && <Tira titulo="Te pueden gustar" a="/explorar/banda">{datos.artistas.slice(-8).map(a => <TarjetaGente key={a.id} g={personaDe(a)} mia={a.userId === uid} alAbrir={() => senal(`artista_${a.id}`, 'perfil')} />)}</Tira>,
+        1: bolos.length > 0 && <Tira enColumna titulo="Bolos abiertos" a="/eventos" ancho="ancha">{bolos.slice(0, 10).map(e => <TarjetaBolo key={e.id} e={e} mio={e.organizerId === uid} alAbrir={() => senal(`bolo_${e.id}`, 'abrir')} />)}</Tira>,
+        4: datos.anuncios.length > 0 && <Tira enColumna titulo="En el mercado" a="/market">{datos.anuncios.slice(0, 10).map(l => <TarjetaAnuncio key={l.id} l={l} mio={l.userId === uid} alAbrir={() => senal(`anuncio_${l.id}`, 'abrir')} />)}</Tira>,
+        8: datos.artistas.length > 6 && <Tira enColumna titulo="Te pueden gustar" a="/explorar/banda">{datos.artistas.slice(-8).map(a => <TarjetaGente key={a.id} g={personaDe(a)} mia={a.userId === uid} alAbrir={() => senal(`artista_${a.id}`, 'perfil')} />)}</Tira>,
     };
     const nombre = userProfile?.displayName || user?.displayName || 'Tú', cara = userProfile?.photoURL || user?.photoURL;
 

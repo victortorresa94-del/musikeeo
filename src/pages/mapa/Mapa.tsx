@@ -32,7 +32,7 @@ const CERCA = 13;
 
 type Cual = FiltroPapel | 'ahora';
 const CUALES: [Cual, string, string][] = [['todos', 'Todos', 'nadie'], ['ahora', 'Ahora mismo', 'nadie ahora mismo'], ['musico', 'Músicos', 'ningún músico'], ['tecnico', 'Técnicos', 'ningún técnico'], ['sala', 'Salas', 'ninguna sala'], ['tienda', 'Tiendas', 'ninguna tienda']];
-const DE_DONDE = 'Mapa: Instituto Geográfico Nacional y Natural Earth', DATOS = 'pointer-events-none text-[10.5px] leading-tight text-foreground/60';
+const DE_DONDE = 'Mapa: Instituto Geográfico Nacional y Natural Earth', DATOS = 'pointer-events-none text-[11px] leading-tight text-foreground/65';
 const dentro = (c: Caja, p: Posicion) => p.lat >= c.sur && p.lat <= c.norte && p.lng >= c.oeste && p.lng <= c.este;
 const CHICO = '!h-11 !px-5 !text-[15px]', REDONDO = cn('pulsable flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-sheet text-foreground shadow-e2', FOCO);
 

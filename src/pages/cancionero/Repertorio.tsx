@@ -313,7 +313,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
 
     return (
         <ConMenu activo={{ ver: 'repertorios' }}>
-        <div className="max-w-3xl mx-auto lg:max-w-none lg:mx-0 px-4 md:px-0 pt-3 md:pt-6 pb-16">
+        <div className="max-w-3xl mx-auto md:max-w-none lg:mx-0 px-4 md:px-7 lg:px-0 pt-3 md:pt-6 pb-16">
             {/* Arriba: volver, el título (se edita tocándolo) y el ⋯ con lo que no es de cada día */}
             <div className="flex items-center justify-between gap-2">
                 <Link to="/cancionero?ver=repertorios" className="inline-flex items-center -ml-1.5 text-[15px] text-muted-foreground active:opacity-60">

@@ -84,7 +84,7 @@ export default function SacarAcordes() {
 
     const volver = destino ? `/cancionero/${destino.id}` : repertorio ? `/cancionero/repertorio/${repertorio.id}` : '/cancionero';
     return (
-        <div className="max-w-3xl mx-auto px-4 md:px-0 pt-3 md:pt-6 pb-36 md:pb-16">
+        <div className="max-w-3xl md:max-lg:max-w-none mx-auto px-4 md:px-7 lg:px-0 pt-3 md:pt-6 pb-36 md:pb-16">
             <div className="flex items-center justify-between gap-3">
                 <Link to={volver} className="inline-flex items-center -ml-1.5 text-[15px] text-muted-foreground active:opacity-60">
                     <ChevronLeft className="h-5 w-5" /> {destino ? destino.titulo : repertorio ? repertorio.nombre : 'Cancionero'}

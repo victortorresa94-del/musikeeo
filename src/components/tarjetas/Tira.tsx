@@ -10,9 +10,11 @@ const ANCHO = {
     ancha: 'auto-cols-[64%] sm:auto-cols-[42%] md:auto-cols-[calc((100%-40px)/3)] lg:auto-cols-[calc((100%-60px)/4)]',
     video: 'auto-cols-[38%] sm:auto-cols-[25%] md:auto-cols-[calc((100%-80px)/5)] xl:auto-cols-[calc((100%-120px)/7)]',
 };
+// Dentro de una columna estrecha (el feed en el ordenador) la pantalla es ancha, pero la fila no
+const EN_COLUMNA = { normal: 'auto-cols-[43%] sm:auto-cols-[30%]', ancha: 'auto-cols-[64%] sm:auto-cols-[44%]', video: 'auto-cols-[38%] sm:auto-cols-[27%]' };
 
 /** Una fila de tarjetas: en el móvil se desliza con el dedo; en el ordenador, con sus flechas */
-export function Tira({ titulo, a, ancho = 'normal', children, className }: { titulo: string; /** A dónde lleva «Ver todo» */ a?: string; ancho?: keyof typeof ANCHO; children: ReactNode; className?: string }) {
+export function Tira({ titulo, a, ancho = 'normal', enColumna, children, className }: { titulo: string; /** A dónde lleva «Ver todo» */ a?: string; ancho?: keyof typeof ANCHO; enColumna?: boolean; children: ReactNode; className?: string }) {
     const caja = useRef<HTMLDivElement>(null), tocada = useRef(false);
     const [lados, setLados] = useState({ antes: false, luego: false });
     const mira = useCallback(() => {
@@ -45,7 +47,7 @@ export function Tira({ titulo, a, ancho = 'normal', children, className }: { tit
                     )}
                 </div>
             </div>
-            <div ref={caja} onScroll={mira} onPointerDown={toca} onWheel={toca} onFocus={toca} className={cn('-mx-4 mt-3.5 grid snap-x snap-mandatory scroll-px-4 grid-flow-col gap-3.5 overflow-x-auto px-4 pb-1 hide-scrollbar md:mx-0 md:mt-5 md:scroll-px-0 md:gap-5 md:px-0 [&>*]:min-w-0 [&>*]:snap-start', ANCHO[ancho])}>
+            <div ref={caja} onScroll={mira} onPointerDown={toca} onWheel={toca} onFocus={toca} className={cn('-mx-4 mt-3.5 grid snap-x snap-mandatory scroll-px-4 grid-flow-col gap-3.5 overflow-x-auto px-4 pb-1 hide-scrollbar md:mx-0 md:mt-5 md:scroll-px-0 md:gap-5 md:px-0 [&>*]:min-w-0 [&>*]:snap-start', (enColumna ? EN_COLUMNA : ANCHO)[ancho])}>
                 {children}
             </div>
         </section>

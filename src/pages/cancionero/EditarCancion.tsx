@@ -286,7 +286,7 @@ function Formulario({ existente }: { existente?: Cancion }) {
     );
 
     return (
-        <div className="max-w-5xl mx-auto px-4 md:px-0 pt-3 md:pt-6 pb-32 md:pb-16">
+        <div className="max-w-5xl mx-auto px-4 md:px-7 lg:px-0 pt-3 md:pt-6 pb-32 md:pb-16">
             <div className="flex items-center justify-between gap-3">
                 <button onClick={() => (hayAtras() ? navigate(-1) : navigate(existente ? `/cancionero/${existente.id}` : repertorio ? `/cancionero/repertorio/${repertorio.id}` : '/cancionero', { replace: true }))} className="text-[15px] text-muted-foreground active:opacity-60">Cancelar</button>
                 <p className="min-w-0 truncate text-[16px] font-semibold text-foreground">{existente ? `Editar «${existente.titulo}»` : 'Nueva canción'}</p>

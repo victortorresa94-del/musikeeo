@@ -108,7 +108,7 @@ function Reloj({ que, tipo, campo, valor, dice, min, className, alPoner }: { que
     return (
         <Campo que={que}>
             <span className={cn(ENTRADA, 'relative flex items-center focus-within:ring-2 focus-within:ring-inset focus-within:ring-foreground', className)}>
-                <span aria-hidden className={cn('truncate', !dice && 'text-muted-foreground/75')}>{dice || (tipo === 'date' ? 'Elegir' : '21:00')}</span>
+                <span aria-hidden className={cn('truncate', !dice && 'text-muted-foreground')}>{dice || (tipo === 'date' ? 'Elegir' : '21:00')}</span>
                 <input key={valor} data-campo={campo} type={tipo} defaultValue={valor} min={min} step={tipo === 'time' ? 900 : undefined} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                     onClick={e => { try { e.currentTarget.showPicker(); } catch { /* el navegador ya lo abre solo */ } }}
                     onChange={e => { const v = e.target.value; if (v && (!min || v >= min) && v < '2100') alPoner(v); }} />

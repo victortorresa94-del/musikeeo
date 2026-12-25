@@ -234,7 +234,7 @@ export default function Cancionero() {
 
     return (
         <ConMenu activo={{ ver, lista: listaId }} onLista={elegirLista} onVer={cambiarVer} onOpcionesLista={l => setOpcionesLista(l)}>
-        <div className={cn('max-w-3xl mx-auto lg:max-w-none lg:mx-0 px-4 md:px-0 pt-3 md:pt-6', elegidas?.length ? 'pb-52 sm:pb-40' : 'pb-16')}>
+        <div className={cn('max-w-3xl mx-auto md:max-w-none lg:mx-0 px-4 md:px-7 lg:px-0 pt-3 md:pt-6', elegidas?.length ? 'pb-52 sm:pb-40' : 'pb-16')}>
             <h1 className="font-heading text-[28px] font-bold leading-tight text-foreground">Cancionero</h1>
             <p className="mt-0.5 text-[17px] text-muted-foreground">¿Qué tocamos hoy?</p>
 
