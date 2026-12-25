@@ -12,3 +12,4 @@ export const Hecho = ({ className = 'h-5 w-5' }: P) => <Base className={classNam
 export const MenuRayas = ({ className = 'h-6 w-6' }: P) => <Base className={className}><path d="M4 8h16M4 16h16" /></Base>;
 export const Pausa = ({ className = 'h-5 w-5' }: P) => <Base className={className}><path d="M9 6v12M15 6v12" /></Base>;
 export const Seguir = ({ className = 'h-5 w-5' }: P) => <Base className={className}><path d="M8 5.8v12.4L18 12z" /></Base>;
+export const Buscar = ({ className = 'h-5 w-5' }: P) => <Base className={className}><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.200 15.200 20 20" /></Base>;

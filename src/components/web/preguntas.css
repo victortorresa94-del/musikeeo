@@ -1,0 +1,41 @@
+/* La página de preguntas (src/pages/web/Preguntas.tsx) */
+
+.pregunta-lo { position: relative; isolation: isolate; overflow: clip; padding: calc(var(--cab) + clamp(28px, 7svh, 84px)) 0 clamp(64px, 9svh, 104px); background: var(--amarillo); text-align: center; }
+.pl-tira { position: relative; isolation: isolate; display: flex; align-items: center; gap: clamp(10px, 1.4vw, 20px); width: min(100%, 940px); height: clamp(68px, 8.5vw, 104px); margin: clamp(22px, 3.6svh, 40px) auto 0; padding: 0 clamp(18px, 3vw, 40px); rotate: -0.8deg; text-align: left; }
+.pl-tira:focus-within::after { content: ''; position: absolute; inset: 7px 8px; z-index: -1; border-radius: 10px; box-shadow: 0 0 0 3px var(--tinta); }
+.pl-lupa { flex: none; width: clamp(24px, 2.6vw, 34px); height: auto; }
+.pl-hueco { position: relative; flex: 1; min-width: 0; display: grid; align-items: center; }
+.pl-hueco > * { grid-area: 1 / 1; min-width: 0; font-size: clamp(20px, 3.1vw, 38px); font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+.pl-hueco input { width: 100%; height: clamp(52px, 6vw, 72px); background: none; outline: none; -webkit-appearance: none; appearance: none; }
+.pl-hueco input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.pl-ejemplo { overflow: hidden; white-space: nowrap; color: #6B6458; pointer-events: none; }
+.pl-ejemplo:not(.es-suave)::after { content: ''; display: inline-block; width: 3px; height: 1em; margin-left: 3px; vertical-align: -0.14em; background: var(--tinta); animation: pl-late 1.1s steps(1) infinite; }
+.pl-ejemplo.es-suave { color: #8A8274; font-weight: 500; }
+@keyframes pl-late { 50% { opacity: 0; } }
+.pl-cuantas { height: 26px; margin-top: 16px; font-weight: 650; font-size: 18px; }
+
+.pl-caja { padding-top: clamp(28px, 5vw, 72px); padding-bottom: clamp(72px, 9vw, 128px); }
+.pl-salen { max-width: 940px; margin-inline: auto; }
+.pl-salen > div { border-top: 0; }
+.pl-ninguna { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 24px 0 40px; text-align: center; }
+.pl-ninguna .titular { max-width: 14em; }
+/* Quién pregunta: en el móvil, una fila que se desliza */
+.pl-indice { margin-inline: -20px; overflow-x: auto; scrollbar-width: none; }
+.pl-indice::-webkit-scrollbar { display: none; }
+.pl-indice ul { display: flex; gap: 6px; width: max-content; padding: 0 20px 6px; }
+.pl-indice a { display: flex; flex-direction: column; align-items: center; gap: 9px; width: 104px; padding: 4px; font-size: 15px; font-weight: 600; line-height: 1.2; text-align: center; }
+.pl-cara { display: block; width: 76px; height: 76px; overflow: hidden; border-radius: 50%; background: var(--papel-hondo); }
+.pl-cara img { width: auto; max-width: none; height: 150%; margin: 9% auto 0; transition: transform 0.35s var(--salida); }
+.pl-grupo { padding-top: clamp(44px, 6vw, 72px); scroll-margin-top: calc(var(--cab) - 8px); }
+.pl-grupo .titular { margin-bottom: 18px; }
+@media (hover: hover) { .pl-indice a:hover .pl-cara { background: var(--amarillo); } .pl-indice a:hover img { transform: translateY(-5px); } }
+@media (min-width: 1024px) {
+  .pl-caja { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 96px; }
+  .pl-salen { grid-column: 1 / -1; width: 100%; }
+  .pl-indice { position: sticky; top: calc(var(--cab) + 32px); align-self: start; margin: 0; overflow: visible; }
+  .pl-indice ul { flex-direction: column; gap: 4px; width: auto; padding: 0; }
+  .pl-indice a { flex-direction: row; gap: 16px; width: 100%; padding: 6px; font-size: 18px; text-align: left; }
+  .pl-cara { flex: none; width: 60px; height: 60px; }
+  .pl-grupo:first-child { padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .pl-ejemplo::after { animation: none !important; } }
