@@ -44,13 +44,13 @@ export interface Semana3D {
 interface Pose { pos: V3; giro: V3; talla: number }
 /** Dos encuadres. `vista` es lo que se ve de alto en el hueco que deja la página y `abre`, lo que hace falta
  *  de ancho. De pie en un móvil no sobra sitio a los lados: el teléfono va más grande y las cosas, encima */
-export const ANCHO_ENTERO = { vista: 5.5, abre: 5.1, sube: 0 }, ESTRECHO = { vista: 4.86, abre: 3.7, sube: 0.09 };
+export const ANCHO_ENTERO = { vista: 5.5, abre: 5.1, sube: 0 }, ESTRECHO = { vista: 4.96, abre: 3.7, sube: 0.09 };
 /** Cómo está el móvil cada día */
 const POSES: Pose[] = [
     { pos: [0.42, 0, -0.55], giro: [0, -0.5, 0], talla: 1 },
     { pos: [-0.62, 0.1, -0.75], giro: [0, 0.3, 0], talla: 0.96 },
     { pos: [0.5, 0, -0.55], giro: [0, -0.3, 0.02], talla: 1 },
-    { pos: [-0.72, -0.86, 0], giro: [0, 0.12, 0], talla: 0.62 },
+    { pos: [-0.67, -0.88, 0], giro: [0, 0.12, 0], talla: 0.59 },
     { pos: [0.98, 0, -0.95], giro: [0, -0.46, 0], talla: 0.96 },
 ];
 const POSES_ESTRECHO: Pose[] = [
@@ -417,7 +417,7 @@ void main(){
         sale(2, 0.6, 0.85, [dice], vuela(dice, medidas.jueves.piezas.papel, dice.ancho * 0.96, segun({ pos: [1.86, 0.2, 1.4] as V3, giro: [0, -0.1, -0.05] as V3, talla: 1 }, { pos: [0.98, 0.02, 1.5], giro: [0, 0, -0.05], talla: 0.8 }), 0.4, 5));
 
         // Viernes: el móvil se reparte en cuatro, uno por músico, cada uno con lo suyo
-        const D = segun(1, 0.6), SITIOS: { x: number; z: number; giro: number }[] = [{ x: -2.12 * D, z: segun(0.42, 0.24), giro: 0.36 }, { x: 0.72 * D, z: 0, giro: -0.12 }, { x: 2.12 * D, z: segun(0.42, 0.24), giro: -0.36 }];
+        const D = segun(0.93, 0.6), SITIOS: { x: number; z: number; giro: number }[] = [{ x: -2.12 * D, z: segun(0.42, 0.24), giro: 0.36 }, { x: 0.72 * D, z: 0, giro: -0.12 }, { x: 2.12 * D, z: segun(0.42, 0.24), giro: -0.36 }];
         grupo.forEach((t, i) => {
             const m = movil(guarda(new MeshBasicMaterial({ map: t, toneMapped: false }))), a = SITIOS[i]; otros.push(m); escena.add(m);
             sale(3, 0.12 + (i === 1 ? 0 : 0.12), 0.95, [m], u => {

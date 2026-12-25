@@ -24,7 +24,7 @@ export function Puertas() {
                                     <span className="hoja absolute inset-0"><span className="plafon plafon-alto" /><span className="plafon plafon-bajo" /><span className="pomo" /></span>
                                 </span>
                                 <span aria-hidden className="luz-puerta block" />
-                                <span className="titular titular-3 relative mt-1 flex items-center gap-2 md:mt-2">{p.titulo}<Flecha className="h-[0.8em] w-[0.8em] shrink-0 transition-transform duration-300 group-hover:translate-x-1" /></span>
+                                <span className="titular titular-3 relative mt-1 block md:mt-2">{p.titulo.split(' ').slice(0, -1).join(' ')} <span className="whitespace-nowrap">{p.titulo.split(' ').at(-1)}<Flecha className="ml-[0.28em] inline-block h-[0.8em] w-[0.8em] align-[-0.06em] transition-transform duration-300 group-hover:translate-x-1" /></span></span>
                                 <span className="relative mt-1.5 block text-[15px] leading-snug text-tinta-suave md:text-[17px]">{p.texto}</span>
                             </a>
                         </li>
