@@ -91,6 +91,13 @@ Mirar es público. Publicar, los mensajes, el mapa y lo tuyo piden cuenta y lueg
 - **Si cambia el diseño de la app**, `scripts/web/pantallas.ts` vuelve a hacer las capturas que enseña la web. **Si cambia una portada**, `scripts/web/compartir.ts` rehace la imagen que sale en WhatsApp.
 - **Enlaces de una ficha en WhatsApp:** `api/enlace.ts` contesta a los robots de las redes con la foto y el nombre (`vercel.json` decide a quién).
 
+## Que abra pronto y se lea con la letra grande
+
+- **Imágenes a su medida:** `src/lib/ligera.ts`. Un iPhone pide siempre la imagen más grande de la lista, así que aquí se le da la suya (`-m`, `figuras/m`). Una figura nueva necesita su copia pequeña.
+- **Mientras llega la app** se ve el logo (`#arranque` en `index.html`, lo quita `components/layout/YaEsta.tsx`). Una pantalla que aún no tiene nada que enseñar lleva `data-espera`.
+- **Cada dirección pide antes su trozo de código:** tabla `ENTRADAS` en `scripts/web/plugin.ts`. Si cambia el fichero de una página principal, cambia también ahí.
+- **Letra grande del móvil:** la web mide cuánto la ha agrandado la persona (`--letra`, al principio de `web.html`) y los titulares gigantes lo descuentan para seguir cabiendo.
+
 ## Probar y publicar
 
 ```bash
@@ -108,6 +115,7 @@ npm run build
 
 - `cn()` se come el `leading-*` si va antes de un `text-[..px]`.
 - Nada de `(?<=…)` en expresiones regulares, `AbortSignal.timeout` ni `URLSearchParams.size`: rompen en iPhones que aún se usan.
+- En lo publicado, los CSS de cada pieza pueden cargarse en otro orden que en desarrollo. Para corregir una regla de otro fichero hace falta un selector más concreto (`.titular.busco-frase`), no solo ir después.
 - Al quitar un paquete de `package.json`, quitarlo también de `manualChunks` en `vite.config.ts`, o Vercel no compila.
 - Lo que importan las funciones de `api/` de `src/` lleva `.js` al final y no puede importar nada más.
 - Dos enlaces de prueba con el mismo dominio pueden abrir lo mismo por lo que guarda el móvil: para enseñar algo, el enlace de ese despliegue, no el de la rama.
