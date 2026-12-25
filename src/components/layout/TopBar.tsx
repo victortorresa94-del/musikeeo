@@ -23,7 +23,7 @@ export const TopBar = () => {
                 <div className="flex items-center gap-1">
                     <BuscadorLupa className="text-current" />
                     {!loading && !user && (
-                        <Link to="/login" state={{ from: pathname + search }} className="pulsable ml-1 h-10 px-4 rounded-full bg-[#0E0E11] text-[#FCF9F2] text-[15px] font-semibold flex items-center">Entrar</Link>
+                        <Link to="/login" state={{ from: pathname + search }} className="pulsable ml-1 h-10 px-4 rounded-full bg-foreground text-background text-[15px] font-semibold flex items-center">Entrar</Link>
                     )}
                     {user && (
                         <Link to="/profile" aria-label={cuantos ? `Tu perfil, ${cuantos} sin contestar` : 'Tu perfil'} className="pulsable relative h-11 w-11 flex items-center justify-center">

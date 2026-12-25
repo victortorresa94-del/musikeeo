@@ -1,8 +1,7 @@
-// El tablón de bolos: en qué grupo cae cada uno, los próximos findes y los filtros. Sin React ni
-// Firebase, para poder probarlo (scripts/bolos/tablon.test.ts).
-import type { Event } from '../types';
-import { bolsaDe, casaChip, diaSemana, fechaDe, mesCorto, nombreTipo, norm, type ChipBolo } from '../components/bolos/tablon';
-import { dia, diasHasta, enTexto, esEsteFinde } from './portada';
+// Los bolos por fechas: en qué grupo cae cada uno y los próximos findes. Sin React ni Firebase
+// (scripts/bolos/tablon.test.ts).
+import { fechaDe, mesCorto } from '../components/bolos/tablon';
+import { dia, diasHasta, enTexto, esEsteFinde } from './dias';
 
 const nombreMes = (d: Date) => d.toLocaleDateString('es-ES', { month: 'long' });
 
@@ -65,69 +64,3 @@ export function proximosFindes(hoy: Date, cuantos = 8): Finde[] {
     }
     return findes;
 }
-
-// ─── Los filtros ─────────────────────────────────────────────────────────────
-export type Mios = 'todos' | 'guardados' | 'postulados' | 'publicados';
-export interface FiltrosTablon {
-    cuando: string;         // 'todos', o el id de un grupo ('finde', 'proxima', 'mes-2027-01'…)
-    donde: string;          // '' o la ciudad
-    cache: number;          // 0, o desde cuántos euros
-    quien: string;          // 'todos', o a quién buscan
-    tipo: ChipBolo;
-    mios: Mios;
-    texto: string;
-}
-export const SIN_FILTRAR: FiltrosTablon = { cuando: 'todos', donde: '', cache: 0, quien: 'todos', tipo: 'todos', mios: 'todos', texto: '' };
-
-/** A quién buscan: por la etiqueta y el título del bolo, por palabras enteras */
-export const QUIENES = [
-    { id: 'banda', nombre: 'Bandas', palabras: ['banda', 'grupo', 'orquesta', 'trio', 'cuarteto', 'duo', 'charanga', 'mariachi'] },
-    { id: 'voz', nombre: 'Cantantes', palabras: ['cantante', 'voz', 'cantautor', 'cantautora', 'solista'] },
-    { id: 'dj', nombre: 'DJs', palabras: ['dj', 'djs', 'deejay'] },
-    { id: 'cuerda', nombre: 'Música de ceremonia', palabras: ['violin', 'violinista', 'cuerda', 'cello', 'chelo', 'arpa', 'ceremonia'] },
-    { id: 'tecnico', nombre: 'Técnicos', palabras: ['tecnico', 'tecnica', 'luces', 'backline'] },
-] as const;
-
-const sueltas = (s: string) => new Set(norm(s).split(/[^a-z0-9]+/).filter(Boolean));
-
-/** «Sala La Fragua, Barcelona» → «Barcelona»: lo último es la ciudad (o la provincia) */
-export const ciudadDe = (loc?: string) => (loc || '').split(',').pop()!.trim();
-
-/** Lo que encuentra el buscador: título, sitio, etiquetas, quién lo publica, el tipo y la fecha
- *  escrita («sábado 26 diciembre», «26/12»), para que «enero» o «sábado» también busquen */
-function textoDe(e: Event) {
-    const f = fechaDe(e.date);
-    const fecha = f ? [
-        f.d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }),
-        diaSemana(f.d), mesCorto(f.d), `${f.d.getDate()}/${f.d.getMonth() + 1}`,
-    ] : [];
-    return norm([e.title, e.location, ...(e.tags || []), e.organizerName, nombreTipo(e.type), ...fecha].filter(Boolean).join(' · '));
-}
-
-export interface Contexto { hoy: Date; guardados: ReadonlySet<string>; postulados: ReadonlySet<string>; yo?: string | null }
-
-/** ¿Pasa este bolo todos los filtros? */
-export function pasa(e: Event, f: FiltrosTablon, c: Contexto): boolean {
-    if (f.mios === 'guardados' && !c.guardados.has(e.id)) return false;
-    if (f.mios === 'postulados' && !c.postulados.has(e.id)) return false;
-    if (f.mios === 'publicados' && (!c.yo || e.organizerId !== c.yo)) return false;
-    if (f.cuando !== 'todos' && grupoDe(c.hoy, e.date).id !== f.cuando) return false;
-    if (f.donde && !norm(e.location || '').includes(norm(f.donde))) return false;
-    if (f.cache > 0 && !((e.price || 0) >= f.cache)) return false;
-    if (f.quien !== 'todos') {
-        const p = QUIENES.find(x => x.id === f.quien);
-        const s = sueltas([...(e.tags || []), e.title, e.detalles?.formato || ''].join(' '));
-        if (p && !p.palabras.some(w => s.has(w))) return false;
-    }
-    if (f.tipo !== 'todos' && !casaChip(bolsaDe(e), f.tipo)) return false;
-    const q = norm(f.texto).split(/\s+/).filter(Boolean);
-    if (q.length) { const t = textoDe(e); if (!q.every(w => t.includes(w))) return false; }
-    return true;
-}
-
-/** Cuántos quedarían eligiendo `valor` en `campo`, sin tocar los demás filtros */
-export const cuantosCon = <K extends keyof FiltrosTablon>(bolos: Event[], f: FiltrosTablon, c: Contexto, campo: K, valor: FiltrosTablon[K]) =>
-    bolos.filter(e => pasa(e, { ...f, [campo]: valor }, c)).length;
-
-export const cuantosFiltros = (f: FiltrosTablon) =>
-    (Object.keys(SIN_FILTRAR) as (keyof FiltrosTablon)[]).filter(k => k === 'texto' ? f.texto.trim() !== '' : f[k] !== SIN_FILTRAR[k]).length;

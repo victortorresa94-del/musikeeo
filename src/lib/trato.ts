@@ -3,7 +3,7 @@
 // de acuerdo queda hecho. Sin React ni Firebase (scripts/mensajes/trato.test.ts).
 import type { ChatMessage, Event, Listing, PropuestaBolo, Sobre } from '../types';
 import { ciudadCorta, norm } from '../components/bolos/tablon';
-import { dia, diasHasta, enTexto } from './portada';
+import { dia, diasHasta, enTexto } from './dias';
 import { conPuntos } from './texto';
 
 export type { Sobre };

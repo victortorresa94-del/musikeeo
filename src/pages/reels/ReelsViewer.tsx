@@ -1,12 +1,11 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
     ChevronDown, ChevronLeft, ChevronUp, Heart, BadgeCheck, MessageCircle, MoreHorizontal, Music2, Send, Volume2, VolumeX, Play, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { type Reel } from '../../types/reels';
-import { useAuth } from '../../context/AuthContext';
 import { cn } from '../../lib/utils';
 import type { Senal } from '../../lib/recomendador';
 
@@ -37,12 +36,9 @@ const fmt = (n: number) => {
     return String(n);
 };
 
-const textoPresupuesto = (nombre: string) =>
-    `Hola, ${nombre}. Me gustaría pedir presupuesto para un bolo.\nFecha: \nLugar: \nTipo de evento: \nDuración aproximada: `;
-
 // ─── Un reel ─────────────────────────────────────────────────────────────────
 const ReelItem = ({
-    reel, isActive, isNear, muted, onToggleMute, liked, onLike, onComentar, onMas, onSenal, onPedirPresupuesto,
+    reel, isActive, isNear, muted, onToggleMute, liked, onLike, onComentar, onMas, onSenal,
 }: {
     reel: Reel;
     isActive: boolean;
@@ -54,7 +50,6 @@ const ReelItem = ({
     onComentar?: () => void;
     onMas?: () => void;
     onSenal?: (s: Senal) => void;
-    onPedirPresupuesto: () => void;
 }) => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const [paused, setPaused] = useState(false);
@@ -233,11 +228,11 @@ const ReelItem = ({
                 <div className="mt-3 flex items-center gap-2">
                     {esArtista ? (
                         <>
-                            <Link to={perfil} className="pulsable h-9 px-4 rounded-full bg-primary text-primary-foreground text-[14px] font-bold flex items-center">Ver perfil</Link>
-                            <button onClick={onPedirPresupuesto} className="pulsable h-9 px-4 rounded-full bg-white text-black text-[14px] font-semibold flex items-center">Pedir presupuesto</button>
+                            <Link to={`${perfil}?preguntar=1`} className="pulsable h-11 px-5 rounded-full bg-primary text-primary-foreground text-[15px] font-bold flex items-center">Pedir presupuesto</Link>
+                            <Link to={perfil} className="pulsable h-11 px-5 rounded-full bg-white text-black text-[15px] font-semibold flex items-center">Ver su ficha</Link>
                         </>
                     ) : (
-                        <Link to={perfil} className="pulsable h-9 px-4 rounded-full bg-white text-black text-[14px] font-semibold flex items-center">Ver perfil</Link>
+                        <Link to={perfil} className="pulsable h-11 px-5 rounded-full bg-white text-black text-[15px] font-semibold flex items-center">Ver su ficha</Link>
                     )}
                 </div>
             </div>
@@ -265,8 +260,6 @@ const ReelItem = ({
 
 // ─── Visor ───────────────────────────────────────────────────────────────────
 export default function ReelsViewer({ reels, initialIndex = 0, onClose, likedIds, onLike, onComentar, onMas, onSenal }: ReelsViewerProps) {
-    const navigate = useNavigate();
-    const { user } = useAuth();
     const rootRef = useRef<HTMLDivElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const [current, setCurrent] = useState(initialIndex);
@@ -343,12 +336,6 @@ export default function ReelsViewer({ reels, initialIndex = 0, onClose, likedIds
         return () => el.removeEventListener('wheel', onWheel);
     }, []);
 
-    const pedirPresupuesto = (reel: Reel) => {
-        const destino = `/messages?userId=${reel.authorId}&texto=${encodeURIComponent(textoPresupuesto(reel.authorName))}`;
-        if (user) navigate(destino);
-        else navigate('/login', { state: { from: destino } });
-    };
-
     // Deslizar hacia la derecha = volver (como Instagram): el reel se arrastra
     // y el fondo se aclara dejando ver lo que hay detrás
     const dragX = useMotionValue(0);
@@ -396,7 +383,6 @@ export default function ReelsViewer({ reels, initialIndex = 0, onClose, likedIds
                                     onComentar={onComentar ? () => onComentar(reel) : undefined}
                                     onMas={onMas ? () => onMas(reel) : undefined}
                                     onSenal={onSenal ? (x) => onSenal(reel, x) : undefined}
-                                    onPedirPresupuesto={() => pedirPresupuesto(reel)}
                                 />
                             </div>
                         ))}

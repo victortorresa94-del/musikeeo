@@ -1,7 +1,7 @@
 // Las reglas del tablón de bolos: chips por momento, sin acentos y por palabras enteras
 // (así «bar» no casa con «Barcelona»). Se mira el tipo, las etiquetas, el título y el sitio.
 import type { Event } from '../../types';
-import { cuandoEs, dia } from '../../lib/portada';
+import { cuandoEs, dia } from '../../lib/dias';
 
 export const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 

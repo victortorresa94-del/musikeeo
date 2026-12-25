@@ -8,19 +8,19 @@
 .en-tarima .pies { position: absolute; left: 4%; right: 4%; bottom: -3.4%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(28, 12, 2, 0.58), rgba(28, 12, 2, 0.26) 60%, transparent); }
 .en-tarima .foco { position: absolute; left: -22%; width: 144%; bottom: -9%; height: 122%; animation: foco-late 3.4s ease-in-out infinite; transform-origin: 50% 0; mix-blend-mode: screen; }
 @keyframes foco-late { 50% { opacity: 0.8; } }
-.papelito { position: absolute; left: 50%; bottom: -7%; translate: -50% 0; rotate: -3deg; padding: 0.22em 0.6em 0.28em; background: #FBF7EC; color: #14110D; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: clamp(14px, 2.5cqw, 26px); line-height: 1; white-space: nowrap; box-shadow: 0 1px 1px rgba(40, 24, 6, 0.4), 0 5px 9px -2px rgba(40, 24, 6, 0.42); }
-.papelito.arriba { bottom: auto; top: 3%; }  /* en la fila de atrás, por encima de las cabezas de delante */
+.nota-falta { position: absolute; left: 50%; bottom: -7%; translate: -50% 0; rotate: -3deg; padding: 0.22em 0.6em 0.28em; background: #FBF7EC; color: #14110D; font-family: 'Gochi Hand', 'Bradley Hand', cursive; font-weight: 400; font-size: clamp(14px, 2.5cqw, 26px); line-height: 1; white-space: nowrap; box-shadow: 0 1px 1px rgba(40, 24, 6, 0.4), 0 5px 9px -2px rgba(40, 24, 6, 0.42); }
+.nota-falta.arriba { bottom: auto; top: 3%; }  /* en la fila de atrás, por encima de las cabezas de delante */
 .nombre-figura { position: absolute; left: 50%; bottom: -8.5%; translate: -50% 0; padding: 0.2em 0.62em; border-radius: 99px; background: rgba(20, 17, 13, 0.82); color: #FCF9F2; font-size: clamp(12px, 1.5cqw, 15px); font-weight: 600; line-height: 1.25; white-space: nowrap; }
 .nombre-figura.arriba { bottom: auto; top: -7%; }
 button.en-tarima { cursor: pointer; }
 button.en-tarima:focus-visible { outline: 3px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 12px; }
-@media (hover: hover) and (pointer: fine) { button.en-tarima:hover .figura { transform: scale(1.035); } button.en-tarima:hover .papelito { rotate: 0deg; } }
-button.en-tarima.marcado .papelito { background: #FFD60A; }
-.es-mini .papelito { font-size: clamp(14px, 5cqw, 20px); }
+@media (hover: hover) and (pointer: fine) { button.en-tarima:hover .figura { transform: scale(1.035); } button.en-tarima:hover .nota-falta { rotate: 0deg; } }
+button.en-tarima.marcado .nota-falta { background: #FFD60A; }
+.es-mini .nota-falta { font-size: clamp(14px, 5cqw, 20px); }
 @media (prefers-reduced-motion: reduce) { .en-tarima .foco { animation: none; } .en-tarima .figura { transition: none; } }
 
 /* Miniatura muy pequeña (la tira de fechas): sin letras, solo quién está y dónde hay luz */
-.es-chica .papelito, .es-chica .nombre-figura { display: none; }
+.es-chica .nota-falta, .es-chica .nombre-figura { display: none; }
 
 /* La balda con los que pueden venir: sus fotos, de pie sobre la madera */
 .elenco { position: relative; }

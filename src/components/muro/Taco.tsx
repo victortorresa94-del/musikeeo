@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { giroDe } from '../../lib/carteles';
 import { elDiaDe, type Hoja } from '../../lib/hojas';
-import { dia, enTexto } from '../../lib/portada';
+import { dia, enTexto } from '../../lib/dias';
 import { Redondel } from './Redondel';
 
 const corto = (d: Date, que: 'weekday' | 'month') => d.toLocaleDateString('es-ES', { [que]: 'short' }).replace('.', '');

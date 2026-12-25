@@ -1,7 +1,7 @@
 // El día del bolo: qué fecha toca hoy, cuánto falta, por dónde vais en el horario y qué set abrir.
 // Sin React ni Firebase (scripts/ruta/pase.test.ts).
 import type { HoraBolo, Repertorio } from '../types/cancionero';
-import { dia, diasHasta, enTexto } from './portada';
+import { dia, diasHasta, enTexto } from './dias';
 import type { Fecha } from './ruta';
 
 const MADRUGADA = 5 * 60, NOCHE = 18 * 60, DURA = 120;

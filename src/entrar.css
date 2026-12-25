@@ -69,11 +69,22 @@ label.pase-foto { cursor: pointer; }
 /* Correo y contraseña */
 .campo { position: relative; margin-top: 14px; }
 .campo-que { display: block; margin-bottom: 6px; font-size: 16px; font-weight: 600; }
-.campo input { width: 100%; height: 56px; padding: 0 18px; border: 0; border-radius: 14px; outline: none; background: var(--sheet); box-shadow: 0 0 0 1px var(--hairline-strong), var(--e1); font-size: 18px !important; color: hsl(var(--foreground)); }
-.campo input::placeholder { color: hsl(var(--muted-foreground) / 0.8); }
-.campo input:focus-visible { box-shadow: 0 0 0 2.5px hsl(var(--foreground)); }
+.campo :is(input, textarea) { width: 100%; height: 56px; padding: 0 18px; border: 0; border-radius: 14px; outline: none; background: var(--sheet); box-shadow: 0 0 0 1px var(--hairline-strong), var(--e1); font-size: 18px !important; color: hsl(var(--foreground)); }
+.campo textarea { display: block; height: auto; padding-block: 15px; line-height: 1.42; resize: none; }
+.campo :is(input, textarea)::placeholder { color: hsl(var(--muted-foreground) / 0.8); }
+.campo :is(input, textarea):focus-visible { box-shadow: 0 0 0 2.5px hsl(var(--foreground)); }
 .campo input[name='password'] { padding-right: 92px; }
 .campo-ver { position: absolute; right: 4px; bottom: 4px; height: 48px; padding: 0 14px; font-size: 15px; font-weight: 600; color: hsl(var(--foreground) / 0.72); }
+
+/* Lo que pone en tu web, línea a línea */
+.leido { padding-top: 4px; }
+.leido ul { margin-top: 6px; }
+.leido li + li { border-top: 1px solid var(--hairline-strong); }
+.leido .acepto { margin: 0; padding: 15px 0; font-size: 17px; color: hsl(var(--foreground)); }
+.leido b { display: block; font-weight: 600; font-size: 15px; line-height: 1.3; color: hsl(var(--muted-foreground)); }
+.leido-valor { display: block; margin-top: 2px; line-height: 1.42; white-space: pre-line; overflow-wrap: anywhere; }
+.leido small { display: block; margin-top: 4px; font-size: 15px; color: hsl(var(--muted-foreground)); }
+.leido .es-fuera .leido-valor { opacity: 0.5; text-decoration: line-through; text-decoration-thickness: 1.5px; }
 
 /* «¿Qué haces tú?»: cinco figuras en su balda */
 .roles { display: grid; margin-top: 14px; }

@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useCancionero } from '../../hooks/useCancionero';
 import { FORMACIONES } from '../../lib/escenario';
 import { ANCHO_PARADA, type TipoParada } from '../../lib/mundo/paradas';
-import { dia, enTexto } from '../../lib/portada';
+import { dia, enTexto } from '../../lib/dias';
 import { proximosFindes } from '../../lib/tablonBolos';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
 import { AMARILLO } from './piezas';

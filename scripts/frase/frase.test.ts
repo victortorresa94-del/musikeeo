@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict';
 import { aMuro, decirCuando, decirFrase, deMuro, diasDe, leerFrase } from '../../src/lib/frase';
 import { DE_EXPLORAR, FALTAS, faltaDe } from '../../src/config/faltas';
-import { CATEGORIAS } from '../../src/config/categorias';
 
 let n = 0;
 const prueba = (que: string, f: () => void) => { f(); n++; console.log(`✓ ${que}`); };
@@ -51,7 +50,7 @@ prueba('va a su dirección y vuelve', () => {
     assert.deepEqual(deMuro('nada', new URLSearchParams('cuando=ayer')), { falta: '', cuando: '', donde: '', q: '' });
 });
 prueba('las direcciones viejas tienen la suya nueva, y no hay claves repetidas', () => {
-    for (const c of CATEGORIAS) assert.ok(faltaDe(DE_EXPLORAR[c.slug]), c.slug);
+    for (const slug of ['bandas', 'musicos', 'djs', 'tecnicos', 'salas', 'guitarras', 'cuerdas', 'altavoces', 'teclados', 'bateria', 'alquiler', 'segunda-mano']) assert.ok(faltaDe(DE_EXPLORAR[slug]), slug);
     assert.equal(new Set(FALTAS.map(f => f.id)).size, FALTAS.length);
 });
 console.log(`${n} pruebas bien`);

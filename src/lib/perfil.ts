@@ -5,7 +5,7 @@ import type { ApplicationWithApplicant } from '../services/applicationService';
 import { contestar } from '../components/detalle-bolo/ficha';
 import { piezasDe, type Hueco, type Pieza, type Seccion } from './muro';
 import type { Ficha } from './persona';
-import { diasHasta } from './portada';
+import { diasHasta } from './dias';
 
 // ─── Quién ha contestado ─────────────────────────────────────────────────────
 export interface Contestado { e: Event; gente: ApplicationWithApplicant[] }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { usePendulo } from '../../../hooks/usePendulo';
 import { enRenglones } from '../../../lib/carteles';
 import { colocar } from '../../../lib/escenario';
-import { dia } from '../../../lib/portada';
+import { dia } from '../../../lib/dias';
 import type { Fecha } from '../../../lib/ruta';
 import type { Puesto } from '../../../types/cancionero';
 import { ENLACE } from '../piezas';

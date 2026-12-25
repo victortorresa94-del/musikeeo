@@ -88,7 +88,7 @@ const RequireAuthCompleted = () => {
   const { user, userProfile, loading, profileLoading } = useAuth();
   const location = useLocation();
 
-  if (loading || profileLoading) return <div className="h-full min-h-[60vh] w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary-ink" /></div>;
+  if (loading || profileLoading) return <div className="h-full min-h-[60vh] w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-foreground/45" aria-label="Cargando" /></div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
 
   if (!userProfile || !userProfile.onboardingCompleted) {
@@ -167,7 +167,7 @@ function App() {
           <Arriba />
           <Suspense fallback={
             <div className="h-screen w-full flex items-center justify-center bg-background">
-              <Loader2 className="h-8 w-8 animate-spin text-primary-ink" />
+              <Loader2 className="h-8 w-8 animate-spin text-foreground/45" aria-label="Cargando" />
             </div>
           }>
             <Routes>
@@ -261,10 +261,8 @@ function App() {
                   <Route path="/panel/calendario" element={<MiCalendario />} />
                   <Route path="/panel/ajustes" element={<Ajustes />} />
                 </Route>
+                <Route path="*" element={<NotFound />} />
               </Route>
-
-              {/* Fallback */}
-              <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
           <Suspense fallback={null}>

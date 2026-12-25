@@ -4,7 +4,7 @@ import { Check, Plus } from 'lucide-react';
 import { useCancionero } from '../../hooks/useCancionero';
 import { duracionDe, textoDuracion, tonoMostrado } from '../../lib/biblioteca';
 import { FORMACIONES, fraseFalta, fraseListos, montar as ponerlos, papelDe, queFalta, vocesDelSet } from '../../lib/escenario';
-import { diasHasta } from '../../lib/portada';
+import { diasHasta } from '../../lib/dias';
 import type { Fecha } from '../../lib/ruta';
 import { ordenTareas, tareaEnContexto } from '../../lib/tareas';
 import type { Cancion, Puesto, Repertorio } from '../../types/cancionero';

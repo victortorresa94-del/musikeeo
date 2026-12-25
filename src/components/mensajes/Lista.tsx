@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { giroDe } from '../../lib/carteles';
-import { dia, enTexto } from '../../lib/portada';
+import { dia, enTexto } from '../../lib/dias';
 import type { Turno } from '../../lib/trato';
 import { cn } from '../../lib/utils';
 import type { ChatPreview } from '../../services/chatService';

@@ -24,7 +24,7 @@ export function Tarima({ puestos, mini, alTocar, marcado, className = '' }: { pu
                                 <img src={`/images/figuras/${mini ? 'm/' : ''}${c.figura}.webp`} width={c.medida[0]} height={c.medida[1]} alt="" decoding="async" className={listo ? 'figura' : 'figura es-duda'} />
                             </>
                         )}
-                        {!listo && <span aria-hidden className={`papelito ${c.y < 460 ? 'arriba' : ''}`}>{c.puesto.estado === 'preguntado' ? '¿Viene?' : `Falta ${p.nombre === 'DJ' ? 'DJ' : p.nombre.toLowerCase()}`}</span>}
+                        {!listo && <span aria-hidden className={`nota-falta ${c.y < 460 ? 'arriba' : ''}`}>{c.puesto.estado === 'preguntado' ? '¿Viene?' : `Falta ${p.nombre === 'DJ' ? 'DJ' : p.nombre.toLowerCase()}`}</span>}
                         {listo && nombre && !mini && <span aria-hidden className={`nombre-figura ${c.y < 460 ? 'arriba' : ''}`}>{nombre.split(' ')[0]}</span>}
                     </>
                 );

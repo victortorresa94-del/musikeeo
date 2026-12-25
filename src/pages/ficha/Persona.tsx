@@ -16,7 +16,7 @@ import { gentePara, MURO_VACIO, piezasDe, type DatosMuro, type Pieza } from '../
 import { pasar } from '../../lib/pasar';
 import { loPedido } from '../../lib/pedido';
 import { comoSePide, esSala, fichaDe, mensajeA } from '../../lib/persona';
-import { diasHasta } from '../../lib/portada';
+import { diasHasta } from '../../lib/dias';
 import { visto } from '../../lib/vistos';
 import { sobreFecha } from '../../lib/trato';
 import { anuncioService } from '../../services/anuncioService';

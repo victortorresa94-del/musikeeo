@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { Falta } from '../../config/faltas';
 import { categoriaDe, CATEGORIAS, decirDia, decirMotivo, LAPSOS, leerPide, MOTIVOS, TRATOS, type Borrador, type BorradorEquipo } from '../../lib/colgar';
-import { enTexto } from '../../lib/portada';
+import { enTexto } from '../../lib/dias';
 import { proximosFindes } from '../../lib/tablonBolos';
 import { conPuntos, mayuscula } from '../../lib/texto';
 import { cn } from '../../lib/utils';

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/utils';
-import { diasHasta, enTexto } from '../../lib/portada';
+import { diasHasta, enTexto } from '../../lib/dias';
 import { fechaLarga } from '../../lib/propuesta';
 import { aBorrador, aPropuesta, borradorDe, comoVa, deEquipo, dinero, importeDe, leerCharla, queFalta, type Borrador, type Campo } from '../../lib/trato';
 import type { ChatMessage, PropuestaBolo, Sobre } from '../../types';

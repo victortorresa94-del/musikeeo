@@ -5,7 +5,7 @@ import { useDesplegable } from '../../hooks/useDesplegable';
 import type { Conocido } from '../../hooks/useMensajes';
 import { giroDe } from '../../lib/carteles';
 import { tieneContacto } from '../../lib/fuga';
-import { diasHasta, enTexto } from '../../lib/portada';
+import { diasHasta, enTexto } from '../../lib/dias';
 import { enTira, resumenPropuesta } from '../../lib/propuesta';
 import { comoVa, loHablado } from '../../lib/trato';
 import { cn } from '../../lib/utils';

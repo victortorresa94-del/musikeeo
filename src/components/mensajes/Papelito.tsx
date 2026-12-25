@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { giroDe } from '../../lib/carteles';
 import { esNota } from '../../lib/muro';
-import { dia } from '../../lib/portada';
+import { dia } from '../../lib/dias';
 import type { Event, Listing, Sobre } from '../../types';
 import { mesCorto } from '../bolos/tablon';
 import { Cartel } from '../muro/Cartel';

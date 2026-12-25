@@ -1,6 +1,7 @@
 import { artistaNuevo } from '../lib/miFicha';
 import { deAnuncio, deBolo, deGente, deSala, MURO_VACIO, personaDe, personaDeTecnico, type DatosMuro, type Pieza } from '../lib/muro';
-import { enTexto } from '../lib/portada';
+import { enTexto } from '../lib/dias';
+import { esSala } from '../lib/persona';
 import { leerRespuesta, loDicho, type FichaEscrita, type Hallazgo, type Respuesta, type Turno } from '../lib/rodrigo';
 import { visto } from '../lib/vistos';
 import type { Artist, User } from '../types';
@@ -41,7 +42,7 @@ export async function loQueHay(): Promise<DatosMuro> {
         eventService.getUpcomingEvents().catch(nada<DatosMuro['bolos'][number]>), explorarService.artistas().catch(nada<DatosMuro['artistas'][number]>), explorarService.tecnicos().catch(nada<DatosMuro['tecnicos'][number]>),
         explorarService.salas().catch(nada<DatosMuro['salas'][number]>), explorarService.anuncios().catch(nada<DatosMuro['anuncios'][number]>),
     ]);
-    return { ...MURO_VACIO, bolos, artistas, tecnicos, salas, anuncios };
+    return { ...MURO_VACIO, bolos, artistas, tecnicos, salas: salas.filter(esSala), anuncios };
 }
 
 // ─── Lo que dice haber visto, de verdad ──────────────────────────────────────

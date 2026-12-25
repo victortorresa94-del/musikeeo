@@ -8,7 +8,7 @@ import { useTitulo } from '../../hooks/useTitulo';
 import { cuelgaDe } from '../../lib/carteles';
 import { comoSeLee, losDe, marcar, marcasDe, mesesDesde, sinTachar, type Marca, type Mes } from '../../lib/miCalendario';
 import { CARA_DE, type Cara } from '../../lib/miFicha';
-import { enTexto } from '../../lib/portada';
+import { enTexto } from '../../lib/dias';
 import { cn } from '../../lib/utils';
 import { Redondo, Titular, Trazo } from '../../components/muro/Descolgado';
 import { ParedDeFondo } from '../../components/muro/ParedDeFondo';

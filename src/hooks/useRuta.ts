@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Event } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { eventService } from '../services/eventService';
-import { enTexto } from '../lib/portada';
+import { enTexto } from '../lib/dias';
 import { tuRuta } from '../lib/ruta';
 import { useCancionero } from './useCancionero';
 import { useMisPostulaciones } from './useMisPostulaciones';

@@ -152,8 +152,8 @@ export default function MiFicha({ cara }: { cara: Cara }) {
                     onBlur={e => { const v = e.target.value.trim(); if (v && !/^https?:\/\//i.test(v)) cambia({ redes: { ...a.redes, [r.clave]: `https://${v}` } }); }} className={CAMPO_FILA} /></Filita>)}</Filitas>
             </details>}
 
-            <Hoja abierta={web} onCerrar={() => setWeb(false)} titulo="Con lo que pone en tu web">
-                <div className="px-4 pb-6"><RellenarConWeb onAplicar={deLaWeb} actual={{ nombre, ciudad: a?.city, bio }} className="border-0 bg-transparent p-0 shadow-none" /></div>
+            <Hoja abierta={web} onCerrar={() => setWeb(false)} titulo="Con tu web">
+                <RellenarConWeb onAplicar={deLaWeb} actual={{ nombre, ciudad: a?.city, bio }} />
             </Hoja>
         </Descolgado>
     );

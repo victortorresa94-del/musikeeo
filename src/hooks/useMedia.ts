@@ -10,6 +10,5 @@ export function useMedia(consulta: string): boolean {
     return useSyncExternalStore(suscribir, () => window.matchMedia(consulta).matches, () => false);
 }
 
-/** Hay sitio para columnas a los lados (los mismos cortes que lg y xl de Tailwind) */
+/** Hay sitio para columnas a los lados (el mismo corte que lg de Tailwind) */
 export const useOrdenador = () => useMedia('(min-width: 1024px)');
-export const useOrdenadorAncho = () => useMedia('(min-width: 1280px)');

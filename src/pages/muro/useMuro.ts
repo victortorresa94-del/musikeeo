@@ -7,6 +7,7 @@ import { gustosService } from '../../services/gustosService';
 import { postService } from '../../services/postService';
 import { MURO_VACIO, type DatosMuro } from '../../lib/muro';
 import { cuantosCambios } from '../../lib/vistos';
+import { esSala } from '../../lib/persona';
 import { rasgosDeAnuncio, rasgosDeArtista, rasgosDeBolo, rasgosDePost, recomendar, type Declarado, type Rasgos, type Senal } from '../../lib/recomendador';
 import type { Post } from '../../types';
 
@@ -47,7 +48,7 @@ export function useMuro() {
                 datos: {
                     posts: ordena(posts, p => rasgosDePost(p, cuentas.get(`post_${p.id}`), artistaDe.get(p.authorId))),
                     artistas: ordena(artistas, a => rasgosDeArtista(a, cuentas.get(`artista_${a.id}`))),
-                    bolos: ordena(bolos, rasgosDeBolo), anuncios: ordena(anuncios, rasgosDeAnuncio), tecnicos, salas,
+                    bolos: ordena(bolos, rasgosDeBolo), anuncios: ordena(anuncios, rasgosDeAnuncio), tecnicos, salas: salas.filter(esSala),
                 },
             };
             setEstado(leido);

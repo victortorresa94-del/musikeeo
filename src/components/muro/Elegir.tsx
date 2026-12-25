@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { FALTAS, GRUPOS_FALTA, type Falta } from '../../config/faltas';
 import { leerFrase, type Frase } from '../../lib/frase';
-import { dia, enTexto } from '../../lib/portada';
+import { dia, enTexto } from '../../lib/dias';
 import { proximosFindes } from '../../lib/tablonBolos';
 import { mayuscula } from '../../lib/texto';
 import { cn } from '../../lib/utils';

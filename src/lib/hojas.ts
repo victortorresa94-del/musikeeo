@@ -1,6 +1,7 @@
 // Las hojas del calendario de una ficha («¿Para cuándo?»): los días por los que tiene sentido
 // preguntar. Sin React ni Firebase (scripts/muro/hojas.test.ts).
-import { dia, diasHasta, enTexto, type Cita } from './portada';
+import type { Cita } from './agenda';
+import { dia, diasHasta, enTexto } from './dias';
 
 export interface Hoja {
     /** AAAA-MM-DD */

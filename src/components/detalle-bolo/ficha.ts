@@ -4,11 +4,11 @@
 import type { Event } from '../../types';
 import { FALTAS, faltaDe } from '../../config/faltas';
 import { oficioDe, PAPELES, papelDe } from '../../lib/escenario';
-import { dia, diaLargo, diasHasta } from '../../lib/portada';
+import { dia, diaLargo, diasHasta } from '../../lib/dias';
 import { PALABRAS_CATEGORIA, ciudadCorta, diaSemana, esUrgente, fechaDe, horaDe, mesCorto, norm, palabras, precioBolo, raiz } from '../bolos/tablon';
 import {
     DESPLAZAMIENTO_BOLO, ESPACIO_BOLO, ETIQUETA_NEGOCIABLE, SONIDO_BOLO, TODAS_NECESIDADES, limpiaDetalles, miles,
-} from '../../pages/events/publish/opciones';
+} from '../../lib/detallesBolo';
 
 // El sonido lo pone el organizador si lo dicen las etiquetas o la descripción (los bolos sin `detalles`)
 const SONIDO = /sonido (esta |va |ya )?incluid|incluye (el )?(equipo de )?sonido|equipo de sonido incluid|tenemos (el |nuestro )?equipo|\b(pa|backline) incluid/;

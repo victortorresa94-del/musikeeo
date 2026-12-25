@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { cuelgaDe, giroDe, PAPELES_COLOR, type ColorPapel } from '../../lib/carteles';
 import { leerFotos, type Foto } from '../../lib/fotos';
-import { enTexto } from '../../lib/portada';
+import { enTexto } from '../../lib/dias';
 import { conPuntos } from '../../lib/texto';
 import { cn } from '../../lib/utils';
 import type { DetallesBolo } from '../../types';
-import { DESPLAZAMIENTO_BOLO, ESPACIO_BOLO, SONIDO_BOLO } from '../../pages/events/publish/opciones';
+import { DESPLAZAMIENTO_BOLO, ESPACIO_BOLO, SONIDO_BOLO } from '../../lib/detallesBolo';
 import { Redondel } from '../muro/Redondel';
 
 // Lo que se puede añadir después de la frase. Nada de esto hace falta para colgarlo.

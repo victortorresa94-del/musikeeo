@@ -5,7 +5,7 @@ import type { Event } from '../types';
 import type { Bolo, HoraBolo, Repertorio } from '../types/cancionero';
 import type { TipoParada } from './mundo/paradas';
 import { horaDelNombre } from './bolos';
-import { dia, diasHasta, enTexto } from './portada';
+import { dia, diasHasta } from './dias';
 import { proximosFindes } from './tablonBolos';
 import { ciudadCorta, norm, palabras, raiz } from '../components/bolos/tablon';
 
@@ -199,6 +199,3 @@ export function esDeNoche(d: Date): boolean {
     const h = d.getHours() + d.getMinutes() / 60, m = d.getMonth();
     return h < SALE[m] - 0.3 || h > PONE[m] + 0.4;
 }
-
-/** Para escribirlo en la dirección y volver */
-export const hoyEnRuta = (d: Date) => enTexto(d);

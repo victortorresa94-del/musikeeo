@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useCancionero } from '../../hooks/useCancionero';
 import { useHoy } from '../../hooks/useRuta';
 import { enlaceGrupo, paquete } from '../../lib/compartir';
-import { diasHasta } from '../../lib/portada';
+import { diasHasta } from '../../lib/dias';
 import { fechaLarga } from '../../lib/propuesta';
 import { BotonHoja, Hoja } from '../cancionero/Hoja';
 import { AMARILLO } from '../ruta/piezas';

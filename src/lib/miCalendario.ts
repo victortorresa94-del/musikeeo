@@ -1,7 +1,7 @@
 // Tu calendario de pared: qué días quieres tocar y cuáles no puedes. Lo lee quien abre tu ficha (lib/hojas).
 // Sin React ni Firebase (scripts/muro/miCalendario.test.ts).
 import type { DayAvailability } from '../types';
-import { dia, diasHasta, enTexto } from './portada';
+import { dia, diasHasta, enTexto } from './dias';
 
 /** Con qué rotulador se marca */
 export type Marca = 'si' | 'no';

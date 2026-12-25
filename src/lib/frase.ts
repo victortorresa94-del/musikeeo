@@ -2,7 +2,7 @@
 // escribe y se dice de vuelta. Sin React ni Firebase (scripts/frase/frase.test.ts).
 import { FALTAS, faltaDe } from '../config/faltas';
 import { papelDe } from './escenario';
-import { dia, diasHasta, enTexto } from './portada';
+import { dia, diasHasta, enTexto } from './dias';
 import { norm } from '../components/bolos/tablon';
 
 export interface Frase {

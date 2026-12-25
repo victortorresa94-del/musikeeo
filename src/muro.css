@@ -307,3 +307,11 @@ button.plato { cursor: pointer; }
 .video-pared[data-viendo] { transform: none; }
 @media (min-width: 768px) { .videos-pared { margin-top: 52px; } .videos-pared.son-varios { grid-template-columns: 1fr 1fr; } .videos-pared.son-varios .dale { width: 60px; height: 60px; } }
 @media (hover: hover) and (pointer: fine) { .video-pared:hover .dale { transform: translate(-50%, -50%) scale(1.1); } }
+
+/* El cartel que ya no está (NotFound): arrancado a medias, con el trozo de abajo colgando */
+.arrancado { position: relative; }
+.arrancado-trozo { position: relative; }
+.arrancado-trozo.cuelga { position: absolute; inset: 0; transform-origin: 9% 53%; transform: translate(2%, 1%) rotate(8deg); animation: colgando 5.2s ease-in-out infinite; }
+.arrancado-fibra { position: absolute; inset: 0.6% 0.4%; background: #FFFEFA; transform: rotate(-1.4deg); filter: drop-shadow(0 1px 1px rgba(40, 28, 10, 0.3)); }
+@keyframes colgando { 50% { transform: translate(2%, 1%) rotate(10.4deg); } }
+@media (prefers-reduced-motion: reduce) { .arrancado-trozo.cuelga { animation: none; } }

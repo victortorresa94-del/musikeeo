@@ -1,29 +1,28 @@
-import { useId, useMemo, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Link2, Loader2 } from 'lucide-react';
+import { useId, useMemo, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { MAX_TEXTO_PEGADO, normalizarEnlace, type FichaPropuesta, type PropuestaPerfil, type RespuestaLeerPerfil } from '../../lib/leerPerfil';
 import { leerPerfilRemoto, type EntradaLeerPerfil } from '../../services/leerPerfilService';
 import type { RedesArtista } from '../../types';
+import { Campo } from '../entrar/Cuenta';
+import { AMARILLO, ENLACE } from '../ruta/piezas';
+import '../../entrar.css';
 
-// «Rellénalo con tu web o tu Instagram»: un campo pequeño encima del formulario del perfil.
-// Lee la página en el servidor, enseña una PROPUESTA campo a campo con su casilla («Usar») y
-// «Poner en mi perfil» solo rellena el formulario: guarda la persona, como siempre.
-// Acción secundaria de la pantalla: gris, nada de amarillo.
+// «¿Tienes web o Instagram? Lo rellenamos»: va dentro de una hoja. La página la lee el servidor, aquí
+// se enseña lo que pone, línea a línea, y la persona tacha lo que no quiere antes de llevarlo a su ficha.
 
 export type CampoPerfil = 'nombre' | 'ciudad' | 'bio' | 'generos' | 'ficha' | 'redes';
 
 interface Props {
-    /** Lo marcado, para meterlo en el formulario (sin guardar) */
+    /** Lo marcado */
     onAplicar: (p: PropuestaPerfil) => void;
-    /** Los campos que admite el formulario de esta pantalla (por defecto, todos) */
+    /** Los campos que admite esta pantalla (por defecto, todos) */
     campos?: CampoPerfil[];
-    /** Lo que ya tiene el formulario, para avisar de lo que se cambia */
+    /** Lo que ya hay puesto, para avisar de lo que se cambia */
     actual?: { nombre?: string; ciudad?: string; bio?: string };
-    className?: string;
 }
 
-type Fase = 'inicio' | 'leyendo' | 'propuesta' | 'hecho';
+type Fase = 'inicio' | 'leyendo' | 'propuesta';
 
 const ETIQUETA_FICHA: Record<keyof FichaPropuesta, string> = {
     formacion: 'Formación', musicos: 'Músicos', duracion: 'Duración', repertorio: 'Repertorio',
@@ -41,34 +40,26 @@ function enlaceCorto(red: keyof RedesArtista, url: string) {
     return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 }
 
-interface Fila { clave: string; etiqueta: string; valor: ReactNode; ahora?: string }
-
-const Pildoras = ({ xs }: { xs: string[] }) => (
-    <span className="flex flex-wrap gap-1.5">
-        {xs.map(x => <span key={x} className="h-7 px-2.5 rounded-full bg-fill text-[13px] font-semibold inline-flex items-center">{x}</span>)}
-    </span>
-);
+interface Fila { clave: string; etiqueta: string; valor: string; ahora?: string }
 
 function filasDe(p: PropuestaPerfil, campos: CampoPerfil[], actual: Props['actual'] = {}): Fila[] {
     const filas: Fila[] = [];
-    const distinto = (a?: string, b?: string) => (a && b && a.trim() !== b.trim() ? a.trim() : undefined);
+    const distinto = (a?: string, b?: string) => (a && b && a.trim() !== b.trim() ? `Ahora pone «${a.trim()}»` : undefined);
     if (campos.includes('nombre') && p.nombre) filas.push({ clave: 'nombre', etiqueta: 'Nombre', valor: p.nombre, ahora: distinto(actual.nombre, p.nombre) });
     if (campos.includes('ciudad') && p.ciudad) filas.push({ clave: 'ciudad', etiqueta: 'Ciudad', valor: p.ciudad, ahora: distinto(actual.ciudad, p.ciudad) });
-    if (campos.includes('bio') && p.bio) {
-        filas.push({ clave: 'bio', etiqueta: 'Bio', valor: <span className="block whitespace-pre-line">{p.bio}</span>, ahora: actual.bio?.trim() ? 'tu bio de ahora' : undefined });
-    }
-    if (campos.includes('generos') && p.generos?.length) filas.push({ clave: 'generos', etiqueta: 'Estilos', valor: <Pildoras xs={p.generos} /> });
+    if (campos.includes('bio') && p.bio) filas.push({ clave: 'bio', etiqueta: 'Presentación', valor: p.bio, ahora: actual.bio?.trim() ? 'Cambia la que tienes' : undefined });
+    if (campos.includes('generos') && p.generos?.length) filas.push({ clave: 'generos', etiqueta: 'Estilos', valor: p.generos.join(', ') });
     if (campos.includes('ficha') && p.ficha) {
         for (const k of Object.keys(ETIQUETA_FICHA) as (keyof FichaPropuesta)[]) {
             const v = p.ficha[k];
             if (v === undefined || (Array.isArray(v) && !v.length)) continue;
-            filas.push({ clave: `ficha.${k}`, etiqueta: ETIQUETA_FICHA[k], valor: Array.isArray(v) ? <Pildoras xs={v} /> : String(v) });
+            filas.push({ clave: `ficha.${k}`, etiqueta: ETIQUETA_FICHA[k], valor: Array.isArray(v) ? v.join(', ') : String(v) });
         }
     }
     if (campos.includes('redes') && p.redes) {
         for (const k of Object.keys(ETIQUETA_RED) as (keyof RedesArtista)[]) {
             const v = p.redes[k];
-            if (v) filas.push({ clave: `redes.${k}`, etiqueta: ETIQUETA_RED[k], valor: <span className="break-all">{enlaceCorto(k, v)}</span> });
+            if (v) filas.push({ clave: `redes.${k}`, etiqueta: ETIQUETA_RED[k], valor: enlaceCorto(k, v) });
         }
     }
     return filas;
@@ -94,7 +85,7 @@ function elegido(p: PropuestaPerfil, claves: Set<string>): PropuestaPerfil {
     return out;
 }
 
-export default function RellenarConWeb({ onAplicar, campos = ['nombre', 'ciudad', 'bio', 'generos', 'ficha', 'redes'], actual, className }: Props) {
+export default function RellenarConWeb({ onAplicar, campos = ['nombre', 'ciudad', 'bio', 'generos', 'ficha', 'redes'], actual }: Props) {
     const id = useId();
     const [fase, setFase] = useState<Fase>('inicio');
     const [enlace, setEnlace] = useState('');
@@ -143,126 +134,54 @@ export default function RellenarConWeb({ onAplicar, campos = ['nombre', 'ciudad'
         void leer({ url: enlace.trim() });
     };
 
-    const aplicar = () => {
-        if (!resp) return;
-        onAplicar(elegido(resp.propuesta, marcados));
-        setFase('hecho');
-    };
-
     const reiniciar = () => { setFase('inicio'); setResp(null); setError(''); setVerTexto(false); setEnlace(''); setTexto(''); };
-
     const alternar = (clave: string) => setMarcados(m => { const n = new Set(m); if (n.has(clave)) n.delete(clave); else n.add(clave); return n; });
 
-    const ocupado = fase === 'leyendo';
-    const origen = resp?.fuente === 'texto' ? 'tu texto' : resp?.fuente === 'instagram' ? 'tu Instagram' : 'tu página';
-    const cuadroTexto = verTexto && fase !== 'hecho' && (
-        <div className="mt-3">
-            <label htmlFor={`${id}-texto`} className="block text-[13px] font-semibold text-muted-foreground">Pega aquí tu bio o el texto de tu web</label>
-            <textarea id={`${id}-texto`} value={texto} onChange={e => setTexto(e.target.value.slice(0, MAX_TEXTO_PEGADO))} rows={4} disabled={ocupado}
-                placeholder="Ej. Somos una banda de rumba de Barcelona. Tocamos en bodas y fiestas…"
-                className="mt-1.5 w-full rounded-2xl bg-fill px-4 py-3 text-[16px] leading-snug resize-none placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/10 disabled:opacity-60" />
-            <button type="button" onClick={() => void leer({ texto })} disabled={ocupado || texto.trim().length < 20}
-                className="pulsable mt-2 h-9 px-4 rounded-full bg-fill-strong text-[15px] font-semibold disabled:opacity-40">
-                Leer el texto
-            </button>
-        </div>
-    );
-
+    const ocupado = fase === 'leyendo', hay = fase === 'propuesta' && !!resp && filas.length > 0, leido = hay && !verTexto;
+    const pon = () => { if (resp) onAplicar(elegido(resp.propuesta, marcados)); };
+    const origen = resp?.fuente === 'texto' ? 'tu texto' : resp?.fuente === 'instagram' ? 'tu Instagram' : 'tu web';
     return (
-        <section aria-labelledby={`${id}-titulo`} className={cn('rounded-2xl bg-card border border-hairline shadow-e1 p-4', className)}>
-            <div className="flex items-start gap-3">
-                <span className="h-9 w-9 shrink-0 rounded-full bg-fill flex items-center justify-center text-muted-foreground"><Link2 className="h-[18px] w-[18px]" /></span>
-                <div className="min-w-0">
-                    <h3 id={`${id}-titulo`} className="text-[15px] font-bold leading-tight text-foreground">¿Tienes web o Instagram?</h3>
-                    <p className="text-[13px] text-muted-foreground leading-snug">Pega el enlace y lo rellenamos por ti</p>
-                </div>
-            </div>
-
-            {fase !== 'hecho' && (
-                <form className="mt-3 h-11 rounded-full bg-fill pl-4 pr-1 flex items-center gap-2 focus-within:ring-2 focus-within:ring-foreground/10"
-                    onSubmit={e => { e.preventDefault(); leerEnlace(); }}>
-                    <label htmlFor={`${id}-enlace`} className="sr-only">Enlace de tu web o de tu Instagram</label>
-                    <input id={`${id}-enlace`} value={enlace} onChange={e => { setEnlace(e.target.value.slice(0, 2048)); setError(''); }} disabled={ocupado}
-                        type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="go"
-                        placeholder="tuweb.com o @tuinstagram"
-                        className="flex-1 min-w-0 bg-transparent text-[16px] placeholder:text-muted-foreground focus:outline-none disabled:opacity-60" />
-                    <button type="submit" disabled={ocupado || !enlace.trim()}
-                        className="pulsable shrink-0 h-9 min-w-[64px] px-4 rounded-full bg-fill-strong text-[15px] font-semibold flex items-center justify-center disabled:opacity-40">
-                        {ocupado && leyendo !== 'texto' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : 'Leer'}
-                    </button>
-                </form>
-            )}
+        <div className="px-4 pb-7">
+            {!hay && <form onSubmit={e => { e.preventDefault(); leerEnlace(); }}>
+                <Campo que="Tu web o tu Instagram"><input id={`${id}-enlace`} value={enlace} onChange={e => { setEnlace(e.target.value.slice(0, 2048)); setError(''); }} disabled={ocupado}
+                    type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="go" placeholder="tuweb.com o @tuinstagram" /></Campo>
+                {!verTexto && <button type="submit" disabled={ocupado || !enlace.trim()} aria-busy={ocupado} className={cn(AMARILLO, 'mt-4 w-full disabled:opacity-45')}>{ocupado ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Leyendo" /> : 'Leerla'}</button>}
+            </form>}
 
             <div aria-live="polite">
-                {ocupado && (
-                    <p className="mt-2 flex items-center gap-2 text-[14px] text-muted-foreground">
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                        {leyendo === 'instagram' ? 'Leyendo tu Instagram…' : leyendo === 'texto' ? 'Leyendo tu texto…' : 'Leyendo tu web…'}
-                    </p>
-                )}
-                {error && !ocupado && <p className="mt-2 text-[14px] text-destructive">{error}</p>}
-                {resp?.aviso && fase === 'propuesta' && <p className="mt-2 text-[14px] font-semibold text-foreground">{resp.aviso}</p>}
+                {ocupado && <p className="mt-3 text-[16px] text-muted-foreground">{leyendo === 'instagram' ? 'Leyendo tu Instagram.' : leyendo === 'texto' ? 'Leyendo tu texto.' : 'Leyendo tu web.'}</p>}
+                {error && !ocupado && <p className="mt-3 text-[17px] font-semibold leading-snug text-destructive">{error}</p>}
+                {resp?.aviso && fase === 'propuesta' && <p className="mt-3 text-[17px] font-semibold leading-snug text-foreground">{resp.aviso}</p>}
             </div>
 
-            {fase === 'inicio' && !verTexto && (
-                <button type="button" onClick={() => setVerTexto(true)} className="mt-2 text-[13px] text-muted-foreground underline underline-offset-2 active:opacity-60">
-                    O pega tu bio a mano
-                </button>
-            )}
-            {cuadroTexto}
-
-            <AnimatePresence initial={false}>
-                {fase === 'propuesta' && resp && filas.length > 0 && (
-                    <motion.div key="propuesta" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="mt-4">
-                        <h4 className="text-[15px] font-bold text-foreground">Esto hemos encontrado</h4>
-                        <p className="text-[13px] text-muted-foreground leading-snug">
-                            {resp.modo === 'ia' ? `Redactado con IA solo con lo que pone ${origen}: revísalo. ` : `Sacado tal cual de ${origen}. `}
-                            Nada se guarda hasta que pulses Guardar.
-                        </p>
-                        <ul className="mt-2 divide-y divide-hairline">
-                            {filas.map(f => {
-                                const on = marcados.has(f.clave);
-                                return (
-                                    <li key={f.clave}>
-                                        <label className="flex items-start gap-3 py-3 cursor-pointer">
-                                            <span className="flex-1 min-w-0">
-                                                <span className="block text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">{f.etiqueta}</span>
-                                                <span className={cn('mt-0.5 block text-[15px] leading-snug text-foreground', !on && 'opacity-50')}>{f.valor}</span>
-                                                {f.ahora && on && <span className="mt-1 block text-[12px] text-muted-foreground">Sustituye a {f.ahora === 'tu bio de ahora' ? f.ahora : `«${f.ahora}»`}</span>}
-                                            </span>
-                                            <span className="shrink-0 flex items-center gap-1.5 pt-4">
-                                                <span className="text-[13px] text-muted-foreground">Usar</span>
-                                                <input type="checkbox" checked={on} onChange={() => alternar(f.clave)} className="sr-only peer" aria-label={`Usar ${f.etiqueta.toLowerCase()}`} />
-                                                <span aria-hidden className={cn('h-6 w-6 rounded-full flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-foreground/30',
-                                                    on ? 'bg-foreground text-background' : 'border border-hairline-strong')}>
-                                                    {on && <Check className="h-4 w-4" strokeWidth={3} />}
-                                                </span>
-                                            </span>
-                                        </label>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                        <div className="mt-2 flex items-center gap-2">
-                            <button type="button" onClick={aplicar} disabled={!marcados.size}
-                                className="pulsable h-9 px-4 rounded-full bg-foreground text-background text-[15px] font-semibold disabled:opacity-40">
-                                Poner en mi perfil
-                            </button>
-                            <button type="button" onClick={reiniciar} className="h-9 px-3 rounded-full text-[15px] text-muted-foreground active:opacity-60">Descartar</button>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {fase === 'hecho' && (
-                <div className="mt-3 flex items-start gap-2 text-[14px]" aria-live="polite">
-                    <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-foreground text-background flex items-center justify-center"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span>
-                    <p className="text-foreground leading-snug">
-                        Listo: lo hemos puesto en el formulario. Revísalo y guarda cuando quieras.{' '}
-                        <button type="button" onClick={reiniciar} className="text-muted-foreground underline underline-offset-2 active:opacity-60">Leer otro enlace</button>
-                    </p>
+            {fase === 'inicio' && !verTexto && <p className="mt-2 text-center"><button type="button" onClick={() => setVerTexto(true)} className={ENLACE}>No tengo, pego un texto</button></p>}
+            {verTexto && (
+                <div className="campo">
+                    <label><span className="campo-que">Tu presentación, o el texto de tu web</span>
+                        <textarea value={texto} onChange={e => setTexto(e.target.value.slice(0, MAX_TEXTO_PEGADO))} rows={5} disabled={ocupado} placeholder="Somos una banda de rumba de Barcelona. Tocamos en bodas y fiestas." /></label>
+                    <button type="button" onClick={() => void leer({ texto })} disabled={ocupado || texto.trim().length < 20} aria-busy={ocupado} className={cn(AMARILLO, 'mt-4 w-full disabled:opacity-45')}>{ocupado ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Leyendo" /> : 'Leerlo'}</button>
+                    {hay && <p className="mt-1 text-center"><button type="button" onClick={pon} className={ENLACE}>Poner solo el enlace</button></p>}
                 </div>
             )}
-        </section>
+
+            {leido && (
+                <div className="leido">
+                    <p className="text-[17px] leading-snug text-foreground/75">{resp.modo === 'ia' ? `Lo ha redactado una IA con lo que pone ${origen}, así que léelo.` : `Esto pone ${origen}.`} Quita lo que no quieras.</p>
+                    <ul>
+                        {filas.map(f => (
+                            <li key={f.clave}>
+                                <label className="acepto">
+                                    <input type="checkbox" checked={marcados.has(f.clave)} onChange={() => alternar(f.clave)} />
+                                    <span aria-hidden className="casilla"><svg viewBox="0 0 36 36"><path pathLength={1} d="M7 19.500 14.500 27.500 31 6.500" /></svg></span>
+                                    <span className={marcados.has(f.clave) ? undefined : 'es-fuera'}><b>{f.etiqueta}</b><span className="leido-valor">{f.valor}</span>{f.ahora && <small>{f.ahora}</small>}</span>
+                                </label>
+                            </li>
+                        ))}
+                    </ul>
+                    <button type="button" onClick={pon} disabled={!marcados.size} className={cn(AMARILLO, 'mt-6 w-full disabled:opacity-45')}>Ponerlo en mi ficha</button>
+                    <p className="mt-1 text-center"><button type="button" onClick={reiniciar} className={ENLACE}>Leer otra</button></p>
+                </div>
+            )}
+        </div>
     );
 }

@@ -5,7 +5,7 @@ import { useRuta } from '../../hooks/useRuta';
 import { useTheme } from '../../hooks/useTheme';
 import { esElDia, paseDeHoy } from '../../lib/pase';
 import { esDeNoche, paradaDeHoy, titularDe, type Fecha } from '../../lib/ruta';
-import { diasHasta } from '../../lib/portada';
+import { diasHasta } from '../../lib/dias';
 import { Carretera, TiraFechas } from '../../components/ruta/Carretera';
 import { NuevaFecha } from '../../components/ruta/NuevaFecha';
 import { PanelFecha } from '../../components/ruta/PanelFecha';

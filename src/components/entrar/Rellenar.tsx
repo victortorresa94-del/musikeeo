@@ -79,8 +79,8 @@ export function RellenarPase({ boton, pie, alSeguir }: { boton: string; pie: Rea
             </div>
         </form>
         {/* Fuera del formulario: dentro hay otro */}
-        <Hoja abierta={web} onCerrar={() => setWeb(false)} titulo="Con lo que pone en tu web">
-            <div className="px-4 pb-6"><RellenarConWeb onAplicar={deLaWeb} campos={['nombre', 'ciudad', 'bio', 'generos', 'ficha', 'redes']} actual={{ nombre: x.nombre, ciudad: x.ciudad }} className="border-0 bg-transparent p-0 shadow-none" /></div>
+        <Hoja abierta={web} onCerrar={() => setWeb(false)} titulo="Con tu web">
+            <RellenarConWeb onAplicar={deLaWeb} actual={{ nombre: x.nombre, ciudad: x.ciudad }} />
         </Hoja>
         </>
     );

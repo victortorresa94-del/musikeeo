@@ -17,7 +17,7 @@ export const fichaDeArtista = (a: Artist): Fichable => ({
 });
 
 export const fichaDeBolo = (e: Event): Fichable => {
-    const f = fechaDe(e.date);
+    const f = e.sinDia ? null : fechaDe(e.date);
     return {
         id: `bolo_${e.id}`, tipo: 'bolo', titulo: e.title, a: `/eventos/${e.id}`, objeto: objeto3dDeBolo(e),
         linea: linea(f && `${diaSemana(f.d)} ${f.d.getDate()} ${mesCorto(f.d)}`, ciudad(e.location), precioBolo(e.price)),

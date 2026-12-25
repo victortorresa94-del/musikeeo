@@ -10,7 +10,7 @@ import { enlacesMapa } from '../../lib/compartirBolo';
 import { aMuro } from '../../lib/frase';
 import { esNota } from '../../lib/muro';
 import { pasar } from '../../lib/pasar';
-import { diasHasta } from '../../lib/portada';
+import { diasHasta } from '../../lib/dias';
 import { visto } from '../../lib/vistos';
 import { eventService } from '../../services/eventService';
 import type { Event } from '../../types';

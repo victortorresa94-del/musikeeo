@@ -152,13 +152,13 @@ export default function SacarAcordes() {
                     </div>
                     <Reproductor url={fase.url} resultado={fase.resultado} />
 
-                    {/* Ordenador: al final. Móvil: fija encima de la barra de navegación */}
+                    {/* Ordenador: al final. Móvil: fija abajo, donde va la pastilla de la app */}
                     <button onClick={guardarCancion}
                         className="hidden md:block pulsable mt-5 px-10 h-[52px] rounded-[14px] bg-primary text-primary-foreground font-semibold text-[16px]">
                         {destino ? 'Ponerlos en la ficha' : 'Guardar en el cancionero'}
                     </button>
                     {createPortal(
-                        <div className="md:hidden fixed inset-x-0 bottom-[calc(52px+env(safe-area-inset-bottom))] z-[45] px-4 py-3 bg-chrome backdrop-blur-2xl border-t border-hairline">
+                        <div className="md:hidden fixed inset-x-0 bottom-0 z-[55] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] bg-chrome backdrop-blur-2xl border-t border-hairline">
                             <button onClick={guardarCancion} className="pulsable w-full h-[52px] rounded-[14px] bg-primary text-primary-foreground font-semibold text-[16px]">
                                 {destino ? 'Ponerlos en la ficha' : 'Guardar en el cancionero'}
                             </button>

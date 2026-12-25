@@ -8,7 +8,7 @@ import { ciudadCorta, norm, palabras, raiz } from '../components/bolos/tablon';
 import { PAPELES_COLOR, type ColorPapel } from './carteles';
 import { papelDe } from './escenario';
 import { leerFrase } from './frase';
-import { dia, diasHasta, enTexto } from './portada';
+import { dia, diasHasta, enTexto } from './dias';
 import { mayuscula, minuscula } from './texto';
 
 export type Clase = 'bolo' | 'grupo' | 'equipo';

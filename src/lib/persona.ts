@@ -173,7 +173,7 @@ export function fichaDe({ artista, proveedor, perfil }: { artista?: Artist | nul
 }
 
 /** ¿Es un sitio donde tocar, o alguien que organiza? */
-export const esSala = (s: { uid: string; displayName: string; bio?: string }) => dePerfil({ ...s, primaryMode: 'organizer' }).clase === 'sala';
+export const esSala = (s: { uid: string; displayName: string; bio?: string; skills?: string[] }) => dePerfil({ ...s, primaryMode: 'organizer' }).clase === 'sala';
 
 // ─── Escribirle ──────────────────────────────────────────────────────────────
 /** El botón: «Pedir presupuesto», «Preguntar por el sábado 2», «Escribir a Sala La Fragua» */
