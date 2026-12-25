@@ -16,17 +16,23 @@ const titulo = ({ estado, va, mio, equipo }: EnMarcha, el: string) => ({
 })[estado];
 
 /** Lo que has pedido o te han pedido, como se ve un pedido: con quién, de qué y por dónde va */
-export function Pedido({ p }: { p: EnMarcha & { quien: Conocido } }) {
-    const linea = [p.que, p.fecha && cuandoCorto(p.fecha), p.precio !== undefined && dinero(p.precio)].filter(Boolean).join(' · ');
+export function Pedido({ p, className }: { p: EnMarcha & { quien: Conocido }; className?: string }) {
+    const resto = [p.fecha && cuandoCorto(p.fecha), p.precio !== undefined && dinero(p.precio)].filter(Boolean).join(' · ');
     return (
-        <Link to={`/messages?chat=${p.chat}`} className="pulsable block rounded-[22px] bg-pastel-cielo p-4 text-foreground md:px-5">
+        <Link to={`/messages?chat=${p.chat}`} className={cn('pulsable block rounded-[22px] bg-pastel-cielo p-4 text-foreground md:px-5', className)}>
             <span className="flex items-center gap-3.5">
                 <Avatar src={p.quien.foto} name={p.quien.nombre} className="h-14 w-14 shrink-0 text-[21px]" />
                 <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 text-[19px] font-bold leading-[1.15] tracking-[-0.025em] md:text-[21px]">{titulo(p, p.quien.nombre)}</span>
-                    <span className="mt-1 block truncate text-[15px] leading-snug text-foreground/70">{linea}</span>
+                    <span className="flex items-center gap-2">
+                        <span className="line-clamp-2 min-w-0 flex-1 text-[19px] font-bold leading-[1.15] tracking-[-0.025em] md:text-[21px]">{titulo(p, p.quien.nombre)}</span>
+                        <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-foreground/55" strokeWidth={2.4} />
+                    </span>
+                    {/* Si no cabe, se corta de qué va: el día y el precio se ven siempre */}
+                    <span className="mt-1 flex text-[15px] leading-snug text-foreground/70">
+                        <span className="truncate">{p.que}</span>
+                        {resto && <span className="shrink-0 whitespace-pre"> · {resto}</span>}
+                    </span>
                 </span>
-                <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-foreground/55" strokeWidth={2.4} />
             </span>
             <Camino va={p.va} equipo={p.equipo} />
         </Link>

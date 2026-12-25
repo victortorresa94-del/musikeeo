@@ -35,29 +35,37 @@ export function LoSiguiente({ vienen, hoy, modo, uid }: { /** Tus bolos por veni
                     : { imagen: '/images/3d/calendario.webp', titulo: '¿Cuándo tocas?', linea: 'Apunta tu próximo bolo y tenlo a mano', a: '/mis-bolos?nueva=1', boton: 'Apuntarlo' };
     const n = canciones.length, sets = repertorios.length;
     // Hoy tocas o alguien espera que le digas algo: lo primero. Si no, va detrás de los pedidos en los que te toca a ti
-    const urge = !!cuantos || !!proxima && diasHasta(hoy, proxima.dia) < 1, detrasDe = urge ? 0 : pedidos.filter(p => teToca(p)).length, son = pedidos.length + (aviso ? 2 : 1);
-    const salen = pedidos.map(p => <Pedido key={p.chat} p={p} />);
-    if (aviso) salen.splice(detrasDe, 0, <Tarjeta key="aviso" {...aviso} oscura />);
+    const antes = !!cuantos || !!proxima && diasHasta(hoy, proxima.dia) < 1 || !pedidos.some(teToca), tira = pedidos.length > 1;
+    // Tres tarjetas: en una tableta, la primera a lo ancho; en una pantalla grande, las tres en fila
+    const tres = pedidos.length + (aviso ? 2 : 1) === 3, ancha = tres ? 'md:col-span-2 xl:col-span-1' : undefined;
+    const suyo = aviso && <Tarjeta {...aviso} oscura className={antes ? ancha : undefined} />;
     return (
         <div>
-            <div className={cn('grid gap-3.5 md:grid-cols-2 md:gap-5', son === 3 && 'md:[&>:first-child]:col-span-2 xl:grid-cols-3 xl:[&>:first-child]:col-span-1')}>
-                {salen}
+            <div className={cn('grid gap-3.5 md:grid-cols-2 md:gap-5 [&>*]:min-w-0', tres && 'xl:grid-cols-3')}>
+                {antes && suyo}
+                {/* En el móvil, si hay más de uno, se pasan con el dedo y asoma el siguiente */}
+                {pedidos.length > 0 && (
+                    <div className={cn('md:contents', tira && 'hide-scrollbar max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:gap-3 max-md:overflow-x-auto max-md:px-4')}>
+                        {pedidos.map((p, i) => <Pedido key={p.chat} p={p} className={cn(tira && 'max-md:w-[88%] max-md:shrink-0 max-md:snap-start', !i && !(antes && aviso) && ancha)} />)}
+                    </div>
+                )}
+                {!antes && suyo}
                 {n > 0 || modo === 'musician'
                     ? <Tarjeta imagen="/images/cancionero/micro.webp" titulo="Tus canciones" linea={n ? [n === 1 ? 'Una canción' : `${n} canciones`, sets && (sets === 1 ? 'un repertorio' : `${sets} repertorios`)].filter(Boolean).join(' y ') : 'Letras y acordes, también sin cobertura'} a="/cancionero" boton={n ? 'Abrirlas' : 'Empezar'} className={cn(!n && 'max-md:hidden')} />
                     : <Tarjeta imagen="/images/3d/etiqueta.webp" titulo="¿Tienes equipo parado?" linea="Véndelo o alquílalo a quien lo necesita" a="/market/create" boton="Publicarlo" className="max-md:hidden" />}
             </div>
-            {mas > 0 && <Link to="/messages" className={cn(ENLACE, 'mt-1')}>{mas === 1 ? 'Y otro más en marcha' : `Y ${mas} más en marcha`}</Link>}
+            {mas > 0 && <Link to="/messages" className={cn(ENLACE, 'mt-1')}>{mas === 1 ? 'Tienes otro pedido en marcha' : `Tienes ${mas} pedidos más en marcha`}</Link>}
         </div>
     );
 }
 
 function Tarjeta({ imagen, titulo, linea, a, boton, aLaFicha, oscura, className }: Aviso & { oscura?: boolean; className?: string }) {
-    const foto: ReactNode = <img src={imagen} alt="" decoding="async" draggable={false} className="absolute inset-0 m-auto h-[88%] w-[88%] object-contain" />, caja = cn('relative block h-[112px] w-[112px] shrink-0 overflow-hidden rounded-[16px] md:h-[132px] md:w-[132px]', oscura ? 'bg-white/[0.07]' : 'bg-white/45 dark:bg-white/[0.07]');
+    const foto: ReactNode = <img src={imagen} alt="" decoding="async" draggable={false} className="absolute inset-0 m-auto h-[88%] w-[88%] object-contain" />, caja = cn('relative block h-[112px] w-[112px] shrink-0 overflow-hidden rounded-[16px] lg:h-[132px] lg:w-[132px]', oscura ? 'bg-white/[0.07]' : 'bg-white/45 dark:bg-white/[0.07]');
     return (
-        <section aria-label={titulo} className={cn('flex items-center gap-4 rounded-[22px] p-3.5 md:gap-6 md:p-4', oscura ? 'bg-[#17171B] text-white dark:bg-fill-strong' : 'bg-pastel-lavanda text-foreground', className)}>
+        <section aria-label={titulo} className={cn('flex items-center gap-4 rounded-[22px] p-3.5 lg:gap-6 lg:p-4', oscura ? 'bg-[#17171B] text-white dark:bg-fill-strong' : 'bg-pastel-lavanda text-foreground', className)}>
             {aLaFicha ? <Link to={aLaFicha} aria-label="Ver el bolo" className={caja}>{foto}</Link> : <span className={caja}>{foto}</span>}
             <div className="min-w-0 flex-1">
-                <h2 className="line-clamp-2 text-[19px] font-bold leading-[1.15] tracking-[-0.025em] md:text-[24px]">{titulo}</h2>
+                <h2 className="line-clamp-2 text-[19px] font-bold leading-[1.15] tracking-[-0.025em] md:text-[21px] lg:text-[24px]">{titulo}</h2>
                 {linea && <p className={cn('mt-1 line-clamp-2 text-[15px] leading-snug md:text-[16px]', oscura ? 'text-white/75' : 'text-foreground/70')}>{linea}</p>}
                 <Link to={a} className={cn('pulsable mt-2.5 inline-flex h-10 items-center gap-1 rounded-full pl-4 pr-3 text-[15px] font-semibold md:mt-3.5 md:h-11 md:pl-5 md:text-[16px]', oscura ? 'bg-primary text-primary-foreground' : 'bg-foreground text-background')}>{boton}<ChevronRight className="h-[18px] w-[18px]" strokeWidth={2.5} /></Link>
             </div>
