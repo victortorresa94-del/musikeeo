@@ -11,7 +11,7 @@ import { segun } from './texto';
 // ─── Quién ha contestado ─────────────────────────────────────────────────────
 export interface Contestado { e: Event; gente: ApplicationWithApplicant[] }
 
-const cuando = (a: Pick<ApplicationWithApplicant, 'createdAt'>): number => { const c = a.createdAt as { seconds?: number } | null; return c?.seconds ?? 0; };
+const cuando = (a: Pick<ApplicationWithApplicant, 'createdAt'>) => a.createdAt?.seconds ?? 0;
 
 /** Por cada bolo, quién espera respuesta. Lo último que ha pasado, primero */
 export function contestados(bolos: Event[], apps: ApplicationWithApplicant[]): Contestado[] {

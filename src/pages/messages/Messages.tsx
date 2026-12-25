@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -15,14 +15,14 @@ import { useAuth } from '../../context/AuthContext';
 import { useCancionero } from '../../hooks/useCancionero';
 import { useMedia } from '../../hooks/useMedia';
 import { usePantallaEntera } from '../../hooks/usePantallaEntera';
-import { otroDe, useCharla, useChats, usePapel } from '../../hooks/useMensajes';
+import { otroDe, useApuntado, useCharla, useChats, usePapel } from '../../hooks/useMensajes';
 import { useHoy } from '../../hooks/useHoy';
 import { chatSinLeer, leerVistos, marcarChatVisto } from '../../hooks/useSinLeer';
 import { useTitulo } from '../../hooks/useTitulo';
 import { taparContacto } from '../../lib/fuga';
 import { resumenPropuesta, taparPropuesta } from '../../lib/propuesta';
 import { enCorto } from '../../lib/texto';
-import { deAhora, huboTrato, preguntasDe, turnoDe, type Turno } from '../../lib/trato';
+import { conApuntado, deAhora, huboTrato, preguntasDe, turnoDe, type Turno } from '../../lib/trato';
 import { norm } from '../../components/bolos/tablon';
 import { cn } from '../../lib/utils';
 import { chatService } from '../../services/chatService';
@@ -68,7 +68,8 @@ export default function Messages() {
     useEffect(() => { conocer(otro); }, [otro, conocer]);
 
     // ── La abierta ──
-    const { mensajes, listo: charlaLista } = useCharla(abierta), sobre = fila?.chat.sobre, papel = usePapel(sobre);
+    const dicho = useCharla(abierta), sobre = fila?.chat.sobre, papel = usePapel(sobre), apuntado = useApuntado(sobre, papel.bolo, uid, otro);
+    const mensajes = useMemo(() => conApuntado(dicho.mensajes, apuntado), [dicho.mensajes, apuntado]), charlaLista = dicho.listo && apuntado !== undefined;
     const libre = !!fila?.chat.contactoLibre || huboTrato(mensajes);
     useEffect(() => { if (uid && abierta) marcarChatVisto(uid, abierta); }, [uid, abierta, mensajes.length]);
     const quien = gente[otro] ?? { nombre: ' ' }, el = { ...quien, corto: corto(quien.nombre) };
@@ -83,15 +84,15 @@ export default function Messages() {
 
     const enviar = async () => {
         if (!abierta || (!texto.trim() && !adjunto)) return;
-        const dicho = texto.trim();
+        const va = texto.trim();
         escribir(''); adjuntar(undefined); setFallo('');
         try {
             if (adjunto) await chatService.sendMessage(abierta, `Te paso el set «${adjunto.nombre}»`, uid, { tipo: 'set', enlace: adjunto });
             // Hasta que se cierra un trato, teléfonos, correos y enlaces de WhatsApp van tapados
-            if (dicho) await chatService.sendMessage(abierta, libre ? dicho : taparContacto(dicho).texto, uid);
+            if (va) await chatService.sendMessage(abierta, libre ? va : taparContacto(va).texto, uid);
         } catch (e) {
             console.error('Error enviando mensaje', e);
-            escribir(dicho); setFallo('No se ha enviado. Prueba otra vez.');
+            escribir(va); setFallo('No se ha enviado. Prueba otra vez.');
         }
     };
     const proponer = async (p: PropuestaBolo) => {

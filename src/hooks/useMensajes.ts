@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { anuncioService } from '../services/anuncioService';
+import { applicationService, type Application } from '../services/applicationService';
 import { chatService, type ChatPreview } from '../services/chatService';
 import { eventService } from '../services/eventService';
 import { userService } from '../services/userService';
@@ -66,4 +67,19 @@ export function usePapel(sobre?: Sobre): Papel {
         return () => { vivo = false; };
     }, [clase, id]);
     return papel.de === id ? papel : {};
+}
+
+/** Si se habla de un bolo al que uno de los dos se ha apuntado, lo que dijo al hacerlo. `undefined`, aún no se sabe */
+export function useApuntado(sobre: Sobre | undefined, bolo: Event | null | undefined, yo: string, otro: string): Application | null | undefined {
+    const [x, setX] = useState<{ de?: string; suya: Application | null }>({ suya: null });
+    const quien = bolo?.organizerId === yo ? otro : bolo?.organizerId === otro ? yo : '', de = bolo && quien ? `${bolo.id}_${quien}` : '';
+    useEffect(() => {
+        if (!bolo || !de) return;
+        let vivo = true;
+        const pon = (suya: Application | null) => { if (vivo) setX({ de, suya }); };
+        applicationService.deUno(bolo.id, bolo.organizerId, quien).then(pon, () => pon(null));
+        return () => { vivo = false; };
+    }, [bolo, de, quien]);
+    if (sobre?.clase !== 'bolo' || bolo === null || (bolo && !de)) return null;
+    return x.de && x.de === de ? x.suya : undefined;
 }

@@ -12,7 +12,7 @@ export interface Application {
     organizerId: string;
     status: 'pending' | 'accepted' | 'rejected';
     message?: string;
-    createdAt: any;
+    createdAt: { seconds: number } | null; // null mientras no ha llegado al servidor
 }
 
 export interface ApplicationWithApplicant extends Application {
@@ -93,6 +93,12 @@ export const applicationService = {
         const apps = snap.docs.map(d => ({ id: d.id, ...d.data() } as Application));
 
         return conQuien(apps);
+    },
+
+    /** La de una persona a un bolo, para ver al hablar lo que dijo al apuntarse */
+    deUno: async (eventId: string, organizerId: string, applicantId: string): Promise<Application | null> => {
+        const s = await getDocs(query(collection(db, 'applications'), where('organizerId', '==', organizerId), where('applicantId', '==', applicantId), where('eventId', '==', eventId)));
+        return s.empty ? null : { id: s.docs[0].id, ...s.docs[0].data() } as Application;
     },
 
     /** Quién espera respuesta en cualquiera de los bolos que tienes publicados */

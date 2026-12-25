@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { aBorrador, aPropuesta, borradorDe, comoVa, deAhora, EN_BLANCO, enMarcha, huboTrato, leerCharla, leerFecha, leerHora, leerPrecio, loHablado, mismoSobre, pasosDe, preguntasDe, queFalta, sobreAnuncio, sobreBolo, sobreFecha, turnoDe, type Conversacion } from '../../src/lib/trato';
+import { aBorrador, aPropuesta, borradorDe, comoVa, conApuntado, deAhora, EN_BLANCO, enMarcha, huboTrato, leerCharla, leerFecha, leerHora, leerPrecio, loHablado, mismoSobre, pasosDe, preguntasDe, queFalta, sobreAnuncio, sobreBolo, sobreFecha, turnoDe, type Conversacion } from '../../src/lib/trato';
 import { resumenPropuesta } from '../../src/lib/propuesta';
 import type { ChatMessage, Event, Listing } from '../../src/types';
 
@@ -121,6 +121,23 @@ prueba('un pedido nuevo empieza de cero, aunque ya hubiera un trato', () => {
     assert.equal(turnoDe({ ...c, sobre: nuevo }, 'yo', false), 'hablando');
     assert.equal(turnoDe({ ...c, tratoEl: 70, sobre: nuevo }, 'yo', false), 'hecho');
     assert.equal(turnoDe(c, 'yo', false), 'hecho');
+});
+prueba('la conversación empieza por lo que dijo al apuntarse', () => {
+    const m = (id: string, senderId: string, timestamp: number) => ({ id, senderId, timestamp, text: id, read: true }) as ChatMessage, hoy2 = new Date(2026, 11, 24);
+    const a = { applicantId: 'javi', status: 'pending', message: ' Tengo un trío de rumba. ', createdAt: { seconds: 20 } }, sobre = { ...sobreBolo(boda), de: 'laia', desde: 30_000 };
+    const pasos = (ms: ChatMessage[], yo: string, el: string) => pasosDe(ms, yo, el, sobre, hoy2).slice(0, 2).map(x => `${x.hecho ? '✓' : '·'} ${x.dice}`);
+    const solo = conApuntado([], a);
+    assert.deepEqual(solo.map(x => [x.tipo, x.senderId, x.text]), [['apuntado', 'javi', 'Tengo un trío de rumba.']]);
+    assert.deepEqual(pasos(deAhora(solo, sobre), 'laia', 'Javi'), ['✓ Javi se ha apuntado', '· Te toca contestar']);
+    assert.deepEqual(pasos(solo, 'javi', 'Laia'), ['✓ Te has apuntado', '· Que conteste Laia']);
+    // Lo de antes queda arriba; lo suyo, en su sitio y contando para lo de ahora
+    const todo = conApuntado([m('de otra cosa', 'laia', 10_000), m('hola', 'laia', 40_000)], { ...a, status: 'accepted' });
+    assert.deepEqual(todo.map(x => x.id), ['de otra cosa', 'apuntado', 'hola']);
+    assert.deepEqual(deAhora(todo, sobre).map(x => x.id), ['apuntado', 'hola']);
+    assert.deepEqual(pasos(deAhora(todo, sobre), 'laia', 'Javi'), ['✓ Javi se ha apuntado', '✓ Le has dicho que sí']);
+    assert.deepEqual(pasos(deAhora(todo, sobre), 'javi', 'Los de Laia'), ['✓ Te has apuntado', '✓ Los de Laia te han dicho que sí']);
+    assert.deepEqual(conApuntado(solo.slice(0, 0), null), []);
+    assert.deepEqual(conApuntado([], { ...a, createdAt: null }), []);        // aún sin cobertura
 });
 prueba('lo que se pregunta siempre, sin repetirlo', () => {
     assert.deepEqual(preguntasDe(sobreBolo(boda), false, 'musician', ['¿Que equipo hay en el sitio?']), ['¿A qué hora se monta?', '¿Cuánto rato hay que tocar?', '¿Se cobra ese mismo día?']);

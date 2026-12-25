@@ -100,7 +100,13 @@ export const sobreFecha = (s: Omit<Sobre, 'clase' | 'id'>): Sobre | undefined =>
 const DE_QUE = ['clase', 'id', 'titulo', 'fecha', 'hora', 'sitio', 'precio'] as const;
 export const mismoSobre = (a?: Sobre, b?: Sobre) => a === b || (!!a && !!b && (!!a.id && a.id === b.id && a.fecha === b.fecha || DE_QUE.every(c => (a[c] ?? null) === (b[c] ?? null))));
 /** Lo que se ha dicho de lo que se habla ahora. Lo de antes, con su trato, queda arriba pero ya no manda */
-export const deAhora = (mensajes: ChatMessage[], sobre?: Sobre) => sobre?.desde ? mensajes.filter(m => m.timestamp >= sobre.desde!) : mensajes;
+export const deAhora = (mensajes: ChatMessage[], sobre?: Sobre) => sobre?.desde ? mensajes.filter(m => m.timestamp >= sobre.desde! || m.tipo === 'apuntado') : mensajes;
+/** Con lo que dijo al apuntarse al bolo, en su sitio: la conversación empieza por ahí, aunque se abriera después */
+export function conApuntado(mensajes: ChatMessage[], a?: { applicantId: string; status: string; message?: string; createdAt: { seconds: number } | null } | null): ChatMessage[] {
+    if (!a?.createdAt?.seconds) return mensajes;
+    const suyo: ChatMessage = { id: 'apuntado', tipo: 'apuntado', senderId: a.applicantId, text: a.message?.trim() ?? '', timestamp: a.createdAt.seconds * 1000, aceptada: a.status === 'accepted' };
+    return [...mensajes, suyo].sort((x, y) => x.timestamp - y.timestamp);
+}
 
 /** El trato que se ve antes de tocarlo: el papel manda en el día y el sitio; lo hablado, en el precio */
 export function borradorDe(sobre: Sobre | undefined, dicho: Leido, hoy: Date): Borrador {
@@ -149,12 +155,12 @@ export function comoVa(mensajes: ChatMessage[], yo: string): { estado: Estado; p
 export interface PasoTrato { id: 'enviado' | 'contesta' | 'trato' | 'dia'; dice: string; hecho: boolean }
 /** Cómo va lo que se ha pedido, paso a paso, como un pedido: enviado, contesta, trato hecho y el día */
 export function pasosDe(mensajes: ChatMessage[], yo: string, el: string, sobre: Sobre | undefined, hoy: Date): PasoTrato[] {
-    const primero = mensajes[0], lo = primero?.senderId === yo, contestado = !!primero && mensajes.some(m => m.senderId !== primero.senderId);
+    const primero = mensajes[0], lo = primero?.senderId === yo, seApunta = primero?.tipo === 'apuntado', si = seApunta && !!primero.aceptada, contestado = si || !!primero && mensajes.some(m => m.senderId !== primero.senderId);
     const { estado, propuesta } = comoVa(mensajes, yo), hecho = estado === 'hecho', equipo = propuesta?.propuesta?.clase === 'equipo' || deEquipo(sobre), fecha = (hecho && propuesta?.propuesta?.fecha) || sobre?.fecha;
     const cuando = fecha ? dia(fecha).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '') : '';
     return [
-        { id: 'enviado', dice: !primero ? 'Escríbele' : lo ? 'Enviado' : `${el} te ${segun(el, 'ha', 'han')} escrito`, hecho: !!primero },
-        { id: 'contesta', dice: contestado ? lo ? `${el} ${segun(el, 'ha', 'han')} contestado` : 'Has contestado' : !primero || lo ? `Que ${segun(el, 'conteste', 'contesten')} ${el}` : 'Te toca contestar', hecho: contestado },
+        { id: 'enviado', dice: !primero ? 'Escríbele' : lo ? seApunta ? 'Te has apuntado' : 'Enviado' : `${el} ${seApunta ? 'se' : 'te'} ${segun(el, 'ha', 'han')} ${seApunta ? 'apuntado' : 'escrito'}`, hecho: !!primero },
+        { id: 'contesta', dice: si ? lo ? `${el} te ${segun(el, 'ha', 'han')} dicho que sí` : 'Le has dicho que sí' : contestado ? lo ? `${el} ${segun(el, 'ha', 'han')} contestado` : 'Has contestado' : !primero || lo ? `Que ${segun(el, 'conteste', 'contesten')} ${el}` : 'Te toca contestar', hecho: contestado },
         { id: 'trato', dice: hecho ? 'Trato hecho' : estado === 'espera-mia' ? `${el} te ${segun(el, 'propone', 'proponen')} un trato` : estado === 'espera-suya' ? `Que ${el} ${segun(el, 'acepte', 'acepten')} el trato` : 'Cerrar día, sitio y precio', hecho },
         { id: 'dia', dice: equipo ? cuando ? `Recogerlo el ${cuando}` : 'Recogerlo' : cuando ? `El bolo, ${cuando}` : 'El día del bolo', hecho: hecho && !!fecha && diasHasta(hoy, fecha) < 0 },
     ];

@@ -165,12 +165,13 @@ export interface ChatMessage {
     read?: boolean;
     // Propuesta de bolo dentro del chat: se cierra el trato aquí y no por WhatsApp
     // «set»: se le pasa un repertorio del Cancionero, para abrirlo en /grupo
-    tipo?: 'texto' | 'propuesta' | 'respuesta' | 'set';
+    // «apuntado»: lo que dijo al apuntarse al bolo. No se guarda en el chat, se lee de su postulación
+    tipo?: 'texto' | 'propuesta' | 'respuesta' | 'set' | 'apuntado';
     enlace?: { nombre: string; temas: number; url: string };
     pendiente?: boolean;       // escrito sin cobertura: aún no ha salido (solo en este aparato)
     propuesta?: PropuestaBolo;
     propuestaId?: string;      // en una respuesta: a qué propuesta contesta
-    aceptada?: boolean;        // en una respuesta
+    aceptada?: boolean;        // en una respuesta o al apuntarse
 }
 
 // Lo que se acuerda de un bolo en el chat. Sin pago todavía: queda por escrito para los dos

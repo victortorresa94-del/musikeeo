@@ -18,7 +18,7 @@ function haceNada(ts: number, hoy: Date): string {
 export const Lista = ({ filas, abierta, yo, hoy, alAbrir }: { filas: FilaChat[]; abierta?: string; yo: string; hoy: Date; alAbrir: (id: string) => void }) => (
     <ul className="-mx-2 md:mx-0">
         {filas.map(({ chat, quien, turno, sinLeer }) => {
-            const u = chat.lastMessage, dice = u ? `${u.senderId === yo ? 'Tú: ' : ''}${u.text}` : 'Aún no os habéis dicho nada', puesta = chat.id === abierta;
+            const u = chat.lastMessage, dice = u ? `${u.senderId === yo ? 'Tú: ' : ''}${u.text}` : 'Sin mensajes todavía', puesta = chat.id === abierta;
             return (
                 <li key={chat.id}>
                     <button type="button" onClick={() => alAbrir(chat.id)} aria-current={puesta || undefined}

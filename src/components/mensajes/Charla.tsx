@@ -6,7 +6,7 @@ import type { Conocido } from '../../hooks/useMensajes';
 import { tieneContacto } from '../../lib/fuga';
 import { diasHasta, enTexto } from '../../lib/dias';
 import { enTira, fechaLarga } from '../../lib/propuesta';
-import { segun } from '../../lib/texto';
+import { segun, sinBusca } from '../../lib/texto';
 import { comoVa, deAhora, filasDeTrato, loHablado, pasosDe } from '../../lib/trato';
 import { cn } from '../../lib/utils';
 import type { ChatMessage, Event, Listing, Sobre } from '../../types';
@@ -93,12 +93,13 @@ export function Charla({ el, otro, yo, hoy, mensajes, listo, sobre, bolo, anunci
                         const suya = m.senderId === yo, antes = mensajes[i - 1], luego = mensajes[i + 1];
                         const dia = !antes || !mismoDia(antes.timestamp, m.timestamp), sola = !luego || luego.senderId !== m.senderId || luego.timestamp - m.timestamp > 300_000 || luego.tipo === 'respuesta';
                         const set = m.tipo === 'set' && m.enlace ? rutaDeSet(m.enlace.url) : null, viva = m.id === ultima.propuesta?.id, deAntes = viva && m.id !== propuesta?.id;
-                        const cambia = !!sobre?.desde && !!antes && antes.timestamp < sobre.desde && m.timestamp >= sobre.desde;
+                        const cambia = !!sobre?.desde && !!antes && antes.tipo !== 'apuntado' && antes.timestamp < sobre.desde && m.timestamp >= sobre.desde, seApunta = m.tipo === 'apuntado';
                         return (
                             <Fragment key={m.id}>
                                 {dia && <p className="mb-4 mt-5 text-center text-[14px] font-semibold text-muted-foreground first:mt-0">{diaDe(m.timestamp, hoy)}</p>}
                                 {cambia && <p className="mx-auto mb-4 mt-1 max-w-full truncate rounded-full bg-fill px-4 py-1.5 text-[14px] font-semibold text-foreground">{sobre!.titulo}{sobre!.fecha ? `, ${fechaLarga(sobre!.fecha).replace(',', '')}` : ''}</p>}
-                                {m.tipo === 'respuesta' ? (
+                                {seApunta && <p className="mx-auto mb-4 mt-1 w-fit max-w-full rounded-[20px] bg-fill px-4 py-1.5 text-center text-[14px] font-semibold text-foreground text-balance">{suya ? 'Te has' : `${el.corto} se ${segun(el.corto, 'ha', 'han')}`} apuntado a «{sinBusca(sobre?.titulo ?? bolo?.title ?? 'tu bolo')}»</p>}
+                                {seApunta && !m.text ? null : m.tipo === 'respuesta' ? (
                                     <p className={cn('mx-auto mb-4 mt-2 w-fit rounded-full px-4 py-2 text-center text-[15px] font-semibold', m.aceptada ? 'bg-pastel-menta text-pastel-menta-ink' : 'bg-fill text-muted-foreground', m.timestamp > desde && 'llega')}>
                                         {m.aceptada ? `Trato hecho. ${suya ? 'Lo has aceptado' : `${el.corto} lo ${segun(el.corto, 'ha', 'han')} aceptado`}` : `${suya ? 'Has' : `${el.corto} ${segun(el.corto, 'ha', 'han')}`} dicho que no a la propuesta`}
                                     </p>
