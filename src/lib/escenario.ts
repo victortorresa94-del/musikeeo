@@ -4,12 +4,13 @@ import type { Artist } from '../types';
 import type { Cancion, Papel, Puesto } from '../types/cancionero';
 import type { ProviderConFoto } from '../services/explorarService';
 import { norm, palabras, raiz } from '../components/bolos/tablon';
+import { cualToca } from './carteles';
 
 export interface DatosPapel {
     id: Papel;
     nombre: string;             // «Bajo»
     quien: string;              // «bajista»
-    /** Las figuras de barro (/images/figuras), con sus medidas */
+    /** Las figuras de barro (/images/figuras), con sus medidas y en el orden de FAMILIAS (lib/carteles) */
     figuras: { n: string; m: [number, number] }[];
     /** Por qué palabras se le encuentra en las etiquetas y el nombre de una ficha */
     palabras: string[];
@@ -20,13 +21,13 @@ export interface DatosPapel {
 export const TARIMA: [number, number] = [1500, 778];
 
 export const PAPELES: DatosPapel[] = [
-    { id: 'voz', nombre: 'Voz', quien: 'cantante', figuras: [{ n: 'cantante', m: [414, 860] }, { n: 'rumbero', m: [570, 860] }],
+    { id: 'voz', nombre: 'Voz', quien: 'cantante', figuras: [{ n: 'cantante', m: [414, 860] }, { n: 'cantante-2', m: [491, 860] }],
       palabras: ['cantante', 'voz', 'cantautor', 'cantautora', 'vocalista', 'solista', 'cantaor', 'cantaora'], sitios: [[745, 606, 372], [905, 596, 366], [585, 596, 366]] },
-    { id: 'guitarra', nombre: 'Guitarra', quien: 'guitarrista', figuras: [{ n: 'guitarrista', m: [515, 860] }, { n: 'rumbero', m: [570, 860] }],
+    { id: 'guitarra', nombre: 'Guitarra', quien: 'guitarrista', figuras: [{ n: 'guitarrista', m: [515, 860] }, { n: 'guitarrista-2', m: [492, 860] }, { n: 'rumbero', m: [570, 860] }],
       palabras: ['guitarra', 'guitarrista', 'guitarras', 'flamenco'], sitios: [[455, 520, 350], [285, 452, 330], [610, 470, 330]] },
-    { id: 'bajo', nombre: 'Bajo', quien: 'bajista', figuras: [{ n: 'bajista', m: [504, 860] }, { n: 'bajista-2', m: [513, 860] }],
+    { id: 'bajo', nombre: 'Bajo', quien: 'bajista', figuras: [{ n: 'bajista', m: [504, 860] }, { n: 'bajista-2', m: [513, 860] }, { n: 'bajista-3', m: [499, 860] }],
       palabras: ['bajo', 'bajista', 'contrabajo', 'contrabajista'], sitios: [[1050, 528, 352], [1200, 452, 330]] },
-    { id: 'bateria', nombre: 'Batería', quien: 'batería', figuras: [{ n: 'baterista', m: [672, 780] }],
+    { id: 'bateria', nombre: 'Batería', quien: 'batería', figuras: [{ n: 'baterista', m: [672, 780] }, { n: 'baterista-2', m: [700, 780] }],
       palabras: ['bateria', 'baterista', 'baterias', 'batera'], sitios: [[748, 384, 322], [1010, 372, 300]] },
     { id: 'teclas', nombre: 'Teclas', quien: 'teclista', figuras: [{ n: 'teclista', m: [549, 860] }],
       palabras: ['teclas', 'teclista', 'teclado', 'teclados', 'piano', 'pianista', 'sinte'], sitios: [[478, 366, 300], [1010, 366, 300]] },
@@ -64,6 +65,13 @@ export function montar(papeles: Papel[], voces: string[] = []): Puesto[] {
 }
 
 // ─── La tarima ───────────────────────────────────────────────────────────────
+/** A cada persona, su figura: la misma que en su polaroid. Si ya hay una igual en el escenario, la siguiente */
+function figuraDelPuesto({ papel, uid, nombre }: Pick<Puesto, 'papel' | 'uid' | 'nombre'>, n = 0, usadas = new Set<string>()): DatosPapel['figuras'][number] {
+    const { figuras } = papelDe(papel), clave = uid || nombre, i = clave ? cualToca(clave, figuras.length) : n;
+    const orden = figuras.map((_, k) => figuras[(i + k) % figuras.length]);
+    return orden.find(f => !usadas.has(f.n)) ?? orden[0];
+}
+
 export interface Colocado { i: number; puesto: Puesto; x: number; y: number; alto: number; ancho: number; figura: string; medida: [number, number]; capa: number }
 
 const REJILLA = [350, 450, 550].flatMap((y, f) => Array.from({ length: 9 }, (_, i): [number, number, number] => [250 + i * 122 + (f % 2) * 40, y, 292 + f * 28]))
@@ -72,7 +80,7 @@ const hueco = ([x, y]: readonly number[], de: [number, number][]) => Math.min(..
 
 /** Cada puesto en su sitio: la batería y el DJ detrás, la voz delante; si un sitio está cogido, el de al lado */
 export function colocar(puestos: Puesto[]): Colocado[] {
-    const cogidos: [number, number][] = [];
+    const cogidos: [number, number][] = [], usadas = new Set<string>();
     const veces = new Map<Papel, number>();
     const libre = ([x, y]: readonly number[]) => !cogidos.some(([a, b]) => Math.abs(a - x) < 118 && Math.abs(b - y) < 76);
     return puestos.map((puesto, i) => {
@@ -82,7 +90,8 @@ export function colocar(puestos: Puesto[]): Colocado[] {
         // Sin hueco en los suyos: el sitio de la madera más lejos de todos los demás
         const [x, y, alto] = suyos.find(libre) ?? [...REJILLA].sort((a, b) => hueco(b, cogidos) - hueco(a, cogidos))[0];
         cogidos.push([x, y]);
-        const f = p.figuras[n % p.figuras.length];
+        const f = figuraDelPuesto(puesto, n, usadas);
+        usadas.add(f.n);
         return { i, puesto, x, y, alto, ancho: alto * f.m[0] / f.m[1], figura: f.n, medida: f.m, capa: Math.round(y) };
     });
 }

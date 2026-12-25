@@ -65,10 +65,12 @@ export function giroDe(id: string, max = 2.2): number {
     const g = (azar(semillaDe(id))() - 0.5) * 2 * max;
     return +(Math.abs(g) < 0.5 ? (g < 0 ? -0.6 : 0.6) : g).toFixed(2);
 }
-// Las figuras de barro que hay de dos maneras
-const GEMELAS: Record<string, string> = { bajista: 'bajista-2', guitarrista: 'rumbero' };
+// Las figuras de barro que hay de varias maneras
+export const FAMILIAS = { cantante: ['cantante', 'cantante-2'], guitarrista: ['guitarrista', 'guitarrista-2', 'rumbero'], bajista: ['bajista', 'bajista-2', 'bajista-3'], baterista: ['baterista', 'baterista-2'] };
+/** Cuál de `n` le toca a esta persona: siempre la misma */
+export const cualToca = (clave: string, n: number) => Math.floor(azar(semillaDe(clave))() * n);
 /** Sin foto, a cada persona le toca siempre la misma figura, y no salen todas iguales */
-export const laSuya = (dibujo: string, uid: string) => dibujo.replace(/\/(bajista|guitarrista)\.webp$/, (todo, f: string) => azar(semillaDe(uid))() < 0.5 ? todo : `/${GEMELAS[f]}.webp`);
+export const laSuya = (dibujo: string, uid: string) => dibujo.replace(/\/(cantante|guitarrista|bajista|baterista)\.webp$/, (_, f: keyof typeof FAMILIAS) => `/${FAMILIAS[f][cualToca(uid, FAMILIAS[f].length)]}.webp`);
 /** Cómo cuelga un papel: lo torcido que está él y su celo */
 export const cuelgaDe = (clave: string, max = 2.2): Record<`--${string}`, string> => ({ '--giro': `${giroDe(clave, max)}deg`, '--celo': `${giroDe(`${clave}c`, 6)}deg` });
 /** ¿Dice ya el titular la ciudad? «Boda en Sitges» no necesita «Sitges» debajo */
