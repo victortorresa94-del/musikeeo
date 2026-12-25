@@ -234,7 +234,7 @@ export default function Cancionero() {
 
     return (
         <ConMenu activo={{ ver, lista: listaId }} onLista={elegirLista} onVer={cambiarVer} onOpcionesLista={l => setOpcionesLista(l)}>
-        <div className={cn('max-w-3xl mx-auto lg:max-w-none lg:mx-0 px-4 md:px-0 pt-3 md:pt-6', elegidas?.length ? 'pb-52 sm:pb-40' : 'pb-16')}>
+        <div className={cn('max-w-3xl mx-auto md:max-w-none lg:mx-0 px-4 md:px-7 lg:px-0 pt-3 md:pt-6', elegidas?.length ? 'pb-52 sm:pb-40' : 'pb-16')}>
             <h1 className="font-heading text-[28px] font-bold leading-tight text-foreground">Cancionero</h1>
             <p className="mt-0.5 text-[17px] text-muted-foreground">¿Qué tocamos hoy?</p>
 
@@ -489,7 +489,7 @@ export default function Cancionero() {
                 dentro de la página, el «animate-fade-in-up» de MainLayout deja un transform puesto y la
                 barra salía al final de la lista en vez de abajo de la pantalla */}
             {elegidas && elegidas.length > 0 && createPortal(
-                <div className="fixed inset-x-0 md:left-64 bottom-[calc(52px+env(safe-area-inset-bottom))] md:bottom-0 z-[45] px-4 py-3 bg-chrome backdrop-blur-2xl border-t border-hairline">
+                <div className="fixed inset-x-0 bottom-0 z-[55] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] bg-chrome backdrop-blur-2xl border-t border-hairline">
                     {/* En el móvil, dos filas: lo de las elegidas arriba y el repertorio, grande, abajo */}
                     <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                         <div className="flex items-center gap-2 sm:gap-3 min-w-0">

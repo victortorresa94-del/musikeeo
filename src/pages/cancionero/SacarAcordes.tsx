@@ -84,7 +84,7 @@ export default function SacarAcordes() {
 
     const volver = destino ? `/cancionero/${destino.id}` : repertorio ? `/cancionero/repertorio/${repertorio.id}` : '/cancionero';
     return (
-        <div className="max-w-3xl mx-auto px-4 md:px-0 pt-3 md:pt-6 pb-36 md:pb-16">
+        <div className="max-w-3xl md:max-lg:max-w-none mx-auto px-4 md:px-7 lg:px-0 pt-3 md:pt-6 pb-36 md:pb-16">
             <div className="flex items-center justify-between gap-3">
                 <Link to={volver} className="inline-flex items-center -ml-1.5 text-[15px] text-muted-foreground active:opacity-60">
                     <ChevronLeft className="h-5 w-5" /> {destino ? destino.titulo : repertorio ? repertorio.nombre : 'Cancionero'}
@@ -152,13 +152,13 @@ export default function SacarAcordes() {
                     </div>
                     <Reproductor url={fase.url} resultado={fase.resultado} />
 
-                    {/* Ordenador: al final. Móvil: fija encima de la barra de navegación */}
+                    {/* Ordenador: al final. Móvil: fija abajo, donde va la pastilla de la app */}
                     <button onClick={guardarCancion}
                         className="hidden md:block pulsable mt-5 px-10 h-[52px] rounded-[14px] bg-primary text-primary-foreground font-semibold text-[16px]">
                         {destino ? 'Ponerlos en la ficha' : 'Guardar en el cancionero'}
                     </button>
                     {createPortal(
-                        <div className="md:hidden fixed inset-x-0 bottom-[calc(52px+env(safe-area-inset-bottom))] z-[45] px-4 py-3 bg-chrome backdrop-blur-2xl border-t border-hairline">
+                        <div className="md:hidden fixed inset-x-0 bottom-0 z-[55] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] bg-chrome backdrop-blur-2xl border-t border-hairline">
                             <button onClick={guardarCancion} className="pulsable w-full h-[52px] rounded-[14px] bg-primary text-primary-foreground font-semibold text-[16px]">
                                 {destino ? 'Ponerlos en la ficha' : 'Guardar en el cancionero'}
                             </button>
@@ -225,7 +225,7 @@ function Reproductor({ url, resultado }: { url: string; resultado: ResultadoEscu
 
     return (
         <>
-            <div className="sticky top-[calc(env(safe-area-inset-top)+3.5rem)] md:top-14 z-20 -mx-4 md:mx-0 mt-4 px-4 md:px-0 py-2 bg-chrome backdrop-blur-2xl border-b border-hairline flex items-center gap-3">
+            <div className="sticky top-[calc(env(safe-area-inset-top)+var(--menu))] md:top-menu z-20 -mx-4 md:mx-0 mt-4 px-4 md:px-0 py-2 bg-chrome backdrop-blur-2xl border-b border-hairline flex items-center gap-3">
                 <button onClick={alternar} aria-label={sonando ? 'Pausar' : 'Escuchar'}
                     className="pulsable h-11 w-11 shrink-0 rounded-full bg-foreground text-background flex items-center justify-center">
                     {sonando ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}

@@ -1,6 +1,7 @@
 // Las reglas del tablón de bolos: chips por momento, sin acentos y por palabras enteras
 // (así «bar» no casa con «Barcelona»). Se mira el tipo, las etiquetas, el título y el sitio.
 import type { Event } from '../../types';
+import { cuandoEs, dia } from '../../lib/dias';
 
 export const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
@@ -64,6 +65,18 @@ export const diaSemana = (d: Date) => sinPunto(d.toLocaleDateString('es-ES', { w
 export const mesCorto = (d: Date) => sinPunto(d.toLocaleDateString('es-ES', { month: 'short' }));
 export const horaDe = (f: FechaBolo | null) => f?.conHora ? f.d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
 
+/** «Gràcia, Barcelona» → «Gràcia» */
+export const ciudadCorta = (loc?: string) => (loc || '').split(',')[0].trim();
+
+/** «Hoy», «Mañana» o «sáb 26 dic» */
+export function cuandoCorto(s: string) {
+    if (!fechaDe(s)) return '';
+    const c = cuandoEs(new Date(), s);
+    if (c === 'Hoy' || c === 'Mañana') return c;
+    const d = dia(s);
+    return `${diaSemana(d)} ${d.getDate()} ${mesCorto(d)}`;
+}
+
 /** «1.500 €» (con punto también en los miles de cuatro cifras); sin precio, «A convenir» */
 export function precioBolo(p?: number) {
     if (!p || !isFinite(p) || p <= 0) return 'A convenir';
@@ -88,12 +101,12 @@ export function etiquetasDe(e: Pick<Event, 'type' | 'tags'>, max = 3) {
     return [...propias, ...categoria].slice(0, max);
 }
 
-/** Los filtros de antes (hoja de filtros): el tipo de encargo que se guarda en `type` */
-export const TIPOS_ENCARGO = [
-    { id: 'todos', nombre: 'Todos', tipos: [] },
-    { id: 'bolo', nombre: 'Bolo', tipos: ['gig'] },
-    { id: 'jam', nombre: 'Jam', tipos: ['jam'] },
-    { id: 'sesion', nombre: 'Sesión', tipos: ['session'] },
-    { id: 'colaboracion', nombre: 'Colaboración', tipos: ['collab'] },
-] as const;
-export type TipoEncargo = typeof TIPOS_ENCARGO[number]['id'];
+/** «ahora», «hace 5 min», «ayer»… desde que se colgó */
+export function haceCuanto(iso: string) {
+    const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+    if (isNaN(m)) return '';
+    if (m < 60) return `hace ${Math.max(1, m)} min`;
+    if (m < 1440) return `hace ${Math.floor(m / 60)} h`;
+    if (m < 2880) return 'ayer';
+    return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
+}

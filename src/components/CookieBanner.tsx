@@ -1,7 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cookie } from 'lucide-react';
 import { useCookieConsent } from '../lib/cookieConsent';
+import { conBarraPropia } from '../lib/rutas';
+import { cn } from '../lib/utils';
 
 export default function CookieBanner() {
     const { hasDecided, accept, reject } = useCookieConsent();
@@ -12,47 +13,25 @@ export default function CookieBanner() {
     return (
         <AnimatePresence>
             {!hasDecided && (
-                <motion.div
+                <motion.section
                     initial={{ y: 100, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: 100, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 320, damping: 32 }}
                     role="dialog"
-                    aria-live="polite"
                     aria-label="Aviso de cookies"
-                    className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 md:bottom-6 md:left-auto md:right-6 md:max-w-md z-[60]"
+                    className={cn('fixed inset-x-3 z-[60] rounded-[20px] bg-sheet p-3 shadow-e3 ring-1 ring-hairline md:inset-x-auto md:bottom-5 md:right-5 md:w-[380px]',
+                        conBarraPropia(pathname) ? 'bottom-[calc(92px+env(safe-area-inset-bottom))]' : 'bottom-[calc(var(--pie)+6px)]')}
                 >
-                    <div className="bg-card border border-border rounded-2xl shadow-2xl p-5 backdrop-blur-md">
-                        <div className="flex items-start gap-3 mb-4">
-                            <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary-ink flex items-center justify-center shrink-0">
-                                <Cookie size={18} />
-                            </div>
-                            <div className="flex-1">
-                                <p className="text-foreground font-bold text-sm leading-snug">Cookies en Musikeeo</p>
-                                <p className="text-muted-foreground text-xs mt-1 leading-relaxed">
-                                    Usamos cookies técnicas necesarias para el funcionamiento del sitio. Con tu permiso,
-                                    también usamos cookies de analítica para entender cómo se usa Musikeeo y mejorarlo.
-                                    Puedes cambiar tu elección en cualquier momento.{' '}
-                                    <Link to="/cookies" className="text-primary-ink hover:underline">Más info</Link>.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="flex flex-col sm:flex-row gap-2">
-                            <button
-                                onClick={reject}
-                                className="w-full sm:flex-1 h-11 shrink-0 rounded-xl bg-muted hover:bg-muted/80 text-foreground text-sm font-semibold transition-colors border border-border"
-                            >
-                                Solo necesarias
-                            </button>
-                            <button
-                                onClick={accept}
-                                className="w-full sm:flex-1 h-11 shrink-0 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold transition-colors"
-                            >
-                                Aceptar todas
-                            </button>
-                        </div>
+                    <p className="px-1.5 pt-0.5 text-[14px] leading-snug text-foreground">
+                        Cookies, las justas. ¿Nos dejas contar también las visitas?{' '}
+                        <Link to="/cookies" className="font-semibold underline decoration-1 underline-offset-[3px]">Saber más</Link>
+                    </p>
+                    <div className="mt-2.5 grid grid-cols-2 gap-2">
+                        <button type="button" onClick={reject} className="pulsable h-11 rounded-full bg-fill text-[15px] font-semibold text-foreground">Solo las justas</button>
+                        <button type="button" onClick={accept} className="pulsable h-11 rounded-full bg-foreground text-[15px] font-semibold text-background">Vale, todas</button>
                     </div>
-                </motion.div>
+                </motion.section>
             )}
         </AnimatePresence>
     );

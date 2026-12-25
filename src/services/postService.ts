@@ -3,10 +3,11 @@ import {
 } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import { db, storage } from '../lib/firebase';
+import { haCambiado } from '../lib/vistos';
 import type { Post, UserMode } from '../types';
 
 export const POST_LIMITS = {
-    imageMB: 10,
+    imageMB: 40,       // en el móvil; antes de subirla se achica
     videoMB: 100,
     videoSeconds: 90,
     caption: 500,
@@ -61,10 +62,12 @@ export const postService = {
     async create(params: {
         file: File;
         caption: string;
+        /** La miniatura del vídeo, si ya se ha sacado al elegirlo */
+        poster?: Blob | null;
         author: { uid: string; name: string; photo?: string; role?: UserMode; genres?: string[]; location?: string };
         onProgress?: (p: number) => void;
     }): Promise<Post> {
-        const { file, caption, author, onProgress } = params;
+        const { file, caption, poster, author, onProgress } = params;
         const video = isVideoFile(file);
         const stamp = Date.now();
         const base = `posts/${author.uid}/${stamp}`;
@@ -72,7 +75,7 @@ export const postService = {
 
         let posterUrl: string | undefined, posterPath: string | undefined;
         if (video) {
-            const { blob } = await videoPoster(file);
+            const blob = poster ?? (await videoPoster(file)).blob;
             if (blob) {
                 posterPath = `${base}_poster.jpg`;
                 posterUrl = await upload(posterPath, blob, 'image/jpeg');
@@ -93,6 +96,7 @@ export const postService = {
             createdAt: new Date().toISOString(),
         };
         const created = await addDoc(collection(db, 'posts'), data);
+        haCambiado();
         return { id: created.id, ...data };
     },
 
@@ -108,6 +112,7 @@ export const postService = {
 
     async remove(post: Post) {
         await deleteDoc(doc(db, 'posts', post.id));
+        haCambiado();
         await Promise.allSettled([
             deleteObject(ref(storage, post.mediaPath)),
             post.posterPath ? deleteObject(ref(storage, post.posterPath)) : Promise.resolve(),

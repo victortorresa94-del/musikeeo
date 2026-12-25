@@ -188,7 +188,7 @@ export function VistaTareas({ de }: { de?: string }) {
                     <div aria-hidden className="pointer-events-none fixed z-[90] max-w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-sheet border border-hairline shadow-e3 px-3 py-2 text-[15px] font-semibold text-foreground truncate"
                         style={{ left: arrastre.x, top: arrastre.y }}>{arrastre.tarea.texto}</div>
                     {destinosExtra.length > 0 && (
-                        <div className="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom)+76px)] md:bottom-6 z-[85] mx-auto max-w-2xl rounded-2xl bg-sheet border border-hairline shadow-e3 p-2">
+                        <div className="fixed left-3 right-3 bottom-[calc(var(--pie)+8px)] md:bottom-6 z-[85] mx-auto max-w-2xl rounded-2xl bg-sheet border border-hairline shadow-e3 p-2">
                             <p className="px-1 pb-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Suéltala en…</p>
                             <div className="flex flex-wrap gap-1.5">
                                 {destinosExtra.map(d => (

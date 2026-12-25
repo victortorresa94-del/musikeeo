@@ -3,7 +3,7 @@ import { db } from '../lib/firebase';
 import { datosDelPegado, leerCancion } from '../lib/acordes';
 import type { PlanJuntar } from '../lib/duplicadas';
 import { apuntarVersion, type MotivoVersion } from './versionesService';
-import type { AjustesCancion, Bolo, Cancion, Lista, Repertorio, Tarea } from '../types/cancionero';
+import type { AjustesCancion, Bolo, Cancion, Escenario, Lista, Puesto, Repertorio, Tarea } from '../types/cancionero';
 
 // El cancionero vive primero en el móvil (funciona sin cuenta y sin cobertura, en el bolo)
 // y, con cuenta, se copia a users/{uid}/canciones y users/{uid}/repertorios para tenerlo
@@ -419,6 +419,12 @@ export const almacenTareas = crearAlmacen<Tarea>('musikeeo-tareas-v1', 'tareas',
     ...siHay({ hecha: t.hecha, cancionId: t.cancionId, cancionTitulo: t.cancionTitulo, repertorioId: t.repertorioId, repertorioNombre: t.repertorioNombre, boloId: t.boloId, boloTitulo: t.boloTitulo, para: t.para }),
 }));
 
+// Quién toca en cada fecha de la ruta. Mientras la cuenta no tenga su regla, se queda en el móvil
+export const almacenEscenarios = crearAlmacen<Escenario>('musikeeo-escenarios-v1', 'escenarios', e => ({
+    puestos: e.puestos.map(p => siHay({ papel: p.papel, estado: p.estado, nombre: p.nombre, uid: p.uid, preguntados: p.preguntados?.length ? p.preguntados : undefined })),
+    creadaEn: e.creadaEn, actualizadaEn: e.actualizadaEn,
+}));
+
 export const AJUSTES_INICIALES: AjustesCancion = {
     semitonos: 0,
     cejilla: 0,
@@ -494,6 +500,13 @@ function crearTarea(datos: Partial<Omit<Tarea, 'id' | 'creadaEn' | 'actualizadaE
     });
 }
 
+/** Quién toca ese día, entero (el id es el de la fecha en la ruta) */
+function ponerEscenario(id: string, puestos: Puesto[]): Escenario {
+    const antes = almacenEscenarios.estado().items.find(e => e.id === id);
+    const ahora = new Date().toISOString();
+    return almacenEscenarios.guardar({ id, puestos: puestos.slice(0, 30), creadaEn: antes?.creadaEn ?? ahora, actualizadaEn: ahora });
+}
+
 // Al borrar una canción, sale también de los repertorios
 async function borrarCancion(id: string) {
     for (const r of almacenRepertorios.estado().items) {
@@ -565,6 +578,7 @@ function cargar(uid: string | null) {
     almacenListas.cargar(uid);
     almacenBolos.cargar(uid);
     almacenTareas.cargar(uid);
+    almacenEscenarios.cargar(uid);
     try { localStorage.setItem(CLAVE_ULTIMO, uid || INVITADO); } catch { /* sin almacenamiento */ }
 }
 
@@ -578,6 +592,7 @@ function cargarPrevio() {
     almacenListas.cargarPrevio(ultimo);
     almacenBolos.cargarPrevio(ultimo);
     almacenTareas.cargarPrevio(ultimo);
+    almacenEscenarios.cargarPrevio(ultimo);
 }
 if (typeof window !== 'undefined') cargarPrevio();
 // Solo en desarrollo: para las pruebas (en producción no existe)
@@ -596,6 +611,7 @@ function refrescarTodo() {
     void almacenListas.refrescar();
     void almacenBolos.refrescar();
     void almacenTareas.refrescar();
+    void almacenEscenarios.refrescar();
 }
 let refrescoIniciado = false;
 function iniciarRefresco() {
@@ -628,6 +644,7 @@ export const cancioneroService = {
     crearTarea,
     guardarTarea: almacenTareas.guardar,
     borrarTarea: almacenTareas.borrar,
+    ponerEscenario,
     // Borrar todo el cancionero (canciones, repertorios, listas y bolos) para empezar de cero
     vaciarTodo: async () => { await Promise.all([almacenCanciones.vaciar(), almacenRepertorios.vaciar(), almacenListas.vaciar(), almacenBolos.vaciar()]); },
 };

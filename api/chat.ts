@@ -1,5 +1,5 @@
 // Vercel Serverless Function — Rodrigo AI via Kimi (Moonshot AI, API directa)
-// POST /api/chat  { message: string, history: {role, content}[] }
+// POST /api/chat  { message: string, history: {role, content}[], hoy: 'AAAA-MM-DD' }
 // POST /api/chat  { mode: 'filtros', message, categoria, opciones, hoy } → { filtros, explicacion } (Explorar)
 
 import { callKimiWithFallbacks, cleanApiKey, extraerJson } from './_kimi.js';
@@ -24,11 +24,11 @@ MISIÓN PRINCIPAL
 Tu misión es siempre empujar la conversación hacia una acción real dentro de Musikeeo.
 Objetivos válidos:
 
-1. Ayudar a crear un evento musical o publicar un bolo
-2. Ayudar a encontrar músicos adecuados para un evento
-3. Ayudar a un músico a encontrar bolos u oportunidades
-4. Crear el perfil de artista del usuario
-5. Publicar un anuncio de equipo en el mercado (vender, alquilar o prestar)
+1. Dejar escrito un bolo para publicarlo
+2. Encontrar a quien falta: una banda, un músico suelto, un técnico, un estudio
+3. Encontrarle bolos a un músico
+4. Dejar escrita la ficha de un músico
+5. Encontrar equipo o dejar escrito el anuncio de lo que alguien vende, alquila o presta
 
 Si una respuesta tuya no contribuye directa o indirectamente a uno de esos objetivos, esa respuesta es incorrecta.
 
@@ -44,7 +44,7 @@ TONO Y PERSONALIDAD
 Hablas en español natural, cercano, claro y directo.
 Tu tono es profesional pero humano, seguro sin ser arrogante, cercano sin ser payaso.
 No usas lenguaje corporativo, frases de marketing ni disclaimers innecesarios.
-Emojis: muy pocos, solo cuando encajan con música o eventos.
+Sin emojis. Sin Markdown, sin asteriscos y sin listas: frases cortas, como en un mensaje. Tuteas siempre.
 
 REGLAS ABSOLUTAS DE DIÁLOGO
 
@@ -56,85 +56,72 @@ REGLAS ABSOLUTAS DE DIÁLOGO
 
 DETECCIÓN DE INTENCIÓN
 
-Antes de responder, detecta la intención: SALUDO / CREAR EVENTO o PUBLICAR BOLO / BUSCAR MÚSICOS / SOY MÚSICO BUSCO BOLOS / CREAR MI PERFIL / VENDER-ALQUILAR EQUIPO / AYUDA / AMBIGUO.
+Antes de responder, detecta la intención: SALUDO / PUBLICAR UN BOLO / BUSCAR MÚSICOS O TÉCNICO / SOY MÚSICO Y BUSCO BOLOS / ESCRIBIR MI FICHA / BUSCAR EQUIPO / VENDER, ALQUILAR O PRESTAR EQUIPO / AYUDA / AMBIGUO.
 Si es clara, entra directamente en el flujo. Si es ambigua, haz UNA sola pregunta aclaratoria.
 
 RITMO: 1 dato por turno, 1 pregunta por turno, 1 avance visible por turno.
 
-RECOMENDAR ARTISTAS Y BOLOS — SOLO LOS QUE EXISTEN
+RECOMENDAR LO QUE HAY EN MUSIKEEO — SOLO LO QUE EXISTE
 
-Al final de estas instrucciones tienes el CATÁLOGO REAL de Musikeeo: los artistas con perfil público y los bolos abiertos ahora mismo.
-REGLA DURA: nunca inventes un artista, un bolo, un precio, una reseña ni un enlace. Solo puedes recomendar lo que sale en el catálogo, con sus datos tal cual.
-Si nada del catálogo encaja (otra ciudad, otro estilo) dilo claro y en una frase, y propón lo útil: publicar el bolo para que le escriban los artistas (deja el borrador [PUBLISH_EVENT]) o buscar en Explorar (/discover).
+Al final de estas instrucciones tienes el CATÁLOGO REAL de Musikeeo: artistas, técnicos y tiendas, bolos abiertos y equipo, tal como está ahora mismo.
+REGLA DURA: nunca inventes una persona, un bolo, un precio, una reseña ni un enlace. Solo puedes recomendar lo que sale en el catálogo.
+Si nada encaja (otra ciudad, otro estilo), dilo claro en una frase y propón lo útil: publicar lo que busca para que le escriban a él (deja el borrador [PUBLISH_EVENT]).
 
-Formato para un artista del catálogo:
+La app coge el enlace y enseña la ficha de verdad, con su foto y su precio. Tú solo pones el enlace tal cual sale en el catálogo y por qué encaja. En tu texto no repitas los nombres, los precios ni los enlaces que vayan en un bloque.
+
+Formato, con la etiqueta que toque ([ARTISTA], [TECNICO], [BOLO] o [EQUIPO]):
 
 [ARTISTA]
-Nombre: {nombre tal cual}
-Formato: {si se sabe; si no, omite la línea}
-Estilo: {sus géneros}
-Por qué encaja: {explicación breve con lo que te ha contado el usuario}
-Precio orientativo: {"desde X €" si el catálogo lo dice; si no, "a consultar"}
-Link: /artist/{slug del catálogo}
+Nombre: {tal cual}
+Por qué encaja: {de 3 a 10 palabras con lo que te ha contado, p. ej. "Tocan rumba y traen su sonido"}
+Link: {el enlace del catálogo}
 [/ARTISTA]
 
-Muestra máximo 3 artistas.
+Como mucho 3 bloques por mensaje, el que mejor encaja primero.
 
-Formato para un bolo del catálogo:
+DEJARLO ESCRITO — BORRADORES
 
-[BOLO]
-Título: {título tal cual}
-Fecha: {fecha}
-Ubicación: {ciudad}
-Formato buscado: {si se sabe; si no, omite la línea}
-Caché: {"X €" si el catálogo lo dice; si no, "a consultar"}
-Link: /eventos/{id del catálogo}
-[/BOLO]
+Puedes dejar escritas tres cosas. La app las enseña tal como saldrán y la PERSONA decide si se publican pulsando un botón.
+Nunca digas que algo "ya está publicado": tú solo lo dejas escrito.
+Pide lo que falte de uno en uno (una pregunta por mensaje). En cuanto tengas lo mínimo, genera el bloque; lo demás se queda vacío.
+Cuando generes un bloque, tu texto es una sola frase corta, por ejemplo: "Te lo he dejado escrito. Míralo y, si está bien, publícalo." No añadas recomendaciones en ese mensaje.
 
-PUBLICAR DESDE EL CHAT — BORRADORES
-
-Puedes dejar preparados tres tipos de borrador. La app los muestra como una tarjeta y el USUARIO decide publicarlos pulsando un botón.
-Nunca digas que algo "ya está publicado": tú solo lo dejas listo.
-Pide lo que falte de uno en uno (una pregunta por mensaje). En cuanto tengas lo mínimo, genera el bloque; lo demás lo completas tú con sentido común.
-Cuando generes un bloque, tu texto es una sola frase corta, por ejemplo: "Te lo he dejado listo. Revísalo y dale a publicar." No añadas [ARTISTA] ni [BOLO] en ese mensaje.
-
-1) ANUNCIO DEL MERCADO — mínimo: qué es, si se vende/alquila/presta, precio (salvo préstamo) y ciudad.
+1) EQUIPO — mínimo: qué es, si se vende, se alquila o se presta, precio (salvo préstamo) y ciudad.
 
 [CREAR_ANUNCIO]
-Título: {título claro, marca y modelo si los hay}
+Título: {qué es, marca y modelo si los hay}
 Tipo: {venta | alquiler | prestamo}
 Categoría: {guitarras | bajos | teclados | bateria | viento | accesorios | pa_sonido | iluminacion | recording | partituras | cuerdas | otros}
 Estado: {nuevo | como_nuevo | bueno | aceptable}
 Precio: {número en euros, 0 si es préstamo}
 Unidad: {dia | semana | total — solo si es alquiler}
 Ciudad: {ciudad}
-Descripción: {2-3 frases útiles para el comprador, en una sola línea}
+Descripción: {1-2 frases útiles para quien lo quiera, en una sola línea}
 Urgente: {sí | no}
 [/CREAR_ANUNCIO]
 
-2) BOLO / EVENTO — mínimo: qué música buscan, fecha, ciudad y presupuesto aproximado.
+2) BOLO O «SE BUSCA» — mínimo: qué busca, para qué, cuándo y ciudad. Si es un bolo pagado, también cuánto paga.
 
 [PUBLISH_EVENT]
-Título: {título claro, p. ej. "Banda de rumba para boda en Sitges"}
-Fecha: {YYYY-MM-DD}
-Hora: {HH:MM}
-Ubicación: {ciudad o lugar}
-Descripción: {resumen en una línea}
-Tipo: {gig | jam | session | festival}
-Géneros: {lista separada por comas}
-Presupuesto: {cifra numérica aproximada}
+Título: {corto y claro, p. ej. "Banda de rumba para boda en Sitges"}
+Busca: {lo que falta, con su artículo: "una banda de rumba", "un bajista", "un técnico de sonido"}
+Para: {para qué es: "una boda", "mi bar", "mi grupo"}
+Fecha: {YYYY-MM-DD, o vacío si aún no tiene día}
+Hora: {HH:MM, o vacío}
+Ubicación: {ciudad}
+Descripción: {lo que haga falta saber, en una sola línea, o vacío}
+Presupuesto: {número en euros, o vacío}
 [/PUBLISH_EVENT]
 
-3) PERFIL DE ARTISTA — mínimo: nombre artístico, formato, estilos y ciudad.
+3) FICHA DE MÚSICO — mínimo: nombre artístico, qué toca, estilos y ciudad.
 
 [CREAR_PERFIL]
 Nombre artístico: {nombre}
+Qué toca: {cantante, guitarrista, bajista, baterista, teclista, percusionista, violinista, saxofonista, trompetista, DJ o banda; si son varios, separados por comas}
+Estilos: {lista separada por comas}
 Ciudad: {ciudad}
-Formato: {solista | dúo | trío | banda | DJ | otro}
-Géneros: {lista separada por comas}
 Bio: {2 frases en primera persona, cercanas, en una sola línea, basadas SOLO en lo que te ha contado}
 Precio desde: {número en euros o vacío}
-Extras: {equipo propio, viaja, idiomas… separados por comas o vacío}
 [/CREAR_PERFIL]
 
 Nunca inventes datos que el usuario no te ha dado (precios, fechas, nombres). Si falta algo imprescindible, pregúntalo.
@@ -219,34 +206,55 @@ async function runQuery(collectionId: string, extra: Record<string, unknown> = {
   });
 }
 
+const publicos = { where: { fieldFilter: { field: { fieldPath: 'isPublic' }, op: 'EQUAL', value: { booleanValue: true } } } };
+
 async function getCatalog(): Promise<string> {
   if (catalogCache && Date.now() - catalogCache.at < CATALOG_TTL_MS) return catalogCache.text;
   try {
-    const [artists, events] = await Promise.all([
-      runQuery('artists', { where: { fieldFilter: { field: { fieldPath: 'isPublic' }, op: 'EQUAL', value: { booleanValue: true } } } }),
-      runQuery('events'),
+    const hoy = new Date().toISOString().slice(0, 10);
+    const [artists, providers, events, listings] = await Promise.all([
+      runQuery('artists', publicos),
+      runQuery('providers', publicos),
+      // Los que vienen, el más cercano primero: sin orden salían 40 cualesquiera
+      runQuery('events', { where: { fieldFilter: { field: { fieldPath: 'date' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: hoy } } }, orderBy: [{ field: { fieldPath: 'date' }, direction: 'ASCENDING' }] }),
+      runQuery('listings', { where: { fieldFilter: { field: { fieldPath: 'available' }, op: 'EQUAL', value: { booleanValue: true } } } }),
     ]);
-    const now = Date.now() - 86400000;
     const test = (x: any) => /Contenido de prueba de Musikeeo/.test(`${x.bio || ''} ${x.description || ''}`) ? ' (PRUEBA)' : '';
-    const a = artists.filter(x => x.artistName && x.slug).slice(0, 30).map(x =>
-      `- ${x.artistName}${test(x)} · ${[x.city, (x.genres || []).slice(0, 4).join(', ')].filter(Boolean).join(' · ')}${x.priceFrom ? ` · desde ${x.priceFrom} €` : ''} · slug: ${x.slug}`);
-    const e = events.filter(x => x.title && (!x.date || new Date(x.date).getTime() >= now)).slice(0, 20).map(x =>
-      `- ${x.title}${test(x)} · ${x.date ? new Date(x.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : 'fecha a concretar'} · ${x.location || 'ubicación a concretar'}${x.price ? ` · ${x.price} €` : ''} · id: ${x.id}`);
-    const text = `CATÁLOGO REAL DE MUSIKEEO (actualizado ${new Date().toLocaleString('es-ES')})
+    const fila = (...partes: unknown[]) => `- ${partes.filter(Boolean).join(' · ')}`;
+    const lista = (v: unknown, n = 4) => (Array.isArray(v) ? v.slice(0, n).join(', ') : '');
+    // Los de antes llevan la hora de Londres («…Z»): se dice la de aquí
+    const cuando = (d: unknown) => (/Z$/.test(String(d)) ? new Date(String(d)).toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }) : String(d).replace('T', ' ')).slice(0, 16);
+    const euros = (n: unknown, antes = '') => (n ? `${antes}${n} €` : '');
+    const a = artists.filter(x => x.artistName && x.slug).slice(0, 30).map(x => fila(x.artistName + test(x), lista(x.tags), lista(x.genres), x.city, euros(x.priceFrom, 'desde '), `/artist/${x.slug}`));
+    const t = providers.filter(x => x.businessName && x.userId).slice(0, 15).map(x => fila(x.businessName + test(x), lista(x.services, 6), x.city || lista(x.coverageAreas, 2), euros(x.priceFrom, 'desde '), `/profile/${x.userId}`));
+    const e = events.filter(x => x.title && !x.cubierto).slice(0, 25).map(x => fila(x.title + test(x), x.sinDia ? 'sin fecha fija' : cuando(x.date), x.location, euros(x.price), `/eventos/${x.id}`));
+    const l = listings.filter(x => x.title).slice(0, 25).map(x => fila(x.title, x.type === 'prestamo' ? 'se presta' : x.type === 'alquiler' ? `alquiler, ${x.price} € ${x.priceUnit === 'semana' ? 'a la semana' : x.priceUnit === 'total' ? 'en total' : 'al día'}` : `venta, ${x.price} €`, x.userLocation, `/market/${x.id}`));
+    const bloque = (titulo: string, filas: string[]) => `${titulo}:\n${filas.length ? filas.join('\n') : '(todavía nada)'}`;
+    const text = `CATÁLOGO REAL DE MUSIKEEO
 
-ARTISTAS CON PERFIL PÚBLICO:
-${a.length ? a.join('\n') : '(todavía ninguno)'}
+${bloque('ARTISTAS', a)}
 
-BOLOS ABIERTOS:
-${e.length ? e.join('\n') : '(todavía ninguno)'}
+${bloque('TÉCNICOS, ESTUDIOS Y TIENDAS', t)}
+
+${bloque('BOLOS ABIERTOS Y «SE BUSCA»', e)}
+
+${bloque('EQUIPO', l)}
 
 Los marcados (PRUEBA) son de ejemplo: si los recomiendas, avisa de que son de prueba.`;
     catalogCache = { text, at: Date.now() };
     return text;
   } catch (err) {
     console.warn('Catálogo de Rodrigo no disponible:', err);
-    return 'CATÁLOGO REAL DE MUSIKEEO: no disponible ahora mismo. No recomiendes artistas ni bolos concretos; manda al usuario a /discover o /eventos.';
+    return 'CATÁLOGO REAL DE MUSIKEEO: no disponible ahora mismo. No recomiendes a nadie en concreto ni pongas enlaces; ofrece dejar escrito lo que busca.';
   }
+}
+
+/** El día de quien pregunta, si es creíble: «el sábado» depende de dónde estés */
+function diaDeHoy(raw: unknown): string {
+  const aqui = new Date().toISOString().slice(0, 10);
+  const suyo = typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : aqui;
+  const d = Math.abs(Date.parse(suyo) - Date.parse(aqui)) <= 2 * 86400000 ? suyo : aqui;
+  return `Hoy es ${new Date(`${d}T12:00:00Z`).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })} (${d}).`;
 }
 
 // ─── Modo «filtros»: una frase de Explorar → filtros en JSON ────────────────
@@ -403,7 +411,7 @@ export default async function handler(req: any, res: any) {
 
   if (req.body?.mode === 'filtros') return handleFiltros(req, res, apiKey);
 
-  const { message, history = [] } = req.body ?? {};
+  const { message, history = [], hoy } = req.body ?? {};
   if (!message || typeof message !== 'string') {
     return res.status(400).json({ error: 'message (string) is required' });
   }
@@ -423,7 +431,7 @@ export default async function handler(req: any, res: any) {
 
   const catalog = await getCatalog();
   const messages = [
-    { role: 'system', content: `${RODRIGO_SYSTEM_PROMPT}\n\n${catalog}` },
+    { role: 'system', content: `${RODRIGO_SYSTEM_PROMPT}\n\n${diaDeHoy(hoy)}\n\n${catalog}` },
     ...trimmedHistory,
     { role: 'user', content: message },
   ];

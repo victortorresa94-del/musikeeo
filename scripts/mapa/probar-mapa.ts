@@ -6,8 +6,8 @@ import {
     caja, celdasQueCubren, centro, codificar, esGeohash, finDeRango, prefijosParaVista, tamanoCelda, type Caja,
 } from '../../src/lib/geohash';
 import {
-    DESPLAZAMIENTO_MAX, DURACION_AHORA_MS, agrupar, caducado, centroDeCiudad, contar, desplazamiento, etiquetasDe,
-    filtrar, finDeAhora, fotoSegura, leerPunto, limpiarEtiquetas, papelDe, posicionEnMapa, textoRecuento, visible, zonaDe,
+    DESPLAZAMIENTO_MAX, DURACION_AHORA_MS, agrupar, caducado, centroDeCiudad, contar, desplazamiento, dondeAnda, etiquetasDe, figuraDe,
+    filtrar, finDeAhora, fotoSegura, leerPunto, limpiarEtiquetas, lineaDe, papelDe, posicionEnMapa, textoDistancia, textoRecuento, visible, zonaDe,
     type DatosPerfil, type PuntoMapa,
 } from '../../src/lib/mapa';
 
@@ -130,19 +130,40 @@ console.log('Recuento, filtros y grupos');
 const punto = (uid: string, papel: PuntoMapa['papel'], extra: Partial<PuntoMapa> = {}): PuntoMapa => ({
     uid, nombre: uid, foto: '', papel, etiquetas: [], zona: 'Gràcia, Barcelona', geohash: 'sp3e9b', ahora: false, caduca: null, actualizado: null, ...extra,
 });
-prueba('el texto del encargo: «23 musikeers cerca · 12 músicos · 6 técnicos · 3 salas · 2 tiendas»', () => {
+prueba('el recuento, dicho: «12 músicos, 6 técnicos, 3 salas y 2 tiendas»', () => {
     const ps = [
         ...Array.from({ length: 12 }, (_, i) => punto(`m${i}`, 'musico')),
         ...Array.from({ length: 6 }, (_, i) => punto(`t${i}`, 'tecnico')),
         ...Array.from({ length: 3 }, (_, i) => punto(`s${i}`, 'sala')),
         ...Array.from({ length: 2 }, (_, i) => punto(`d${i}`, 'tienda')),
     ];
-    assert.equal(textoRecuento(contar(ps)), '23 musikeers cerca · 12 músicos · 6 técnicos · 3 salas · 2 tiendas');
+    assert.equal(textoRecuento(contar(ps)), '12 músicos, 6 técnicos, 3 salas y 2 tiendas');
 });
-prueba('singular, sin ceros y con «ahora mismo»', () => {
-    assert.equal(textoRecuento(contar([punto('a', 'musico')])), '1 musikeer cerca · 1 músico');
-    assert.equal(textoRecuento(contar([punto('a', 'tecnico'), punto('b', 'otro')]), true), '2 musikeers ahora mismo · 1 técnico');
-    assert.equal(textoRecuento(contar([])), 'Aún no hay musikeers por aquí');
+prueba('singular y sin ceros', () => {
+    assert.equal(textoRecuento(contar([punto('a', 'musico')])), '1 músico');
+    assert.equal(textoRecuento(contar([punto('a', 'tecnico'), punto('b', 'otro')])), '1 técnico y 1 persona más');
+    assert.equal(textoRecuento(contar([punto('b', 'otro')])), '1 persona');
+    assert.equal(textoRecuento(contar([])), '');
+});
+prueba('a cuánto está, sin prometer más de lo que se sabe', () => {
+    assert.equal(textoDistancia(0.3), 'a menos de 1 km');
+    assert.equal(textoDistancia(2.4), 'a unos 2 km');
+    assert.equal(textoDistancia(37), 'a unos 35 km');
+    assert.equal(textoDistancia(472), 'a unos 470 km');
+    const p = punto('a', 'musico');
+    assert.equal(dondeAnda(p, posicionEnMapa(p)), 'A menos de 1 km, en Gràcia');
+    assert.equal(dondeAnda(p, null), 'En Gràcia');
+    assert.equal(dondeAnda({ ...p, zona: '' }, null), 'Por esta zona');
+});
+prueba('lo que hace, en una línea', () => {
+    assert.equal(lineaDe({ papel: 'musico', etiquetas: ['Rumba', 'Guitarra', 'Cajón'] }), 'Rumba, guitarra y cajón');
+    assert.equal(lineaDe({ papel: 'tecnico', etiquetas: ['PA 2 kW', 'Monitores'] }), 'PA 2 kW y monitores');
+    assert.equal(lineaDe({ papel: 'sala', etiquetas: [] }), 'Sala');
+});
+prueba('sin foto, su figura', () => {
+    assert.equal(figuraDe({ papel: 'musico', etiquetas: ['Bajo', 'Reggae'] }), '/images/figuras/m/bajista.webp');
+    assert.equal(figuraDe({ papel: 'musico', etiquetas: [] }), '/images/figuras/m/rumbero.webp');
+    assert.equal(figuraDe({ papel: 'tecnico', etiquetas: ['Batería'] }), '/images/figuras/m/tecnico.webp');
 });
 prueba('filtros: papel, «Ahora mismo» y nunca los caducados', () => {
     const ps = [

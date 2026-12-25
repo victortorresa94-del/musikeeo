@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUp, Loader2, MessageCircle, Trash2, X } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useDragControls } from 'framer-motion';
+import { ArrowUp, Loader2, X } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import { cn } from '../../lib/utils';
 import {
     MAX_COMENTARIO, claveDe, interaccionService, type Comentario, type Objetivo,
 } from '../../services/interaccionService';
-import { Avatar } from './TarjetasFeed';
+import { Avatar } from '../ui/Avatar';
+import { AMARILLO } from '../ui/estilos';
 
 // Hoja de comentarios de una publicación o del vídeo de un artista. Leer es público;
 // escribir pide cuenta. Se ve en directo: lo que escriben otros aparece solo.
@@ -43,7 +44,7 @@ export function HojaComentarios({ destino, onCerrar, onComentado, onBorrado }: {
     const [lista, setLista] = useState<Comentario[] | null>(null);
     const [fallo, setFallo] = useState(false);
     const [texto, setTexto] = useState('');
-    const [enviando, setEnviando] = useState(false);
+    const [enviando, setEnviando] = useState(false), [seguro, setSeguro] = useState(''), tirar = useDragControls();
     const finRef = useRef<HTMLDivElement>(null);
     const campoRef = useRef<HTMLTextAreaElement>(null);
     const clave = destino ? claveDe(destino.objetivo) : '';
@@ -98,13 +99,13 @@ export function HojaComentarios({ destino, onCerrar, onComentado, onBorrado }: {
         try {
             await interaccionService.comentar(destino.objetivo, {
                 uid: user.uid,
-                nombre: userProfile?.displayName || user.displayName || 'Usuario de Musikeeo',
+                nombre: userProfile?.displayName || user.displayName || 'Alguien de Musikeeo',
                 foto: userProfile?.photoURL || user.photoURL || undefined,
             }, limpio);
             setTexto('');
             onComentado?.(destino);
         } catch {
-            toast.error('No se ha podido publicar el comentario. Inténtalo otra vez.');
+            toast.error('No se ha enviado. Prueba otra vez.');
         } finally {
             setEnviando(false);
             campoRef.current?.focus();
@@ -112,11 +113,12 @@ export function HojaComentarios({ destino, onCerrar, onComentado, onBorrado }: {
     };
 
     const borrar = async (c: Comentario) => {
-        if (!destino || !window.confirm('¿Eliminar este comentario?')) return;
+        if (!destino) return;
+        if (seguro !== c.id) { setSeguro(c.id); return; }
+        setSeguro('');
         try { await interaccionService.borrarComentario(clave, c.id); onBorrado?.(destino); }
-        catch { toast.error('No se pudo eliminar'); }
+        catch { toast.error('No se ha podido quitar. Prueba otra vez.'); }
     };
-
     const puedeBorrar = (c: Comentario) => !!user && (c.autorId === user.uid || destino?.objetivo.duenioId === user.uid);
 
     return createPortal(
@@ -124,59 +126,44 @@ export function HojaComentarios({ destino, onCerrar, onComentado, onBorrado }: {
             {destino && (
                 <motion.div
                     key="comentarios"
-                    className="fixed inset-x-0 top-[var(--hc-top,0px)] h-[var(--hc-h,100dvh)] z-[85] flex items-end md:items-center justify-center"
+                    className="fixed inset-x-0 top-[var(--hc-top,0px)] h-[var(--hc-h,100dvh)] z-[95] flex items-end md:items-center justify-center"
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 >
-                    <button aria-label="Cerrar comentarios" className="absolute inset-0 bg-black/60" onClick={onCerrar} />
+                    <button aria-label="Cerrar comentarios" className="absolute inset-0 bg-black/50" onClick={onCerrar} />
                     <motion.div
                         role="dialog" aria-modal="true" aria-label={`Comentarios de ${destino.titulo}`}
                         initial={{ y: 40 }} animate={{ y: 0 }} exit={{ y: 40 }} transition={{ type: 'spring', damping: 30, stiffness: 320 }}
-                        className="relative w-full md:max-w-md h-[min(78%,640px)] md:h-[min(80%,640px)] flex flex-col bg-sheet text-foreground rounded-t-[22px] md:rounded-[22px] border border-hairline shadow-e3"
+                        drag="y" dragControls={tirar} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.7 }}
+                        onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) onCerrar(); }}
+                        className="relative flex h-[min(80%,680px)] w-full flex-col rounded-t-[22px] bg-sheet text-foreground shadow-e3 md:max-w-[480px] md:rounded-[22px]"
                     >
-                        <header className="shrink-0 px-4 pt-2 pb-3 border-b border-hairline">
+                        <header className="shrink-0 touch-none px-4 pb-1 pt-2" onPointerDown={e => { if (e.pointerType !== 'mouse') tirar.start(e); }}>
                             <div className="mx-auto h-1 w-9 rounded-full bg-fill-strong md:hidden" />
                             <div className="mt-2 flex items-center justify-between gap-3">
-                                <span className="w-9" />
-                                <h2 className="min-w-0 truncate text-center text-[16px] font-bold">Comentarios</h2>
-                                <button onClick={onCerrar} aria-label="Cerrar" className="h-9 w-9 rounded-full bg-fill flex items-center justify-center active:opacity-70">
-                                    <X className="h-5 w-5" />
-                                </button>
+                                <h2 className="min-w-0 truncate text-[22px] font-extrabold leading-tight tracking-[-0.03em]">Comentarios</h2>
+                                <button type="button" onClick={onCerrar} aria-label="Cerrar" className="pulsable -mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-fill"><X className="h-5 w-5" strokeWidth={2.4} /></button>
                             </div>
                         </header>
 
-                        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3">
+                        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
                             {lista === null ? (
-                                <div className="h-full flex items-center justify-center" aria-busy="true" aria-label="Cargando comentarios">
-                                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                                </div>
+                                <div className="flex h-full items-center justify-center" aria-busy="true" aria-label="Cargando comentarios"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
                             ) : lista.length === 0 ? (
-                                <div className="h-full flex flex-col items-center justify-center text-center px-6">
-                                    <span className="h-12 w-12 rounded-full bg-fill flex items-center justify-center">
-                                        <MessageCircle className="h-6 w-6" />
-                                    </span>
-                                    <p className="mt-3 text-[17px] font-bold">{fallo ? 'Ahora no se pueden ver los comentarios' : 'Aún no hay comentarios'}</p>
-                                    <p className="mt-1 text-[15px] text-muted-foreground">
-                                        {fallo ? 'Prueba otra vez en un rato.' : `Di algo a ${destino.titulo}: un bolo, una colaboración o qué te ha parecido.`}
-                                    </p>
+                                <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+                                    <img src="/images/3d/corazon.webp" alt="" className="h-24 w-24 object-contain" />
+                                    <p className="mt-3 text-[20px] font-extrabold tracking-[-0.03em]">{fallo ? 'Ahora no se pueden ver' : 'Nadie ha dicho nada aún'}</p>
+                                    <p className="mt-1.5 text-[16px] leading-snug text-muted-foreground text-balance">{fallo ? 'Prueba otra vez en un rato.' : `Dile a ${destino.titulo} qué te ha parecido.`}</p>
                                 </div>
                             ) : (
-                                <ul className="space-y-4">
+                                <ul className="space-y-5">
                                     {lista.map(c => (
                                         <li key={c.id} className="flex items-start gap-3">
-                                            <Avatar src={c.autorFoto} name={c.autorNombre} className="h-9 w-9 shrink-0 text-[14px]" />
+                                            <Link to={`/profile/${c.autorId}`} onClick={onCerrar} aria-label={`Ver la ficha de ${c.autorNombre}`} className="pulsable shrink-0"><Avatar src={c.autorFoto} name={c.autorNombre} className="h-10 w-10 text-[16px]" /></Link>
                                             <div className="min-w-0 flex-1">
-                                                <p className="text-[14px] leading-tight">
-                                                    <span className="font-bold">{c.autorNombre}</span>
-                                                    <span className="ml-2 text-muted-foreground">{cuando(c.creadoEn)}</span>
-                                                </p>
-                                                <p className="mt-0.5 text-[15px] leading-snug whitespace-pre-line break-words">{c.texto}</p>
+                                                <p className="flex items-baseline gap-2 text-[15px] leading-tight"><span className="truncate font-bold">{c.autorNombre}</span><span className="shrink-0 text-[14px] text-muted-foreground">{cuando(c.creadoEn)}</span></p>
+                                                <p className="mt-1 whitespace-pre-line text-[16px] leading-snug [overflow-wrap:anywhere]">{c.texto}</p>
+                                                {puedeBorrar(c) && <button type="button" onClick={() => void borrar(c)} onBlur={() => setSeguro('')} className={cn('-my-1 inline-flex h-9 items-center text-[14px] font-semibold', seguro === c.id ? 'text-destructive' : 'text-muted-foreground')}>{seguro === c.id ? '¿Seguro? Quitarlo' : 'Quitar'}</button>}
                                             </div>
-                                            {puedeBorrar(c) && (
-                                                <button onClick={() => borrar(c)} aria-label="Eliminar comentario"
-                                                    className="shrink-0 h-8 w-8 -mr-1 rounded-full flex items-center justify-center text-muted-foreground active:bg-fill">
-                                                    <Trash2 className="h-4 w-4" />
-                                                </button>
-                                            )}
                                         </li>
                                     ))}
                                 </ul>
@@ -184,30 +171,25 @@ export function HojaComentarios({ destino, onCerrar, onComentado, onBorrado }: {
                             <div ref={finRef} />
                         </div>
 
-                        <footer className="shrink-0 border-t border-hairline px-3 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+                        <footer className="shrink-0 border-t border-hairline px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
                             {user ? (
                                 <div className="flex items-end gap-2">
-                                    <Avatar src={userProfile?.photoURL || user.photoURL || undefined} name={userProfile?.displayName || user.displayName || 'Tú'} className="h-9 w-9 shrink-0 text-[14px]" />
                                     <textarea
                                         ref={campoRef}
                                         value={texto}
                                         onChange={e => setTexto(e.target.value.slice(0, MAX_COMENTARIO))}
                                         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void enviar(); } }}
-                                        placeholder="Añade un comentario…"
+                                        placeholder="Escribe un comentario"
                                         rows={1}
                                         aria-label="Escribe un comentario"
-                                        className="flex-1 min-w-0 max-h-28 resize-none rounded-[18px] bg-fill border border-hairline px-3.5 py-2 text-[16px] leading-snug placeholder:text-muted-foreground focus:outline-none focus:border-hairline-strong"
+                                        className="max-h-32 min-h-[48px] min-w-0 flex-1 resize-none rounded-[24px] bg-fill px-[18px] py-3 text-[17px] leading-[24px] placeholder:text-muted-foreground focus:outline-none [field-sizing:content]"
                                     />
-                                    <button onClick={() => void enviar()} disabled={!texto.trim() || enviando} aria-label="Publicar comentario"
-                                        className={cn('pulsable shrink-0 h-9 w-9 rounded-full flex items-center justify-center bg-primary text-primary-foreground disabled:opacity-40')}>
-                                        {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-5 w-5" strokeWidth={2.5} />}
+                                    <button type="button" onClick={() => void enviar()} disabled={!texto.trim() || enviando} aria-label="Publicar comentario" aria-busy={enviando}
+                                        className="pulsable flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:bg-fill disabled:text-muted-foreground">
+                                        {enviando ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowUp className="h-6 w-6" strokeWidth={2.5} />}
                                     </button>
                                 </div>
-                            ) : (
-                                <button onClick={entrar} className="w-full h-[52px] rounded-[14px] bg-primary text-primary-foreground text-[16px] font-bold">
-                                    Entra para comentar
-                                </button>
-                            )}
+                            ) : <button type="button" onClick={entrar} className={cn(AMARILLO, 'w-full')}>Entra para comentar</button>}
                         </footer>
                     </motion.div>
                 </motion.div>

@@ -1,345 +1,162 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { AnimatePresence } from 'framer-motion';
-import { ArrowRight, Check, Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import ReelsViewer from '../reels/ReelsViewer';
-import { eventService } from '../../services/eventService';
-import { explorarService } from '../../services/explorarService';
-import { postService } from '../../services/postService';
-import { claveDe, interaccionService, type Contador, type Objetivo } from '../../services/interaccionService';
-import { gustosService } from '../../services/gustosService';
-import {
-    rasgosDeAnuncio, rasgosDeArtista, rasgosDeBolo, rasgosDePost, recomendar,
-    type Declarado, type Rasgos, type Senal,
-} from '../../lib/recomendador';
-import { OBJETO_3D } from '../../config/objetos3d';
-import type { Artist, Event, Listing, Post } from '../../types';
-import type { Reel } from '../../types/reels';
-import { claveDeReel, idReelArtista, objetivoDeReel, reelsDe } from '../../services/reelsReales';
-import { NewPostSheet } from '../../components/feed/NewPostSheet';
 import { HojaComentarios, type DestinoComentarios } from '../../components/feed/HojaComentarios';
-import {
-    Compositor, EsqueletoFeed, FilaArtistas, FilaMercado, TarjetaArtistaGrande, TarjetaBolo, TarjetaPost, Visto,
-} from '../../components/feed/TarjetasFeed';
+import { FilaSubida, HojaSubir } from '../../components/feed/HojaSubir';
+import { Publicacion, PublicacionEnBlanco } from '../../components/feed/Publicacion';
+import { publiDeArtista, publiDePost, trenzar, type Publi } from '../../components/feed/publi';
+import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
+import { Atajos } from '../../components/layout/Cabecera';
+import { INICIO } from '../../components/layout/destinos';
+import { Icono } from '../../components/layout/iconos';
+import { Marca } from '../../components/layout/Marca';
+import { PieLegal } from '../../components/layout/PieLegal';
+import { Visor } from '../../components/feed/Visor';
+import { Vacio } from '../../components/tarjetas/Controles';
+import { FilaBolo, TarjetaAnuncio, TarjetaBolo, TarjetaGente } from '../../components/tarjetas/Tarjetas';
+import { Tira } from '../../components/tarjetas/Tira';
+import { Avatar } from '../../components/ui/Avatar';
+import { GRIS } from '../../components/ui/estilos';
+import { useAuth } from '../../context/AuthContext';
+import { useAbrirVisor } from '../../hooks/useAbrirVisor';
+import { useOferta } from '../../hooks/useOferta';
+import { useReacciones } from '../../hooks/useReacciones';
+import { useTitulo } from '../../hooks/useTitulo';
+import { esNota, personaDe } from '../../lib/oferta';
+import { laSubida, recogeHecho, suscribir } from '../../lib/subida';
+import { cn } from '../../lib/utils';
+import { claveDe } from '../../services/interaccionService';
+import { postService } from '../../services/postService';
+import { idReelArtista } from '../../services/reelsReales';
 
-// Feed «Para ti»: todo sale de Firestore. Ritmo: una tarjeta grande (publicación o artista),
-// un bolo abierto, una fila del Mercado, y vuelta a empezar. Dentro de cada carril manda el
-// algoritmo (src/lib/recomendador.ts): lo que encaja con tus gustos, lo reciente, lo que gusta
-// a la comunidad y algo de descubrimiento. El orden se calcula al entrar y no se mueve mientras
-// miras: lo que haces hoy cambia el feed de la próxima vez.
+const TOPE = 40;
 
-const POR_FILA = 8;
-
-type Grande = { kind: 'post'; id: string; p: Post } | { kind: 'artista'; id: string; a: Artist };
-type Item = Grande | { kind: 'bolo'; id: string; e: Event } | { kind: 'mercado'; id: string; ls: Listing[] };
-type Orden = { grandes: string[]; bolos: string[]; anuncios: string[] };
-
-const SIN_CUENTA: Contador = { likes: 0, comentarios: 0 };
-
-// Los bolos que no han pasado (los de hoy cuentan), el más cercano primero
-function bolosAbiertos(list: Event[]): Event[] {
-    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    return list
-        .filter(e => { const t = new Date(e.date).getTime(); return !isNaN(t) && t >= hoy.getTime(); })
-        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-}
-
+/** El Feed: lo que sube la gente y los vídeos de quien toca, en el orden que te gusta a ti. Entre medias,
+ *  bolos y equipo */
 export default function Feed() {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const { user, userProfile, loading, profileLoading } = useAuth();
-    const [cargando, setCargando] = useState(true);
-    const [posts, setPosts] = useState<Post[]>([]);
-    const [artistas, setArtistas] = useState<Artist[]>([]);
-    const [bolos, setBolos] = useState<Event[]>([]);
-    const [anuncios, setAnuncios] = useState<Listing[]>([]);
-    const [contadores, setContadores] = useState<Map<string, Contador>>(new Map());
-    const [likedIds, setLikedIds] = useState<Set<string>>(new Set());   // claves: post_… / artista_…
-    const [orden, setOrden] = useState<Orden | null>(null);
-    const [recienSubidos, setRecienSubidos] = useState<string[]>([]);
-    const [composerOpen, setComposerOpen] = useState(false);
-    const [comentarios, setComentarios] = useState<DestinoComentarios | null>(null);
+    const { uid, cargando, datos, senal, cuelga, descuelga } = useOferta(), { cuenta, gusta, meGusta, mueve } = useReacciones();
+    const { user, userProfile, loading } = useAuth(), navigate = useNavigate(), abre = useAbrirVisor(), [params, setParams] = useSearchParams();
+    const [comentarios, setComentarios] = useState<DestinoComentarios | null>(null), [mas, setMas] = useState<{ x: Publi; seguro?: boolean } | null>(null);
+    useTitulo('Feed');
 
-    // Se espera a saber quién es (y su perfil) para ordenar una sola vez
-    const listo = !loading && !profileLoading;
-    const uid = user?.uid;
-    useEffect(() => {
-        if (!listo) return;
-        let vivo = true;
-        Promise.all([
-            // Las reglas de «posts» pueden no estar desplegadas: sin permiso, lista vacía
-            postService.recent(40).catch(() => [] as Post[]),
-            explorarService.artistas().catch(() => [] as Artist[]),
-            eventService.getUpcomingEvents().catch(() => [] as Event[]),
-            explorarService.anuncios().catch(() => [] as Listing[]),
-            gustosService.usar(uid ?? null),
-        ]).then(async ([p, a, e, l, gustos]) => {
-            const conImagen = a.filter(x => x.coverPhoto || x.profilePhoto || x.clipUrl);
-            const abiertos = bolosAbiertos(e);
-            const claves = [...p.map(x => `post_${x.id}`), ...conImagen.map(x => `artista_${x.id}`)];
-            const [cuentas, mios] = await Promise.all([
-                interaccionService.contadores(claves).catch(() => new Map<string, Contador>()),
-                uid ? interaccionService.misMeGusta(uid, claves).catch(() => new Set<string>()) : Promise.resolve(new Set<string>()),
-            ]);
-            if (!vivo) return;
+    const publis = useMemo(() => {
+        const deQuien = new Map(datos.artistas.map(a => [a.userId, a]));
+        return trenzar(datos.posts.map(p => publiDePost(p, deQuien.get(p.authorId))), datos.artistas.filter(a => a.clipUrl || a.coverPhoto || a.profilePhoto).map(publiDeArtista)).slice(0, TOPE);
+    }, [datos]);
+    const historias = useMemo(() => datos.artistas.filter(a => a.clipUrl).slice(0, 16), [datos.artistas]);
+    const bolos = useMemo(() => datos.bolos.filter(e => !esNota(e)), [datos.bolos]), sugeridos = useMemo(() => datos.artistas.filter(a => a.userId !== uid).slice(-5).reverse(), [datos.artistas, uid]);
 
-            // El orden de cada carril, con lo que se sabe ahora
-            const artistaDe = new Map(a.map(x => [x.userId, x]));
-            const declarado: Declarado = {
-                uid, rol: userProfile?.primaryMode, estilos: userProfile?.genres, ciudad: userProfile?.location,
-            };
-            const ahora = Date.now();
-            const grandes = recomendar([
-                ...p.map(x => rasgosDePost(x, cuentas.get(`post_${x.id}`), artistaDe.get(x.authorId))),
-                ...conImagen.map(x => rasgosDeArtista(x, cuentas.get(`artista_${x.id}`))),
-            ], gustos, declarado, ahora);
-            const ordenBolos = recomendar(abiertos.map(rasgosDeBolo), gustos, declarado, ahora);
-            const ordenAnuncios = recomendar(l.map(rasgosDeAnuncio), gustos, declarado, ahora);
+    const subir = useCallback(() => setParams(p => { const n = new URLSearchParams(p); n.set('subir', '1'); return n; }), [setParams]);
+    const pideSubir = params.get('subir') === '1';
+    const cierraSubir = useCallback(() => setParams(p => { const n = new URLSearchParams(p); n.delete('subir'); return n; }, { replace: true }), [setParams]);
+    // Lo que se está subiendo se ve arriba y, al acabar, sale el primero
+    const subida = useSyncExternalStore(suscribir, laSubida);
+    useEffect(() => { const p = subida ? null : recogeHecho(); if (p) cuelga(p); }, [subida, cuelga]);
+    useEffect(() => { if (pideSubir && !loading && !user) navigate('/login', { replace: true, state: { from: '/feed?subir=1' } }); }, [pideSubir, loading, user, navigate]);
 
-            setPosts(p);
-            setArtistas(conImagen);
-            setBolos(abiertos);
-            setAnuncios(l);
-            setContadores(cuentas);
-            setLikedIds(mios);
-            setOrden({
-                grandes: grandes.map(x => x.rasgos.clave),
-                bolos: ordenBolos.map(x => x.rasgos.clave),
-                anuncios: ordenAnuncios.map(x => x.rasgos.clave),
-            });
-            setCargando(false);
-        });
-        return () => { vivo = false; };
-    }, [listo, uid]); // eslint-disable-line react-hooks/exhaustive-deps
+    const alGustar = useCallback((x: Publi, on: boolean) => { if (uid) senal(x.clave, on ? 'me_gusta' : 'quitar_me_gusta'); void meGusta(x.objetivo, on); }, [uid, senal, meGusta]);
+    const alComentar = useCallback((x: Publi) => setComentarios({ objetivo: x.objetivo, titulo: x.autor }), []);
+    const alAbrir = useCallback((x: Publi) => { if (x.abre) { senal(x.clave, 'abrir'); abre(x.abre.campo, x.abre.id); } }, [senal, abre]);
+    const alPerfil = useCallback((x: Publi) => senal(x.clave, 'perfil'), [senal]), alVer = useCallback((x: Publi) => senal(x.clave, 'impresion'), [senal]);
+    const alMas = useCallback((x: Publi) => setMas({ x }), []), cierraMas = useCallback(() => setMas(null), []), cierraComentarios = useCallback(() => setComentarios(null), []);
 
-    // Rasgos de cada cosa, para apuntar los gestos
-    const rasgosPorClave = useMemo(() => {
-        const artistaDe = new Map(artistas.map(x => [x.userId, x]));
-        const m = new Map<string, Rasgos>();
-        const poner = (r: Rasgos) => m.set(r.clave, r);
-        posts.forEach(x => poner(rasgosDePost(x, contadores.get(`post_${x.id}`), artistaDe.get(x.authorId))));
-        artistas.forEach(x => poner(rasgosDeArtista(x, contadores.get(`artista_${x.id}`))));
-        bolos.forEach(x => poner(rasgosDeBolo(x)));
-        anuncios.forEach(x => poner(rasgosDeAnuncio(x)));
-        return m;
-    }, [posts, artistas, bolos, anuncios, contadores]);
-
-    const senal = useCallback((clave: string, s: Senal) => {
-        const r = rasgosPorClave.get(clave);
-        if (r) gustosService.registrar(r, s);
-    }, [rasgosPorClave]);
-
-    const openComposer = () => user ? setComposerOpen(true) : navigate('/login', { state: { from: '/feed' } });
-
-    const objetivoPost = (p: Post): Objetivo => ({ tipo: 'post', refId: p.id, duenioId: p.authorId });
-    const objetivoArtista = (a: Artist): Objetivo => ({ tipo: 'artista', refId: a.id, duenioId: a.userId });
-    const cuenta = (clave: string) => contadores.get(clave) || SIN_CUENTA;
-
-    const moverContador = (clave: string, campo: keyof Contador, delta: number) =>
-        setContadores(prev => {
-            const n = new Map(prev);
-            const c = n.get(clave) || SIN_CUENTA;
-            n.set(clave, { ...c, [campo]: Math.max(0, c[campo] + delta) });
-            return n;
-        });
-
-    const cambiarMeGusta = async (o: Objetivo, on: boolean) => {
-        if (!user) { navigate('/login', { state: { from: location.pathname + location.search } }); return; }
-        const clave = claveDe(o);
-        const aplicar = (x: boolean) => {
-            setLikedIds(prev => { const n = new Set(prev); if (x) n.add(clave); else n.delete(clave); return n; });
-            moverContador(clave, 'likes', x ? 1 : -1);
-        };
-        aplicar(on);
-        senal(clave, on ? 'me_gusta' : 'quitar_me_gusta');
-        try { await interaccionService.setMeGusta(o, user.uid, on); }
-        catch { aplicar(!on); toast.error('No se pudo guardar el me gusta'); }
-    };
-    const toggleLike = (p: Post, on: boolean) => cambiarMeGusta(objetivoPost(p), on);
-
-    const abrirComentarios = (o: Objetivo, titulo: string) => setComentarios({ objetivo: o, titulo });
-    const cerrarComentarios = useCallback(() => setComentarios(null), []);
-    const alComentar = (d: DestinoComentarios) => {
-        const clave = claveDe(d.objetivo);
-        moverContador(clave, 'comentarios', 1);
-        senal(clave, 'comentar');
-    };
-    const alBorrarComentario = (d: DestinoComentarios) => moverContador(claveDe(d.objetivo), 'comentarios', -1);
-
-    const deletePost = async (p: Post) => {
-        if (!window.confirm('¿Eliminar esta publicación?')) return;
-        try { await postService.remove(p); setPosts(prev => prev.filter(x => x.id !== p.id)); toast.success('Publicación eliminada'); }
-        catch { toast.error('No se pudo eliminar'); }
+    const quitarODenunciar = async () => {
+        const p = mas?.x.post;
+        if (!mas || !p) return;
+        if (p.authorId === uid && !mas.seguro) { setMas({ ...mas, seguro: true }); return; }
+        cierraMas();
+        if (!uid) { navigate('/login', { state: { from: '/feed' } }); return; }
+        try {
+            if (p.authorId === uid) { await postService.remove(p); descuelga(p); toast.success('Publicación quitada'); } else { await postService.report(p.id, uid, 'contenido inapropiado'); toast.success('Gracias. Lo revisamos.'); }
+        } catch { toast.error('No se ha podido. Prueba otra vez.'); }
     };
 
-    const alPublicar = (p: Post) => {
-        setPosts(prev => [p, ...prev]);
-        setRecienSubidos(prev => [`post_${p.id}`, ...prev]);
+    // Entre publicaciones, de vez en cuando, algo más que mirar
+    const entre: Record<number, ReactNode> = {
+        1: bolos.length > 0 && <Tira enColumna titulo="Bolos abiertos" a="/eventos" ancho="ancha">{bolos.slice(0, 10).map(e => <TarjetaBolo key={e.id} e={e} mio={e.organizerId === uid} alAbrir={() => senal(`bolo_${e.id}`, 'abrir')} />)}</Tira>,
+        4: datos.anuncios.length > 0 && <Tira enColumna titulo="En el mercado" a="/market">{datos.anuncios.slice(0, 10).map(l => <TarjetaAnuncio key={l.id} l={l} mio={l.userId === uid} alAbrir={() => senal(`anuncio_${l.id}`, 'abrir')} />)}</Tira>,
+        8: datos.artistas.length > 6 && <Tira enColumna titulo="Más gente que toca" a="/explorar/banda">{datos.artistas.slice(-8).map(a => <TarjetaGente key={a.id} g={personaDe(a)} mia={a.userId === uid} alAbrir={() => senal(`artista_${a.id}`, 'perfil')} />)}</Tira>,
     };
-
-    // Visor de vídeos (?reel=id): recorre los vídeos reales (publicaciones y clips de artista)
-    const [searchParams, setSearchParams] = useSearchParams();
-    const openReelId = searchParams.get('reel');
-    const openReel = (id: string) => setSearchParams({ reel: id });
-    const closeReel = () => {
-        // Si se abrió desde el feed, «atrás» de verdad; si entró por enlace directo, quitar el parámetro
-        if (location.key !== 'default') navigate(-1);
-        else setSearchParams({}, { replace: true });
-    };
-    // El visor sigue el mismo orden que el feed
-    const viewerReels = useMemo(() => {
-        const pos = new Map((orden?.grandes || []).map((c, i) => [c, i]));
-        return reelsDe(posts, artistas)
-            .map(r => { const c = contadores.get(claveDeReel(r)) || SIN_CUENTA; return { ...r, likes: c.likes, comments: c.comentarios }; })
-            .sort((x, y) => (pos.get(claveDeReel(x)) ?? 1e9) - (pos.get(claveDeReel(y)) ?? 1e9));
-    }, [posts, artistas, orden, contadores]);
-    const likeDesdeVisor = (r: Reel, on: boolean) => void cambiarMeGusta(objetivoDeReel(r), on);
-    const comentarDesdeVisor = (r: Reel) => abrirComentarios(objetivoDeReel(r), r.authorName);
-    const senalDesdeVisor = (r: Reel, s: Senal) => senal(claveDeReel(r), s);
-    const likedReels = useMemo(() => new Set(viewerReels.filter(r => likedIds.has(claveDeReel(r))).map(r => r.id)), [viewerReels, likedIds]);
-    const viewerIndex = openReelId ? viewerReels.findIndex(r => r.id === openReelId) : -1;
-
-    // El ritmo del concepto: grande · bolo · mercado, y vuelta a empezar. Cada carril, en el
-    // orden del algoritmo; lo que acabas de subir, arriba del todo
-    const items = useMemo<Item[]>(() => {
-        if (!orden) return [];
-        const porClave = new Map<string, Grande>([
-            ...posts.map(p => [`post_${p.id}`, { kind: 'post' as const, id: `p-${p.id}`, p }] as const),
-            ...artistas.map(a => [`artista_${a.id}`, { kind: 'artista' as const, id: `a-${a.id}`, a }] as const),
-        ]);
-        const claves = [...recienSubidos, ...orden.grandes.filter(c => !recienSubidos.includes(c))];
-        const grandes = claves.map(c => porClave.get(c)).filter((x): x is Grande => !!x);
-        const boloDe = new Map(bolos.map(e => [`bolo_${e.id}`, e]));
-        const ordenBolos = orden.bolos.map(c => boloDe.get(c)).filter((x): x is Event => !!x);
-        const anuncioDe = new Map(anuncios.map(x => [`anuncio_${x.id}`, x]));
-        const ordenAnuncios = orden.anuncios.map(c => anuncioDe.get(c)).filter((x): x is Listing => !!x);
-        const filas: Listing[][] = [];
-        for (let i = 0; i < ordenAnuncios.length; i += POR_FILA) filas.push(ordenAnuncios.slice(i, i + POR_FILA));
-        const out: Item[] = [];
-        const vueltas = Math.max(grandes.length, ordenBolos.length, filas.length);
-        for (let i = 0; i < vueltas; i++) {
-            if (grandes[i]) out.push(grandes[i]);
-            if (ordenBolos[i]) out.push({ kind: 'bolo', id: `e-${ordenBolos[i].id}`, e: ordenBolos[i] });
-            if (filas[i]) out.push({ kind: 'mercado', id: `m-${i}`, ls: filas[i] });
-        }
-        return out;
-    }, [orden, recienSubidos, posts, artistas, bolos, anuncios]);
-
-    // La fila de arriba, con los artistas en el orden del feed
-    const artistasArriba = useMemo(() => items
-        .filter((x): x is Extract<Item, { kind: 'artista' }> => x.kind === 'artista')
-        .map(x => x.a).slice(0, 12), [items]);
-
-    const nombre = userProfile?.displayName || user?.displayName || 'Tú';
-    const foto = userProfile?.photoURL || user?.photoURL || undefined;
+    const nombre = userProfile?.displayName || user?.displayName || 'Tú', cara = userProfile?.photoURL || user?.photoURL;
 
     return (
-        <div className="max-w-xl mx-auto px-4 pt-4 md:pt-8 pb-28 space-y-5">
-            <header className="flex items-center justify-between">
-                <h1 className="text-[28px] leading-tight font-bold text-foreground">Para ti</h1>
-                <Link to="/explorar" aria-label="Buscar en Musikeeo"
-                    className="pulsable h-10 w-10 rounded-full bg-card border border-hairline shadow-e1 flex items-center justify-center text-foreground">
-                    <Search className="h-5 w-5" />
-                </Link>
-            </header>
-
-            {!cargando && artistasArriba.length >= 4 && (
-                <FilaArtistas artistas={artistasArriba} onAbrir={a => senal(`artista_${a.id}`, 'perfil')} />
-            )}
-
-            {user && <Compositor nombre={nombre} foto={foto} onSubir={openComposer} />}
-            <NewPostSheet open={composerOpen} onClose={() => setComposerOpen(false)} onPosted={alPublicar} />
-            <HojaComentarios destino={comentarios} onCerrar={cerrarComentarios} onComentado={alComentar} onBorrado={alBorrarComentario} />
-
-            {cargando ? <EsqueletoFeed /> : items.length === 0 ? (
-                // Vacío honesto: no hay nada que enseñar todavía
-                <section className="rounded-[22px] bg-card border border-hairline shadow-e1 px-6 pt-4 pb-7 text-center">
-                    <img src={OBJETO_3D.microfono} alt="" loading="lazy" className="mx-auto h-[120px] w-[90px] object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.16)]" />
-                    <h2 className="mt-3 text-[20px] font-bold text-foreground">Tu feed aún está en silencio</h2>
-                    <p className="mt-1 mx-auto max-w-xs text-[15px] text-muted-foreground">
-                        Cuando la gente suba vídeos, publique bolos o venda equipo, lo verás aquí.
-                    </p>
-                    <button onClick={() => user ? openComposer() : navigate('/register')}
-                        className="mt-5 mx-auto h-[52px] px-6 rounded-[14px] bg-primary text-primary-foreground text-[16px] font-bold flex items-center justify-center gap-2">
-                        {user ? 'Subir el primer vídeo' : 'Crear mi perfil'} <ArrowRight className="h-5 w-5" />
-                    </button>
-                </section>
-            ) : (
-                <>
-                    <div className="space-y-5">
-                        {items.map(it => {
-                            if (it.kind === 'post') {
-                                const clave = `post_${it.p.id}`;
-                                const c = cuenta(clave);
-                                return (
-                                    <Visto key={it.id} onVisto={() => senal(clave, 'impresion')}>
-                                        <TarjetaPost post={it.p} liked={likedIds.has(clave)} likes={c.likes} comentarios={c.comentarios} myId={user?.uid}
-                                            onLike={toggleLike} onComentar={() => abrirComentarios(objetivoPost(it.p), it.p.authorName)}
-                                            onOpen={() => { senal(clave, 'abrir'); openReel(it.p.id); }} onDelete={deletePost}
-                                            onPerfil={() => senal(clave, 'perfil')} />
-                                    </Visto>
-                                );
-                            }
-                            if (it.kind === 'artista') {
-                                const clave = `artista_${it.a.id}`;
-                                const c = cuenta(clave);
-                                return (
-                                    <Visto key={it.id} onVisto={() => senal(clave, 'impresion')}>
-                                        <TarjetaArtistaGrande a={it.a} liked={likedIds.has(clave)} likes={c.likes} comentarios={c.comentarios}
-                                            onLike={on => void cambiarMeGusta(objetivoArtista(it.a), on)}
-                                            onComentar={() => abrirComentarios(objetivoArtista(it.a), it.a.artistName)}
-                                            onAbrirClip={() => { senal(clave, 'abrir'); openReel(idReelArtista(it.a)); }}
-                                            onPerfil={() => senal(clave, 'perfil')} />
-                                    </Visto>
-                                );
-                            }
-                            if (it.kind === 'bolo') {
-                                const clave = `bolo_${it.e.id}`;
-                                return (
-                                    <Visto key={it.id} onVisto={() => senal(clave, 'impresion')}>
-                                        <TarjetaBolo e={it.e} onAbrir={() => senal(clave, 'abrir')} />
-                                    </Visto>
-                                );
-                            }
-                            return <FilaMercado key={it.id} anuncios={it.ls} onAbrir={l => senal(`anuncio_${l.id}`, 'abrir')} />;
-                        })}
-                    </div>
-
-                    {/* Final del feed: qué hacer ahora */}
-                    <section className="pt-4 pb-2 text-center">
-                        <span className="mx-auto h-12 w-12 rounded-full bg-fill flex items-center justify-center text-foreground">
-                            <Check className="h-6 w-6" strokeWidth={2.5} />
+        <div className="lado pb-8 md:pb-10 lg:grid lg:grid-cols-[minmax(0,560px)_330px] lg:justify-center lg:gap-16 xl:gap-24">
+            <div className="mx-auto w-full max-w-[560px]">
+                <h1 className="sr-only">Feed</h1>
+                <header className="flex min-h-[44px] items-center justify-between pt-3 md:hidden"><Marca a={INICIO} /><Atajos /></header>
+                <nav aria-label="Vídeos" className="-mx-4 mt-3 flex gap-3.5 overflow-x-auto px-4 pb-1 pt-1 hide-scrollbar md:mx-0 md:mt-8 md:gap-5 md:px-1">
+                    <button type="button" onClick={subir} className="pulsable flex w-[72px] shrink-0 flex-col items-center gap-1.5">
+                        <span className="relative block h-[70px] w-[70px]">
+                            {user ? <Avatar src={cara} name={nombre} className="h-full w-full text-[26px]" /> : <span className="flex h-full w-full items-center justify-center rounded-full bg-fill"><img src="/images/3d/video.webp" alt="" className="h-11 w-11 object-contain" /></span>}
+                            <span aria-hidden className="absolute -bottom-0.5 -right-0.5 flex h-[26px] w-[26px] items-center justify-center rounded-full bg-primary text-primary-foreground ring-[3px] ring-background"><Icono n="mas" className="h-4 w-4" /></span>
                         </span>
-                        <h2 className="mt-3 text-[20px] font-bold text-foreground">Estás al día</h2>
-                        <p className="mt-1 mb-5 mx-auto max-w-xs text-[15px] text-muted-foreground">
-                            {user ? 'Sube un vídeo tocando y aparece aquí para toda la escena.' : 'Crea tu perfil gratis para publicar y que te encuentren.'}
-                        </p>
-                        <div className="flex flex-col sm:flex-row gap-2 justify-center">
-                            <button onClick={() => user ? openComposer() : navigate('/register')}
-                                className="h-[52px] px-6 rounded-[14px] bg-primary text-primary-foreground text-[16px] font-bold flex items-center justify-center gap-2">
-                                {user ? 'Subir un vídeo' : 'Crear mi perfil'} <ArrowRight className="h-5 w-5" />
-                            </button>
-                            <Link to="/explorar" className="h-[52px] px-6 rounded-[14px] bg-fill text-foreground text-[16px] font-bold flex items-center justify-center">
-                                Explorar Musikeeo
-                            </Link>
-                        </div>
-                    </section>
-                </>
-            )}
+                        <span className="text-[13px] font-medium leading-tight text-foreground">Subir</span>
+                    </button>
+                    {cargando ? Array.from({ length: 5 }, (_, i) => <span key={i} aria-hidden className="h-[70px] w-[70px] shrink-0 animate-pulse rounded-full bg-fill" />) : historias.map(a => (
+                        <button key={a.id} type="button" onClick={() => { senal(`artista_${a.id}`, 'abrir'); abre('reel', idReelArtista(a)); }} className="pulsable flex w-[72px] shrink-0 flex-col items-center gap-1.5">
+                            <span className="block h-[70px] w-[70px] rounded-full bg-primary p-[3px]"><Avatar src={a.profilePhoto || a.coverPhoto} name={a.artistName} className="h-full w-full text-[24px] ring-[3px] ring-background" /></span>
+                            <span className="w-full truncate text-center text-[13px] font-medium leading-tight text-foreground"><span className="sr-only">Ver el vídeo de </span>{a.artistName}</span>
+                        </button>
+                    ))}
+                </nav>
 
-            {/* Portal: el contenedor de página lleva transform y descolocaría el fixed */}
-            {createPortal(
-                <AnimatePresence>
-                    {openReelId && viewerIndex >= 0 && (
-                        <ReelsViewer key="viewer" reels={viewerReels} initialIndex={viewerIndex} onClose={closeReel}
-                            likedIds={likedReels} onLike={likeDesdeVisor} onComentar={comentarDesdeVisor} onSenal={senalDesdeVisor} />
+                <div className="mt-5 space-y-7 md:mt-8 md:space-y-12">
+                    {subida && <FilaSubida s={subida} />}
+                    {cargando ? [0, 1].map(i => <PublicacionEnBlanco key={i} />) : publis.map((x, i) => (
+                        <div key={x.clave} className="space-y-7 md:space-y-12">
+                            <Publicacion x={x} cuenta={cuenta(x.clave)} gusta={gusta(x.clave)} prioridad={i === 0} alGustar={alGustar} alComentar={alComentar} alAbrir={alAbrir} alPerfil={alPerfil} alVer={alVer} alMas={x.post ? alMas : undefined} />
+                            {entre[i]}
+                        </div>
+                    ))}
+                    {!cargando && (publis.length
+                        ? <Vacio objeto="/images/3d/corazon.webp" titulo="Ya lo has visto todo" boton="Subir un vídeo" onClick={subir} className="py-8 md:py-10">Sube uno tuyo tocando y sale aquí para toda la gente del directo.</Vacio>
+                        : <Vacio objeto="/images/3d/video.webp" titulo="Aún no hay vídeos" boton="Subir el primero" onClick={subir}>Sube uno tocando: sale aquí y también en tu ficha.</Vacio>)}
+                </div>
+            </div>
+
+            {/* En el ordenador, al lado */}
+            <aside aria-label="Sugerencias" className="hidden lg:block">
+                <div className="sticky top-[calc(var(--menu)+32px)] space-y-8 pt-8">
+                    {user && (
+                        <div className="flex items-center gap-3.5">
+                            <Link to="/profile" className="flex min-w-0 flex-1 items-center gap-3.5"><Avatar src={cara} name={nombre} className="h-14 w-14 shrink-0 text-[22px]" /><span className="min-w-0 truncate text-[17px] font-bold text-foreground">{nombre}</span></Link>
+                            <button type="button" onClick={subir} className={cn(GRIS, 'h-11 px-5 text-[15px]')}>Subir vídeo</button>
+                        </div>
                     )}
-                </AnimatePresence>,
-                document.body
-            )}
+                    {sugeridos.length > 0 && (
+                        <section aria-label="Te pueden gustar">
+                            <h2 className="text-[18px] font-extrabold tracking-[-0.02em] text-foreground">Te pueden gustar</h2>
+                            <ul className="mt-3 space-y-1">
+                                {sugeridos.map(a => { const x = publiDeArtista(a); return (
+                                    <li key={a.id}><Link to={x.a} onClick={() => alPerfil(x)} className="-mx-2 flex items-center gap-3 rounded-2xl p-2 hover:bg-fill">
+                                        <Avatar src={x.foto} name={x.autor} className="h-12 w-12 shrink-0 text-[18px]" />
+                                        <span className="min-w-0"><span className="block truncate text-[16px] font-semibold text-foreground">{x.autor}</span><span className="block truncate text-[14px] text-muted-foreground">{x.linea}</span></span>
+                                    </Link></li>
+                                ); })}
+                            </ul>
+                        </section>
+                    )}
+                    {bolos.length > 0 && (
+                        <section aria-label="Próximos bolos">
+                            <div className="flex items-baseline justify-between"><h2 className="text-[18px] font-extrabold tracking-[-0.02em] text-foreground">Bolos abiertos</h2><Link to="/eventos" className="text-[15px] font-semibold hover:underline underline-offset-4">Ver todos</Link></div>
+                            <div className="mt-3 space-y-4">{bolos.slice(0, 2).map(e => <FilaBolo key={e.id} e={e} mio={e.organizerId === uid} alAbrir={() => senal(`bolo_${e.id}`, 'abrir')} />)}</div>
+                        </section>
+                    )}
+                    <PieLegal />
+                </div>
+            </aside>
+
+            <Hoja abierta={!!mas} onCerrar={cierraMas} titulo={mas ? `Publicación de ${mas.x.autor}` : ''} derecha={<BotonHoja onClick={cierraMas}>Cerrar</BotonHoja>}>
+                {mas && (
+                    <div className="space-y-2.5 px-4 pb-6 pt-2">
+                        {mas.x.post?.authorId !== uid && <Link to={mas.x.a} className={cn(GRIS, 'w-full')}>Ver su ficha</Link>}
+                        <button type="button" onClick={() => void quitarODenunciar()} className={cn(GRIS, 'w-full text-destructive')}>{mas.x.post?.authorId !== uid ? 'Denunciar' : mas.seguro ? 'Sí, quitarla para siempre' : 'Quitar la publicación'}</button>
+                    </div>
+                )}
+            </Hoja>
+            <HojaComentarios destino={comentarios} onCerrar={cierraComentarios} onComentado={d => { const c = claveDe(d.objetivo); mueve(c, 'comentarios', 1); senal(c, 'comentar'); }} onBorrado={d => mueve(claveDe(d.objetivo), 'comentarios', -1)} />
+            <HojaSubir abierta={pideSubir && !!user} onCerrar={cierraSubir} />
+            <Visor posts={datos.posts} artistas={datos.artistas} senal={senal} alQuitar={descuelga} />
         </div>
     );
 }

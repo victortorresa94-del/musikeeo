@@ -397,7 +397,8 @@ export function rasgosDeBolo(e: Event): Rasgos {
         ciudad: ciudadDe(e.location),
         categoria: norm(e.type || 'otro'),
         formato: 'ficha',
-        fecha: ms(e.date),
+        // Sin día concreto, `date` es hasta cuándo sale: cuenta como algo para dentro de dos semanas
+        fecha: e.sinDia ? ms(e.createdAt) + 14 * DIA : ms(e.date),
         likes: 0, comentarios: 0,
     };
 }

@@ -1,42 +1,44 @@
-/* Leaflet con los tokens de la casa (claro y oscuro salen solos de src/index.css).
-   Se carga solo con la página del mapa (pages/mapa/Mapa.tsx, en su trozo diferido). */
+/* Quién tienes cerca: el mapa a pantalla completa con la gente encima. En el móvil, los filtros flotan
+   arriba y la gente va abajo en tarjetas que se pasan con el dedo; en el ordenador, la lista a la
+   izquierda y el mapa a la derecha. Solo se carga con la página del mapa. */
 
-.mapa-musikeeo.leaflet-container {
-  background: hsl(var(--muted));
-  font-family: inherit;
-  -webkit-tap-highlight-color: transparent;
-}
+.mapa-hoja { background: #CBE4F4; }
+.dark .mapa-hoja { background: #13202A; }
+.lamina { position: absolute; inset: 0; z-index: 0; }
+.lamina.leaflet-container { background: none; font: inherit; -webkit-tap-highlight-color: transparent; outline-offset: -4px; }
 
-/* Los marcadores son nuestros: sin la caja blanca de Leaflet */
-.mapa-musikeeo .mk-icono {
-  background: none;
-  border: none;
-}
-.mapa-musikeeo .mk-icono:focus-visible {
-  outline: 2px solid hsl(var(--foreground));
-  outline-offset: 3px;
-  border-radius: 9999px;
+/* En el móvil, las pastillas flotan sobre el mapa: con su fondo y su sombra */
+@media (max-width: 1023px) {
+  .mapa-filtros button[aria-pressed='false'] { background: var(--sheet); }
+  .mapa-filtros button { box-shadow: var(--rim), var(--e2); }
+  .vecinos { scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
 }
 
-/* La atribución de OpenStreetMap y CARTO, siempre visible pero discreta */
-.mapa-musikeeo .leaflet-control-attribution {
-  background: var(--chrome);
-  color: hsl(var(--muted-foreground));
-  font-size: 10px;
-  line-height: 16px;
-  padding: 0 6px;
-  border-top-left-radius: 8px;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-.mapa-musikeeo .leaflet-control-attribution a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
+/* Los pines. Se toca lo que se ve: el hueco alrededor no tapa lo que hay debajo */
+.lamina .clavada.leaflet-marker-icon { border: 0; background: none; pointer-events: none; }
+.lamina .clavada.leaflet-interactive > * { pointer-events: auto; cursor: pointer; }
+.clavada:focus-visible { outline: none; }
+.clavada:focus-visible .pin-foto { outline: 3px solid hsl(var(--foreground)); outline-offset: 2px; }
+.pin { position: relative; display: block; width: 48px; height: 48px; transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2); animation: pin-llega 0.3s ease-out backwards; }
+.pin-foto { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; border: 3px solid #fff; background: var(--pastel-mantequilla); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.2); transition: border-color 0.2s; }
+/* (Con .lamina y .clavada delante: Leaflet pone lo suyo a toda imagen de un marcador) */
+.lamina .clavada .pin-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lamina .clavada .pin-foto img.es-figura { object-fit: contain; padding: 3px 3px 0; }
+.pin-ahora { position: absolute; right: 0; bottom: 1px; width: 15px; height: 15px; border-radius: 50%; border: 3px solid #fff; background: #27B45A; }
+.pin > b { position: absolute; font-size: 13px; line-height: 20px; font-weight: 700; text-align: center; color: #fff; background: #111114; border-radius: 10px; }
+.pin.es-mio > b { left: 50%; bottom: -9px; padding: 0 8px; transform: translateX(-50%); }
+.pin.es-mio .pin-ahora { bottom: auto; top: 0; }
+.pin.es-grupo .pin-foto:first-child:not(:nth-last-child(2)) { transform: translateX(9px) scale(0.86); }
+.pin.es-grupo .pin-foto:nth-last-child(2) { transform: translateX(-5px); }
+.pin.es-grupo > b { right: -11px; top: -6px; min-width: 24px; padding: 0 6px; line-height: 24px; border-radius: 12px; box-shadow: 0 0 0 2.5px #fff; }
+.pin.es-elegido { transform: scale(1.42); }
+.pin.es-elegido .pin-foto { border-color: hsl(var(--primary)); }
+@media (hover: hover) and (pointer: fine) { .clavada:hover > .pin:not(.es-elegido) { transform: scale(1.12); } }
+@keyframes pin-llega { from { opacity: 0; transform: scale(0.6); } }
+/* Dónde estás, solo en tu pantalla */
+.pin-aqui { display: block; width: 22px; height: 22px; border-radius: 50%; border: 4px solid #fff; background: #2B7DE9; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 14px rgba(43, 125, 233, 0.16); }
 
-/* Eligiendo la zona: los demás se apagan para que se vea la chincheta */
-.mapa-eligiendo .mapa-musikeeo .leaflet-marker-pane {
-  opacity: 0.35;
-  transition: opacity 200ms ease;
-}
+/* Eligiendo dónde sales: los demás se apagan y manda el pin del centro */
+.es-eligiendo .leaflet-marker-pane { opacity: 0.3; transition: opacity 0.2s ease; }
+
+@media (prefers-reduced-motion: reduce) { .pin { animation: none; transition: none; } }

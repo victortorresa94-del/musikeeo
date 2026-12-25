@@ -2,6 +2,7 @@ import { useCallback, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import ReelsViewer from './ReelsViewer';
 import { type Reel } from '../../types/reels';
@@ -10,8 +11,8 @@ import { interaccionService } from '../../services/interaccionService';
 import { gustosService } from '../../services/gustosService';
 import type { Senal } from '../../lib/recomendador';
 import { useAuth } from '../../context/AuthContext';
-import { OBJETO_3D } from '../../config/objetos3d';
 import { HojaComentarios, type DestinoComentarios } from '../../components/feed/HojaComentarios';
+import { Vacio } from '../../components/tarjetas/Controles';
 
 // /reels y /reels/:id: los vídeos reales (publicaciones de vídeo y clips de artista).
 // El visor va en un portal: el contenedor de las páginas lleva transform y descolocaría el fixed.
@@ -80,27 +81,14 @@ export default function Reels() {
     if (reels === null) {
         return (
             <div className="min-h-[70vh] flex items-center justify-center" aria-busy="true" aria-label="Cargando vídeos">
-                <span className="h-8 w-8 rounded-full border-[3px] border-fill-strong border-t-foreground animate-spin" />
+                <Loader2 className="h-8 w-8 animate-spin text-foreground/45" />
             </div>
         );
     }
 
     if (reels.length === 0) {
         // Vacío honesto: todavía no hay vídeos
-        return (
-            <div className="max-w-xl mx-auto px-4 pt-10 pb-28">
-                <section className="rounded-[22px] bg-card border border-hairline shadow-e1 px-6 pt-4 pb-7 text-center">
-                    <img src={OBJETO_3D.microfono} alt="" loading="lazy" className="mx-auto h-[120px] w-[90px] object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.16)]" />
-                    <h1 className="mt-3 text-[20px] font-bold text-foreground">Aún no hay vídeos</h1>
-                    <p className="mt-1 mx-auto max-w-xs text-[15px] text-muted-foreground">
-                        Cuando los artistas suban sus vídeos, los verás aquí.
-                    </p>
-                    <button onClick={volver} className="mt-5 mx-auto h-[52px] px-8 rounded-[14px] bg-primary text-primary-foreground text-[16px] font-bold flex items-center justify-center">
-                        Volver
-                    </button>
-                </section>
-            </div>
-        );
+        return <Vacio objeto="/images/3d/video.webp" titulo="Aún no hay vídeos" a="/feed?subir=1" boton="Subir un vídeo">Sube uno tocando y será el primero.</Vacio>;
     }
 
     const desde = id ? reels.findIndex(r => r.id === id) : -1;

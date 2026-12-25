@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Las apps instaladas hace tiempo arrancan en «/»: esas pasan a la app antes de pintar nada. En el navegador, un
+       enlace a la web abre siempre la web; quien tiene sesión ve «Abrir la app» arriba (la marca es de src/lib/sesion.ts) -->
+  <script>
+    (function () {
+      try {
+        var sesion = !!localStorage.getItem('musikeeo-sesion');
+        var instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        if (location.pathname === '/' && instalada) return location.replace('/app' + location.search + location.hash);
+        document.documentElement.className = 'js' + (sesion ? ' con-sesion' : '');
+      } catch (e) { document.documentElement.className = 'js'; }
+    })();
+  </script>
+  <!--cabeza-->
+  <link rel="icon" type="image/png" href="/logo-musikeeo.png?v=6" />
+  <link rel="apple-touch-icon" href="/icons/musikeeo-192.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#FCF9F2" />
+  <meta name="color-scheme" content="light" />
+  <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+
+<body>
+  <!-- Con la letra grande puesta en el móvil (y así llega dentro de Instagram en muchos Android), crece lo que se
+       lee. Los titulares no: ya miden lo que mide la pantalla, y se saldrían. Cuánto crece, en «letra» -->
+  <script>
+    (function () {
+      try {
+        var t = 'Suena en directo', p = document.createElement('span'), c = document.createElement('canvas').getContext('2d');
+        p.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:100px/1 monospace';
+        p.textContent = t; c.font = '100px monospace';
+        document.body.appendChild(p);
+        var crece = p.offsetWidth / c.measureText(t).width;
+        document.body.removeChild(p);
+        if (crece > 1.04) document.documentElement.style.setProperty('--letra', crece.toFixed(3));
+      } catch (e) { /* se queda como está */ }
+    })();
+  </script>
+  <div id="web"><!--contenido--></div>
+  <script type="module" src="/src/web.tsx"></script>
+</body>
+
+</html>

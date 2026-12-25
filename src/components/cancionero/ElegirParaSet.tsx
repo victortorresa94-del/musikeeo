@@ -159,7 +159,7 @@ export function ElegirParaSet({ abierto, onCerrar, repertorio, destinoInicial = 
     // Arriba: volver, el set (cuántas, cuánto dura) y a dónde van. En el ordenador se queda
     // pegada debajo de la barra de arriba de la app (h-14) mientras baja la lista
     const cabecera = (
-        <div className={cn('shrink-0 border-b border-hairline', enSitio ? 'sticky top-14 z-10 bg-background' : 'pt-[env(safe-area-inset-top)] bg-chrome backdrop-blur-2xl')}>
+        <div className={cn('shrink-0 border-b border-hairline', enSitio ? 'sticky top-menu z-10 bg-background' : 'pt-[env(safe-area-inset-top)] bg-chrome backdrop-blur-2xl')}>
             <div className={enSitio ? 'pt-6 pb-3' : 'max-w-5xl mx-auto px-4 pt-1 pb-2.5'}>
                 <div className="flex items-center justify-between gap-2">
                     <button onClick={onCerrar} className="-ml-1.5 h-9 pr-2 inline-flex items-center text-[15px] text-muted-foreground active:opacity-60">
@@ -348,9 +348,9 @@ export function ElegirParaSet({ abierto, onCerrar, repertorio, destinoInicial = 
     }
     // En el móvil, a pantalla completa. En un portal: dentro de la página, un contenedor con
     // transform lo dejaba debajo de la cabecera. Si algún día se monta fuera del Cancionero,
-    // en el ordenador deja a la vista el menú de la app (md:left-64, su ancho)
+    // en el ordenador deja a la vista el menú de arriba de la app
     return createPortal(
-        <div className="fixed inset-0 md:left-64 z-[95] bg-background flex flex-col" role="dialog" aria-modal="true" aria-label={`Añadir canciones a ${repertorio.nombre}`}>
+        <div className="fixed inset-0 md:top-menu z-[95] bg-background flex flex-col" role="dialog" aria-modal="true" aria-label={`Añadir canciones a ${repertorio.nombre}`}>
             {cabecera}
             <div className="flex-1 overflow-y-auto overscroll-contain">{cuerpo}</div>
             {hojaImportar}

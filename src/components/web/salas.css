@@ -1,0 +1,193 @@
+/* La página de quien programa (src/pages/web/Salas.tsx) */
+
+/* A tiza: solo para la pizarra */
+@font-face { font-family: 'Gochi Hand'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/gochi-latin.woff2') format('woff2'); }
+
+/* ── ¿Quién toca el viernes?: el mes, con un viernes libre ──────────────── */
+
+.quien-toca { --fila: 74px; position: relative; overflow: clip; padding: calc(var(--cab) + 14px) 0 64px; }
+.qt-caja { display: grid; gap: 32px; }
+.qt-enlace { padding: 8px 0; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.qt-lado { position: relative; width: min(100%, 460px); margin-inline: auto; }
+.qt-mes { padding: 12px 10px 14px; border-radius: 30px; background: #fff; box-shadow: var(--e3); }
+.qt-cab { display: flex; align-items: center; gap: 6px; padding: 0 2px 6px 8px; }
+.qt-cab > p { flex: 1; font-size: 22px; font-weight: 500; letter-spacing: -0.03em; color: var(--tinta-suave); }
+.qt-cab b { display: inline-block; font-weight: 800; color: var(--tinta); }
+.qt-cab b::first-letter { text-transform: uppercase; }
+.qt-cab button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--papel-hondo); cursor: pointer; transition: background-color 0.2s ease; }
+.qt-cab button:disabled { opacity: 0.35; cursor: default; }
+.qt-dias { display: grid; grid-template-columns: repeat(4, minmax(0, 0.5fr)) repeat(3, minmax(0, 1.6fr)); grid-template-rows: 24px; grid-auto-rows: var(--fila); gap: 5px; }
+.qt-letra { align-self: center; text-align: center; font-size: 14px; font-weight: 600; color: var(--tinta-suave); }
+.qt-dia { position: relative; display: grid; place-items: center; font-size: 15px; font-weight: 600; color: #6F685A; font-variant-numeric: tabular-nums; }
+.qt-finde { border-radius: 18px; background: var(--papel-hondo); color: var(--tinta); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.qt-finde.se-suelta { z-index: 8; }
+.qt-n { position: absolute; left: 5px; top: 5px; min-width: 23px; padding: 1px 5px 2px; border-radius: 99px; background: rgba(255, 255, 255, 0.86); font-size: 14px; font-weight: 700; line-height: 1.3; text-align: center; }
+.qt-finde:not(:has(.qt-toca)) .qt-n, .qt-puesto + .qt-n { background: none; }
+.qt-toca, .qt-libre { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 18px; }
+.qt-toca > img { position: absolute; left: 50%; top: 12%; width: auto; max-width: none; height: 148%; translate: -42% 0; }
+.qt-toca > b, .qt-libre > b { position: absolute; left: 50%; bottom: 6px; padding: 2px 8px 3px; border-radius: 99px; background: #fff; color: var(--tinta); font-size: 12.5px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; white-space: nowrap; translate: -50% 0; }
+.qt-libre { display: grid; place-items: center; padding-bottom: 18px; border: 2.5px dashed var(--tinta); background: #fff; }
+.qt-libre > b { bottom: 4px; background: var(--tinta); color: #fff; }
+.qt-puesto { display: grid; place-items: center; padding-bottom: 16px; background: var(--amarillo); }
+.qt-puesto > b { background: var(--tinta); color: #fff; }
+.qt-dice { min-height: 24px; margin: 12px 8px 0; font-size: 16px; font-weight: 550; line-height: 1.35; text-wrap: balance; }
+.qt-ella { display: none; }
+.qt-ejemplo { margin-top: 16px; font-size: 14px; text-align: center; opacity: 0.72; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Hasta saber en qué mes estamos, el calendario espera en blanco */
+  .js .quien-toca:not(.listo) :is(.qt-cab > p, .qt-dias, .qt-dice) { opacity: 0; }
+  .listo .qt-toca { animation: qt-llega 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) calc(var(--orden) * 45ms + 0.15s) backwards; }
+  .listo .qt-puesto { animation-delay: 0s; }
+  .listo .qt-libre { animation: qt-llega 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.75s backwards, qt-llama 1.7s ease-in-out 1.6s 4; }
+}
+@keyframes qt-llega { from { opacity: 0; transform: scale(0.6); } }
+@keyframes qt-llama { 50% { background: var(--pastel-mantequilla); transform: scale(1.05); } }
+@media (hover: hover) and (pointer: fine) {
+  .qt-cab button:not(:disabled):hover { background: var(--hilo); }
+  .qt-finde .qt-toca, .qt-finde .qt-libre { transition: translate 0.3s var(--salida), box-shadow 0.3s ease; }
+  .qt-finde:not(.se-suelta):hover > :is(.qt-toca, .qt-libre) { translate: 0 -3px; box-shadow: var(--e2); }
+}
+@media (max-width: 359px) { .quien-toca { --fila: 64px; } .qt-toca > b { font-size: 12px; padding-inline: 6px; } }
+@media (min-width: 640px) {
+  .quien-toca { --fila: 92px; padding-bottom: 84px; }
+  .qt-lado { width: min(100%, 660px); }
+  .qt-mes { padding: 20px 22px 22px; border-radius: 38px; }
+  .qt-cab > p { font-size: 28px; }
+  .qt-dias { gap: 7px; }
+  .qt-dia { font-size: 17px; } .qt-n { left: 8px; top: 8px; min-width: 27px; font-size: 16px; }
+  .qt-toca > b, .qt-libre > b { font-size: 14px; padding: 3px 11px 4px; }
+  .qt-dice { font-size: 17px; }
+}
+@media (min-width: 1024px) {
+  .quien-toca { --fila: clamp(66px, (100svh - var(--cab) - 270px) / 5, 118px); display: flex; align-items: center; min-height: max(100svh, 660px); padding: calc(var(--cab) + 22px) 0 34px; }
+  .qt-caja { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr); align-items: center; gap: 32px 110px; }
+  .quien-toca .titular-heroe { font-size: calc(min(7.1vw, max(14svh - 29px, 3.4rem), 6.25rem) / var(--letra, 1)); white-space: nowrap; }
+  .qt-lado { width: 100%; margin: 0; }
+  .qt-dice { margin-left: 26%; }
+  .qt-ella { position: absolute; left: -96px; bottom: 8px; display: block; width: auto; height: min(44svh, 380px); filter: drop-shadow(0 14px 16px rgba(20, 60, 36, 0.28)); pointer-events: none; }
+  .qt-ejemplo { position: absolute; right: 0; bottom: -28px; margin: 0; }
+}
+
+/* ── La pizarra de la puerta ────────────────────────────────────────────── */
+
+.pz-caja { display: grid; gap: 26px; }
+.pz-lado { display: contents; }
+.pz-lado > * { order: 2; }
+.pz-lado > .titular { order: 0; }
+.pizarra { order: 1; }
+.pz-lado > .bajada { display: none; }
+.pizarra { position: relative; container-type: inline-size; align-self: center; margin: 0 -6px; padding: 2.7cqw 2.7cqw 0; }
+.pizarra::before { content: ''; position: absolute; inset: 0; border-radius: 5px; background: linear-gradient(90deg, rgba(60, 32, 8, 0.32), transparent 2.6%, transparent 97.4%, rgba(60, 32, 8, 0.42)), repeating-linear-gradient(91deg, rgba(92, 54, 18, 0.13) 0 1px, transparent 1px 6px, rgba(255, 226, 176, 0.1) 6px 8px, transparent 8px 13px), linear-gradient(#CB965A, #A8743C); box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.6), 0 3px 5px rgba(40, 28, 10, 0.3), 0 30px 46px -14px rgba(40, 28, 10, 0.5); }
+.pz-fondo { position: relative; container-type: inline-size; overflow: hidden; aspect-ratio: 1.24; background: #252A29 url('/images/web/pizarra.webp') center / cover; box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(0, 0, 0, 0.28); }
+.pz-texto { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 4cqw 3cqw; font-family: 'Gochi Hand', cursive; line-height: 1.04; text-align: center; color: #F4F2EA; -webkit-mask: url('/images/web/tiza.webp') 0 0 / 220px; mask: url('/images/web/tiza.webp') 0 0 / 220px; transition: opacity 0.5s ease 0.35s, filter 0.5s ease 0.35s; }
+.se-borra .pz-texto { opacity: 0.1; filter: blur(6px); }
+.pz-fijo { font-size: 9.4cqw; }
+.pz-hora { margin-top: 4.4cqw; font-size: 6.6cqw; opacity: 0.86; }
+.pz-linea { position: relative; display: block; white-space: nowrap; }
+.pz-letra { display: block; }
+.pz-nombre { margin-top: 2.6cqw; font-size: 13.8cqw; color: #FFE169; }
+.pz-que { font-size: 9cqw; }
+.pz-nadie { min-height: 2.3em; padding-top: 0.42em; line-height: 1.04; }
+.pz-tiza { position: absolute; left: 0; bottom: 34%; width: 1.9cqw; height: 9cqw; border-radius: 0.6cqw; background: linear-gradient(90deg, #FFFFFF, #D9D5CA); rotate: 32deg; opacity: 0; }
+.pz-rastro { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 9cqw; font-family: 'Gochi Hand', cursive; font-size: 13.8cqw; color: #FFE169; opacity: 0.085; filter: blur(4px); }
+.pz-rastro > span { grid-area: 1 / 1; rotate: -1deg; }
+.pz-dibujo { position: absolute; right: 5.5cqw; top: 5.5cqw; width: 14cqw; fill: none; stroke: #F4F2EA; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; -webkit-mask: url('/images/web/tiza.webp') 0 0 / 160px; mask: url('/images/web/tiza.webp') 0 0 / 160px; rotate: 6deg; }
+.pz-bandeja { position: relative; display: block; height: 7cqw; margin: 0 -1.6cqw; border-radius: 0 0 5px 5px; background: linear-gradient(rgba(40, 20, 4, 0.5), transparent 22%), repeating-linear-gradient(0.6deg, rgba(92, 54, 18, 0.15) 0 1px, transparent 1px 5px), linear-gradient(#D6A469 0 46%, #9E6A33 52%, #8C5B29); box-shadow: 0 9px 14px -4px rgba(40, 28, 10, 0.5); }
+.pz-bandeja > i { position: absolute; left: 7%; bottom: 60%; width: 9.5cqw; height: 1.9cqw; border-radius: 0.9cqw; background: linear-gradient(#FFFFFF, #CFCABC); box-shadow: 0 0.5cqw 0.5cqw rgba(40, 20, 4, 0.4); }
+.pz-bandeja > i + i { left: 18%; width: 6cqw; background: linear-gradient(#FFE88C, #DDB62A); rotate: -3deg; }
+.pz-bandeja > i + i + i { left: 26%; width: 4.4cqw; background: linear-gradient(#FFC2D4, #D88AA4); rotate: 2deg; }
+.pz-borrador { position: absolute; z-index: 3; right: 9%; bottom: 4.2cqw; width: 17cqw; height: 6.4cqw; border-radius: 1cqw 1cqw 0.5cqw 0.5cqw; background: linear-gradient(#E3B36F 0 8%, #C38C48 8% 56%, #EFECE2 56% 66%, #55514A 66%); box-shadow: 0 1.2cqw 1.4cqw -0.3cqw rgba(30, 16, 2, 0.6); }
+
+.pz-gente { display: grid; gap: 10px; }
+.pz-uno { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: 0 14px; width: 100%; padding: 10px 18px 10px 10px; border-radius: 26px; background: #fff; text-align: left; cursor: pointer; box-shadow: var(--e1); transition: background-color 0.25s ease, box-shadow 0.25s ease, scale 0.35s var(--salida); -webkit-tap-highlight-color: transparent; }
+.pz-uno:disabled { cursor: default; box-shadow: none; background: rgba(255, 255, 255, 0.55); }
+.pz-uno .cara-redonda { width: 60px; height: 60px; }
+.pz-quien { display: block; font-size: 19px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.2; }
+.pz-quien small { display: block; margin-top: 2px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--tinta-suave); }
+.pz-dice { display: none; margin-top: 5px; font-size: 16px; line-height: 1.38; text-wrap: pretty; }
+/* En el móvil la lista es corta, para que quepa con la pizarra: lo que dice sale al tocarlo */
+.es-este .pz-dice, .es-caido .pz-dice { display: block; }
+.pz-precio { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
+.pz-uno.es-este { background: var(--amarillo); box-shadow: var(--e2); scale: 1.02; }
+.es-este .pz-quien small { color: var(--tinta); }
+.es-caido .pz-quien { text-decoration: line-through; text-decoration-thickness: 2px; }
+.es-caido :is(.cara-redonda, .pz-precio, .pz-quien) { opacity: 0.45; }
+.pz-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; min-height: 96px; align-content: flex-start; margin-top: -8px; font-size: 17px; }
+.pz-pie b { font-size: 19px; font-weight: 700; }
+.pz-pie button, .pz-pie a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .pz-uno:not(:disabled):hover { box-shadow: var(--e2); } }
+@media (prefers-reduced-motion: no-preference) {
+  .pz-letra { animation: pz-escribe var(--dura) linear var(--tarda) both; }
+  .pz-tiza { animation: pz-tiza var(--dura) linear var(--tarda); }
+}
+@keyframes pz-escribe { from { clip-path: inset(-20% 102% -20% -2%); } to { clip-path: inset(-20% -2% -20% -2%); } }
+@keyframes pz-tiza { 0% { left: 0; opacity: 1; translate: 0 0; } 12% { translate: 0 -34%; } 25% { translate: 0 12%; } 38% { translate: 0 -30%; } 50% { translate: 0 14%; } 62% { translate: 0 -26%; } 75% { translate: 0 10%; } 88% { translate: 0 -30%; } 96% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@media (min-width: 1024px) {
+  .pz-caja { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; gap: 72px; }
+  .pz-lado { display: block; }
+  .pizarra { order: 0; }
+  .pz-lado > .bajada, .pz-dice { display: block; }
+  .pz-gente { margin-top: 26px; }
+  .pz-pie { min-height: 48px; margin-top: 14px; }
+  .pizarra { margin: 0 0 0 -24px; rotate: -0.7deg; }
+  .pz-uno { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 0 18px; padding: 13px 24px 13px 13px; border-radius: 30px; }
+  .pz-uno .cara-redonda { width: 72px; height: 72px; }
+  .pz-quien { font-size: 22px; } .pz-precio { font-size: 22px; }
+}
+
+/* ── Se enciende el bar ─────────────────────────────────────────────────── */
+
+.el-bar { position: relative; isolation: isolate; overflow: clip; padding: 84px 0 76px; background: var(--pastel-cielo); transition: background-color 0.9s ease 0.1s, color 0.5s ease; }
+.el-bar.con-luz { background: #121A2B; color: var(--papel); }
+.eb-estrellas { position: absolute; z-index: -1; inset: 0 0 auto; height: 78px; opacity: 0; transition: opacity 1.4s ease 0.3s; background: radial-gradient(circle, rgba(255, 246, 220, 0.9) 1.1px, transparent 1.7px) 12px 30px / 173px 131px, radial-gradient(circle, rgba(255, 246, 220, 0.6) 0.9px, transparent 1.5px) 90px 84px / 211px 167px, radial-gradient(circle, rgba(255, 246, 220, 0.8) 1.3px, transparent 2px) 150px 12px / 307px 223px; }
+.con-luz .eb-estrellas { opacity: 1; }
+.eb-boton { background: var(--tinta); color: var(--papel); }
+.con-luz .eb-boton { background: var(--amarillo); color: var(--tinta); }
+.eb-escena { position: relative; margin-top: 30px; }
+.eb-dibujo { position: relative; width: 116%; margin-left: -8%; }
+.eb-dibujo > img { width: 100%; height: auto; }
+.eb-noche { position: absolute; inset: 0; opacity: 0; }
+.con-luz .eb-noche { opacity: 1; }
+.eb-gente { position: absolute; translate: -50% 0; }
+.eb-gente > img { width: auto; max-width: none; height: 100%; transform-origin: 50% 100%; opacity: 0; filter: drop-shadow(0 2px 3px rgba(20, 10, 0, 0.5)); }
+.con-luz .eb-gente > img { opacity: 1; }
+.eb-hilos, .eb-punto { display: none; }
+.eb-letreros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; margin-top: 22px; }
+.eb-letreros a { position: relative; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 4px 16px 6px; border-radius: 99px; background: var(--papel); color: var(--tinta); font-size: 16px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; text-align: center; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); transition: background-color 0.2s ease, scale 0.3s var(--salida); }
+/* El cordón de la luz */
+.eb-cordon { position: absolute; z-index: 3; right: 16px; top: -30px; width: 48px; height: 132px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.eb-cordon > i { position: absolute; left: 50%; top: 0; bottom: 26px; width: 2.5px; margin-left: -1px; background: repeating-linear-gradient(160deg, #8C7146 0 2px, #D9BF91 2px 5px); }
+.eb-cordon > b { position: absolute; left: 50%; bottom: 6px; width: 20px; height: 27px; margin-left: -10px; border-radius: 44% 44% 50% 50% / 30% 30% 66% 66%; background: linear-gradient(90deg, #B87F3F, #EBC28A 38%, #A56D31); box-shadow: 0 3px 4px rgba(30, 16, 2, 0.35); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .con-luz .eb-noche { animation: eb-parpadea 0.95s steps(1) backwards; }
+  .con-luz .eb-gente > img { animation: sube-gente 0.72s calc(0.85s + var(--orden) * 130ms) backwards; }
+  .js .eb-letreros > li, .js .eb-punto { opacity: 0; }
+  .js .con-luz .eb-letreros > li { opacity: 1; animation: eb-pega 0.4s cubic-bezier(0.3, 0, 0.3, 1.2) calc(1.5s + var(--orden) * 150ms) backwards; }
+  .js .con-luz .eb-punto { opacity: 1; transition: opacity 0.4s ease 1.7s; }
+}
+@keyframes eb-parpadea { 0% { opacity: 0; } 9% { opacity: 0.85; } 16% { opacity: 0.1; } 30% { opacity: 0.1; } 34% { opacity: 1; } 46% { opacity: 0.35; } 52% { opacity: 1; } }
+@keyframes eb-pega { from { opacity: 0; transform: scale(1.35); } }
+@media (hover: hover) and (pointer: fine) { .eb-letreros a:hover { background: var(--amarillo); scale: 1.05; } .eb-cordon:hover { translate: 0 6px; } .eb-cordon { transition: translate 0.25s var(--salida); } }
+@media (min-width: 1024px) {
+  .el-bar { padding: 128px 0 150px; }
+  .el-bar .titular-2 { font-size: min(4.3vw, 4.5rem); }
+  .eb-estrellas { height: 62%; -webkit-mask: linear-gradient(90deg, transparent 40%, #000 62%); mask: linear-gradient(90deg, transparent 40%, #000 62%); }
+  .eb-caja { display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); align-items: center; gap: 110px; }
+  .eb-escena { margin-top: 0; padding-right: 30px; }
+  .eb-dibujo { width: 100%; margin-left: 0; }
+  .eb-hilos { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #F7EBD0; stroke-width: 2px; stroke-linecap: round; }
+  .eb-hilos path { vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 0.4s ease; }
+  .con-luz .eb-hilos path { opacity: 0.9; transition-delay: 1.7s; }
+  .eb-punto { position: absolute; display: block; width: 11px; height: 11px; margin: -5px 0 0 -5px; border-radius: 50%; background: #F7EBD0; box-shadow: 0 0 0 3px rgba(18, 26, 43, 0.55); }
+  .eb-letreros { position: absolute; inset: 0 30px 0 0; display: block; margin: 0; pointer-events: none; }
+  .eb-letreros > li { position: absolute; left: var(--x); top: var(--y); pointer-events: auto; }
+  .eb-letreros a { min-height: 52px; padding: 4px 24px 6px; font-size: 19px; }
+  .eb-cordon { right: 5%; top: -20px; height: 190px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .eb-caja { gap: 78px; }
+  .eb-escena { padding-right: 74px; }
+  .eb-letreros { right: 74px; }
+  .eb-letreros a { padding: 4px 18px 6px; font-size: 17px; }
+}

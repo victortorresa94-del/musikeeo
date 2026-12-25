@@ -1,14 +1,13 @@
-import { Link } from 'react-router-dom';
+import { INICIO } from '../components/layout/destinos';
+import { Vacio } from '../components/tarjetas/Controles';
+import { useTitulo } from '../hooks/useTitulo';
 
+/** Un enlace que ya no lleva a ningún sitio */
 export default function NotFound() {
+    useTitulo('Esta página no está');
     return (
-        <div className="min-h-screen bg-background flex flex-col items-center justify-center text-center px-4">
-            <h1 className="text-6xl font-bold text-primary-ink font-heading mb-4">404</h1>
-            <p className="text-xl text-foreground font-semibold mb-2">Página no encontrada</p>
-            <p className="text-muted-foreground mb-6">Lo sentimos, esta página no existe.</p>
-            <Link to="/home" className="px-6 py-3 bg-primary text-primary-foreground font-bold rounded-xl hover:bg-primary/90 transition-all">
-                Volver al inicio
-            </Link>
+        <div className="lado grid min-h-[calc(100dvh-var(--menu)-var(--pie)-24px)] content-center">
+            <Vacio objeto="/images/3d/flightcase.webp" titulo="Esta página no está" a={INICIO} boton="Ir al inicio">Puede que la hayan quitado o que el enlace esté mal escrito.</Vacio>
         </div>
     );
 }

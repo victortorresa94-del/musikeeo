@@ -1,126 +1,38 @@
-import { useState } from 'react';
-import { MessageCircle, Search } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { cn } from '../../lib/utils';
-import { ThemeToggle } from '../ui/ThemeToggle';
+import { Link, useLocation } from 'react-router-dom';
+import { sinCabecera } from '../../lib/rutas';
 import { useAuth } from '../../context/AuthContext';
+import { Avatar } from '../ui/Avatar';
+import { BuscadorLupa } from './Buscador';
+import { Entrar, IrAMensajes } from './Cabecera';
+import { INICIO } from './destinos';
+import { Marca } from './Marca';
 
-interface TopBarProps {
-  onMenuClick?: () => void;
-}
+// La cabecera del móvil en las pantallas que no llevan la suya (el Cancionero, el mapa): logo, lupa,
+// mensajes y tu cara. En el ordenador manda MenuArriba
+export const TopBar = () => {
+    const { pathname } = useLocation();
+    const { user, userProfile, loading } = useAuth();
+    if (sinCabecera(pathname)) return null;
+    const nombre = userProfile?.displayName || user?.displayName || 'Tú';
 
-export const TopBar = ({ onMenuClick: _onMenuClick }: TopBarProps) => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { user, loading } = useAuth();
-  const [searchValue, setSearchValue] = useState('');
-
-  const initials = user?.displayName
-    ? user.displayName.slice(0, 2).toUpperCase()
-    : 'MK';
-
-  // Al volver del login, regresar a la página donde estaba
-  const loginState = { from: location.pathname + location.search };
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    navigate(`/explorar${searchValue.trim() ? `?q=${encodeURIComponent(searchValue.trim())}` : ''}`);
-  };
-
-  const guestActions = (
-    <>
-      <Link
-        to="/login"
-        state={loginState}
-        className="h-8 px-2.5 text-[15px] font-medium text-foreground/90 flex items-center active:opacity-60"
-      >
-        Entrar
-      </Link>
-      <Link
-        to="/register"
-        className="h-8 px-3.5 rounded-full text-[15px] font-semibold bg-foreground text-background flex items-center active:opacity-80"
-      >
-        Crear cuenta
-      </Link>
-    </>
-  );
-
-  return (
-    <>
-      {/* MOBILE — barra mínima con logo y acceso */}
-      <header className="md:hidden sticky top-[env(safe-area-inset-top)] z-30 h-14 px-4 flex items-center justify-between bg-background/85 backdrop-blur-2xl backdrop-saturate-150 border-b border-hairline">
-        <Link to={user ? '/feed' : '/home'} className="flex items-center gap-2">
-          <img src="/logo-musikeeo.png?v=6" alt="" className="h-7 w-7 rounded-lg object-contain" />
-          <span className="font-heading font-semibold text-[17px] tracking-tight text-foreground">Musikeeo</span>
-        </Link>
-        <div className="flex items-center gap-1">
-          {!loading && !user && guestActions}
-          {user && (
-            <>
-              <button
-                className="relative flex items-center justify-center h-9 w-9 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-                onClick={() => navigate('/messages')}
-                aria-label="Mensajes"
-              >
-                <MessageCircle className="h-5 w-5" />
-              </button>
-            </>
-          )}
-        </div>
-      </header>
-
-      {/* DESKTOP */}
-      <header
-        className={cn(
-          'hidden md:flex items-center justify-between gap-4',
-          'sticky top-0 z-20 h-14 px-4',
-          'bg-background/95 backdrop-blur-md border-b border-border'
-        )}
-      >
-        {/* CENTER — Functional search bar */}
-        <form onSubmit={handleSearch} className="flex-1 flex justify-center">
-          <div className="relative flex items-center w-80 max-w-lg">
-            <Search className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
-            <input
-              type="text"
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              placeholder="Buscar músicos, técnicos, salas..."
-              className="w-full bg-muted border border-border rounded-xl h-9 pl-9 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 transition-colors"
-            />
-          </div>
-        </form>
-
-        {/* RIGHT — Actions */}
-        <div className="flex items-center gap-1 flex-shrink-0">
-          <ThemeToggle />
-
-          {!loading && !user && guestActions}
-
-          {user && (
-            <>
-              {/* Messages */}
-              <button
-                className="relative flex items-center justify-center h-10 w-10 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-                onClick={() => navigate('/messages')}
-                aria-label="Mensajes"
-              >
-                <MessageCircle className="h-5 w-5" />
-              </button>
-
-
-              {/* User avatar */}
-              <button
-                className="h-8 w-8 rounded-full bg-gradient-to-br from-primary/70 to-primary/40 flex items-center justify-center ml-1 cursor-pointer hover:brightness-110 transition-all"
-                onClick={() => navigate('/profile')}
-                aria-label="Perfil"
-              >
-                <span className="font-bold text-xs text-primary-foreground">{initials}</span>
-              </button>
-            </>
-          )}
-        </div>
-      </header>
-    </>
-  );
+    return (
+        <header className="cabecera cabecera-movil md:hidden sticky top-[env(safe-area-inset-top)] z-30 h-menu text-foreground">
+            <span aria-hidden className="cristal absolute inset-0" />
+            <div className="relative h-full pl-4 pr-3 flex items-center justify-between">
+                <Marca a={INICIO} />
+                <div className="flex items-center gap-0.5">
+                    <BuscadorLupa className="text-current" />
+                    {!loading && !user && <Entrar className="ml-1" />}
+                    {user && (
+                        <>
+                            <IrAMensajes />
+                            <Link to="/profile" aria-label="Tu perfil" className="pulsable flex h-11 w-11 items-center justify-center">
+                                <Avatar src={userProfile?.photoURL || user.photoURL} name={nombre} className="h-9 w-9 text-[15px] ring-1 ring-hairline-strong" />
+                            </Link>
+                        </>
+                    )}
+                </div>
+            </div>
+        </header>
+    );
 };

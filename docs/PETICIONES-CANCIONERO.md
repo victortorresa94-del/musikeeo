@@ -111,7 +111,7 @@ En Nueva canción:
 
 *«Acabo de añadir la CARTO API key… esto no funciona del mapa.»*
 
-- **CARTO** ✅: la clave está en Vercel como `CARTO_API_KEY` y `vite.config.ts` la copia a `VITE_CARTO_KEY`.
+- **CARTO** ✅: la clave se puso en Vercel como `CARTO_API_KEY`. Desde el rediseño (25-dic) el mapa lo dibuja la propia app (`src/lib/mapaDibujo.ts`) y ya no hace falta ninguna clave.
 - **«No se ha podido guardar»** 👤: faltan las reglas de Firestore. Hay que ejecutar en su PC, en la carpeta de Musikeeo:
   ```
   git pull origin main
@@ -758,9 +758,20 @@ Se corrige en la próxima copia y en la BBDD maestra del Drive.
 - Suenan todos los acordes en orden, en el tono que suena (con el cambio de tono), medio compás cada uno al tempo de la canción (a 100 si no tiene). El que suena se marca en amarillo en la hoja y la hoja lo sigue. Otro toque lo para.
 - Sin probar aún en el iPhone de verdad (mismo sonido que «Dame el tono»).
 
+## El Cancionero dentro de la app nueva (25-dic) ✅ en la rama del rediseño, sin publicar
+
+> Víctor pidió rehacer Musikeeo entero. **El Cancionero por dentro no se toca:** lo usa en directo.
+
+Lo que cambia a su alrededor:
+- ✅ En el PC está en el menú de arriba («Canciones»); en el móvil, dentro de «Tú» con el próximo bolo.
+- ✅ Los bolos del Cancionero salen también en «Mis bolos» (`/mis-bolos`), junto a los que se cierran por Musikeeo.
+- ✅ En tableta, las seis pantallas llevan margen a los lados (iban pegadas al borde).
+- ✅ **Sin cobertura, más seguro:** al salir una versión nueva, el móvil la guarda entera o se queda con la de antes. Antes, si se cortaba la red a medias, podía no abrir. Probado pasando de la versión de hoy a la nueva: con cuenta, en mitad de Tocar y con el corte a medias.
+- ✅ La app no se recarga sola si hay algo a medias (editar en su sitio, Tocar, una subida, un texto sin enviar).
+- 👤 Al publicarse, Víctor tiene que abrir la app una vez con wifi antes del siguiente bolo.
+
 ## Pendientes de Víctor 👤
 
-- **Hoy, 13-nov (bolo del 14):** Borrar todo e importar `Mi-cancionero.json`; recuperar el orden con «Solo el orden» si hace falta; entrar con su cuenta; poner los logos de los grupos; crear el bolo de Pallejà (desde el repertorio: ⋯ → «Crear un bolo con este repertorio»), rellenar lugar, horario y contacto, y compartirlo con los músicos.
 - **Desplegar las reglas de Firestore** desde su PC (ver §5). Sin esto el mapa no guarda y el cancionero no pasa a la cuenta.
 - **Borrar el repertorio** que se llenó con las 166 canciones e importar los dos archivos de los sets desde Cancionero → Importar.
 - **Importar sus papeles del Drive** (§18): ya caen en su tono. Se descargan de las carpetas de Drive y se suben por Importar → Abrir archivos (Word/PDF).

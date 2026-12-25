@@ -1,7 +1,7 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { connectAuthEmulator, getAuth, type Auth } from "firebase/auth";
 import { connectFirestoreEmulator, getFirestore, type Firestore, enableIndexedDbPersistence } from "firebase/firestore";
-import { getStorage, type FirebaseStorage } from "firebase/storage";
+import { connectStorageEmulator, getStorage, type FirebaseStorage } from "firebase/storage";
 import { getFunctions, type Functions } from "firebase/functions";
 
 // Producción (musikeeo.com). El entorno de pruebas (musikeeo-pruebas, docs/AGENTES.md) usa
@@ -55,12 +55,15 @@ try {
     auth = getAuth(app);
     db = getFirestore(app);
 
-    // Pruebas en local (npm run dev con VITE_EMULADORES=1): Auth y Firestore de los
+    storage = getStorage(app);
+
+    // Pruebas en local (npm run dev con VITE_EMULADORES=1): Auth, Firestore y Storage de los
     // emuladores de Firebase, nunca los de producción. En el build de Vercel no existe.
-    // Los puertos se pueden cambiar (VITE_EMULADOR_AUTH / VITE_EMULADOR_FIRESTORE) para tener dos a la vez
+    // Los puertos se pueden cambiar (VITE_EMULADOR_AUTH / _FIRESTORE / _STORAGE) para tener dos a la vez
     if (import.meta.env.DEV && import.meta.env.VITE_EMULADORES === '1') {
         connectAuthEmulator(auth, `http://127.0.0.1:${env.VITE_EMULADOR_AUTH || 9099}`, { disableWarnings: true });
         connectFirestoreEmulator(db, '127.0.0.1', Number(env.VITE_EMULADOR_FIRESTORE || 8080));
+        connectStorageEmulator(storage, '127.0.0.1', Number(env.VITE_EMULADOR_STORAGE || 9199));
     }
 
     // ENABLE OFFLINE PERSISTENCE
@@ -80,7 +83,6 @@ try {
         console.warn("Could not enable persistence:", e);
     }
 
-    storage = getStorage(app);
     functions = getFunctions(app);
 } catch (error) {
     console.error("Firebase initialization failed:", error);

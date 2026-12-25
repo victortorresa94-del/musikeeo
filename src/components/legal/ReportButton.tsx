@@ -1,157 +1,76 @@
 import { useState } from 'react';
-import { Flag, X, Loader2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Flag, Loader2 } from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { toast } from 'sonner';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
-import { toast } from 'sonner';
+import { BotonHoja, Hoja } from '../cancionero/Hoja';
 
-interface ReportButtonProps {
-    targetType: 'listing' | 'event' | 'user' | 'message';
-    targetId: string;
-    /** Compact icon-only mode (cards) vs full text button. */
-    variant?: 'icon' | 'text';
-    className?: string;
-}
-
-const REASONS = [
-    { value: 'inappropriate', label: 'Contenido inapropiado u ofensivo' },
-    { value: 'illegal', label: 'Producto/servicio ilegal o falsificado' },
-    { value: 'copyright', label: 'Infracción de copyright' },
-    { value: 'scam', label: 'Estafa o fraude' },
-    { value: 'spam', label: 'Spam o publicación duplicada' },
-    { value: 'impersonation', label: 'Suplantación de identidad' },
-    { value: 'other', label: 'Otro motivo' },
+const MOTIVOS = [
+    { value: 'inappropriate', label: 'Es ofensivo o no pinta nada aquí' },
+    { value: 'illegal', label: 'Es ilegal o una falsificación' },
+    { value: 'copyright', label: 'Usa algo mío sin permiso' },
+    { value: 'scam', label: 'Es una estafa' },
+    { value: 'spam', label: 'Es publicidad o está repetido' },
+    { value: 'impersonation', label: 'Se hace pasar por alguien' },
+    { value: 'other', label: 'Otra cosa' },
 ];
 
-export default function ReportButton({ targetType, targetId, variant = 'icon', className = '' }: ReportButtonProps) {
-    const { user } = useAuth();
-    const [open, setOpen] = useState(false);
-    const [reason, setReason] = useState('inappropriate');
-    const [details, setDetails] = useState('');
-    const [submitting, setSubmitting] = useState(false);
+/** Denunciar un anuncio, un bolo, un perfil o un mensaje: qué pasa y, si quieres, los detalles */
+export default function ReportButton({ targetType, targetId, variant = 'icon', className = '' }: {
+    targetType: 'listing' | 'event' | 'user' | 'message';
+    targetId: string;
+    /** Solo el icono, o la palabra */
+    variant?: 'icon' | 'text';
+    className?: string;
+}) {
+    const { user } = useAuth(), navigate = useNavigate(), { pathname, search } = useLocation();
+    const [abierta, setAbierta] = useState(false), [motivo, setMotivo] = useState(''), [detalles, setDetalles] = useState(''), [enviando, setEnviando] = useState(false);
 
-    const handleSubmit = async () => {
-        if (!user) {
-            toast.error('Debes iniciar sesión para reportar');
-            return;
-        }
-        setSubmitting(true);
+    const abrir = () => { if (user) setAbierta(true); else navigate('/login', { state: { from: pathname + search } }); };
+    const cerrar = () => { if (!enviando) setAbierta(false); };
+    const enviar = async () => {
+        if (!user || !motivo) return;
+        setEnviando(true);
         try {
             await addDoc(collection(db, 'reports'), {
-                reporterId: user.uid,
-                reporterEmail: user.email,
-                targetType,
-                targetId,
-                reason,
-                details: details.trim().slice(0, 500),
-                status: 'pending',
-                createdAt: serverTimestamp(),
+                reporterId: user.uid, reporterEmail: user.email, targetType, targetId, reason: motivo,
+                details: detalles.trim().slice(0, 500), status: 'pending', createdAt: serverTimestamp(),
             });
-            toast.success('Reporte enviado. Lo revisaremos lo antes posible.');
-            setOpen(false);
-            setReason('inappropriate');
-            setDetails('');
-        } catch (err) {
-            console.error('Report error:', err);
-            toast.error('No pudimos enviar el reporte. Inténtalo de nuevo.');
-        } finally {
-            setSubmitting(false);
-        }
+            toast.success('Gracias. Lo miramos.');
+            setAbierta(false); setMotivo(''); setDetalles('');
+        } catch (e) {
+            console.error('No se ha podido denunciar:', e);
+            toast.error('No se ha podido enviar. Prueba otra vez.');
+        } finally { setEnviando(false); }
     };
 
     return (
         <>
-            <button
-                onClick={(e) => { e.stopPropagation(); setOpen(true); }}
-                aria-label="Reportar contenido"
-                className={
-                    variant === 'icon'
-                        ? `text-muted-foreground hover:text-red-400 transition-colors p-1.5 rounded-lg hover:bg-muted ${className}`
-                        : `inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-red-400 transition-colors ${className}`
-                }
-            >
-                <Flag size={variant === 'icon' ? 14 : 12} />
-                {variant === 'text' && <span>Reportar</span>}
-            </button>
-
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        onClick={() => !submitting && setOpen(false)}
-                        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-                    >
-                        <motion.div
-                            initial={{ y: 40, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            exit={{ y: 40, opacity: 0 }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="bg-card border border-border rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl"
-                        >
-                            <div className="flex items-start justify-between">
-                                <div>
-                                    <h3 className="text-foreground font-bold flex items-center gap-2">
-                                        <Flag size={16} className="text-red-400" /> Reportar contenido
-                                    </h3>
-                                    <p className="text-muted-foreground text-xs mt-1">
-                                        Cuéntanos qué pasa. Revisamos cada reporte.
-                                    </p>
-                                </div>
-                                <button
-                                    onClick={() => !submitting && setOpen(false)}
-                                    className="text-muted-foreground hover:text-foreground"
-                                >
-                                    <X size={18} />
-                                </button>
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-xs font-medium text-foreground">Motivo</label>
-                                <select
-                                    value={reason}
-                                    onChange={(e) => setReason(e.target.value)}
-                                    className="w-full h-10 rounded-lg border border-border bg-muted px-3 text-sm text-foreground focus:outline-none focus:border-primary"
-                                >
-                                    {REASONS.map(r => (
-                                        <option key={r.value} value={r.value} className="bg-card">{r.label}</option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-xs font-medium text-foreground">Detalles (opcional)</label>
-                                <textarea
-                                    value={details}
-                                    onChange={(e) => setDetails(e.target.value.slice(0, 500))}
-                                    placeholder="Más contexto sobre el problema..."
-                                    className="w-full rounded-lg border border-border bg-muted p-3 text-sm text-foreground min-h-[80px] resize-none focus:outline-none focus:border-primary"
-                                />
-                                <p className="text-xs text-muted-foreground text-right">{details.length}/500</p>
-                            </div>
-
-                            <div className="flex gap-2 pt-2">
-                                <button
-                                    onClick={() => !submitting && setOpen(false)}
-                                    className="flex-1 h-10 rounded-xl border border-border text-foreground hover:bg-muted text-sm font-medium"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    onClick={handleSubmit}
-                                    disabled={submitting}
-                                    className="flex-1 h-10 rounded-xl bg-red-500/90 text-white hover:bg-red-500 text-sm font-semibold flex items-center justify-center gap-2"
-                                >
-                                    {submitting && <Loader2 size={14} className="animate-spin" />}
-                                    Enviar reporte
-                                </button>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {variant === 'icon'
+                ? <button type="button" onClick={e => { e.stopPropagation(); abrir(); }} aria-label="Denunciar" className={`flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-fill hover:text-foreground ${className}`}><Flag className="h-[18px] w-[18px]" /></button>
+                : <button type="button" onClick={abrir} className={`inline-flex min-h-[44px] items-center text-[15px] font-medium text-muted-foreground underline decoration-foreground/20 underline-offset-4 hover:text-foreground ${className}`}>Denunciar</button>}
+            <Hoja abierta={abierta} onCerrar={cerrar} titulo="Denunciar" izquierda={<BotonHoja onClick={cerrar}>Cancelar</BotonHoja>}>
+                <div className="px-5 pb-5 pt-1">
+                    <fieldset>
+                        <legend className="text-[17px] font-semibold text-foreground">¿Qué pasa?</legend>
+                        <div className="mt-1 divide-y divide-hairline">
+                            {MOTIVOS.map(m => (
+                                <label key={m.value} className="flex min-h-[50px] cursor-pointer items-center justify-between gap-3 text-[17px] text-foreground">
+                                    {m.label}
+                                    <input type="radio" name="motivo" value={m.value} checked={motivo === m.value} onChange={() => setMotivo(m.value)} className="h-5 w-5 shrink-0 accent-foreground" />
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
+                    <textarea value={detalles} onChange={e => setDetalles(e.target.value.slice(0, 500))} rows={3} aria-label="Cuéntalo, si quieres" placeholder="Cuéntalo, si quieres"
+                        className="mt-3 w-full resize-none rounded-[18px] bg-fill p-4 text-[17px] leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/15" />
+                    <button type="button" onClick={enviar} disabled={!motivo || enviando} aria-busy={enviando} className="pulsable mt-3 flex h-[52px] w-full items-center justify-center rounded-full bg-foreground text-[17px] font-semibold text-background disabled:opacity-40">
+                        {enviando ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Enviando" /> : 'Enviar'}
+                    </button>
+                </div>
+            </Hoja>
         </>
     );
 }

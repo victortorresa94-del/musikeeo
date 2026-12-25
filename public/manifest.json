@@ -4,12 +4,13 @@
     "description": "La red de música en vivo que conecta músicos, técnicos, salas y tiendas en España y Europa.",
     "lang": "es",
     "dir": "ltr",
-    "start_url": "/",
+    "id": "/",
+    "start_url": "/app",
     "scope": "/",
     "display": "standalone",
     "orientation": "any",
-    "background_color": "#0A0A0A",
-    "theme_color": "#0A0A0A",
+    "background_color": "#FFFFFF",
+    "theme_color": "#FFFFFF",
     "categories": ["music", "social", "lifestyle"],
     "icons": [
         {

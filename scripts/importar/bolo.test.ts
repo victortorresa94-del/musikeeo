@@ -37,8 +37,10 @@ const bolo: Bolo = {
 const p = paqueteBolo(bolo, repertorios, canciones, false);
 igual('sets en el orden del bolo, sin el que no existe', p.s.map(s => [s.n, s.hi ?? null, s.hu ?? null]), [['Cataleya · RTF Pallejà 19:00', '19:00', null], ['Lady Jarana · RTF Pallejà 12:30', '12:30', 60]]);
 igual('duración del set (una sin duración = 3:30)', duracionSet(p.s[1]), { segundos: 240 + 210, aprox: true });
+// Con hueco (una hora), el set acaba cuando acaba su hueco; sin él, cuando acaban sus canciones; y si se puso a mano, a esa hora
 igual('horario con los sets dentro, por hora', horarioCompleto(p).map(m => `${m.hora || '—'} ${m.que}${m.hasta ? ` → ${m.hasta}` : ''}`),
-    ['11:00 Llegada y montaje', '12:30 Lady Jarana → 12:38', '18:00 Prueba de sonido', '19:00 Cataleya → 19:05', '— Fotos']);
+    ['11:00 Llegada y montaje', '12:30 Lady Jarana → 13:30', '18:00 Prueba de sonido', '19:00 Cataleya → 19:05', '— Fotos']);
+igual('la hora de acabar puesta a mano manda', horarioCompleto({ ...p, s: p.s.map(s => ({ ...s, hf: '13:05' })) }).find(m => m.que === 'Lady Jarana'), { hora: '12:30', que: 'Lady Jarana', set: 1, hasta: '13:05', aprox: false });
 igual('el set sin la hora ni el bolo', [nombreEnBolo('Lady Jarana · RTF Pallejà 12:30', 'RTF Pallejà'), nombreEnBolo('Boda 18:00', 'Boda'), nombreEnBolo('Set acústico', 'RTF Pallejà')],
     ['Lady Jarana', 'Boda', 'Set acústico']);
 const vuelta = descodificarBolo(codificar({ ...p, u: '2026-11-13T20:00:00Z' }));

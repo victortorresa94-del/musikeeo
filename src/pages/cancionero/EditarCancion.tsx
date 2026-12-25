@@ -286,7 +286,7 @@ function Formulario({ existente }: { existente?: Cancion }) {
     );
 
     return (
-        <div className="max-w-5xl mx-auto px-4 md:px-0 pt-3 md:pt-6 pb-32 md:pb-16">
+        <div className="max-w-5xl mx-auto px-4 md:px-7 lg:px-0 pt-3 md:pt-6 pb-32 md:pb-16">
             <div className="flex items-center justify-between gap-3">
                 <button onClick={() => (hayAtras() ? navigate(-1) : navigate(existente ? `/cancionero/${existente.id}` : repertorio ? `/cancionero/repertorio/${repertorio.id}` : '/cancionero', { replace: true }))} className="text-[15px] text-muted-foreground active:opacity-60">Cancelar</button>
                 <p className="min-w-0 truncate text-[16px] font-semibold text-foreground">{existente ? `Editar «${existente.titulo}»` : 'Nueva canción'}</p>
@@ -295,7 +295,7 @@ function Formulario({ existente }: { existente?: Cancion }) {
 
             {/* Lo que se puede tocar aquí, de un vistazo, y el botón de guardar siempre a mano (en el móvil, abajo) */}
             <nav aria-label="Partes de la canción"
-                className="sticky top-[calc(env(safe-area-inset-top)+3.5rem)] md:top-14 z-20 -mx-4 md:mx-0 mt-3 px-4 md:px-0 py-2 bg-chrome backdrop-blur-2xl border-b border-hairline flex items-center gap-2">
+                className="sticky top-[calc(env(safe-area-inset-top)+var(--menu))] md:top-menu z-20 -mx-4 md:mx-0 mt-3 px-4 md:px-0 py-2 bg-chrome backdrop-blur-2xl border-b border-hairline flex items-center gap-2">
                 <div className="flex-1 min-w-0 -mr-4 pr-4 md:mr-0 md:pr-0 flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
                     {BLOQUES.map(([b, nombre]) => (
                         <button key={b} type="button" onClick={() => irA(b)} className="pulsable h-9 shrink-0 px-3.5 rounded-full bg-fill text-[14px] font-semibold text-foreground">{nombre}</button>

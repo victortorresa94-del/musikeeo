@@ -1,0 +1,113 @@
+/* Tu ficha, enrackada (Rack.tsx) */
+.enrackada { position: relative; padding: clamp(84px, 10vw, 150px) 0 clamp(72px, 9vw, 130px); }
+.rk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: clamp(28px, 4vw, 56px); }
+
+/* El flight case: tablero negro, cantoneras de aluminio y bolas de acero en las esquinas */
+.rk-caja { position: relative; order: 2; padding: 24px 15px; border-radius: 16px; background: #1B1A1C; box-shadow: inset 0 0 0 8px #BDBBB5, inset 0 0 0 9px #6B6963, inset 0 10px 0 0 rgba(255, 255, 255, 0.24), 0 34px 50px -20px rgba(40, 28, 10, 0.6), 0 3px 8px rgba(40, 28, 10, 0.3); }
+.rk-esquina { position: absolute; z-index: 2; width: 36px; height: 36px; border-radius: 13px 50% 13px 50%; background: radial-gradient(circle at 34% 28%, #FFF, #D2D0CA 24%, #8E8B84 62%, #55524C); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); }
+.rk-esquina:nth-of-type(1) { left: -5px; top: -5px; }
+.rk-esquina:nth-of-type(2) { right: -5px; top: -5px; rotate: 90deg; }
+.rk-esquina:nth-of-type(3) { right: -5px; bottom: -5px; rotate: 180deg; }
+.rk-esquina:nth-of-type(4) { left: -5px; bottom: -5px; rotate: 270deg; }
+.rk-hueco { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 5px 0; background: #070606; box-shadow: inset 0 0 14px #000; }
+
+/* Cada unidad es de una marca distinta, como en todos los racks */
+.rk-u { --tornillo: radial-gradient(circle, #1A1917 0 1px, #D9D6CF 1.6px 4px, #57544E 4.6px 5.4px, transparent 6px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 8px; padding: 12px 14px 14px; border-radius: 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 3px rgba(0, 0, 0, 0.45); }
+.rk-nombre { font-size: 14px; font-weight: 700; }
+.rk-aluminio > .rk-nombre { grid-column: 1 / -1; }
+.rk-negra { background: linear-gradient(#302E2F, #1D1C1D); color: #EDE8DD; }
+.rk-crema { background: linear-gradient(#F3E8CD, #DCCBA2); color: #2B2115; }
+.rk-aluminio { grid-template-columns: auto minmax(0, 1fr); background: linear-gradient(100deg, #D9D7D2, #F1F0ED 30%, #C3C1BB 68%, #DAD8D3); color: #1C1B19; }
+.rk-grafito { background: linear-gradient(#3A3734, #262422); color: #EDE8DD; }
+
+.rk-palancas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); container-type: inline-size; }
+.rk-palanca { position: relative; display: grid; justify-items: center; gap: 6px; padding: 2px 0; cursor: pointer; font-size: clamp(9px, 3.9cqw, 12px); font-weight: 600; line-height: 1.1; white-space: nowrap; color: #BDB6A9; -webkit-tap-highlight-color: transparent; }
+.rk-palanca[aria-checked='true'] { color: #FFF; }
+.rk-luz { width: 9px; height: 9px; border-radius: 50%; background: #4B1712; box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7), 0 0 0 2px #0C0B0B; transition: background 0.12s ease; }
+[aria-checked='true'] > .rk-luz { background: #FF5B45; }
+.rk-hierro { position: relative; width: 26px; height: 58px; background: radial-gradient(circle at 50% 50%, #050505 0 5px, #8D8A83 5.5px 7px, #E1DFD9 7.5px 11px, #6C6962 12px, transparent 12.5px); }
+.rk-hierro::before { content: ''; position: absolute; left: 50%; bottom: 50%; width: 10px; height: 27px; margin-left: -5px; border-radius: 6px 6px 3px 3px; background: linear-gradient(90deg, #7D7A74, #FBFAF7 38%, #B5B2AB 70%, #6E6B65); transform-origin: 50% 100%; transform: rotate(180deg); box-shadow: 0 3px 5px rgba(0, 0, 0, 0.6); transition: transform 0.13s cubic-bezier(0.5, 0, 0.3, 1.5); }
+[aria-checked='true'] > .rk-hierro::before { transform: rotate(0deg); }
+
+/* El dial de una radio: los nombres en dos filas y la aguja roja */
+.rk-ventana { position: relative; container-type: inline-size; height: 74px; overflow: hidden; border-radius: 6px; background: linear-gradient(rgba(74, 48, 16, 0.55), rgba(74, 48, 16, 0.55)) 0 50% / 100% 1px no-repeat, repeating-linear-gradient(90deg, rgba(74, 48, 16, 0.6) 0 1px, transparent 1px 2%) 0 50% / 100% 11px no-repeat, linear-gradient(#FFF0C2, #FFDD8E); box-shadow: inset 0 2px 7px rgba(84, 52, 8, 0.6), 0 1px 0 rgba(255, 255, 255, 0.7); transition: filter 0.4s ease; }
+.rk-ventana > span { position: absolute; z-index: 1; left: calc(8% + var(--i) * 12%); top: 8px; translate: -50% 0; font-size: clamp(11px, 4.1cqw, 15px); font-weight: 600; line-height: 1; color: #6B4F27; white-space: nowrap; }
+.rk-ventana > span:nth-child(even) { top: auto; bottom: 8px; }
+.rk-ventana > span.es { color: #14110D; font-weight: 800; }
+.rk-aguja { position: absolute; left: calc(8% + var(--x) * 12%); top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #E0301E; box-shadow: 3px 0 3px rgba(84, 52, 8, 0.4); transition: left 0.5s cubic-bezier(0.3, 1.35, 0.5, 1); }
+.rk-ventana > input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.rk-ventana:has(input:focus-visible) { outline: 3px solid #14110D; outline-offset: 3px; }
+.rk-rueda { display: none; width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #C89A4B 0 32%, transparent 33%), repeating-conic-gradient(#1E1913 0 5deg, #40372B 5deg 10deg); box-shadow: 0 4px 7px rgba(60, 38, 6, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.3); rotate: var(--giro); transition: rotate 0.5s cubic-bezier(0.3, 1.35, 0.5, 1); }
+.rk-rueda::after { content: ''; position: absolute; left: 50%; top: 5px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: #F8EFD8; }
+
+/* El precio: un visor de siete segmentos y un mando que pesa */
+.rk-visor { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 6px; background: #120907; box-shadow: inset 0 2px 6px #000, 0 1px 0 rgba(255, 255, 255, 0.7); }
+.rk-visor .reloj-led { width: min(92px, 24vw); height: auto; }
+.rk-visor b { font-size: 24px; line-height: 1; color: #FF4B3A; }
+.rk-mando { position: relative; display: block; justify-self: end; width: 92px; height: 92px; margin: -14px 2px 0 0; border-radius: 50%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: repeating-conic-gradient(from 224.6deg, #1C1B19 0 0.9deg, transparent 0.9deg 27deg); mask: radial-gradient(closest-side, #000 74%, #000 100%); }
+.rk-mando:active { cursor: grabbing; }
+.rk-mando:focus-visible { outline: 3px solid #14110D; outline-offset: 3px; }
+.rk-mando::before { content: ''; position: absolute; left: 50%; bottom: -1px; width: 62px; height: 20px; margin-left: -31px; background: radial-gradient(closest-side, #DAD8D3 60%, transparent); }
+.rk-mando > i { position: absolute; inset: 11px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #3C3936 0 50%, transparent 51%), repeating-conic-gradient(#0F0E0E 0 4deg, #37342F 4deg 9deg); box-shadow: 0 7px 10px rgba(20, 17, 13, 0.55), 0 0 0 1px #0A0909; rotate: var(--giro); transition: rotate 0.22s ease-out; }
+.rk-mando:active > i { transition: none; }
+.rk-mando > i::after { content: ''; position: absolute; left: 50%; top: 4px; width: 5px; height: 22px; margin-left: -2.5px; border-radius: 3px; background: #FFD60A; }
+
+/* Los días: los botones de goma de un secuenciador */
+.rk-pads { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.rk-pad { position: relative; display: grid; place-items: center; height: 50px; border-radius: 7px; cursor: pointer; font-size: 17px; font-weight: 800; color: #A9A296; background: linear-gradient(#5C5751, #46423D); box-shadow: 0 3px 0 #1A1816, inset 0 1px 0 rgba(255, 255, 255, 0.16); transition: transform 0.08s ease, background 0.15s ease; -webkit-tap-highlight-color: transparent; }
+.rk-pad:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+.rk-pad[aria-pressed='true'] { color: #2A1D00; background: radial-gradient(circle at 50% 42%, #FFE98A, #FFC61A 76%); }
+.rk-pad::before { content: ''; position: absolute; left: 50%; top: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: rgba(0, 0, 0, 0.4); }
+@media (prefers-reduced-motion: no-preference) {
+  .rk-caja .rk-pad::before { animation: rk-paso 1.75s linear calc(var(--i) * 0.25s) 6; }
+  .rk-dicho { animation: rk-marca 1.5s ease-out; }
+}
+@keyframes rk-paso { 0%, 13% { background: #FF5B45; } 14.3%, 100% { background: rgba(0, 0, 0, 0.4); } }
+
+/* Lo que lee quien te busca: tu ficha en la app */
+.rk-lee { position: relative; z-index: 3; order: 1; display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 0 14px; margin-bottom: 18px; padding: 10px; border-radius: 30px; background: #fff; box-shadow: var(--e2); }
+.rk-foto { position: relative; display: block; overflow: hidden; height: 104px; border-radius: 22px; }
+.rk-foto > img { position: absolute; left: 50%; top: 8%; width: auto; max-width: none; height: 165%; translate: -50% 0; }
+.rk-quien { font-size: 16px; line-height: 1.35; color: var(--tinta-suave); }
+.rk-quien > b { display: block; color: var(--tinta); font-size: 25px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; }
+.rk-lee .rk-filas { grid-column: 1 / -1; padding: 6px 10px 2px; box-shadow: none; }
+.rk-filas .filas-una { align-items: center; min-height: 47px; }
+.rk-dicho { display: inline; background: linear-gradient(#FFD60A, #FFD60A) 0 82% / 0 0.42em no-repeat; }
+@keyframes rk-marca { 0% { background-size: 0 0.42em; } 26%, 62% { background-size: 100% 0.42em; background-position: 0 82%; } 63% { background-position: 100% 82%; } 100% { background-size: 0 0.42em; background-position: 100% 82%; } }
+
+@media (min-width: 640px) {
+  .rk-caja { padding: 30px 26px; }
+  .rk-u { grid-template-columns: 92px minmax(0, 1fr); gap: 20px; padding: 18px 44px; background-size: auto; }
+  .rk-u::before, .rk-u::after { content: ''; position: absolute; top: 11px; bottom: 11px; width: 13px; background: var(--tornillo) 50% 0 / 13px 13px no-repeat, var(--tornillo) 50% 100% / 13px 13px no-repeat; }
+  .rk-u::before { left: 13px; }
+  .rk-u::after { right: 13px; }
+  .rk-nombre { font-size: 17px; }
+  .rk-crema { grid-template-columns: 92px minmax(0, 1fr) auto; }
+  .rk-aluminio { grid-template-columns: 92px auto 1fr; }
+  .rk-aluminio > .rk-nombre { grid-column: auto; }
+  .rk-aluminio > .rk-mando { width: 116px; height: 116px; margin: -6px 8px -6px 0; }
+  .rk-mando > i { inset: 14px; }
+  .rk-mando::before { width: 78px; height: 26px; margin-left: -39px; }
+  .rk-mando > i::after { height: 28px; }
+  .rk-visor { padding: 12px 18px; gap: 10px; }
+  .rk-visor .reloj-led { width: 140px; }
+  .rk-visor b { font-size: 36px; }
+  .rk-palanca { font-size: 14px; }
+  .rk-ventana { height: 86px; }
+  .rk-ventana > span { top: 10px; }
+  .rk-ventana > span:nth-child(even) { bottom: 10px; }
+  .rk-rueda { display: block; }
+  .rk-pads { gap: 9px; }
+  .rk-pad { height: 62px; font-size: 20px; }
+}
+@media (min-width: 1024px) {
+  .rk { grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 392px); align-items: start; gap: clamp(30px, 4vw, 64px); }
+  .rk-caja, .rk-lee { order: 0; }
+  .rk-lee { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+  .rk-foto { height: clamp(210px, 19vw, 280px); border-radius: 24px; }
+  .rk-foto > img { height: 158%; }
+  .rk-quien { padding: 14px 12px 4px; }
+  .rk-quien > b { font-size: 28px; }
+  .rk-lee .rk-filas { padding: 4px 12px 2px; }
+  .rk-filas .filas-una { min-height: 60px; }
+}

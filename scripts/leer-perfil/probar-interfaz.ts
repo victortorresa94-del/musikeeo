@@ -1,12 +1,12 @@
-// Prueba de la interfaz de «Rellénalo con tu web o tu Instagram» en un navegador de verdad.
+// Prueba de «¿Tienes web o Instagram? Lo rellenamos» en un navegador de verdad.
 // Necesita, en otras dos terminales (solo en local, nunca producción):
 //   npx --yes firebase-tools emulators:start --only auth,firestore
-//   VITE_EMULADORES=1 npx vite --port 5179 --strictPort --host 127.0.0.1
-// y luego:  npx tsx scripts/leer-perfil/probar-interfaz.ts [carpeta-de-capturas]
+//   VITE_EMULADORES=1 npx vite --port 5173 --strictPort --host 127.0.0.1
+// y luego:  npx tsx scripts/leer-perfil/probar-interfaz.ts [carpeta-de-capturas]   (APP=… si va en otro puerto)
 //
 // /api no corre en Vite: aquí se contesta /api/leer-perfil con la MISMA lógica del servidor
 // (leerPerfil de api/leer-perfil.ts) sobre las páginas de fixtures/, sin red y sin IA. El texto
-// pegado en el panel se deja sin contestar a propósito: así se prueba el respaldo de la app.
+// pegado en «Tu ficha» se deja sin contestar a propósito: así se prueba el respaldo de la app.
 
 import { readFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,7 +19,7 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 const fixture = (n: string) => readFileSync(join(AQUI, 'fixtures', n), 'utf8');
 const CAPTURAS = process.argv[2] || join(tmpdir(), 'musikeeo-leer-perfil');
 mkdirSync(CAPTURAS, { recursive: true });
-const APP = 'http://127.0.0.1:5179';
+const APP = process.env.APP || 'http://127.0.0.1:5173';
 const AUTH = 'http://127.0.0.1:9099';
 const FS = 'http://127.0.0.1:8080/v1/projects/musikeeo-8e766/databases/(default)/documents';
 
@@ -76,101 +76,84 @@ async function pagina(tema: 'light' | 'dark') {
     return { ctx, page };
 }
 
+type Doc = { fields?: Record<string, { stringValue?: string; arrayValue?: { values?: { stringValue: string }[] }; mapValue?: { fields: Record<string, { stringValue?: string }> } }> };
+const leerDoc = () => fetch(`${FS}/artists/artist_${uid}`, { headers: { Authorization: 'Bearer owner' } }).then(r => r.json()) as Promise<Doc>;
+const entra = async (p: Pagina) => {
+    p.setDefaultTimeout(12_000);
+    await p.goto(`${APP}/login`);
+    await p.fill('input[type="email"]', email);
+    await p.fill('input[type="password"]', clave);
+    await p.click('button[type="submit"]');
+    await p.waitForURL(u => !u.pathname.startsWith('/login'));
+};
+
 try {
-    // ─── Onboarding del músico ──────────────────────────────────────────────
+    // ─── El primer día: tu pase ─────────────────────────────────────────────
     const { ctx, page } = await pagina('light');
-    await page.goto(`${APP}/login`);
-    await page.fill('input[type="email"]', email);
-    await page.fill('input[type="password"]', clave);
-    await page.click('button[type="submit"]');
-    await page.waitForURL(/onboarding/, { timeout: 20000 });
-    await page.getByText('Músico o banda').click();
-    await page.getByRole('button', { name: 'Continuar' }).click();
-    await page.getByText('¿Tienes web o Instagram?').waitFor();
-    ok(await page.getByRole('button', { name: 'Leer', exact: true }).isDisabled(), 'onboarding: «Leer» desactivado sin enlace');
-    await page.getByLabel('Enlace de tu web o de tu Instagram').fill('rumbasur.es');
-    await page.getByRole('button', { name: 'Leer', exact: true }).click();
-    await page.getByText('Leyendo tu web…').waitFor();
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await foto(page, '1-onboarding-leyendo.png');
-    await page.getByText('Esto hemos encontrado').waitFor();
-    ok(true, 'onboarding: «Leyendo tu web…» y luego la propuesta');
-    const filas = await page.getByRole('region', { name: '¿Tienes web o Instagram?' }).locator('li').count();
-    ok(filas >= 8, 'onboarding: una fila por campo encontrado', filas);
-    await page.getByRole('region', { name: '¿Tienes web o Instagram?' }).scrollIntoViewIfNeeded();
-    await foto(page, '2-onboarding-propuesta.png');
-    // Facebook no: se desmarca
-    await page.getByLabel('Usar facebook').uncheck({ force: true });
-    await page.getByRole('button', { name: 'Poner en mi perfil' }).click();
-    await page.getByText('Listo: lo hemos puesto en el formulario').waitFor();
-    ok(await page.locator('input[placeholder="Ej. Rumba Sur"]').inputValue() === 'Rumba Sur', 'onboarding: el nombre va al formulario');
-    ok(await page.locator('input[placeholder="Barcelona"]').inputValue() === 'Barcelona', 'onboarding: la ciudad va al formulario');
-    ok(await page.getByText('Al entrar se guarda también tu bio', { exact: false }).isVisible(), 'onboarding: dice qué más se guardará (y se puede quitar)');
-    await page.waitForTimeout(500); // que acabe la animación de salida de la propuesta
-    await foto(page, '3-onboarding-aplicado.png');
-    // Hasta aquí no se ha guardado nada
-    const antes = await fetch(`${FS}/artists/artist_${uid}`).then(r => r.status);
-    ok(antes === 404, 'onboarding: nada guardado antes de «Entrar»', antes);
-    await page.getByRole('button', { name: 'Entrar en Musikeeo' }).click();
-    await page.waitForURL(/eventos/, { timeout: 20000 });
-    const doc = await fetch(`${FS}/artists/artist_${uid}`).then(r => r.json()) as { fields?: Record<string, { stringValue?: string; arrayValue?: { values?: { stringValue: string }[] }; mapValue?: { fields: Record<string, unknown> } }> };
-    const f = doc.fields || {};
+    await entra(page);
+    await page.waitForURL(/onboarding/);
+    await page.locator('.rol').first().click();
+    await page.getByRole('button', { name: '¿Tienes web o Instagram? Lo rellenamos' }).click();
+    const hoja = page.getByRole('dialog');
+    ok(await hoja.getByRole('button', { name: 'Leerla' }).isDisabled(), 'pase: «Leerla» apagado sin enlace');
+    await hoja.getByLabel('Tu web o tu Instagram').fill('rumbasur.es');
+    await hoja.getByRole('button', { name: 'Leerla' }).click();
+    await hoja.getByText('Leyendo tu web.').waitFor();
+    await hoja.getByText('Esto pone tu web.').waitFor();
+    const filas = await hoja.locator('.leido li').count();
+    ok(filas >= 8, 'pase: una línea por cada cosa que pone', filas);
+    await page.waitForTimeout(500);
+    await foto(page, '1-pase-lo-que-pone.png');
+    await hoja.getByLabel('Facebook').uncheck({ force: true });
+    await hoja.getByRole('button', { name: 'Ponerlo en mi ficha' }).click();
+    await hoja.waitFor({ state: 'hidden' });
+    ok(await page.getByLabel('Tu nombre').inputValue() === 'Rumba Sur' && await page.getByLabel('Tu ciudad').inputValue() === 'Barcelona', 'pase: el nombre y la ciudad van a su hueco');
+    ok(await page.getByText('De tu web se guarda también tu bio', { exact: false }).isVisible(), 'pase: dice qué más se guardará (y se puede quitar)');
+    await foto(page, '2-pase-relleno.png');
+    ok(!(await leerDoc()).fields, 'pase: nada guardado antes de colgárselo');
+    await page.locator('.palabra').first().click();
+    await page.getByRole('button', { name: 'Colgarme el pase' }).click();
+    await page.waitForURL(u => !/onboarding/.test(u.pathname), { timeout: 20000 });
+    const f = (await leerDoc()).fields || {};
     ok(f.artistName?.stringValue === 'Rumba Sur' && f.city?.stringValue === 'Barcelona', 'guardado: nombre y ciudad', f.artistName);
-    ok(f.bio?.stringValue?.startsWith('Somos cuatro músicos'), 'guardado: la bio aceptada', f.bio);
+    ok(f.bio?.stringValue?.startsWith('Somos cuatro músicos'), 'guardado: la presentación', f.bio);
     ok((f.genres?.arrayValue?.values || []).map(v => v.stringValue).join() === 'Rumba,Flamenco,Versiones', 'guardado: estilos', f.genres);
     const redes = f.redes?.mapValue?.fields || {};
-    ok('instagram' in redes && !('facebook' in redes), 'guardado: enlaces marcados (Instagram sí, Facebook no)', Object.keys(redes));
-    ok(Object.keys(f.ficha?.mapValue?.fields || {}).includes('musicos'), 'guardado: la ficha', f.ficha);
+    ok('instagram' in redes && !('facebook' in redes), 'guardado: los enlaces marcados (Instagram sí, Facebook no)', Object.keys(redes));
+    ok(Object.keys(f.ficha?.mapValue?.fields || {}).includes('musicos'), 'guardado: cómo tocáis', f.ficha);
     await ctx.close();
 
-    // ─── Panel del perfil (/panel/perfil), en oscuro: Instagram que no se deja leer ───
-    const p2 = await pagina('dark');
-    const pg = p2.page;
-    await pg.goto(`${APP}/login`);
-    await pg.fill('input[type="email"]', email);
-    await pg.fill('input[type="password"]', clave);
-    await pg.click('button[type="submit"]');
-    await pg.waitForURL(u => !u.pathname.startsWith('/login'), { timeout: 20000 });
+    // ─── «Tu ficha», de noche: un Instagram que no se deja leer ─────────────
+    const { ctx: ctx2, page: pg } = await pagina('dark');
+    await entra(pg);
     await pg.goto(`${APP}/panel/perfil`);
-    await pg.getByText('¿Tienes web o Instagram?').waitFor({ timeout: 20000 });
-    await pg.getByLabel('Enlace de tu web o de tu Instagram').fill('@rumbasur');
-    await pg.getByRole('button', { name: 'Leer', exact: true }).click();
-    await pg.getByText('Leyendo tu Instagram…').waitFor();
-    await pg.getByText('No hemos podido leer tu Instagram: copia tu bio y pégala aquí').waitFor();
-    ok(await pg.getByLabel('Pega aquí tu bio o el texto de tu web').isVisible(), 'panel: Instagram con login → cuadro para pegar la bio');
-    await pg.getByRole('region', { name: '¿Tienes web o Instagram?' }).scrollIntoViewIfNeeded();
-    await foto(pg, '4-panel-instagram-login-oscuro.png', 1100);
-    await pg.getByLabel('Pega aquí tu bio o el texto de tu web').fill('Banda de rumba catalana de Barcelona 🎶 Somos cuatro músicos. Tocamos en bodas, fiestas y festivales. Cantamos en castellano y catalán. Contrataciones: 600 123 456');
-    await pg.getByRole('button', { name: 'Leer el texto' }).click();
-    await pg.getByText('Esto hemos encontrado').waitFor();
-    ok(await pg.getByText('@rumbasur').isVisible(), 'panel: al pegar la bio se queda el enlace de Instagram');
-    ok(!(await pg.getByRole('region', { name: '¿Tienes web o Instagram?' }).innerText()).includes('600 123 456'), 'panel: la bio propuesta sin teléfono');
-    await pg.getByRole('region', { name: '¿Tienes web o Instagram?' }).scrollIntoViewIfNeeded();
-    await foto(pg, '5-panel-propuesta-oscuro.png', 2300);
-    await pg.getByRole('button', { name: 'Poner en mi perfil' }).click();
-    await pg.getByRole('button', { name: 'Guardar Cambios' }).waitFor();
-    ok((await pg.locator('textarea').last().inputValue()).startsWith('Banda de rumba catalana de Barcelona'), 'panel: la bio va al formulario');
-    ok(await pg.locator('input[placeholder="https://www.instagram.com/tuusuario/"]').inputValue() === 'https://www.instagram.com/rumbasur/', 'panel: el Instagram va a «Tus enlaces»');
-    ok(await pg.locator('input[placeholder="Castellano y catalán"]').inputValue() === 'Castellano, catalán', 'panel: los idiomas van a «La ficha»');
-    await pg.getByText('La ficha', { exact: true }).scrollIntoViewIfNeeded();
-    await foto(pg, '6-panel-formulario-relleno-oscuro.png', 1400);
-    // Antes de guardar, en Firestore sigue lo del onboarding
-    type Doc = { fields?: Record<string, { stringValue?: string; mapValue?: { fields: Record<string, { stringValue?: string }> } }> };
-    const leerDoc = () => fetch(`${FS}/artists/artist_${uid}`).then(r => r.json()) as Promise<Doc>;
-    ok((await leerDoc()).fields?.bio?.stringValue?.startsWith('Somos cuatro músicos'), 'panel: «Poner en mi perfil» no guarda nada');
-    await pg.getByRole('button', { name: 'Guardar Cambios' }).click();
-    // Al guardar, la barra de cambios se va
-    await pg.getByRole('button', { name: 'Guardar Cambios' }).waitFor({ state: 'hidden', timeout: 15000 });
-    let doc2: Doc = {};
-    for (let i = 0; i < 40; i++) {
-        doc2 = await leerDoc();
-        if (doc2.fields?.bio?.stringValue?.startsWith('Banda de rumba catalana')) break;
-        await new Promise(r => setTimeout(r, 250));
-    }
-    ok(doc2.fields?.redes?.mapValue?.fields?.instagram?.stringValue === 'https://www.instagram.com/rumbasur/', 'panel: guardado el enlace de Instagram', doc2.fields?.redes);
-    ok(doc2.fields?.bio?.stringValue?.startsWith('Banda de rumba catalana'), 'panel: guardada la bio', doc2.fields?.bio);
+    await pg.getByRole('button', { name: 'Rellenarla con tu web o tu Instagram' }).click();
+    const h2 = pg.getByRole('dialog');
+    await h2.getByLabel('Tu web o tu Instagram').fill('@rumbasur');
+    await h2.getByRole('button', { name: 'Leerla' }).click();
+    await h2.getByText('No hemos podido leer tu Instagram: copia tu bio y pégala aquí').waitFor();
+    const cuadro = h2.getByLabel('Tu presentación, o el texto de tu web');
+    ok(await cuadro.isVisible(), 'tu ficha: Instagram pide entrar → hueco para pegar el texto');
+    await foto(pg, '3-ficha-instagram-de-noche.png');
+    await cuadro.fill('Banda de rumba catalana de Barcelona 🎶 Somos cuatro músicos. Tocamos en bodas, fiestas y festivales. Cantamos en castellano y catalán. Contrataciones: 600 123 456');
+    await h2.getByRole('button', { name: 'Leerlo' }).click();
+    await h2.getByText('Esto pone tu texto.').waitFor();
+    const dice = await h2.innerText();
+    ok(dice.includes('@rumbasur'), 'tu ficha: al pegar el texto se queda el enlace de Instagram');
+    ok(!dice.includes('600 123 456'), 'tu ficha: la presentación, sin teléfono');
+    ok(dice.includes('Cambia la que tienes'), 'tu ficha: avisa de lo que cambia');
+    await pg.waitForTimeout(400);
+    await foto(pg, '4-ficha-lo-que-pone-de-noche.png');
+    ok((await leerDoc()).fields?.bio?.stringValue?.startsWith('Somos cuatro músicos'), 'tu ficha: leer no cambia nada');
+    await h2.getByRole('button', { name: 'Ponerlo en mi ficha' }).click();
+    // Se guarda sola
+    let d: Doc = {};
+    for (let i = 0; i < 40 && !d.fields?.bio?.stringValue?.startsWith('Banda de rumba catalana'); i++) { await new Promise(r => setTimeout(r, 250)); d = await leerDoc(); }
+    ok(d.fields?.bio?.stringValue?.startsWith('Banda de rumba catalana'), 'tu ficha: guardada la presentación', d.fields?.bio);
+    ok(d.fields?.redes?.mapValue?.fields?.instagram?.stringValue === 'https://www.instagram.com/rumbasur/', 'tu ficha: guardado el Instagram', d.fields?.redes);
+    ok(d.fields?.ficha?.mapValue?.fields?.idiomas?.stringValue === 'Castellano, catalán', 'tu ficha: guardados los idiomas', d.fields?.ficha);
     ok(pedidas.length === 3, 'peticiones a /api/leer-perfil: web, Instagram y texto', pedidas);
-    await p2.ctx.close();
+    await ctx2.close();
 } catch (e) {
     fallos++;
     console.log('✗ la prueba se ha parado:', e instanceof Error ? e.message : e);

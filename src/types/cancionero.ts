@@ -151,3 +151,23 @@ export interface Repertorio {
     actualizadaEn: string;
     sincronizada?: boolean;
 }
+
+// El escenario de una fecha (dic-2026): quién toca ese día y qué falta por cubrir. Va aparte del bolo
+// (id = el de la fecha en la ruta, «bolo_x») para que también lo tengan los bolos de otros y para no
+// cambiar la forma de los bolos, que las reglas de la cuenta comprueban campo a campo
+export type Papel = 'voz' | 'guitarra' | 'bajo' | 'bateria' | 'teclas' | 'percusion' | 'violin' | 'saxo' | 'trompeta' | 'dj' | 'sonido';
+export interface Puesto {
+    papel: Papel;
+    estado: 'listo' | 'falta' | 'preguntado';
+    nombre?: string;            // «Dani», escrito a mano o el de su ficha
+    uid?: string;               // si está en Musikeeo
+    preguntados?: string[];     // a quién se le ha preguntado ya (uid)
+    aqui?: boolean;             // el día del bolo: ya ha llegado
+}
+export interface Escenario {
+    id: string;
+    puestos: Puesto[];
+    creadaEn: string;
+    actualizadaEn: string;
+    sincronizada?: boolean;
+}

@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { type User as FirebaseUser, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
 import { auth, db } from "../lib/firebase";
-import { doc, setDoc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import type { User } from "../types";
 import { userService } from '../services/userService';
+import { marcarSesion } from '../lib/sesion';
 
 interface AuthContextType {
     user: FirebaseUser | null;
@@ -111,36 +112,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     const loginWithGoogle = async () => {
         try {
-            const provider = new GoogleAuthProvider();
-            const result = await signInWithPopup(auth, provider);
-            const firebaseUser = result.user;
-
-            // Check if user exists in Firestore
-            const userRef = doc(db, "users", firebaseUser.uid);
-            const userSnap = await getDoc(userRef);
-
-            if (!userSnap.exists()) {
-                // Initialize new user with NO active modes and incomplete onboarding
-                const newUser: User = {
-                    uid: firebaseUser.uid,
-                    displayName: firebaseUser.displayName || 'Usuario',
-                    email: firebaseUser.email || '',
-                    photoURL: firebaseUser.photoURL || undefined,
-                    createdAt: new Date().toISOString(),
-                    onboardingCompleted: false,
-                    primaryMode: 'musician', // Default fallback, effectively inactive until onboarding
-                    activeModes: {
-                        musician: false,
-                        organizer: false,
-                        provider: false
-                    }
-                };
-                await setDoc(userRef, newUser);
-                userService.syncPublicProfile(newUser.uid, newUser);
-                setUserProfile(newUser);
-            } else {
-                setUserProfile(userSnap.data() as User);
-            }
+            const { user: entra } = await signInWithPopup(auth, new GoogleAuthProvider());
+            // Quien es nuevo todavía no tiene perfil: se lo hace en la entrada (altaService), que es
+            // la única que lo escribe. Si se escribiera también aquí, uno podría pisar al otro
+            const snap = await getDoc(doc(db, "users", entra.uid));
+            setUserProfile(snap.exists() ? snap.data() as User : null);
         } catch (error) {
             console.error("Error signing in with Google", error);
             throw error;
@@ -151,6 +127,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const uidToClear = user?.uid;
         try {
             await signOut(auth);
+            marcarSesion(false);
             setUser(null);
             setUserProfile(null);
 
@@ -180,6 +157,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         try {
             unsubscribe = onAuthStateChanged(auth, async (authUser) => {
                 setUser(authUser);
+                marcarSesion(!!authUser);   // la web pública lo mira para saber si enseñar la portada
                 setLoading(false); // Auth state known — unblock navigation immediately
                 if (authUser) {
                     setProfileLoading(true);

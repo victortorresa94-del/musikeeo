@@ -2,7 +2,7 @@ import LegalPageLayout from './LegalPageLayout';
 
 export default function TermsOfService() {
     return (
-        <LegalPageLayout title="Términos y condiciones de uso" updatedAt="2026-11-12">
+        <LegalPageLayout title="Términos y condiciones de uso" updatedAt="2026-12-25">
             <p>
                 Los presentes Términos y condiciones (en adelante, &laquo;los Términos&raquo;)
                 regulan el uso de la plataforma Musikeeo, accesible en
@@ -70,8 +70,8 @@ export default function TermsOfService() {
             </p>
             <p>
                 Para proteger a las dos partes, en el chat se ocultan automáticamente teléfonos,
-                emails y enlaces de mensajería (WhatsApp, Telegram…) hasta que se acepta una
-                propuesta de bolo; así fecha, sitio y caché quedan por escrito. Lo hace el
+                emails y enlaces de mensajería (WhatsApp, Telegram…) hasta que las dos aceptan
+                el trato; así fecha, sitio y caché quedan por escrito. Lo hace el
                 dispositivo de quien escribe y lo oculto no se guarda. Si alguien insiste en
                 saltarse esta regla podemos avisarle y, en casos repetidos, limitar su
                 visibilidad; cualquier medida la revisa una persona y se comunica con sus

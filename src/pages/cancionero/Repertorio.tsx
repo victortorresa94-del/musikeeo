@@ -313,7 +313,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
 
     return (
         <ConMenu activo={{ ver: 'repertorios' }}>
-        <div className="max-w-3xl mx-auto lg:max-w-none lg:mx-0 px-4 md:px-0 pt-3 md:pt-6 pb-16">
+        <div className="max-w-3xl mx-auto md:max-w-none lg:mx-0 px-4 md:px-7 lg:px-0 pt-3 md:pt-6 pb-16">
             {/* Arriba: volver, el título (se edita tocándolo) y el ⋯ con lo que no es de cada día */}
             <div className="flex items-center justify-between gap-2">
                 <Link to="/cancionero?ver=repertorios" className="inline-flex items-center -ml-1.5 text-[15px] text-muted-foreground active:opacity-60">
@@ -452,7 +452,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                 onElegir={icono => icono !== repertorio.icono && cambiar({ icono })} />
 
             {ids.length > 0 && (
-                <div className="sticky top-[calc(env(safe-area-inset-top)+3.5rem)] md:top-14 z-10 -mx-4 px-4 md:mx-0 md:px-0 mt-4 py-2 bg-background flex items-center gap-2">
+                <div className="sticky top-[calc(env(safe-area-inset-top)+var(--menu))] md:top-menu z-10 -mx-4 px-4 md:mx-0 md:px-0 mt-4 py-2 bg-background flex items-center gap-2">
                     {/* Al bajar, «Tocar» sigue a un toque aquí */}
                     {!tocarALaVista && (
                         <button onClick={() => tocar()} aria-label="Tocar el repertorio" className="pulsable order-last ml-auto h-9 w-9 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
@@ -525,7 +525,7 @@ function Editor({ repertorio }: { repertorio: TipoRepertorio }) {
                         {!ids.length && <p className="rounded-2xl bg-fill px-4 py-6 text-center text-[15px] text-muted-foreground">Añade las canciones en el orden en que las vas a tocar.</p>}
                         {botonesAnadir}
                     </section>
-                    <section aria-label="Extras" data-columna="extras" className="lg:sticky lg:top-[7.5rem]">
+                    <section aria-label="Extras" data-columna="extras" className="lg:sticky lg:top-[calc(var(--menu)+4rem)]">
                         <CabeceraExtras n={extras.length} />
                         {!extras.length && <p className="mt-2 px-1 text-[14px] text-muted-foreground">Pasa aquí una canción con su «Mover» o su flecha ↓. Salen al final en Tocar y en el enlace del grupo.</p>}
                         <Reorder.Group axis="y" values={extras} onReorder={orden => reordenar([...ids, RAYA_EXTRAS, ...orden])} className="mt-1">
@@ -850,7 +850,7 @@ function fechaCorta(f: string): string {
 function PanelCancion({ cancion, tono, onTocar }: { cancion: Cancion; tono: string | null; onTocar: () => void }) {
     const etiquetas = etiquetasTema(cancion);
     return (
-        <aside aria-label={`${cancion.titulo}: ficha y acordes`} className="hidden xl:block sticky top-20 mt-2 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-[22px] bg-fill border border-hairline">
+        <aside aria-label={`${cancion.titulo}: ficha y acordes`} className="hidden xl:block sticky top-[calc(var(--menu)+1.5rem)] mt-2 max-h-[calc(100vh-var(--menu)-2.5rem)] overflow-y-auto rounded-[22px] bg-fill border border-hairline">
             <div className="px-4 pt-4">
                 <p className="font-heading text-[20px] font-bold leading-snug text-foreground">{cancion.titulo}</p>
                 <p className="text-[14px] text-muted-foreground">{[cancion.artista, tono && `Tono ${tono}`, cancion.duracion && minutos(cancion.duracion), cancion.bpm && `${cancion.bpm} bpm`].filter(Boolean).join(' · ')}</p>

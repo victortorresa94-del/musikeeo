@@ -119,6 +119,16 @@ service cloud.firestore {
           && (!('compartido' in request.resource.data) || request.resource.data.compartido is map);
       }
 
+      // Quién toca en cada uno de tus bolos y a quién te falta encontrar. Privado, solo su dueño
+      match /escenarios/{escenarioId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['puestos', 'creadaEn', 'actualizadaEn'])
+          && request.resource.data.puestos is list && request.resource.data.puestos.size() <= 30
+          && request.resource.data.creadaEn is string && request.resource.data.creadaEn.size() <= 40
+          && request.resource.data.actualizadaEn is string && request.resource.data.actualizadaEn.size() <= 40;
+      }
+
       // El catálogo del cancionero: colores e iconos (o el logo) de cada grupo, estilo y etiqueta,
       // y las columnas propias. Un solo documento por persona
       match /catalogo/{docId} {
@@ -221,6 +231,8 @@ service cloud.firestore {
             || isOwner(resource.data.organizerId);
         // Only the organizer can accept / reject
         allow update: if isOwner(resource.data.organizerId);
+        // Quien se apuntó puede retirarla (y se va con su cuenta si la borra)
+        allow delete: if isOwner(resource.data.applicantId);
     }
     
 
@@ -343,6 +355,10 @@ service cloud.firestore {
 
     // «Qué me ha gustado a mí»: una consulta sobre todos los meGusta (collection group)
     match /{ruta=**}/meGusta/{likerId} {
+      allow read: if true;
+    }
+    // Lo mismo con los comentarios: hace falta para encontrar los de quien borra su cuenta
+    match /{ruta=**}/comentarios/{comentarioId} {
       allow read: if true;
     }
 

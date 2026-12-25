@@ -3,6 +3,9 @@ export default {
     content: [
         "./index.html",
         "./src/**/*.{js,ts,jsx,tsx}",
+        // La web pública lleva su propia hoja (tailwind.web.config.js)
+        "!./src/pages/web/**",
+        "!./src/components/web/**",
     ],
     darkMode: 'class',
     theme: {
@@ -78,7 +81,7 @@ export default {
                 },
             },
             // La letra del iPhone (SF Pro) donde la hay; Inter, su gemela, en Android y PC.
-            // Manrope queda solo para los titulares grandes de la portada (font-display).
+            // Manrope es solo de la web (font-display): la carga src/web.css.
             fontFamily: {
                 heading: ["-apple-system", "BlinkMacSystemFont", "Inter", "'Segoe UI'", "Roboto", "sans-serif"],
                 sans:    ["-apple-system", "BlinkMacSystemFont", "Inter", "'Segoe UI'", "Roboto", "sans-serif"],
@@ -96,6 +99,11 @@ export default {
             },
             padding: {
                 safe: "env(safe-area-inset-bottom)",
+            },
+            // La altura de la barra de arriba de la app (--menu en index.css): top-menu, h-menu, scroll-mt-menu
+            spacing: {
+                menu: "var(--menu)",
+                pie:  "var(--pie)",
             },
             // Tres alturas, una sola luz (skill uiux-app-premium): reposo, flota, hoja
             boxShadow: {

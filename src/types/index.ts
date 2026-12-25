@@ -73,6 +73,7 @@ export interface User {
     verified?: boolean;
     createdAt?: string;
     eventCreatorProfileId?: string;
+    guardados?: string[];   // lo que guardó para luego: «bolo_<id>»
 }
 
 export type UserProfile = User;
@@ -131,6 +132,14 @@ export interface Event {
     price?: number;
     createdAt?: string;
     detalles?: DetallesBolo; // lo opcional del paso 3 de Publicar; solo las claves rellenas
+    cubierto?: boolean;      // ya hay músico: deja de salir en el tablón
+    para?: 'grupo';          // no es un bolo suelto: buscan a alguien para su grupo
+    sinDia?: true;           // no hay un día concreto; `date` es hasta cuándo sigue publicado
+    // Lo que se dijo al publicarlo (lib/colgar): qué se busca (id de config/faltas y sus palabras, «una
+    // banda de rumba») y para qué («una boda»)
+    falta?: string;
+    pide?: string;
+    motivo?: string;
 }
 
 export interface MarketItem {
@@ -155,10 +164,14 @@ export interface ChatMessage {
     isSystem?: boolean;
     read?: boolean;
     // Propuesta de bolo dentro del chat: se cierra el trato aquí y no por WhatsApp
-    tipo?: 'texto' | 'propuesta' | 'respuesta';
+    // «set»: se le pasa un repertorio del Cancionero, para abrirlo en /grupo
+    // «apuntado»: lo que dijo al apuntarse al bolo. No se guarda en el chat, se lee de su postulación
+    tipo?: 'texto' | 'propuesta' | 'respuesta' | 'set' | 'apuntado';
+    enlace?: { nombre: string; temas: number; url: string };
+    pendiente?: boolean;       // escrito sin cobertura: aún no ha salido (solo en este aparato)
     propuesta?: PropuestaBolo;
     propuestaId?: string;      // en una respuesta: a qué propuesta contesta
-    aceptada?: boolean;        // en una respuesta
+    aceptada?: boolean;        // en una respuesta o al apuntarse
 }
 
 // Lo que se acuerda de un bolo en el chat. Sin pago todavía: queda por escrito para los dos
@@ -169,6 +182,21 @@ export interface PropuestaBolo {
     cache: number;             // euros
     duracion?: string;         // «2 h», «3 pases de 45 min»…
     notas?: string;
+    que?: string;              // «Boda en Sitges», «Mesa Behringer X32»
+    clase?: 'bolo' | 'equipo'; // sin poner, un bolo
+}
+
+// De qué se habla en una conversación: el bolo o el anuncio por el que se escribió, o una fecha
+export interface Sobre {
+    clase: 'bolo' | 'anuncio' | 'fecha';
+    id?: string;               // el bolo o el anuncio
+    titulo: string;
+    fecha?: string;            // AAAA-MM-DD
+    hora?: string;             // HH:MM
+    sitio?: string;
+    precio?: number;           // euros; 0, se presta
+    de?: string;               // quien lo ha pedido
+    desde?: number;            // cuándo se empezó a hablar de esto: un trato de antes no cuenta para lo de ahora
 }
 
 export type FeedPostType = 'post' | 'event_highlight' | 'market_highlight' | 'milestone' | 'announcement';

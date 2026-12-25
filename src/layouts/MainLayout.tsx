@@ -1,32 +1,37 @@
-import { useState } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { Sidebar } from '../components/layout/Sidebar';
+import { ErrorBoundary } from '../components/layout/ErrorBoundary';
+import { MenuArriba } from '../components/layout/MenuArriba';
 import { TopBar } from '../components/layout/TopBar';
 import { BottomNav } from '../components/layout/BottomNav';
+import { YaEsta } from '../components/layout/YaEsta';
+import { traerFichas } from '../lib/fichas';
 import { conBarraPropia } from '../lib/rutas';
-import { OnboardingGuide } from '../components/onboarding/OnboardingGuide';
 
+// La app: menú arriba en el ordenador; barra abajo en el móvil. El menú no se mueve mientras llega el
+// código de una pantalla: solo espera el hueco de dentro
 export const MainLayout = () => {
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
-
-    // La home es siempre oscura (también su barra superior y la de navegación)
     const { pathname } = useLocation();
-    const forceDark = pathname === '/home' || pathname === '/';
+
+    // Con la pantalla ya puesta, se traen las fichas: al tocar una tarjeta se abre sin esperar
+    useEffect(() => {
+        const t = window.setTimeout(traerFichas, 2500);
+        return () => window.clearTimeout(t);
+    }, []);
 
     return (
-        <div className={`flex min-h-screen bg-background text-foreground overflow-x-clip ${forceDark ? 'dark' : ''}`}>
-            <Sidebar />
-            <div className="flex-1 flex flex-col min-w-0 relative">
-                <TopBar onMenuClick={toggleMobileMenu} />
-                <main className={`flex-1 ${conBarraPropia(pathname) ? 'pb-0' : 'pb-24'} md:pb-6 relative z-0`}>
-                    <div className="animate-fade-in-up w-full">
+        <div className="flex flex-col min-h-screen bg-background text-foreground overflow-x-clip">
+            <MenuArriba />
+            <TopBar />
+            <main className={`flex-1 min-w-0 ${conBarraPropia(pathname) ? 'pb-0' : 'pb-pie'} md:pb-0 relative z-0`}>
+                <ErrorBoundary ruta={pathname}>
+                    <Suspense fallback={<div data-espera className="min-h-[80vh]" />}>
                         <Outlet />
-                    </div>
-                </main>
-                <BottomNav />
-            </div>
-            <OnboardingGuide />
+                        <YaEsta />
+                    </Suspense>
+                </ErrorBoundary>
+            </main>
+            <BottomNav />
         </div>
     );
 };

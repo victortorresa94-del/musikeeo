@@ -1,9 +1,14 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useLocation, useNavigationType, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { useEffect, Suspense, lazy } from 'react';
+import { useEffect, useLayoutEffect, Suspense, lazy } from 'react';
 import { MainLayout } from './layouts/MainLayout';
+import { YaEsta } from './components/layout/YaEsta';
 import { useAutoUpdate } from './hooks/useAutoUpdate';
 import { THEME_KEY, applyTheme } from './hooks/useTheme';
+import { RUTAS_WEB } from './config/web';
+import { aDonde, deDireccion } from './lib/frase';
+import { INICIO } from './components/layout/destinos';
+import { MotionConfig } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 
 // Apply saved theme before first render to prevent flash
@@ -15,35 +20,35 @@ function ThemeInit() {
   }, []);
   return null;
 }
-import { PanelLayout } from './layouts/PanelLayout';
-const RodrigoFloatingChat = lazy(() =>
-  import('./components/rodrigo/RodrigoFloatingChat').then(m => ({ default: m.RodrigoFloatingChat }))
-);
-import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { Toaster } from 'sonner';
 import AvisoPruebas from './components/AvisoPruebas';
 import DirectoEnVivo from './components/cancionero/DirectoEnVivo';
+import { fichas } from './lib/fichas';
 
 // Lazy Imports
+const Entrada = lazy(() => import('./components/entrar/Entrada'));
 const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const NotFound = lazy(() => import('./pages/NotFound'));
-const Home = lazy(() => import('./pages/home/Home'));
-const Feed = lazy(() => import('./pages/feed/Feed'));
-const EventsV2 = lazy(() => import('./pages/events/EventsV2'));
-const EventDetail = lazy(() => import('./pages/events/EventDetail'));
-const PublishEventPage = lazy(() => import('./pages/events/publish/PublishEventPage'));
-const Messages = lazy(() => import('./pages/messages/Messages'));
-const ProductDetail = lazy(() => import('./pages/market/ProductDetail'));
-const CreateListing = lazy(() => import('./pages/market/CreateListing'));
-const Profile = lazy(() => import('./pages/profile/Profile'));
-const PublicProfile = lazy(() => import('./pages/profile/PublicProfile'));
-const Onboarding = lazy(() => import('./pages/onboarding/Onboarding'));
-const Explorar = lazy(() => import('./pages/explorar/Explorar'));
+const MisBolos = lazy(() => import('./pages/misbolos/MisBolos'));
+const MiBolo = lazy(() => import('./pages/misbolos/MiBolo'));
+const Inicio = lazy(() => import('./pages/inicio/Inicio'));
+const Mercado = lazy(() => import('./pages/mercado/Mercado'));
+const Bolos = lazy(() => import('./pages/mercado/Bolos'));
+const SeBusca = lazy(() => import('./pages/mercado/SeBusca'));
 const Categoria = lazy(() => import('./pages/explorar/Categoria'));
+const Buscar = lazy(() => import('./pages/explorar/Buscar'));
+const Feed = lazy(() => import('./pages/feed/Feed'));
+const FichaBolo = lazy(fichas.bolo);
+const Colgar = lazy(() => import('./pages/colgar/Colgar'));
+const Messages = lazy(() => import('./pages/messages/Messages'));
+const FichaAnuncio = lazy(fichas.anuncio);
+const FichaPersona = lazy(fichas.persona);
+const Profile = lazy(() => import('./pages/profile/Profile'));
+const Onboarding = lazy(() => import('./pages/onboarding/Onboarding'));
 const Reels = lazy(() => import('./pages/reels/Reels'));
-const RodrigoPage = lazy(() => import('./pages/rodrigo/RodrigoPage'));
+const Rodrigo = lazy(() => import('./pages/rodrigo/Rodrigo'));
 const Cancionero = lazy(() => import('./pages/cancionero/Cancionero'));
 const EditarCancion = lazy(() => import('./pages/cancionero/EditarCancion'));
 const LeerCancion = lazy(() => import('./pages/cancionero/LeerCancion'));
@@ -68,23 +73,17 @@ const AvisosDerechos = lazy(() => import('./pages/legal/AvisosDerechos'));
 const CookieBanner = lazy(() => import('./components/CookieBanner'));
 const VisorDiagramas = lazy(() => import('./components/cancionero/VisorDiagramas'));
 const Analytics = lazy(() => import('./components/Analytics'));
-const EmailVerificationBanner = lazy(() => import('./components/EmailVerificationBanner'));
 
-// Artist/Panel Lazy Imports
-const ArtistProfilePage = lazy(() => import('./pages/artist/ArtistProfilePage'));
-const PanelProfilePage = lazy(() => import('./pages/panel/PanelProfilePage'));
-const PanelOrganizerProfilePage = lazy(() => import('./pages/panel/PanelOrganizerProfilePage'));
-const PanelProviderProfilePage = lazy(() => import('./pages/panel/PanelProviderProfilePage'));
-const PanelCalendarPage = lazy(() => import('./pages/panel/PanelCalendarPage'));
-const PanelMultimediaPage = lazy(() => import('./pages/panel/PanelMultimediaPage'));
-const PanelServicesPage = lazy(() => import('./pages/panel/PanelServicesPage'));
-const PanelSettingsPage = lazy(() => import('./pages/panel/PanelSettingsPage'));
+// Tu ficha, tu calendario y los ajustes
+const MiFicha = lazy(() => import('./pages/panel/MiFicha'));
+const MiCalendario = lazy(() => import('./pages/panel/MiCalendario'));
+const Ajustes = lazy(() => import('./pages/panel/Ajustes'));
 
 // Guard: Requires Auth only (for Onboarding)
 const RequireAuthSimple = () => {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <div className="h-screen w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  if (loading) return <div className="min-h-[50vh]" />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return <Outlet />;
 };
@@ -95,7 +94,7 @@ const RequireAuthCompleted = () => {
   const { user, userProfile, loading, profileLoading } = useAuth();
   const location = useLocation();
 
-  if (loading || profileLoading) return <div className="h-full min-h-[60vh] w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary-ink" /></div>;
+  if (loading || profileLoading) return <div className="h-full min-h-[60vh] w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-foreground/45" aria-label="Cargando" /></div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
 
   if (!userProfile || !userProfile.onboardingCompleted) {
@@ -105,73 +104,39 @@ const RequireAuthCompleted = () => {
   return <Outlet />;
 };
 
-// Guard for Panel routes
-const RequirePanelAuth = () => {
-  const { user, userProfile, loading, profileLoading } = useAuth();
-
-  if (loading || profileLoading) {
-    return (
-      <div className="h-screen w-full flex items-center justify-center bg-background text-primary-ink">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
-  if (!user) return <Navigate to="/login" replace />;
-
-  if (!userProfile) {
-    console.warn("RequirePanelAuth: User exists but no profile. Redirecting.");
-    return <Navigate to="/onboarding" replace />;
-  }
-
-  if (!userProfile.onboardingCompleted) {
-    return <Navigate to="/onboarding" replace />;
-  }
-
-  return <PanelLayout />;
-};
-
-// Intelligent Redirect for /panel
+// Tu ficha: una por lo que haces. /panel abre la de tu modo
+const TU_FICHA: Record<string, string> = { organizer: '/panel/perfil-organizador', provider: '/panel/perfil-tecnico' };
 const PanelGateway = () => {
-  const { userProfile, loading, profileLoading } = useAuth();
-
-  if (loading || profileLoading) return <div className="h-full w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
-
-  // Redirect based on primary mode
-  const mode = userProfile?.primaryMode || 'musician';
-
-  if (mode === 'organizer') return <Navigate to="/panel/perfil-organizador" replace />;
-  if (mode === 'provider') return <Navigate to="/panel/servicios-tecnicos" replace />;
-
-  // Default to musician
-  return <Navigate to="/panel/perfil" replace />;
+  const { userProfile } = useAuth();
+  return <Navigate to={TU_FICHA[userProfile?.primaryMode ?? ''] ?? '/panel/perfil'} replace />;
 };
 
-// Enlaces antiguos: /discover?q=… y /market?category=… van a su sitio del marketplace
-const RedirigeExplorar = () => {
-  const { search } = useLocation();
-  return <Navigate to={`/explorar${search}`} replace />;
-};
-const MERCADO_A_CATEGORIA: Record<string, string> = {
-  guitarras: 'guitarras', bajos: 'guitarras', teclados: 'teclados', bateria: 'bateria', cuerdas: 'cuerdas',
-  pa_sonido: 'altavoces', iluminacion: 'altavoces', recording: 'altavoces',
-};
-const RedirigeMercado = () => {
-  const cat = new URLSearchParams(useLocation().search).get('category');
-  return <Navigate to={cat && MERCADO_A_CATEGORIA[cat] ? `/explorar/${MERCADO_A_CATEGORIA[cat]}` : '/explorar/segunda-mano'} replace />;
+// Las direcciones que tuvo esto antes (/muro/bajista?donde=Girona, /discover, /artistas) van a la
+// pantalla que toca, con lo que se buscaba
+const DeAntes = ({ falta }: { falta?: string }) => {
+  const { que } = useParams(), p = new URLSearchParams(useLocation().search);
+  for (const k of ['reel', 'foto', 'subir']) if (p.get(k)) return <Navigate to={`/feed?${k}=${encodeURIComponent(p.get(k)!)}`} replace />;
+  if (p.get('ciudad')) p.set('donde', p.get('ciudad')!);
+  const f = deDireccion(que ?? falta, p);
+  return <Navigate to={f.falta || f.q || f.donde || f.cuando ? aDonde(f) : INICIO} replace />;
 };
 
-// La home es el escaparate para quien llega sin cuenta. Con cuenta, se entra al feed.
-const RootRoute = () => {
-  const { user, loading } = useAuth();
-  if (loading) return <div className="h-screen w-full flex items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary-ink" /></div>;
-  return <Navigate to={user ? '/feed' : '/home'} replace />;
+// Al ir a otra pantalla se empieza por arriba; al volver atrás, el navegador deja donde estabas
+const Arriba = () => {
+  const { pathname } = useLocation(), como = useNavigationType();
+  useLayoutEffect(() => { if (como === 'PUSH') window.scrollTo(0, 0); }, [pathname, como]);
+  return null;
 };
 
-const HomeOrFeed = () => {
-  const { user, loading } = useAuth();
-  if (!loading && user) return <Navigate to="/feed" replace />;
-  return <Home />;
+// La portada y las páginas por perfil son la web (web.html), fuera de la app: desde aquí se sale a
+// ella cargando la página. Si este documento YA se abrió en esa dirección es que no hay red y el
+// service worker ha puesto la app en su sitio: entonces, a tus fechas (y no se da vueltas)
+const ABIERTA_EN = window.location.pathname;
+const ALaWeb = () => {
+  const { pathname } = useLocation();
+  const sinRed = pathname === ABIERTA_EN;
+  useEffect(() => { if (!sinRed) window.location.assign(pathname); }, [sinRed, pathname]);
+  return sinRed ? <Navigate to={INICIO} replace /> : null;
 };
 
 // Check if already logged in to redirect from auth pages
@@ -182,7 +147,7 @@ const RequireAnon = () => {
   if (!loading && !profileLoading && user) {
     // Sin ficha todavía (alta a medias) o sin onboarding: primero el onboarding
     if (!userProfile || !userProfile.onboardingCompleted) return <Navigate to="/onboarding" replace state={{ from }} />;
-    return <Navigate to={from || '/feed'} replace />;
+    return <Navigate to={from || INICIO} replace />;
   }
 
   return <Outlet />;
@@ -194,18 +159,20 @@ function App() {
   useAutoUpdate();
 
   return (
-    <ErrorBoundary>
+    <MotionConfig reducedMotion="user">
       <ThemeInit />
       <AuthProvider>
         <Router>
+          <Arriba />
           <Suspense fallback={
             <div className="h-screen w-full flex items-center justify-center bg-background">
-              <Loader2 className="h-8 w-8 animate-spin text-primary-ink" />
+              <Loader2 className="h-8 w-8 animate-spin text-foreground/45" aria-label="Cargando" />
             </div>
           }>
             <Routes>
-              {/* Root: authenticated → /home, else → landing */}
-              <Route path="/" element={<RootRoute />} />
+              {/* La app instalada y quien ya tiene sesión entran por aquí (web.html y manifest.json) */}
+              <Route path="/app" element={<Navigate to={INICIO} replace />} />
+              {RUTAS_WEB.map(r => <Route key={r} path={r} element={<ALaWeb />} />)}
 
               {/* Legal — públicas, sin layout */}
               <Route path="/aviso-legal" element={<LegalNotice />} />
@@ -214,11 +181,16 @@ function App() {
               <Route path="/cookies" element={<CookiePolicy />} />
               <Route path="/avisos-derechos" element={<AvisosDerechos />} />
 
-
-              <Route element={<RequireAnon />}>
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
+              {/* Entrar, hacerse la cuenta y el primer día */}
+              <Route element={<Entrada />}>
+                <Route element={<RequireAnon />}>
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register" element={<Register />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                </Route>
+                <Route element={<RequireAuthSimple />}>
+                  <Route path="/onboarding" element={<Onboarding />} />
+                </Route>
               </Route>
 
               {/* El bolo: el repertorio a pantalla completa, sin barras de la app */}
@@ -233,30 +205,33 @@ function App() {
               {/* La vuelta de Spotify: crea la playlist del repertorio (fuera del layout) */}
               <Route path="/spotify" element={<SpotifyVuelta />} />
 
-              {/* Onboarding - Protected but no layout */}
-              <Route element={<RequireAuthSimple />}>
-                <Route path="/onboarding" element={<Onboarding />} />
-                <Route path="/publicar" element={<PublishEventPage />} />
-              </Route>
-
               <Route element={<MainLayout />}>
                 {/* Con la barra de la app (antes tenían la de la web: se cortaba bajo la barra de estado del iPhone) */}
-                <Route path="/artist/:slug" element={<ArtistProfilePage />} />
-                <Route path="/rodrigo" element={<RodrigoPage />} />
+                <Route path="/artist/:slug" element={<FichaPersona />} />
+                <Route path="/rodrigo" element={<Rodrigo />} />
                 {/* Públicas: todo se puede VER sin cuenta */}
-                <Route path="/home" element={<HomeOrFeed />} />
+                {/* El inicio: «¿Qué necesitas?», lo que te toca y lo que hay cerca */}
+                <Route path="/inicio" element={<Inicio />} />
+                <Route path="/market" element={<Mercado />} />
+                <Route path="/eventos" element={<Bolos />} />
+                <Route path="/se-busca" element={<SeBusca />} />
+                <Route path="/explorar" element={<Buscar />} />
+                <Route path="/explorar/:que" element={<Categoria />} />
                 <Route path="/feed" element={<Feed />} />
-                {/* El marketplace: Explorar y el Mercado son lo mismo */}
-                <Route path="/explorar" element={<Explorar />} />
-                <Route path="/explorar/:slug" element={<Categoria />} />
-                <Route path="/discover" element={<RedirigeExplorar />} />
-                <Route path="/artistas" element={<Navigate to="/explorar/bandas" replace />} />
-                <Route path="/sonido" element={<Navigate to="/explorar/tecnicos" replace />} />
-                <Route path="/eventos" element={<EventsV2 />} />
-                <Route path="/eventos/:id" element={<EventDetail />} />
-                <Route path="/market" element={<RedirigeMercado />} />
-                <Route path="/market/:id" element={<ProductDetail />} />
-                <Route path="/profile/:id" element={<PublicProfile />} />
+                <Route path="/eventos/:id" element={<FichaBolo />} />
+                {/* Tus bolos. Sin cuenta también (lo del móvil) */}
+                <Route path="/mis-bolos" element={<MisBolos />} />
+                <Route path="/mis-bolos/:id" element={<MiBolo />} />
+                <Route path="/muro/:que?" element={<DeAntes />} />
+                <Route path="/discover" element={<DeAntes />} />
+                <Route path="/artistas" element={<DeAntes falta="banda" />} />
+                <Route path="/sonido" element={<DeAntes falta="tecnico" />} />
+                {/* Publicar algo: se rellena sin cuenta y se pide entrar al publicarlo */}
+                <Route path="/publicar" element={<Colgar />} />
+                <Route path="/market/create" element={<Colgar />} />
+                <Route path="/eventos/crear" element={<Navigate to="/publicar" replace />} />
+                <Route path="/market/:id" element={<FichaAnuncio />} />
+                <Route path="/profile/:id" element={<FichaPersona />} />
                 <Route path="/reels" element={<Reels />} />
                 <Route path="/reels/:id" element={<Reels />} />
                 {/* Cancionero: letras y acordes pegados de cualquier web, limpios. Sin cuenta se guarda en
@@ -274,44 +249,23 @@ function App() {
                   <Route path="/messages" element={<Messages />} />
                   {/* Quién hay cerca para escribirle. Solo con cuenta: nadie sale sin haberlo activado */}
                   <Route path="/mapa" element={<Mapa />} />
-                  <Route path="/market/create" element={<CreateListing />} />
-                  {/* Un solo flujo para publicar bolos: /publicar (este tenía una «IA» de mentira) */}
-                  <Route path="/eventos/crear" element={<Navigate to="/publicar" replace />} />
                   <Route path="/profile" element={<Profile />} />
+                  {/* Tu ficha, retocada donde se lee. Las fotos, los vídeos y los precios van dentro */}
+                  <Route path="/panel" element={<PanelGateway />} />
+                  <Route path="/panel/perfil" element={<MiFicha key="musico" cara="musico" />} />
+                  <Route path="/panel/perfil-tecnico" element={<MiFicha key="tecnico" cara="tecnico" />} />
+                  <Route path="/panel/perfil-organizador" element={<MiFicha key="sala" cara="sala" />} />
+                  <Route path="/panel/multimedia" element={<Navigate to="/panel/perfil" replace />} />
+                  <Route path="/panel/servicios" element={<Navigate to="/panel/perfil" replace />} />
+                  <Route path="/panel/servicios-tecnicos" element={<Navigate to="/panel/perfil-tecnico" replace />} />
+                  <Route path="/panel/eventos" element={<Navigate to="/mis-bolos" replace />} />
+                  <Route path="/panel/calendario" element={<MiCalendario />} />
+                  <Route path="/panel/ajustes" element={<Ajustes />} />
                 </Route>
+                <Route path="*" element={<NotFound />} />
               </Route>
-
-              {/* Panel Routes */}
-              {/* Panel Routes (Dynamic based on role) */}
-              <Route element={<RequirePanelAuth />}>
-                {/* Dashboard Gateway - Redirects to primary mode dashboard */}
-                <Route path="/panel" element={<PanelGateway />} />
-
-                {/* Musician Routes */}
-                <Route path="/panel/perfil" element={<PanelProfilePage />} />
-                <Route path="/panel/multimedia" element={<PanelMultimediaPage />} />
-                <Route path="/panel/servicios" element={<PanelServicesPage />} />
-
-                {/* Organizer Routes */}
-                {/* «Mis bolos» vive en Mi perfil (antes enseñaba los de todo el mundo) */}
-                <Route path="/panel/eventos" element={<Navigate to="/profile?ver=bolos" replace />} />
-                <Route path="/panel/perfil-organizador" element={<PanelOrganizerProfilePage />} />
-
-                {/* Provider Routes */}
-                <Route path="/panel/servicios-tecnicos" element={<PanelServicesPage />} />
-                <Route path="/panel/perfil-tecnico" element={<PanelProviderProfilePage />} />
-
-                {/* Common Routes */}
-                <Route path="/panel/calendario" element={<PanelCalendarPage />} />
-                <Route path="/panel/ajustes" element={<PanelSettingsPage />} />
-              </Route>
-
-              {/* Fallback */}
-              <Route path="*" element={<NotFound />} />
             </Routes>
-          </Suspense>
-          <Suspense fallback={null}>
-            <RodrigoFloatingChat />
+            <YaEsta />
           </Suspense>
           <Suspense fallback={null}>
             <CookieBanner />
@@ -320,15 +274,13 @@ function App() {
           <Suspense fallback={null}>
             <Analytics />
           </Suspense>
-          <Suspense fallback={null}>
-            <EmailVerificationBanner />
-          </Suspense>
-          <Toaster position="top-center" richColors />
+          {/* Bajo la barra de arriba, sin taparla; el aspecto, en index.css */}
+          <Toaster position="top-center" offset={{ top: 'calc(var(--menu) + 12px)' }} mobileOffset={{ top: 'calc(var(--menu) + env(safe-area-inset-top) + 8px)' }} />
           <AvisoPruebas />
           <DirectoEnVivo />
         </Router>
       </AuthProvider>
-    </ErrorBoundary>
+    </MotionConfig>
   );
 }
 
