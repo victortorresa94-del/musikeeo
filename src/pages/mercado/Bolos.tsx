@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { PieLegal } from '../../components/layout/PieLegal';
 import { CabeceraMercado } from '../../components/mercado/CabeceraMercado';
 import { Oferta } from '../../components/mercado/Oferta';
@@ -6,12 +7,14 @@ import { BarraLista } from '../../components/tarjetas/BarraLista';
 import { CampoBuscar, Pastilla, Vacio } from '../../components/tarjetas/Controles';
 import { Listado } from '../../components/tarjetas/Listado';
 import { TarjetaPieza } from '../../components/tarjetas/TarjetaPieza';
+import { GRIS } from '../../components/ui/estilos';
 import { useLista } from '../../hooks/useLista';
 import { useOferta } from '../../hooks/useOferta';
 import { useHoy } from '../../hooks/useHoy';
 import { useTitulo } from '../../hooks/useTitulo';
 import { CLASES } from '../../lib/afinar';
 import { ciudadesDe, esNota } from '../../lib/oferta';
+import { cn } from '../../lib/utils';
 
 /** Los bolos abiertos, por fechas: qué, dónde y cuánto pagan */
 export default function Bolos() {
@@ -22,7 +25,10 @@ export default function Bolos() {
     const hay = suyos.bolos.length > 0;
     return (
         <div className="lado pb-8 md:pb-10">
-            <CabeceraMercado en="bolos" />
+            <CabeceraMercado en="bolos">
+                {/* En el móvil están en «Tú» */}
+                {uid && <Link to="/mis-bolos" className={cn(GRIS, 'h-12 px-6 text-[16px] max-md:hidden')}>Mis bolos</Link>}
+            </CabeceraMercado>
             {(cargando || hay) && (
                 <>
                     <CampoBuscar valor={l.f.q} pista="Bodas, jazz, terrazas…" alBuscar={q => l.pide({ q })} className="mt-3.5 md:mt-6 md:max-w-[560px]" />

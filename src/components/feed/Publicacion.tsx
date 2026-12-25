@@ -1,7 +1,7 @@
 import { memo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MoreHorizontal } from 'lucide-react';
+import { ImageOff, MoreHorizontal } from 'lucide-react';
 import { useVisto } from '../../hooks/useVisto';
 import { pasar } from '../../lib/pasar';
 import { conPuntos } from '../../lib/texto';
@@ -22,10 +22,11 @@ export const Publicacion = memo(function Publicacion({ x, cuenta, gusta, priorid
     alMas?: (x: Publi) => void;
 }) {
     const ref = useVisto<HTMLElement>(() => alVer(x)), navigate = useNavigate();
-    const [falla, setFalla] = useState(false), [entero, setEntero] = useState(false), [late, setLate] = useState(0), toque = useRef(0), espera = useRef(0);
+    const [falla, setFalla] = useState(false), [rota, setRota] = useState(false), [vez, setVez] = useState(0), [entero, setEntero] = useState(false), [late, setLate] = useState(0), toque = useRef(0), espera = useRef(0);
     const da = (on: boolean) => { if (on) setLate(n => n + 1); alGustar(x, on); if (navigator.vibrate) navigator.vibrate(10); };
     // Un toque lo abre; dos seguidos, me gusta
     const toca = () => {
+        if (rota) { setRota(false); setFalla(false); setVez(n => n + 1); return; }
         const ahora = Date.now();
         window.clearTimeout(espera.current);
         if (ahora - toque.current < 300) { toque.current = 0; if (gusta) setLate(n => n + 1); else da(true); return; }
@@ -45,11 +46,13 @@ export const Publicacion = memo(function Publicacion({ x, cuenta, gusta, priorid
                 </Link>
                 {alMas && <button type="button" onClick={() => alMas(x)} aria-label="Más opciones" className={cn(ICONO, '-mr-2')}><MoreHorizontal className="h-6 w-6" /></button>}
             </header>
-            <button type="button" onClick={toca} aria-label={x.video ? `Abrir el vídeo de ${x.autor}` : x.abre ? `Abrir la foto de ${x.autor}` : `Ver la ficha de ${x.autor}`}
+            <button type="button" onClick={toca} aria-label={rota ? 'No ha cargado. Probar otra vez' : x.video ? `Abrir el vídeo de ${x.autor}` : x.abre ? `Abrir la foto de ${x.autor}` : `Ver la ficha de ${x.autor}`}
                 className="relative block aspect-[4/5] w-full touch-manipulation overflow-hidden bg-fill md:rounded-[20px]">
                 {x.video && !falla
-                    ? <>{x.poster && <img src={x.poster} alt="" decoding="async" fetchPriority={prioridad ? 'high' : undefined} loading={prioridad ? undefined : 'lazy'} className={medio} />}<VideoSolo src={x.src} poster={x.poster} className={medio} onFallo={() => setFalla(true)} /></>
-                    : <img src={x.video ? x.poster : x.src} alt={x.texto || ''} decoding="async" loading={prioridad ? undefined : 'lazy'} fetchPriority={prioridad ? 'high' : undefined} className={medio} />}
+                    ? <>{x.poster && <img src={x.poster} alt="" decoding="async" fetchPriority={prioridad ? 'high' : undefined} loading={prioridad ? undefined : 'lazy'} className={medio} />}<VideoSolo src={x.src} poster={x.poster} className={medio} onFallo={() => { setFalla(true); if (!x.poster) setRota(true); }} /></>
+                    : rota
+                        ? <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-10 text-center text-[16px] leading-snug text-muted-foreground"><ImageOff aria-hidden className="h-9 w-9" strokeWidth={1.6} />{x.video ? 'El vídeo no ha cargado.' : 'La foto no ha cargado.'}<span className="font-semibold text-foreground">Probar otra vez</span></span>
+                        : <img key={vez} src={x.video ? x.poster : x.src} alt={x.texto || ''} onError={() => setRota(true)} decoding="async" loading={prioridad ? undefined : 'lazy'} fetchPriority={prioridad ? 'high' : undefined} className={medio} />}
                 <AnimatePresence>
                     {late > 0 && (
                         <motion.span key={late} aria-hidden initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: [0.3, 1.15, 1], opacity: [0, 1, 1] }} exit={{ scale: 1.3, opacity: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}

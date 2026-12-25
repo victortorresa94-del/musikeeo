@@ -1,73 +1,46 @@
-# React + TypeScript + Vite
+# Musikeeo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+La app de la música en directo: pides una banda, un músico, un técnico o una sala, compras, vendes y alquilas equipo, y ves tocar a la gente. Gratis y sin comisión.
 
-Currently, two official plugins are available:
+**Conecta. Crea. Suena.** · [musikeeo.com](https://musikeeo.com)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Qué hay
 
-## React Compiler
+- **La web** (`/`, `/contratar`, `/musicos`, `/salas`, `/tecnicos`, `/preguntas`, `/historia`): se escribe al publicar y se lee sin JavaScript.
+- **La app** (`/app`): inicio para pedir, mercado, bolos, feed, mensajes, tus bolos y tu ficha. Se instala en el móvil.
+- **El Cancionero** (`/cancionero`): tus canciones y repertorios para tocar en directo, también sin cobertura.
+- **Rodrigo** (`/rodrigo`): el ayudante que busca y prepara borradores. Nada se publica sin que tú lo mandes.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Empezar
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev              # http://localhost:5173
+npm test                 # todas las pruebas, en unos segundos
+npm run lint
+npm run build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+**Ojo:** así, la app usa los datos de verdad de musikeeo.com. Para probar cosas, con datos de mentira:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npx --yes firebase-tools emulators:start --only auth,firestore
+VITE_EMULADORES=1 npm run dev
 ```
+
+Lo que llega a `main` se publica solo en musikeeo.com. Cada rama tiene su enlace de prueba en Vercel.
+
+## Con qué está hecho
+
+React 19, Vite, TypeScript y Tailwind. Firebase para las cuentas, los datos y los archivos. Funciones de Vercel en `api/`, donde viven las claves que no pueden salir del servidor. Las variables que se pueden poner están en `.env.example`.
+
+## Dónde está cada cosa
+
+| | |
+|---|---|
+| [`docs/APP-Y-WEB.md`](docs/APP-Y-WEB.md) | Cómo son la app y la web, sus piezas comunes y cómo se prueban. Léelo antes de tocar una pantalla |
+| [`docs/PETICIONES-CANCIONERO.md`](docs/PETICIONES-CANCIONERO.md) | Lo que se ha pedido del Cancionero y en qué punto está |
+| [`docs/AGENTES.md`](docs/AGENTES.md) | Los agentes que prueban la app, siempre fuera de producción |
+| [`CLAUDE.md`](CLAUDE.md) | Las normas del proyecto y el diario de lo hecho |
+
+El código y los comentarios están en castellano.
