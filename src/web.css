@@ -409,7 +409,7 @@ html:not(.js) .aparece { opacity: 0; }
 }
 @media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
   .js .semana-hueco img { --alto: min(100cqh, 100cqw / 5.1 * 5.5); height: calc(var(--alto) * 6.8 / 5.5); }
-  .js .semana-hueco { margin: 0 40px; }
+  .js .semana-hueco { margin: 0 10%; }
   .js .semana-textos { padding: 0 40px; }
   .js .semana-tira { --bola: 46px; margin: 26px 32px 0; }
   .semana-tira b { font-size: 19px; }

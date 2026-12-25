@@ -110,7 +110,7 @@ export function Carta() {
             <canvas ref={lienzo} aria-hidden onPointerDown={baja} onPointerMove={mueve} onPointerUp={sube} onPointerCancel={deja} onPointerLeave={deja}
                 className={`absolute inset-0 h-full w-full touch-pan-y select-none transition-opacity duration-500 ${viva ? 'opacity-100' : 'opacity-0'}`} />
 
-            <div className="ancho pointer-events-none relative pt-[clamp(56px,9svh,104px)]">
+            <div className="ancho pointer-events-none relative pt-[max(calc(var(--cab)+8px),min(9svh,104px))]">
                 <h2 id="t-carta" className="titular titular-heroe">
                     <span className="sr-only">Pide un bajista como pides sushi</span>
                     <span aria-hidden className="block whitespace-nowrap">Pide <Rodillo texto={enfocado.pide} /></span>
