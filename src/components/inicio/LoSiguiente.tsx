@@ -6,6 +6,7 @@ import { useEnMarcha } from '../../hooks/useMensajes';
 import { usePendientes } from '../../hooks/usePendientes';
 import { diasHasta } from '../../lib/dias';
 import { diaDe, paginaDe, type Fecha } from '../../lib/misBolos';
+import { segun } from '../../lib/texto';
 import { teToca } from '../../lib/trato';
 import { cn } from '../../lib/utils';
 import { ENLACE } from '../ui/estilos';
@@ -26,8 +27,8 @@ function deFecha(f: Fecha, hoy: Date): Aviso {
 }
 
 export function LoSiguiente({ vienen, hoy, modo, uid }: { /** Tus bolos por venir, el próximo el primero */ vienen: Fecha[]; hoy: Date; modo?: string; uid: string | null }) {
-    const { canciones, repertorios } = useCancionero(), { lista, cuantos } = usePendientes(), { lista: pedidos, mas } = useEnMarcha(hoy, vienen), proxima = vienen.at(0);
-    const aviso: Aviso | null = cuantos ? { imagen: '/images/figuras/rumbero.webp', titulo: cuantos === 1 ? `${lista[0].applicant?.displayName || 'Alguien'} se ha apuntado` : `${cuantos} se han apuntado`, linea: 'Esperan que les digas algo', a: '/profile', boton: 'Contestar' }
+    const { canciones, repertorios } = useCancionero(), { lista, cuantos } = usePendientes(), { lista: pedidos, mas } = useEnMarcha(hoy, vienen), proxima = vienen.at(0), quien = lista[0]?.applicant?.displayName || 'Alguien';
+    const aviso: Aviso | null = cuantos ? { imagen: '/images/figuras/rumbero.webp', titulo: cuantos === 1 ? `${quien} se ${segun(quien, 'ha', 'han')} apuntado` : `${cuantos} se han apuntado`, linea: 'Esperan que les digas algo', a: '/profile', boton: 'Contestar' }
         : proxima ? deFecha(proxima, hoy) : pedidos.length ? null
             : !uid ? { imagen: '/images/figuras/guitarrista.webp', titulo: '¿Tocas o montas equipo?', linea: 'Hazte tu ficha gratis y que te llamen', a: '/register', boton: 'Crear mi ficha' }
                 : modo === 'organizer' ? { imagen: '/images/mundo/boda-noche-m.webp', titulo: '¿Organizas algo?', linea: 'Cuéntalo y te escriben los músicos', a: '/publicar', boton: 'Publicar un bolo' }

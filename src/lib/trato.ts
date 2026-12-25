@@ -5,7 +5,7 @@ import type { ChatMessage, Event, Listing, PropuestaBolo, Sobre } from '../types
 import { ciudadCorta, norm } from '../components/bolos/tablon';
 import { dia, diasHasta, enTexto } from './dias';
 import { fechaLarga } from './propuesta';
-import { conPuntos, mayuscula, sinBusca } from './texto';
+import { conPuntos, mayuscula, segun, sinBusca } from './texto';
 
 export type { Sobre };
 /** El trato mientras se escribe: todo es texto hasta que se propone */
@@ -153,9 +153,9 @@ export function pasosDe(mensajes: ChatMessage[], yo: string, el: string, sobre: 
     const { estado, propuesta } = comoVa(mensajes, yo), hecho = estado === 'hecho', equipo = propuesta?.propuesta?.clase === 'equipo' || deEquipo(sobre), fecha = (hecho && propuesta?.propuesta?.fecha) || sobre?.fecha;
     const cuando = fecha ? dia(fecha).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '') : '';
     return [
-        { id: 'enviado', dice: !primero ? 'Escríbele' : lo ? 'Enviado' : `${el} te ha escrito`, hecho: !!primero },
-        { id: 'contesta', dice: contestado ? lo ? `${el} ha contestado` : 'Has contestado' : !primero || lo ? `Que conteste ${el}` : 'Te toca contestar', hecho: contestado },
-        { id: 'trato', dice: hecho ? 'Trato hecho' : estado === 'espera-mia' ? `${el} te propone un trato` : estado === 'espera-suya' ? `Que ${el} acepte el trato` : 'Cerrar día, sitio y precio', hecho },
+        { id: 'enviado', dice: !primero ? 'Escríbele' : lo ? 'Enviado' : `${el} te ${segun(el, 'ha', 'han')} escrito`, hecho: !!primero },
+        { id: 'contesta', dice: contestado ? lo ? `${el} ${segun(el, 'ha', 'han')} contestado` : 'Has contestado' : !primero || lo ? `Que ${segun(el, 'conteste', 'contesten')} ${el}` : 'Te toca contestar', hecho: contestado },
+        { id: 'trato', dice: hecho ? 'Trato hecho' : estado === 'espera-mia' ? `${el} te ${segun(el, 'propone', 'proponen')} un trato` : estado === 'espera-suya' ? `Que ${el} ${segun(el, 'acepte', 'acepten')} el trato` : 'Cerrar día, sitio y precio', hecho },
         { id: 'dia', dice: equipo ? cuando ? `Recogerlo el ${cuando}` : 'Recogerlo' : cuando ? `El bolo, ${cuando}` : 'El día del bolo', hecho: hecho && !!fecha && diasHasta(hoy, fecha) < 0 },
     ];
 }

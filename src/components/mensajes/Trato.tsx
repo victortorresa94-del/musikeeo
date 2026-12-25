@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { cn } from '../../lib/utils';
 import { diasHasta, enTexto } from '../../lib/dias';
 import { fechaLarga } from '../../lib/propuesta';
-import { mayuscula } from '../../lib/texto';
+import { mayuscula, segun } from '../../lib/texto';
 import { aBorrador, aPropuesta, borradorDe, comoVa, deEquipo, filasDeTrato, importeDe, leerCharla, loHablado, pasosDe, queFalta, type Borrador, type Campo as Hueco } from '../../lib/trato';
 import type { ChatMessage, PropuestaBolo } from '../../types';
 import { Filas } from '../ficha/Marco';
@@ -89,7 +89,7 @@ export function Trato({ sobre, bolo, anuncio, mensajes, yo, el, hoy, alProponer,
                             <button type="button" onClick={() => void responder(false)} disabled={ocupado} className={cn(ENLACE, 'justify-self-center')}>No me va bien</button>
                         </> : estado === 'espera-suya' ? <button type="button" onClick={() => abre(propuesta.id)} className={OTRA}>Cambiar algo</button>
                             : estado === 'no' ? <>
-                                <p className="mb-1 text-[16px] leading-snug text-foreground">{respuesta!.senderId === yo ? 'Has dicho que no a esta propuesta.' : `A ${el} no le va bien así.`}</p>
+                                <p className="mb-1 text-[16px] leading-snug text-foreground">{respuesta!.senderId === yo ? 'Has dicho que no a esta propuesta.' : `A ${el} no ${segun(el, 'le', 'les')} va bien así.`}</p>
                                 <button type="button" onClick={() => abre(propuesta.id)} className={PRINCIPAL}>Proponer otra cosa</button>
                             </> : <>
                                 {hecho?.(propuesta.propuesta!)}

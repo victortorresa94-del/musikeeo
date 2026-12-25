@@ -21,3 +21,5 @@ export function enCorto(nombre: string, max = 0): string {
     while (van.length > 1 && PARTICULA.test(van[van.length - 1])) van.pop();
     return van.join(' ');
 }
+/** «Nuria ha contestado», «Los Tremendos han contestado»: la palabra, según sean uno o varios */
+export const segun = (nombre: string, uno: string, varios: string) => /^(los|las|els|les)\s/i.test(nombre.trim()) ? varios : uno;

@@ -2,16 +2,17 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import type { Conocido } from '../../hooks/useMensajes';
 import { dinero, type EnMarcha } from '../../lib/trato';
+import { segun } from '../../lib/texto';
 import { cn } from '../../lib/utils';
 import { cuandoCorto } from '../bolos/tablon';
 import { Avatar } from '../ui/Avatar';
 
 const titulo = ({ estado, va, mio, equipo }: EnMarcha, el: string) => ({
-    propone: `${el} te propone un trato`,
-    dice: mio && va > 1 ? `${el} te ha contestado` : `${el} te ha escrito`,
-    no: `A ${el} no le va bien así`,
+    propone: `${el} te ${segun(el, 'propone', 'proponen')} un trato`,
+    dice: `${el} te ${segun(el, 'ha', 'han')} ${mio && va > 1 ? 'contestado' : 'escrito'}`,
+    no: `A ${el} no ${segun(el, 'le', 'les')} va bien así`,
     espera: `Esperando a ${el}`,
-    hecho: va < 4 ? `Trato hecho con ${el}` : mio && !equipo ? `Hoy viene ${el}` : `Hoy, con ${el}`,
+    hecho: va < 4 ? `Trato hecho con ${el}` : mio && !equipo ? `Hoy ${segun(el, 'viene', 'vienen')} ${el}` : `Hoy, con ${el}`,
 })[estado];
 
 /** Lo que has pedido o te han pedido, como se ve un pedido: con quién, de qué y por dónde va */

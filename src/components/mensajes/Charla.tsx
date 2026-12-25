@@ -6,6 +6,7 @@ import type { Conocido } from '../../hooks/useMensajes';
 import { tieneContacto } from '../../lib/fuga';
 import { diasHasta, enTexto } from '../../lib/dias';
 import { enTira, fechaLarga } from '../../lib/propuesta';
+import { segun } from '../../lib/texto';
 import { comoVa, deAhora, filasDeTrato, loHablado, pasosDe } from '../../lib/trato';
 import { cn } from '../../lib/utils';
 import type { ChatMessage, Event, Listing, Sobre } from '../../types';
@@ -58,7 +59,7 @@ export function Charla({ el, otro, yo, hoy, mensajes, listo, sobre, bolo, anunci
     const { estado, propuesta } = comoVa(ahora, yo), hablado = estado === 'nada' && loHablado(sobre, ahora, yo, hoy), pasos = pasosDe(ahora, yo, el.corto, sobre, hoy);
     // El día ya está en la hoja de calendario de al lado: solo se repite si lo han cambiado
     const que = propuesta?.propuesta ?? hablado, resumen = que ? enTira(que, !bolo && !anuncio && que.fecha === sobre?.fecha) : '', toca = estado === 'espera-mia' || !!hablado;
-    const va = estado === 'hecho' ? `Trato hecho: ${resumen}` : estado === 'espera-mia' ? `Te propone ${resumen}` : estado === 'espera-suya' ? `Falta que ${el.corto} acepte` : estado === 'no' ? 'No ha salido. ¿Otra cosa?' : resumen || pasos.find(p => !p.hecho)!.dice;
+    const va = estado === 'hecho' ? `Trato hecho: ${resumen}` : estado === 'espera-mia' ? `Te ${segun(el.corto, 'propone', 'proponen')} ${resumen}` : estado === 'espera-suya' ? `Falta que ${el.corto} ${segun(el.corto, 'acepte', 'acepten')}` : estado === 'no' ? 'No ha salido. ¿Otra cosa?' : resumen || pasos.find(p => !p.hecho)!.dice;
     const acepta = async (m: ChatMessage) => { if (ocupado) return; setOcupado(true); try { await alResponder(m, true); } finally { setOcupado(false); } };
 
     return (
@@ -99,13 +100,13 @@ export function Charla({ el, otro, yo, hoy, mensajes, listo, sobre, bolo, anunci
                                 {cambia && <p className="mx-auto mb-4 mt-1 max-w-full truncate rounded-full bg-fill px-4 py-1.5 text-[14px] font-semibold text-foreground">{sobre!.titulo}{sobre!.fecha ? `, ${fechaLarga(sobre!.fecha).replace(',', '')}` : ''}</p>}
                                 {m.tipo === 'respuesta' ? (
                                     <p className={cn('mx-auto mb-4 mt-2 w-fit rounded-full px-4 py-2 text-center text-[15px] font-semibold', m.aceptada ? 'bg-pastel-menta text-pastel-menta-ink' : 'bg-fill text-muted-foreground', m.timestamp > desde && 'llega')}>
-                                        {m.aceptada ? `Trato hecho. ${suya ? 'Lo has aceptado' : `${el.corto} lo ha aceptado`}` : `${suya ? 'Has' : `${el.corto} ha`} dicho que no a la propuesta`}
+                                        {m.aceptada ? `Trato hecho. ${suya ? 'Lo has aceptado' : `${el.corto} lo ${segun(el.corto, 'ha', 'han')} aceptado`}` : `${suya ? 'Has' : `${el.corto} ${segun(el.corto, 'ha', 'han')}`} dicho que no a la propuesta`}
                                     </p>
                                 ) : (
                                     <div className={sola ? 'mb-3.5' : 'mb-1'}>
                                         {m.tipo === 'propuesta' && m.propuesta ? (
                                             <div className={cn('w-[min(100%,330px)] rounded-[22px] border border-hairline-strong bg-sheet p-4', suya && 'ml-auto', m.timestamp > desde && 'llega', !viva && 'opacity-60')}>
-                                                <p className="text-[17px] font-bold tracking-[-0.015em] text-foreground">{suya ? 'Tu propuesta' : `${el.corto} te propone`}</p>
+                                                <p className="text-[17px] font-bold tracking-[-0.015em] text-foreground">{suya ? 'Tu propuesta' : `${el.corto} te ${segun(el.corto, 'propone', 'proponen')}`}</p>
                                                 <dl className="mt-2.5 grid gap-1.5">
                                                     {filasDeTrato(m.propuesta).map(f => <div key={f.etiqueta} className="grid grid-cols-[76px_minmax(0,1fr)] gap-2 text-[16px] leading-snug"><dt className="text-muted-foreground">{f.etiqueta}</dt><dd className="font-semibold text-foreground [overflow-wrap:anywhere]">{f.valor}</dd></div>)}
                                                 </dl>
