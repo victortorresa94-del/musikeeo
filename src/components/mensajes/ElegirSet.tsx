@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useCancionero } from '../../hooks/useCancionero';
-import { useHoy } from '../../hooks/useRuta';
+import { useHoy } from '../../hooks/useHoy';
 import { enlaceGrupo, paquete } from '../../lib/compartir';
 import { diasHasta } from '../../lib/dias';
 import { fechaLarga } from '../../lib/propuesta';

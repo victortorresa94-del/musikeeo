@@ -8,7 +8,7 @@ import { Listado } from '../../components/tarjetas/Listado';
 import { TarjetaPieza } from '../../components/tarjetas/TarjetaPieza';
 import { useLista } from '../../hooks/useLista';
 import { useOferta } from '../../hooks/useOferta';
-import { useHoy } from '../../hooks/useRuta';
+import { useHoy } from '../../hooks/useHoy';
 import { useTitulo } from '../../hooks/useTitulo';
 import { CLASES } from '../../lib/afinar';
 import { ciudadesDe, esNota } from '../../lib/oferta';

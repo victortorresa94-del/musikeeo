@@ -47,7 +47,7 @@ export const fichaDeSala = (s: Sala): Fichable => ({
 /** Lo que siempre está: todo lo que se puede pedir y las pantallas de la app */
 export const FICHAS_FIJAS: Fichable[] = [
     ...FALTAS.map((f): Fichable => ({ id: `falta_${f.id}`, tipo: 'categoria', titulo: f.varios, linea: f.tipo === 'equipo' ? 'En el mercado' : f.tipo === 'bolo' ? 'Los que hay abiertos' : undefined, objeto: f.objeto, a: aDonde({ falta: f.id }), campos: [[f.nombre, ...(f.dicho || [])].join(' ')] })),
-    { id: 'p_ruta', tipo: 'pantalla', titulo: 'Mis bolos', linea: 'Tus fechas, una detrás de otra', a: '/ruta', objeto: '/images/3d/calendario.webp', campos: ['fechas agenda bolos ruta tus'] },
+    { id: 'p_bolos', tipo: 'pantalla', titulo: 'Mis bolos', linea: 'Los que vienen, con su hora, su set y quién va', a: '/mis-bolos', objeto: '/images/3d/calendario.webp', campos: ['fechas agenda bolos tus próximos'] },
     { id: 'p_mercado', tipo: 'pantalla', titulo: 'Mercado', linea: 'Compra, vende o alquila equipo', a: '/market', objeto: '/images/3d/etiqueta.webp', campos: ['anuncios segunda mano comprar vender alquilar tienda'] },
     { id: 'p_feed', tipo: 'pantalla', titulo: 'Feed', linea: 'Vídeos y fotos de quien toca', a: '/feed', objeto: '/images/3d/video.webp', campos: ['videos fotos publicaciones reels'] },
     { id: 'p_mapa', tipo: 'pantalla', titulo: 'Quién tienes cerca', linea: 'El mapa de tu zona, con quien anda por ahí', a: '/mapa', objeto: '/images/perfil/mapa.webp', campos: ['mapa zona cerca gente musikeers músicos'] },

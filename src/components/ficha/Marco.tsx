@@ -71,10 +71,13 @@ export const Nombre = ({ children }: { children: ReactNode }) => <h1 className="
 export const Precio = ({ antes, cifra, lapso, className }: { antes?: string; cifra: string; lapso?: string; className?: string }) => (
     <p className={cn('text-[30px] font-extrabold leading-none tracking-[-0.035em] text-foreground', className)}>{antes && <span className="text-[17px] font-medium tracking-normal text-muted-foreground">{antes} </span>}{cifra}{lapso && <span className="text-[17px] font-medium tracking-normal text-muted-foreground"> {lapso}</span>}</p>
 );
-/** Un apartado de la ficha, con su título */
-export const Parte = ({ titulo, children, className, id }: { titulo: string; children: ReactNode; className?: string; id?: string }) => (
+/** Un apartado de la ficha, con su título y, a la derecha, un dato corto («3 de 4») */
+export const Parte = ({ titulo, dato, children, className, id }: { titulo: string; dato?: string; children: ReactNode; className?: string; id?: string }) => (
     <section id={id} aria-label={titulo} className={cn('mt-9 md:mt-11', className)}>
-        <h2 className="text-[21px] font-extrabold leading-tight tracking-[-0.028em] text-foreground md:text-[25px]">{titulo}</h2>
+        <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-[21px] font-extrabold leading-tight tracking-[-0.028em] text-foreground md:text-[25px]">{titulo}</h2>
+            {dato && <span className="shrink-0 text-[15px] tabular-nums text-muted-foreground md:text-[16px]">{dato}</span>}
+        </div>
         {children}
     </section>
 );

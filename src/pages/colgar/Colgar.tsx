@@ -16,7 +16,7 @@ import { Escribir } from '../../components/ui/Escribir';
 import { AMARILLO, ENLACE, ENTRADA, GRIS } from '../../components/ui/estilos';
 import { CAMPO_FILA, FilaCon, Filita, Filitas } from '../../components/ui/filitas';
 import { useAuth } from '../../context/AuthContext';
-import { useHoy } from '../../hooks/useRuta';
+import { useHoy } from '../../hooks/useHoy';
 import { useTitulo } from '../../hooks/useTitulo';
 import {
     anuncioDe, borradorDe, borradorDeAnuncio, BORRADORES, categoriaDe, CATEGORIAS, conParametros, decirDia, EN_BLANCO, ESTADOS, eventoDe, faltaDecir, guardarBorradores, LAPSOS, leerBorradores, tituloDe, TRATOS,

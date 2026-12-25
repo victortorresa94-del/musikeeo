@@ -1,4 +1,4 @@
-import { sitioDe } from '../../lib/ruta';
+import { sitioDe } from '../../lib/misBolos';
 import type { Event } from '../../types';
 import { cuandoCorto, fechaDe, horaDe, precioBolo } from '../bolos/tablon';
 

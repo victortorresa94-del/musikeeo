@@ -31,8 +31,8 @@ const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const NotFound = lazy(() => import('./pages/NotFound'));
-const Ruta = lazy(() => import('./pages/ruta/Ruta'));
-const Escenario = lazy(() => import('./pages/ruta/Escenario'));
+const MisBolos = lazy(() => import('./pages/misbolos/MisBolos'));
+const MiBolo = lazy(() => import('./pages/misbolos/MiBolo'));
 const Inicio = lazy(() => import('./pages/inicio/Inicio'));
 const Mercado = lazy(() => import('./pages/mercado/Mercado'));
 const Bolos = lazy(() => import('./pages/mercado/Bolos'));
@@ -221,8 +221,8 @@ function App() {
                 <Route path="/feed" element={<Feed />} />
                 <Route path="/eventos/:id" element={<FichaBolo />} />
                 {/* Tus bolos. Sin cuenta también (lo del móvil) */}
-                <Route path="/ruta" element={<Ruta />} />
-                <Route path="/ruta/:id" element={<Escenario />} />
+                <Route path="/mis-bolos" element={<MisBolos />} />
+                <Route path="/mis-bolos/:id" element={<MiBolo />} />
                 <Route path="/muro/:que?" element={<DeAntes />} />
                 <Route path="/discover" element={<DeAntes />} />
                 <Route path="/artistas" element={<DeAntes falta="banda" />} />
@@ -259,7 +259,7 @@ function App() {
                   <Route path="/panel/multimedia" element={<Navigate to="/panel/perfil" replace />} />
                   <Route path="/panel/servicios" element={<Navigate to="/panel/perfil" replace />} />
                   <Route path="/panel/servicios-tecnicos" element={<Navigate to="/panel/perfil-tecnico" replace />} />
-                  <Route path="/panel/eventos" element={<Navigate to="/ruta" replace />} />
+                  <Route path="/panel/eventos" element={<Navigate to="/mis-bolos" replace />} />
                   <Route path="/panel/calendario" element={<MiCalendario />} />
                   <Route path="/panel/ajustes" element={<Ajustes />} />
                 </Route>

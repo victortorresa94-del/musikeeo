@@ -96,7 +96,7 @@ export function razonDe(from?: string): string {
     if (/^\/(artist|profile)\/./.test(r)) return 'Entra y se lo pides.';
     if (/^\/market\/./.test(r)) return 'Entra y se lo preguntas.';
     if (r === '/messages') return 'Entra para ver tus mensajes.';
-    if (r.startsWith('/ruta')) return 'Entra y tus bolos estarán en todos tus aparatos.';
+    if (r.startsWith('/mis-bolos')) return 'Entra y tus bolos estarán en todos tus aparatos.';
     if (r.startsWith('/cancionero')) return 'Entra y tus canciones estarán en todos tus aparatos.';
     if (r === '/feed' || r.startsWith('/reels')) return 'Entra para guardar lo que te gusta.';
     if (r === '/mapa') return 'Entra para ver quién toca cerca.';

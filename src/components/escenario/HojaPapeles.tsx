@@ -4,10 +4,10 @@ import { BotonHoja, Hoja } from '../cancionero/Hoja';
 
 const FONDOS = ['bg-pastel-mantequilla', 'bg-pastel-cielo', 'bg-pastel-melocoton', 'bg-pastel-menta', 'bg-pastel-lavanda', 'bg-pastel-rosa'];
 
-/** A quién más subes al escenario */
+/** Qué toca quien se añade a un bolo */
 export function HojaPapeles({ abierta, onCerrar, alElegir }: { abierta: boolean; onCerrar: () => void; alElegir: (p: Papel) => void }) {
     return (
-        <Hoja abierta={abierta} onCerrar={onCerrar} titulo="¿Quién más sube?" izquierda={<BotonHoja onClick={onCerrar}>Cancelar</BotonHoja>}>
+        <Hoja abierta={abierta} onCerrar={onCerrar} titulo="¿Quién más va?" izquierda={<BotonHoja onClick={onCerrar}>Cancelar</BotonHoja>}>
             <ul className="grid grid-cols-3 gap-2.5 px-4 pb-5 pt-1">
                 {PAPELES.map((p, i) => (
                     <li key={p.id}>

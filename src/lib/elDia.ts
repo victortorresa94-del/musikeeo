@@ -1,8 +1,8 @@
 // El día del bolo: qué fecha toca hoy, cuánto falta, por dónde vais en el horario y qué set abrir.
-// Sin React ni Firebase (scripts/ruta/pase.test.ts).
+// Sin React ni Firebase (scripts/bolos/elDia.test.ts).
 import type { HoraBolo, Repertorio } from '../types/cancionero';
 import { dia, diasHasta, enTexto } from './dias';
-import type { Fecha } from './ruta';
+import type { Fecha } from './misBolos';
 
 const MADRUGADA = 5 * 60, NOCHE = 18 * 60, DURA = 120;
 const esHora = (h?: string): h is string => /^\d{1,2}:\d{2}$/.test(h || '');
@@ -24,11 +24,10 @@ export function esElDia(f: Fecha, ahora: Date): boolean {
     const m = minutosDe(f, ahora);
     return m >= 1440 && m < 1440 + MADRUGADA && esHora(f.hora) && enMinutos(f.hora) >= NOCHE;
 }
-/** El bolo de hoy: si hay dos, el que no ha terminado. -1, hoy no tocas */
-export function paseDeHoy(ruta: Fecha[], ahora: Date): number {
-    const hoy = ruta.map((f, i) => ({ f, i })).filter(x => esElDia(x.f, ahora));
-    if (!hoy.length) return -1;
-    return (hoy.find(({ f }) => momentoDe(f, [], ahora).fase !== 'hecho') ?? hoy[hoy.length - 1]).i;
+/** El bolo de hoy: si hay dos, el que no ha terminado */
+export function boloDeHoy(fechas: Fecha[], ahora: Date): Fecha | undefined {
+    const hoy = fechas.filter(f => esElDia(f, ahora));
+    return hoy.find(f => momentoDe(f, [], ahora).fase !== 'hecho') ?? hoy[hoy.length - 1];
 }
 
 /** «3 h 20 min», «1 hora», «45 minutos» */

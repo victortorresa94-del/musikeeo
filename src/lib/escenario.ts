@@ -102,12 +102,12 @@ const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const minuscula = (s: string) => s === 'DJ' ? s : s.toLowerCase();
 
 export const queFalta = (puestos: Puesto[]) => puestos.filter(p => p.estado !== 'listo');
-/** «Te falta bajo», «Te faltan bajo y batería», «Estáis todos» */
+/** «Falta bajista», «Faltan bajista y batería», «Estáis todos» */
 export function fraseFalta(puestos: Puesto[]): string {
-    const f = [...new Set(queFalta(puestos).map(p => minuscula(papelDe(p.papel).nombre)))];
+    const f = [...new Set(queFalta(puestos).map(p => papelDe(p.papel).quien))];
     if (!puestos.length) return '¿Quién toca?';
     if (!f.length) return puestos.length === 1 ? 'Lo tienes' : 'Estáis todos';
-    return `Te ${f.length === 1 ? 'falta' : 'faltan'} ${enLista(f)}`;
+    return `${f.length === 1 ? 'Falta' : 'Faltan'} ${enLista(f)}`;
 }
 /** «Voz, guitarra y batería, listos» */
 export function fraseListos(puestos: Puesto[]): string {

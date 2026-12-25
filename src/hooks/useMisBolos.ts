@@ -2,29 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Event } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { eventService } from '../services/eventService';
-import { enTexto } from '../lib/dias';
-import { tuRuta } from '../lib/ruta';
+import { paraTusDiasLibres, tusFechas } from '../lib/misBolos';
 import { useCancionero } from './useCancionero';
+import { useHoy } from './useHoy';
 import { useMisPostulaciones } from './useMisPostulaciones';
 
-/** El día de hoy, siempre el mismo objeto hasta que cambia el día (la app se queda abierta) */
-export function useHoy(): Date {
-    const [hoy, setHoy] = useState(() => new Date());
-    useEffect(() => {
-        const mira = () => setHoy(h => { const n = new Date(); return enTexto(n) === enTexto(h) ? h : n; });
-        const cada = window.setInterval(mira, 60_000);
-        document.addEventListener('visibilitychange', mira);
-        return () => { window.clearInterval(cada); document.removeEventListener('visibilitychange', mira); };
-    }, []);
-    return hoy;
-}
-
-/** Tus fechas en la carretera. Lo del móvil (tus bolos y tus sets) sale al momento y sin red; lo de
- *  Musikeeo (lo que has colgado, a lo que te has apuntado y los bolos abiertos) entra al llegar. */
-export function useRuta() {
-    const { user, userProfile } = useAuth();
-    const uid = user?.uid ?? null;
-    const hoy = useHoy();
+/** Tus bolos. Lo del móvil (los que te apuntas y tus repertorios) sale al momento y sin red; lo de
+ *  Musikeeo (lo que has publicado, a lo que te has apuntado y los bolos abiertos) entra al llegar. */
+export function useMisBolos() {
+    const { user, userProfile } = useAuth(), uid = user?.uid ?? null, modo = userProfile?.primaryMode, hoy = useHoy();
     const { bolos, repertorios, listo } = useCancionero();
     const postulaciones = useMisPostulaciones();
     const [abiertos, setAbiertos] = useState<Event[]>([]);
@@ -56,11 +42,12 @@ export function useRuta() {
         return () => { vivo = false; };
     }, [mios, abiertos, deOtros]);
 
-    const ruta = useMemo(() => tuRuta({
-        hoy, bolos, repertorios, abiertos, yo: uid, modo: userProfile?.primaryMode,
+    const { vienen, pasadas } = useMemo(() => tusFechas({
+        hoy, bolos, repertorios, yo: uid,
         publicados: publicados.de === uid ? publicados.items : [],
         apuntados: mios.flatMap(([id, estado]) => { const evento = deOtros[id] ?? abiertos.find(e => e.id === id); return evento ? [{ evento, estado }] : []; }),
-    }), [hoy, bolos, repertorios, abiertos, uid, userProfile?.primaryMode, publicados, mios, deOtros]);
+    }), [hoy, bolos, repertorios, abiertos, uid, publicados, mios, deOtros]);
+    const paraTi = useMemo(() => modo === 'organizer' ? [] : paraTusDiasLibres({ hoy, vienen, abiertos, yo: uid, modo }), [hoy, vienen, abiertos, uid, modo]);
 
-    return { ruta, hoy, listo, uid, abiertos, modo: userProfile?.primaryMode };
+    return { vienen, pasadas, paraTi, hoy, listo, uid, modo };
 }

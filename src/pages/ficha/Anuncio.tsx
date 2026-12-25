@@ -19,7 +19,7 @@ import { AMARILLO, ENLACE, GRIS } from '../../components/ui/estilos';
 import { faltaDe, FALTAS } from '../../config/faltas';
 import { useAuth } from '../../context/AuthContext';
 import { useGuardados } from '../../hooks/useGuardados';
-import { useHoy } from '../../hooks/useRuta';
+import { useHoy } from '../../hooks/useHoy';
 import { useTitulo } from '../../hooks/useTitulo';
 import { leerAgenda } from '../../lib/agenda';
 import { comoSale, ESTADO, figuraDeAnuncio, precioDeAnuncio, preguntaPor, yaNoEsta } from '../../lib/anuncio';

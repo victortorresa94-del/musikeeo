@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useMedia } from '../../hooks/useMedia';
 import { usePantallaEntera } from '../../hooks/usePantallaEntera';
 import { decirle, esDe, otraVez, useRodrigo } from '../../hooks/useRodrigo';
-import { useHoy } from '../../hooks/useRuta';
+import { useHoy } from '../../hooks/useHoy';
 import { useTitulo } from '../../hooks/useTitulo';
 import { loQueVale, type Preparado, type Turno } from '../../lib/rodrigo';
 import type { UserMode } from '../../types';

@@ -21,7 +21,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useAbrirVisor } from '../../hooks/useAbrirVisor';
 import { useMisPostulaciones } from '../../hooks/useMisPostulaciones';
 import { traerReacciones, useReacciones } from '../../hooks/useReacciones';
-import { useHoy } from '../../hooks/useRuta';
+import { useHoy } from '../../hooks/useHoy';
 import { useTitulo } from '../../hooks/useTitulo';
 import { leerAgenda } from '../../lib/agenda';
 import { diasHasta } from '../../lib/dias';

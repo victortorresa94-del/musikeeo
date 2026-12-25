@@ -15,9 +15,9 @@ import { AMARILLO, ENLACE, GRIS } from '../../components/ui/estilos';
 import { useAuth } from '../../context/AuthContext';
 import { useCancionero } from '../../hooks/useCancionero';
 import { useGuardados } from '../../hooks/useGuardados';
+import { useMisBolos } from '../../hooks/useMisBolos';
 import { usePendientes } from '../../hooks/usePendientes';
 import { traerReacciones } from '../../hooks/useReacciones';
-import { useRuta } from '../../hooks/useRuta';
 import { useSinLeer } from '../../hooks/useSinLeer';
 import { useTitulo } from '../../hooks/useTitulo';
 import type { Pieza } from '../../lib/oferta';
@@ -41,7 +41,7 @@ const nada = () => null, vacio = () => [];
 
 /** Tú: quién espera que le contestes, tus cosas en baldosas y lo que tienes publicado o guardado */
 export default function Profile() {
-    const { user, userProfile, logout } = useAuth(), uid = user?.uid, [params] = useSearchParams(), { ruta, hoy } = useRuta(), sinLeer = useSinLeer();
+    const { user, userProfile, logout } = useAuth(), uid = user?.uid, [params] = useSearchParams(), { vienen, hoy } = useMisBolos(), sinLeer = useSinLeer();
     const modo = userProfile?.primaryMode || 'musician', { canciones, repertorios } = useCancionero();
     const [fichas, setFichas] = useState<Fichas | null>(() => { const artista = visto('artista', uid) ?? null, proveedor = visto('tecnico', uid) ?? null; return artista || proveedor ? { artista, proveedor } : null; });
     const [mio, setMio] = useState<LoMio | null>(null), [deOtros, setDeOtros] = useState<Pick<LoMio, 'bolos' | 'anuncios'>>({ bolos: [], anuncios: [] });
@@ -74,11 +74,11 @@ export default function Profile() {
     const toca = useMemo(() => contestados(mio?.bolos ?? [], esperan), [mio?.bolos, esperan]);
     const lo = useMemo(() => mio ? publicado(mio, hoy) : [], [mio, hoy]), los = useMemo(() => guardado(deOtros, hoy), [deOtros, hoy]);
     if (!user || !userProfile || !f) return null;
-    if (params.get('ver') === 'bolos' || params.get('tab') === 'bolos') return <Navigate to="/ruta" replace />;
+    if (params.get('ver') === 'bolos' || params.get('tab') === 'bolos') return <Navigate to="/mis-bolos" replace />;
 
     const conFicha = !!(fichas?.artista || fichas?.proveedor), pista = fichas ? pistaDe(f, modo, { conFicha }) : null, seVe = conFicha || modo === 'organizer';
     const publica = fichas?.artista?.slug && f.publica ? `/artist/${fichas.artista.slug}` : `/profile/${user.uid}`, editar = DONDE_EDITAR[modo];
-    const vienen = ruta.filter(x => !x.pasada && x.clase !== 'libre').length, sets = repertorios.length, enGuardado = params.get('ver') === 'guardado', secciones = enGuardado ? los : lo;
+    const sets = repertorios.length, enGuardado = params.get('ver') === 'guardado', secciones = enGuardado ? los : lo;
     const cuantas = (xs: typeof lo) => xs.filter(s => s.id !== 'antes').reduce((n, s) => n + s.piezas.length, 0), conNumero = (t: string, n: number) => n ? `${t} · ${n}` : t;
     const salir = async () => { await logout(); window.location.replace('/'); };       // la portada es la web, fuera de la app
     const dicho = (p: Pieza) => {
@@ -120,7 +120,7 @@ export default function Profile() {
                     <img src="/images/cancionero/micro.webp" alt="" draggable={false} decoding="async" className="pointer-events-none absolute right-[66px] top-1/2 h-[104px] w-[80px] -translate-y-1/2 object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.18)] md:bottom-6 md:right-[128px] md:top-auto md:h-[150px] md:w-[110px] md:translate-y-0" />
                     <img src="/images/cancionero/repertorios.webp" alt="" draggable={false} decoding="async" className="pointer-events-none absolute right-2.5 top-1/2 h-[96px] w-[76px] -translate-y-[42%] object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.18)] md:bottom-5 md:right-6 md:top-auto md:h-[136px] md:w-[106px] md:translate-y-0" />
                 </Link>
-                <Baldosa a="/ruta" objeto="/images/3d/bolos.webp" fondo="bg-pastel-lavanda" nombre="Mis bolos" numero={vienen} />
+                <Baldosa a="/mis-bolos" objeto="/images/3d/bolos.webp" fondo="bg-pastel-lavanda" nombre="Mis bolos" numero={vienen.length} />
                 <Baldosa a="/messages" objeto="/images/perfil/mensajes.webp" fondo="bg-pastel-cielo" nombre="Mensajes" numero={sinLeer} />
                 <Baldosa a="/panel/calendario" objeto="/images/3d/calendario.webp" fondo="bg-pastel-rosa" nombre="Calendario" />
                 <Baldosa a="/mapa" objeto="/images/perfil/mapa.webp" fondo="bg-pastel-menta" nombre="Musikeers cerca" />

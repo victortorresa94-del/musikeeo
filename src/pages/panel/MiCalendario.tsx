@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type PointerEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useMiFicha, type Guardado } from '../../hooks/useMiFicha';
-import { useRuta } from '../../hooks/useRuta';
+import { useMisBolos } from '../../hooks/useMisBolos';
 import { useTitulo } from '../../hooks/useTitulo';
 import { comoSeLee, losDe, marcar, marcasDe, mesesDesde, sinTachar, type Marca, type Mes } from '../../lib/miCalendario';
 import { CARA_DE, type Cara } from '../../lib/miFicha';
@@ -22,17 +22,17 @@ const COMO: Record<Marca, string> = { no: 'bg-fill-strong text-muted-foreground 
 /** Qué días puedes tocar. Las salas ya tienen el suyo: sus fechas están en sus bolos */
 export default function MiCalendario() {
     const { userProfile } = useAuth(), cara = CARA_DE[userProfile?.primaryMode ?? 'musician'];
-    return cara === 'sala' ? <Navigate to="/ruta" replace /> : <Calendario key={cara} cara={cara} />;
+    return cara === 'sala' ? <Navigate to="/mis-bolos" replace /> : <Calendario key={cara} cara={cara} />;
 }
 
 function Calendario({ cara }: { cara: Cara }) {
-    const { uid, papeles, estado, cambia, guarda, otraVez } = useMiFicha(cara), { ruta, hoy } = useRuta();
+    const { uid, papeles, estado, cambia, guarda, otraVez } = useMiFicha(cara), { vienen, hoy } = useMisBolos();
     const [marca, setMarca] = useState<Marca>('no'), [cuantos, setCuantos] = useState(6);
     useTitulo('Tu calendario');
     const ficha = papeles?.artista ?? papeles?.proveedor, av = ficha?.availability;
     const marcas = useMemo(() => marcasDe(av), [av]), meses = useMemo(() => mesesDesde(hoy, cuantos), [hoy, cuantos]);
     // Los bolos que ya tienes. Los que aún están por contestar no cuentan
-    const tuyos = useMemo(() => new Map(ruta.filter(f => f.clase !== 'libre' && !f.pasada && (f.clase !== 'apuntado' || f.estado === 'accepted')).map(f => [f.dia, f.titulo])), [ruta]);
+    const tuyos = useMemo(() => new Map(vienen.filter(f => f.clase !== 'apuntado' || f.estado === 'accepted').map(f => [f.dia, f.titulo])), [vienen]);
     const libres = papeles ? sinTachar([...tuyos.keys()], marcas) : [];
     const pon = (fechas: string[], m: Marca | null) => cambia({ availability: marcar(av, fechas, m, hoy) });
 

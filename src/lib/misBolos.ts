@@ -1,22 +1,21 @@
-// La ruta: tus fechas puestas en una carretera. Cada bolo es una parada con su sitio, y entre medias
-// los findes libres, con los bolos abiertos que caen ese día. Sin React ni Firebase, para poder
-// probarla (scripts/ruta/ruta.test.ts). Nada se inventa: sin datos, la fecha sale libre y ya está.
+// Tus bolos, todos juntos y por orden: los que te apuntas tú, los repertorios con fecha, lo que has
+// publicado y a lo que te has apuntado. Sin React ni Firebase, para poder probarlo
+// (scripts/bolos/misBolos.test.ts).
 import type { Event } from '../types';
 import type { Bolo, HoraBolo, Repertorio } from '../types/cancionero';
 import type { TipoParada } from './mundo/paradas';
 import { horaDelNombre } from './bolos';
 import { dia, diasHasta } from './dias';
-import { proximosFindes } from './tablonBolos';
 import { ciudadCorta, norm, palabras, raiz } from '../components/bolos/tablon';
 
 export type EstadoApuntado = 'pending' | 'accepted' | 'rejected';
 export interface Fecha {
-    /** «bolo_x», «set_x» (un repertorio con fecha), «evento_x» o «libre_2027-01-02» */
+    /** «bolo_x», «set_x» (un repertorio con fecha) o «evento_x» */
     id: string;
-    clase: 'bolo' | 'set' | 'publicado' | 'apuntado' | 'libre';
+    clase: 'bolo' | 'set' | 'publicado' | 'apuntado';
     dia: string;                // AAAA-MM-DD
     hora: string;               // «21:00», o ''
-    titulo: string;             // «Boda en Sitges», «Libre»
+    titulo: string;             // «Boda en Sitges»
     lugar: string;              // «Masía Can Ribes, Sitges»
     ciudad: string;             // «Sitges»
     tipo: TipoParada;
@@ -25,8 +24,6 @@ export interface Fecha {
     set?: Repertorio;
     evento?: Event;
     estado?: EstadoApuntado;    // en los bolos de otros: cómo va lo tuyo
-    encajan: Event[];           // en las libres: los bolos abiertos de ese día
-    senalada?: string;          // «Nochevieja»
 }
 
 const deMinutos = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -50,7 +47,6 @@ export function sitioDe(...textos: (string | undefined)[]): TipoParada {
 }
 
 // ─── Cada cosa, a su fecha ───────────────────────────────────────────────────
-const vacia = { encajan: [] as Event[] };
 
 /** La hora a la que se toca: la del primer set; si no, la del concierto del horario o la última escrita */
 export function horaDeTocar(b: Bolo): string {
@@ -70,7 +66,7 @@ export function pueblo(lugar?: string, direccion?: string, titulo?: string): str
 }
 
 export const deBolo = (b: Bolo, hoy: Date): Fecha => ({
-    ...vacia, id: `bolo_${b.id}`, clase: 'bolo', dia: b.fecha.slice(0, 10), hora: horaDeTocar(b), titulo: b.titulo || 'Bolo',
+    id: `bolo_${b.id}`, clase: 'bolo', dia: b.fecha.slice(0, 10), hora: horaDeTocar(b), titulo: b.titulo || 'Bolo',
     lugar: [b.lugar, b.direccion].filter(Boolean).join(', '), ciudad: pueblo(b.lugar, b.direccion, b.titulo), tipo: sitioDe(b.titulo, b.lugar, b.notas?.slice(0, 200)),
     pasada: diasHasta(hoy, b.fecha) < 0, bolo: b,
 });
@@ -80,13 +76,13 @@ const sinHora = (s: string) => s.replace(/[\s·,-]*\b([01]?\d|2[0-3])\s*[:h.]\s*
 export const deSet = (r: Repertorio, hoy: Date): Fecha => {
     const m = horaDelNombre(r.nombre);
     return {
-        ...vacia, id: `set_${r.id}`, clase: 'set', dia: r.fecha.slice(0, 10), hora: m === null ? '' : deMinutos(m), titulo: m === null ? r.nombre : sinHora(r.nombre),
+        id: `set_${r.id}`, clase: 'set', dia: r.fecha.slice(0, 10), hora: m === null ? '' : deMinutos(m), titulo: m === null ? r.nombre : sinHora(r.nombre),
         lugar: '', ciudad: pueblo('', '', m === null ? r.nombre : sinHora(r.nombre)), tipo: sitioDe(r.nombre), pasada: diasHasta(hoy, r.fecha) < 0, set: r,
     };
 };
 
 export const deEvento = (e: Event, hoy: Date, mio: boolean, estado?: EstadoApuntado): Fecha => ({
-    ...vacia, id: `evento_${e.id}`, clase: mio ? 'publicado' : 'apuntado', dia: e.date.slice(0, 10),
+    id: `evento_${e.id}`, clase: mio ? 'publicado' : 'apuntado', dia: e.date.slice(0, 10),
     hora: e.date.length > 10 ? e.date.slice(11, 16).replace(/^0/, '') : '', titulo: e.title,
     lugar: [e.detalles?.lugar, e.location].filter(Boolean).join(', '), ciudad: ciudadCorta(e.location),
     tipo: sitioDe(e.type, e.title, ...(e.tags || []), e.detalles?.lugar), pasada: diasHasta(hoy, e.date) < 0, evento: e, estado,
@@ -99,73 +95,53 @@ export function leEncaja(e: Event, modo?: string): boolean {
     return modo === 'provider' ? deTecnico : !deTecnico;
 }
 
-// ─── La carretera ────────────────────────────────────────────────────────────
+// ─── Todas juntas ────────────────────────────────────────────────────────────
 export interface Ingredientes {
     hoy: Date;
     bolos?: Bolo[];
     repertorios?: Repertorio[];
     publicados?: Event[];
     apuntados?: { evento: Event; estado: EstadoApuntado }[];
-    /** Los bolos abiertos de Musikeeo */
-    abiertos?: Event[];
     yo?: string | null;
-    modo?: string;
-    /** Cuántas paradas como mucho, contando las que ya pasaron */
-    tope?: number;
 }
+const conDia = (s?: string) => /^\d{4}-\d{2}-\d{2}/.test(s || '');
 
-/** Tus fechas por orden: las dos últimas que ya pasaron, las que vienen y, entre medias, los findes libres */
-export function tuRuta({ hoy, bolos = [], repertorios = [], publicados = [], apuntados = [], abiertos = [], yo, modo, tope = 12 }: Ingredientes): Fecha[] {
-    const valida = (s?: string) => /^\d{4}-\d{2}-\d{2}/.test(s || '');
+/** Tus fechas: las que vienen, por orden, y las que ya pasaron, la última primero */
+export function tusFechas({ hoy, bolos = [], repertorios = [], publicados = [], apuntados = [], yo }: Ingredientes): { vienen: Fecha[]; pasadas: Fecha[] } {
     const enBolo = new Set(bolos.flatMap(b => (b.sets || []).map(s => s.repertorioId)));
     // Un bolo de otro que ya pasaste a los tuyos (mismo día y mismo nombre) no sale dos veces
     const tuyos = new Set(bolos.map(b => `${b.fecha.slice(0, 10)} ${norm(b.titulo).trim()}`));
     const mias: Fecha[] = [
-        ...bolos.filter(b => valida(b.fecha)).map(b => deBolo(b, hoy)),
+        ...bolos.filter(b => conDia(b.fecha)).map(b => deBolo(b, hoy)),
         // Un repertorio con canciones y su fecha es un bolo aunque no se haya apuntado como tal
-        ...repertorios.filter(r => valida(r.fecha) && !enBolo.has(r.id) && r.canciones?.length && (diasHasta(hoy, r.fecha) > 0 || horaDelNombre(r.nombre) !== null)).map(r => deSet(r, hoy)),
-        ...publicados.filter(e => valida(e.date) && !e.sinDia).map(e => deEvento(e, hoy, true)),
-        ...apuntados.filter(a => valida(a.evento.date) && !a.evento.sinDia && a.estado !== 'rejected' && a.evento.organizerId !== yo && !tuyos.has(`${a.evento.date.slice(0, 10)} ${norm(a.evento.title).trim()}`)).map(a => deEvento(a.evento, hoy, false, a.estado)),
+        ...repertorios.filter(r => conDia(r.fecha) && !enBolo.has(r.id) && r.canciones?.length && (diasHasta(hoy, r.fecha) > 0 || horaDelNombre(r.nombre) !== null)).map(r => deSet(r, hoy)),
+        ...publicados.filter(e => conDia(e.date) && !e.sinDia).map(e => deEvento(e, hoy, true)),
+        // Lo que se quedó sin contestar y ya pasó no fue un bolo tuyo
+        ...apuntados.filter(a => conDia(a.evento.date) && !a.evento.sinDia && a.estado !== 'rejected' && a.evento.organizerId !== yo && !tuyos.has(`${a.evento.date.slice(0, 10)} ${norm(a.evento.title).trim()}`))
+            .map(a => deEvento(a.evento, hoy, false, a.estado)).filter(f => !f.pasada || f.estado === 'accepted'),
     ];
-    const orden = (a: Fecha, b: Fecha) => a.dia.localeCompare(b.dia) || (a.hora ? enMinutos(a.hora) : 1440) - (b.hora ? enMinutos(b.hora) : 1440);
-    mias.sort(orden);
-    const pasadas = mias.filter(f => f.pasada && diasHasta(hoy, f.dia) >= -60).slice(-2);
-    const futuras = mias.filter(f => !f.pasada);
-
-    const ocupados = new Set(futuras.map(f => f.dia));
-    const buenos = abiertos.filter(e => valida(e.date) && !e.sinDia && e.organizerId !== yo && leEncaja(e, modo));
-    const ese = (d: string) => buenos.filter(e => e.date.slice(0, 10) === d);
-    const libres: Fecha[] = [];
-    for (const f of proximosFindes(hoy, 6)) {
-        for (const d of f.dias) {
-            if (diasHasta(hoy, d) < 0 || ocupados.has(d)) continue;
-            const encajan = ese(d);
-            // El sábado (o la noche señalada) sale siempre; el viernes y el domingo, si hay algo ese día
-            if (d !== f.clave && !encajan.length) continue;
-            libres.push({ id: `libre_${d}`, clase: 'libre', dia: d, hora: '', titulo: 'Libre', lugar: '', ciudad: '', tipo: 'libre', pasada: false, encajan, senalada: d === f.clave ? f.senalado : undefined });
-        }
-    }
-    // Lo tuyo entra siempre; las libres, las más cercanas hasta llenar
-    const sitio = Math.max(3, tope - pasadas.length - futuras.length);
-    return [...pasadas, ...[...futuras, ...libres.slice(0, sitio)].sort(orden)];
+    mias.sort((a, b) => a.dia.localeCompare(b.dia) || (a.hora ? enMinutos(a.hora) : 1440) - (b.hora ? enMinutos(b.hora) : 1440));
+    return { vienen: mias.filter(f => !f.pasada), pasadas: mias.filter(f => f.pasada).reverse() };
 }
 
-/** Dónde se para la furgoneta al abrir: en la primera fecha tuya que viene; sin ninguna, en la primera libre */
-export function paradaDeHoy(ruta: Fecha[]): number {
-    const mia = ruta.findIndex(f => !f.pasada && f.clase !== 'libre');
-    if (mia >= 0) return mia;
-    const conBolos = ruta.findIndex(f => f.clase === 'libre' && f.encajan.length > 0);
-    return Math.max(0, conBolos >= 0 ? conBolos : ruta.findIndex(f => !f.pasada));
+/** Los bolos abiertos que te van y caen en un día en que no tienes nada, del más cercano al más lejano */
+export function paraTusDiasLibres({ hoy, vienen, abiertos, yo, modo }: { hoy: Date; vienen: Fecha[]; abiertos: Event[]; yo?: string | null; modo?: string }): Event[] {
+    const ocupados = new Set(vienen.map(f => f.dia));
+    return abiertos.filter(e => conDia(e.date) && !e.sinDia && !e.cubierto && e.organizerId !== yo && diasHasta(hoy, e.date) >= 0 && !ocupados.has(e.date.slice(0, 10)) && leEncaja(e, modo))
+        .sort((a, b) => a.date.localeCompare(b.date));
 }
+
+/** Los sets de una fecha, con la hora de cada uno */
+export function setsDe(f: Fecha, repertorios: Repertorio[]): { r: Repertorio; hora: string }[] {
+    if (f.set) return [{ r: f.set, hora: f.hora }];
+    return (f.bolo?.sets ?? []).flatMap(s => { const r = repertorios.find(x => x.id === s.repertorioId); return r ? [{ r, hora: s.hora ?? '' }] : []; });
+}
+
+/** Dónde se ve: lo que has publicado y a lo que esperas respuesta, en su anuncio; lo demás, en su página */
+export const paginaDe = (f: Fecha) => f.evento && (f.clase === 'publicado' || f.estado !== 'accepted') ? `/eventos/${f.evento.id}` : `/mis-bolos/${f.id}`;
 
 // ─── Cómo se dice ────────────────────────────────────────────────────────────
-const sinPunto = (s: string) => s.replace('.', '');
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-/** «SÁB 27» y, si no es de este mes ni del que viene, «SÁB 27 FEB» */
-export function rotuloDe(f: Fecha, hoy: Date): string {
-    const d = dia(f.dia), lejos = Math.abs((d.getFullYear() - hoy.getFullYear()) * 12 + d.getMonth() - hoy.getMonth()) > 0;
-    return `${sinPunto(d.toLocaleDateString('es-ES', { weekday: 'short' }))} ${d.getDate()}${lejos ? ` ${sinPunto(d.toLocaleDateString('es-ES', { month: 'short' }))}` : ''}`.toUpperCase();
-}
 /** «Hoy», «Mañana», «Sábado» o «Sábado 9 de enero» */
 export function diaDe(f: Fecha, hoy: Date): string {
     const n = diasHasta(hoy, f.dia), d = dia(f.dia);
@@ -175,10 +151,13 @@ export function diaDe(f: Fecha, hoy: Date): string {
     const semana = mayuscula(d.toLocaleDateString('es-ES', { weekday: 'long' }));
     return n > 1 && n < 7 ? semana : `${semana} ${d.getDate()} de ${d.toLocaleDateString('es-ES', { month: 'long' })}`;
 }
-/** El titular de una fecha: «Sábado, Sitges», «Viernes 2 de enero, libre» */
-export function titularDe(f: Fecha, hoy: Date): string {
-    if (f.clase === 'libre') return `${f.senalada ?? diaDe(f, hoy)}, libre`;
-    return `${diaDe(f, hoy)}, ${f.clase === 'bolo' || f.clase === 'set' ? f.titulo : f.ciudad || f.titulo}`;
+/** «Quedan 2 días», «Es mañana», «Fue ayer» */
+export function faltan(f: Fecha, hoy: Date): string {
+    const n = diasHasta(hoy, f.dia);
+    if (n === 0) return 'Es hoy';
+    if (n === 1) return 'Es mañana';
+    if (n > 1) return `Quedan ${n} días`;
+    return n === -1 ? 'Fue ayer' : `Hace ${-n} días`;
 }
 
 /** El horario de una fecha, por orden: lo que se escribió en el bolo y los sets con hora */
@@ -190,12 +169,4 @@ export function horarioDe(f: Fecha): HoraBolo[] {
     }
     const llegada = f.evento?.detalles?.llegada;
     return [...(llegada && llegada.replace(/^0/, '') !== f.hora.replace(/^0/, '') ? [{ hora: llegada, que: 'Llegada' }] : []), ...(f.hora ? [{ hora: f.hora, que: 'Concierto' }] : [])];
-}
-
-/** ¿Es de noche? Con la hora a la que se pone el sol en Barcelona, mes a mes */
-const SALE = [8.2, 7.7, 7.0, 7.3, 6.6, 6.3, 6.6, 7.0, 7.5, 8.0, 7.6, 8.1];
-const PONE = [17.7, 18.3, 19.0, 20.4, 21.0, 21.4, 21.3, 20.8, 20.0, 19.1, 17.6, 17.4];
-export function esDeNoche(d: Date): boolean {
-    const h = d.getHours() + d.getMinutes() / 60, m = d.getMonth();
-    return h < SALE[m] - 0.3 || h > PONE[m] + 0.4;
 }

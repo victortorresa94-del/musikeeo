@@ -16,7 +16,7 @@ import { useCancionero } from '../../hooks/useCancionero';
 import { useMedia } from '../../hooks/useMedia';
 import { usePantallaEntera } from '../../hooks/usePantallaEntera';
 import { otroDe, useCharla, useChats, usePapel } from '../../hooks/useMensajes';
-import { useHoy } from '../../hooks/useRuta';
+import { useHoy } from '../../hooks/useHoy';
 import { chatSinLeer, leerVistos, marcarChatVisto } from '../../hooks/useSinLeer';
 import { useTitulo } from '../../hooks/useTitulo';
 import { taparContacto } from '../../lib/fuga';
@@ -108,7 +108,7 @@ export default function Messages() {
         const clase = cn(AMARILLO, 'w-full');
         if (p.clase === 'equipo') return sobre?.id && suPapel === uid ? <Link to={`/market/${sobre.id}`} className={clase}>Quitarlo del mercado</Link> : null;
         const titulo = p.que || `Bolo con ${el.nombre}`, ya = bolos.find(b => b.fecha === p.fecha && norm(b.titulo) === norm(titulo));
-        const donde = ya ? `/ruta/bolo_${ya.id}` : sobre?.clase === 'bolo' && suPapel === uid && sobre.fecha === p.fecha ? `/ruta/evento_${sobre.id}` : '';
+        const donde = ya ? `/mis-bolos/bolo_${ya.id}` : sobre?.clase === 'bolo' && suPapel === uid && sobre.fecha === p.fecha ? `/mis-bolos/evento_${sobre.id}` : '';
         return donde ? <Link to={donde} className={clase}>Verlo en mis bolos</Link>
             : <button type="button" className={clase} onClick={() => { crearBolo({ titulo, fecha: p.fecha, lugar: p.sitio, horario: p.hora ? [{ hora: p.hora, que: 'Concierto' }] : [] }); toast.success('Ya está en tus bolos'); }}>Añadirlo a mis bolos</button>;
     };

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { enPalabras, esElDia, momentoDe, paseDeHoy, pasoDe, setDeAhora } from '../../src/lib/pase';
-import { deBolo, horarioDe, type Fecha } from '../../src/lib/ruta';
+import { boloDeHoy, enPalabras, esElDia, momentoDe, pasoDe, setDeAhora } from '../../src/lib/elDia';
+import { deBolo, horarioDe, type Fecha } from '../../src/lib/misBolos';
 import type { Bolo, Repertorio } from '../../src/types/cancionero';
 
 let bien = 0;
@@ -21,10 +21,10 @@ prueba('el día del bolo, y la madrugada siguiente si es de noche', () => {
 });
 prueba('con dos bolos el mismo día, el que no ha terminado', () => {
     const r = [de({ horario: [{ hora: '12:30', que: 'Concierto' }] }), de({ id: 'c' })];
-    assert.equal(paseDeHoy(r, a('2026-12-26T11:00')), 0);
-    assert.equal(paseDeHoy(r, a('2026-12-26T13:00')), 0, 'tocando el primero');
-    assert.equal(paseDeHoy(r, a('2026-12-26T15:00')), 1);
-    assert.equal(paseDeHoy(r, a('2026-12-24T15:00')), -1);
+    assert.equal(boloDeHoy(r, a('2026-12-26T11:00')), r[0]);
+    assert.equal(boloDeHoy(r, a('2026-12-26T13:00')), r[0], 'tocando el primero');
+    assert.equal(boloDeHoy(r, a('2026-12-26T15:00')), r[1]);
+    assert.equal(boloDeHoy(r, a('2026-12-24T15:00')), undefined);
 });
 prueba('cuánto falta', () => {
     const f = de(), h = horarioDe(f), frase = (s: string, tocas = true) => momentoDe(f, h, a(s), tocas).frase;

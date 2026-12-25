@@ -21,9 +21,9 @@ prueba('nadie pisa a nadie, ni con dos guitarras y dos voces', () => {
 });
 prueba('lo que falta y lo que está, dicho', () => {
     const e = [p('voz'), p('guitarra'), p('bajo', 'falta'), p('bateria'), p('sonido')];
-    assert.equal(fraseFalta(e), 'Te falta bajo');
+    assert.equal(fraseFalta(e), 'Falta bajista');
     assert.equal(fraseListos(e), 'Voz, guitarra, batería y sonido, listos');
-    assert.equal(fraseFalta([p('voz'), p('bajo', 'preguntado'), p('dj', 'falta')]), 'Te faltan bajo y DJ');
+    assert.equal(fraseFalta([p('voz'), p('bajo', 'preguntado'), p('dj', 'falta')]), 'Faltan bajista y DJ');
     assert.equal(fraseFalta([p('voz'), p('guitarra')]), 'Estáis todos');
     assert.equal(fraseFalta([]), '¿Quién toca?');
 });

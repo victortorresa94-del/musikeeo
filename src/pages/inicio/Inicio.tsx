@@ -12,10 +12,10 @@ import { MOMENTOS, type Momento } from '../../config/categorias';
 import { faltaDe } from '../../config/faltas';
 import { useAbrirVisor } from '../../hooks/useAbrirVisor';
 import { useCiudad } from '../../hooks/useCiudad';
+import { useMisBolos } from '../../hooks/useMisBolos';
 import { useMisPostulaciones } from '../../hooks/useMisPostulaciones';
 import { useOferta } from '../../hooks/useOferta';
 import { useReacciones } from '../../hooks/useReacciones';
-import { useRuta } from '../../hooks/useRuta';
 import { useTitulo } from '../../hooks/useTitulo';
 import { ciudadesDe, enSitio, esNota, gentePara } from '../../lib/oferta';
 import { cn } from '../../lib/utils';
@@ -29,7 +29,7 @@ type Fila = typeof PARA_TOCAR[number] | typeof PARA_CONTRATAR[number];
 
 /** El inicio (dic-2026): qué necesitas y, debajo, lo que te toca y lo que hay cerca. Como quien pide la cena */
 export default function Inicio() {
-    const { uid, cargando, datos, senal, descuelga } = useOferta(), { ruta, hoy, modo } = useRuta();
+    const { uid, cargando, datos, senal, descuelga } = useOferta(), { vienen, hoy, modo } = useMisBolos();
     const [ciudad, setCiudad] = useCiudad(), ciudades = useMemo(() => ciudadesDe(datos), [datos]);
     const { cuenta } = useReacciones(), postulaciones = useMisPostulaciones(), abre = useAbrirVisor();
     useTitulo('Inicio');
@@ -56,7 +56,7 @@ export default function Inicio() {
             <Portada modo={modo} ciudad={ciudad} ciudades={ciudades} onCiudad={setCiudad} />
             <PortadaAncha hoy={hoy} ciudad={ciudad} ciudades={ciudades} onCiudad={setCiudad} />
             <div className="lado space-y-9 pt-6 md:space-y-14 md:pt-12">
-                <LoSiguiente ruta={ruta} hoy={hoy} modo={modo} uid={uid} />
+                <LoSiguiente proxima={vienen[0]} hoy={hoy} modo={modo} uid={uid} />
                 {cargando ? [0, 1].map(i => <Tira key={i} titulo={i ? 'En el mercado' : 'Cerca de ti'}>{Array.from({ length: 6 }, (_, k) => <EnBlanco key={k} />)}</Tira>)
                     : orden.map((id, i) => {
                         const [titulo, a, cosas, ancho] = FILAS[id]();

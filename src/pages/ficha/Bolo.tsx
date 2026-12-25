@@ -21,7 +21,7 @@ import { faltaDe } from '../../config/faltas';
 import { useAuth } from '../../context/AuthContext';
 import { useGuardados } from '../../hooks/useGuardados';
 import { useMisPostulaciones } from '../../hooks/useMisPostulaciones';
-import { useHoy } from '../../hooks/useRuta';
+import { useHoy } from '../../hooks/useHoy';
 import { useTitulo } from '../../hooks/useTitulo';
 import { leerAgenda } from '../../lib/agenda';
 import { enlacesMapa } from '../../lib/compartirBolo';
@@ -119,7 +119,7 @@ function Ficha({ id }: { id: string }) {
                 {sitio && <p className="mt-2 flex items-center gap-1.5 text-[17px] leading-[1.35] text-foreground/80"><Icono n="pin" className="h-[18px] w-[18px] shrink-0" />{sitio}</p>}
                 <p className="mt-3.5 flex flex-wrap gap-2 empty:hidden">{etiquetasDe(bolo, 4).map(t => <Etiqueta key={t}>{t}</Etiqueta>)}{ficha.urgente && <Etiqueta className="bg-pastel-melocoton text-pastel-melocoton-ink">Urge</Etiqueta>}</p>
                 <div role="status">
-                    {!mio && estado === 'accepted' ? <p className={cn(AVISO, 'bg-pastel-menta')}>Estás dentro. {!bolo.sinDia && <Link to={`/ruta/evento_${id}`} className="underline decoration-2 underline-offset-4">Verlo en tus bolos</Link>}</p>
+                    {!mio && estado === 'accepted' ? <p className={cn(AVISO, 'bg-pastel-menta')}>Estás dentro. {!bolo.sinDia && <Link to={`/mis-bolos/evento_${id}`} className="underline decoration-2 underline-offset-4">Verlo en tus bolos</Link>}</p>
                         : !mio && estado === 'pending' ? <p className={cn(AVISO, 'bg-pastel-menta')}>{dice.hecho}. Ahora le toca contestar a {corto}.</p>
                             : !mio && estado === 'rejected' ? <p className={cn(AVISO, 'bg-fill')}>Esta vez no ha sido.</p>
                                 : mio && recien ? <p className={cn(AVISO, 'bg-pastel-menta')}>Publicado. Quien se apunte te saldrá aquí.</p>

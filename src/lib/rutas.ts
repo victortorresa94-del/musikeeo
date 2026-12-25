@@ -1,5 +1,5 @@
-// La ficha de algo: un bolo, un anuncio, un artista, una sala o un técnico
-const FICHA = /^\/(?:eventos|market|artist|profile)\/(?!create$|crear$)[^/]+$/;
+// La ficha de algo: un bolo, un anuncio, un artista, una sala, un técnico o un bolo tuyo
+const FICHA = /^\/(?:eventos|market|artist|profile|mis-bolos)\/(?!create$|crear$)[^/]+$/;
 
 // Publicar algo: el formulario, con su botón abajo
 const PUBLICAR = /^\/(?:publicar|market\/create)$/;
@@ -8,7 +8,7 @@ const PUBLICAR = /^\/(?:publicar|market\/create)$/;
 const MI_FICHA = /^\/panel\/(?:perfil(?:-tecnico|-organizador)?|calendario)$/, PANEL = /^\/panel\//;
 
 // Las pantallas principales llevan su propia cabecera: el nombre en grande y los atajos
-const CON_CABECERA = /^\/(?:inicio|market|eventos|se-busca|feed|messages|profile|ruta)\/?$|^\/explorar/;
+const CON_CABECERA = /^\/(?:inicio|market|eventos|se-busca|feed|messages|profile|mis-bolos)\/?$|^\/explorar/;
 
 // Pantallas con su propia barra abajo (la canción del Cancionero, su editor con «Guardar», las
 // fichas, con «Pedir» o «Apuntarme», publicar algo y hablar con Rodrigo): ahí no va la barra de la
