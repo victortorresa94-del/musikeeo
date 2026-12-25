@@ -107,13 +107,15 @@ export function razonDe(from?: string): string {
 export function errorDe(codigo?: string): string {
     switch (codigo) {
         case 'auth/popup-closed-by-user': case 'auth/cancelled-popup-request': case 'auth/user-cancelled': return '';
-        case 'auth/invalid-credential': case 'auth/wrong-password': case 'auth/user-not-found': case 'auth/invalid-login-credentials': return 'Ese correo y esa contraseña no van juntos. Míralos y prueba otra vez.';
+        case 'auth/invalid-credential': case 'auth/wrong-password': case 'auth/user-not-found': case 'auth/invalid-login-credentials': return 'Ese correo y esa contraseña no van juntos. Si te hiciste la cuenta con Google, entra con Google.';
         case 'auth/invalid-email': return 'Ese correo no está bien escrito.';
         case 'auth/email-already-in-use': return 'Ya hay una cuenta con ese correo.';
         case 'auth/weak-password': return 'La contraseña, de seis letras o más.';
         case 'auth/too-many-requests': return 'Demasiados intentos seguidos. Espera un minuto y prueba otra vez.';
         case 'auth/network-request-failed': return 'No hay conexión. Cuando vuelva, prueba otra vez.';
         case 'auth/popup-blocked': return 'El navegador no ha dejado abrir la ventana de Google. Dale permiso y prueba otra vez.';
+        // Los enlaces de prueba (una rama en Vercel) no están en la lista de sitios desde los que Google deja entrar
+        case 'auth/unauthorized-domain': return 'Con Google solo se entra en musikeeo.com. Aquí, con tu correo. Si nunca has puesto contraseña, pídela en «No me acuerdo de la contraseña».';
         case 'auth/user-disabled': return 'Esa cuenta está cerrada. Escríbenos a hola@musikeeo.com y lo miramos.';
         case 'auth/account-exists-with-different-credential': return 'Con ese correo ya entraste de otra manera. Prueba con tu contraseña.';
         default: return 'No ha podido ser. Prueba otra vez en un momento.';

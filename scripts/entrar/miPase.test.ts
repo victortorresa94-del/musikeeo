@@ -57,6 +57,7 @@ prueba('se dice por qué hay que entrar', () => {
 prueba('los errores, en cristiano; cerrar la ventana de Google no es un error', () => {
     assert.equal(errorDe('auth/popup-closed-by-user'), '');
     assert.match(errorDe('auth/invalid-credential'), /no van juntos/);
+    assert.match(errorDe('auth/unauthorized-domain'), /musikeeo\.com.*correo/);
     assert.ok(errorDe('lo-que-sea').length > 0);
     assert.ok(correoVale(' nuria@correo.es ') && !correoVale('nuria@correo') && !correoVale('nuria correo.es'));
 });
