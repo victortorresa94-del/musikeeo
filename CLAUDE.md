@@ -161,7 +161,7 @@ Project is in active development. Architecture is solid, marketplace sprint in p
 
 **❌ Pendiente:**
 - Víctor: desplegar las reglas (nuevo: retirar tu solicitud a un bolo, leer tus comentarios y `escenarios`).
-- Qué hacer con el contenido de demostración, ahora que no hay bolos abiertos ni publicaciones de verdad.
+- Traer fichas, bolos y anuncios de verdad. Lo de demostración se queda con la etiqueta «Ejemplo»: lo eligió Víctor el 25-dic («Marcarlos como ejemplo»), antes que quitarlo o dejarlo sin marcar.
 - El vídeo promocional en código, cuando él diga.
 
 ### 2026-11-13 (Cancionero, víspera del bolo de Pallejà: editar en su sitio, Tocar a mano, su cancionero limpio, a `main`)
