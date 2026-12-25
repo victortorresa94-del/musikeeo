@@ -5,7 +5,7 @@
 //          | { ok: false, error, mensaje, pedirTexto }
 //
 // No guarda nada (ni la página descargada ni la propuesta): la app enseña la propuesta y la
-// persona decide qué poner en su perfil y lo guarda ella. La IA (Kimi, como /api/chat) solo
+// persona decide qué poner en su perfil y lo guarda ella. La IA (Claude, como /api/chat) solo
 // redacta con lo que dice la página y todo lo que devuelve se comprueba contra el texto; sin
 // clave o si falla, se devuelve lo que sacan las reglas (src/lib/leerPerfil.ts).
 //
@@ -14,7 +14,8 @@
 // sesión, sin seguir redirecciones, sin publicaciones, sin navegadores automáticos y sin
 // reintentos. Si sale la pantalla de login, se pide a la persona que pegue su bio.
 
-import { callKimiWithFallbacks, extraerJson, kimiApiKey } from './_kimi.js';
+import { apuntarFallo, hayClaude, preguntarAClaude } from './_claude.js';
+import { cabecera, DIA, espera, ipDe, MINUTO, type Cabeceras } from './_topes.js';
 import { descargarPagina, ErrorDescarga, permitirLocalDesde, type Descarga, type OpcionesDescarga } from './_descargar.js';
 import {
   AVISO_INSTAGRAM_LOGIN, AVISO_INSTAGRAM_SIN_BIO, MAX_TEXTO_PEGADO, MENSAJES,
@@ -24,13 +25,14 @@ import {
 } from '../src/lib/leerPerfil.js';
 import type { RedesArtista } from '../src/types/index.js';
 
-// Descarga (8 s) + IA (15 s) caben de sobra
+// Descarga (8 s) + IA (18 s) caben de sobra
 export const config = { maxDuration: 30 };
 
-const RATE_LIMIT = 10;            // lecturas por IP y minuto
-const RATE_WINDOW_MS = 60_000;
+const POR_MINUTO = 10;            // lecturas de cada persona
+const CON_IA = 20;                // al día y con IA; de ahí en adelante, solo con las reglas
+const CON_IA_ENTRE_TODOS = 300;
 const MAX_CUERPO = 16 * 1024;     // la petición: una URL o una bio, nunca más
-const TIEMPO_IA_MS = 15_000;
+const TIEMPO_IA_MS = 18_000;
 const PERMITIR_LOCAL = permitirLocalDesde(process.env);
 
 type Salida = { estado: number; cuerpo: RespuestaLeerPerfil | ErrorLeerPerfil };
@@ -81,7 +83,7 @@ async function proponer(d: DatosPagina, fuente: FuenteLectura, deps: Dependencia
       }
     } catch (err) {
       // Sin IA no se queda en nada: siguen las reglas
-      console.warn('leer-perfil: IA no disponible:', err instanceof Error ? err.name : 'error');
+      apuntarFallo('leer-perfil', err);
     }
   }
   propuesta = limpiarPropuesta(propuesta);
@@ -157,43 +159,19 @@ export async function leerPerfil(entrada: unknown, deps: Dependencias): Promise<
 }
 
 // ─── La IA ──────────────────────────────────────────────────────────────────
-async function pedirIAKimi(apiKey: string, d: DatosPagina, fuente: FuenteLectura): Promise<unknown> {
-  const messages = [
-    { role: 'system', content: promptPerfil() },
-    { role: 'user', content: contenidoParaIA(d, fuente) },
-  ];
-  const { upstream, endpoint, model } = await callKimiWithFallbacks(apiKey, messages, 900, { temperature: 0.2 }, TIEMPO_IA_MS);
-  if (!upstream || !upstream.ok) {
-    console.error('leer-perfil: Kimi', upstream?.status ?? 'sin respuesta', endpoint.baseUrl, model);
-    return null;
-  }
-  const data = await upstream.json() as { choices?: { message?: { content?: string } }[] };
-  return extraerJson(data.choices?.[0]?.message?.content ?? '');
+/** El JSON de la respuesta, por si lo envuelve en ``` o en una frase */
+function extraerJson(texto: string): unknown {
+  const a = texto.indexOf('{'), b = texto.lastIndexOf('}');
+  try { return a < 0 ? null : JSON.parse(texto.slice(a, b + 1)); } catch { return null; }
+}
+async function pedirIA(d: DatosPagina, fuente: FuenteLectura): Promise<unknown> {
+  const { texto } = await preguntarAClaude({ encargo: promptPerfil(), mensajes: [{ role: 'user', content: contenidoParaIA(d, fuente) }], tope: 2500, espera: TIEMPO_IA_MS });
+  return extraerJson(texto);
 }
 
-// ─── Límites y el handler ───────────────────────────────────────────────────
-const rateStore = new Map<string, { count: number; resetAt: number }>();
-
-function rateLimit(ip: string) {
-  const now = Date.now();
-  if (rateStore.size > 500) for (const [k, v] of rateStore) if (v.resetAt <= now) rateStore.delete(k);
-  const entry = rateStore.get(ip);
-  if (!entry || entry.resetAt <= now) {
-    rateStore.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    return { ok: true, resetAt: now + RATE_WINDOW_MS };
-  }
-  if (entry.count >= RATE_LIMIT) return { ok: false, resetAt: entry.resetAt };
-  entry.count += 1;
-  return { ok: true, resetAt: entry.resetAt };
-}
-
-interface Peticion { method?: string; headers?: Record<string, string | string[] | undefined>; body?: unknown }
+// ─── El handler ─────────────────────────────────────────────────────────────
+interface Peticion { method?: string; headers?: Cabeceras; body?: unknown }
 interface Respuesta { status(code: number): Respuesta; json(body: unknown): unknown; setHeader(name: string, value: string): unknown }
-
-const cabecera = (req: Peticion, nombre: string) => {
-  const v = req.headers?.[nombre];
-  return Array.isArray(v) ? v[0] : v;
-};
 
 export default async function handler(req: Peticion, res: Respuesta) {
   res.setHeader('Cache-Control', 'no-store');
@@ -202,15 +180,14 @@ export default async function handler(req: Peticion, res: Respuesta) {
     return res.status(405).json(fallo(405, 'peticion').cuerpo);
   }
 
-  const ip = cabecera(req, 'x-forwarded-for')?.split(',')[0]?.trim() || cabecera(req, 'x-real-ip') || 'desconocida';
-  const rl = rateLimit(ip);
-  if (!rl.ok) {
-    res.setHeader('Retry-After', String(Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000))));
+  const ip = ipDe(req.headers), segundos = espera(`minuto ${ip}`, POR_MINUTO, MINUTO);
+  if (segundos) {
+    res.setHeader('Retry-After', String(segundos));
     return res.status(429).json(fallo(429, 'demasiadas_peticiones').cuerpo);
   }
 
   // El cuerpo que entra: una URL o una bio, 16 KB como mucho
-  if (Number(cabecera(req, 'content-length') || 0) > MAX_CUERPO) return res.status(413).json(fallo(413, 'peticion').cuerpo);
+  if (Number(cabecera(req.headers, 'content-length') || 0) > MAX_CUERPO) return res.status(413).json(fallo(413, 'peticion').cuerpo);
   let body: unknown;
   try {
     body = req.body;
@@ -225,10 +202,10 @@ export default async function handler(req: Peticion, res: Respuesta) {
   }
 
   try {
-    const apiKey = kimiApiKey();
+    const conIA = hayClaude() && !espera(`dia ${ip}`, CON_IA, DIA) && !espera('dia', CON_IA_ENTRE_TODOS, DIA);
     const r = await leerPerfil(body, {
       descargar: descargarPagina,
-      pedirIA: apiKey ? (d, fuente) => pedirIAKimi(apiKey, d, fuente) : null,
+      pedirIA: conIA ? pedirIA : null,
       permitirLocal: PERMITIR_LOCAL,
     });
     return res.status(r.estado).json(r.cuerpo);

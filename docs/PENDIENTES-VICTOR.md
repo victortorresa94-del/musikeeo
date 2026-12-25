@@ -1,28 +1,22 @@
 # Pendientes de Víctor
 
 > Actualizado el 25 de diciembre de 2026. Lo que solo puedes hacer tú, ordenado por urgencia. Lo demás lo puede hacer Claude.
-> La app y la web nuevas están hechas y probadas, pero **todavía no en musikeeo.com**: esperan tu sí.
+> La app y la web nuevas están en musikeeo.com desde el 25 de diciembre a las 22:01.
 
 ## 1. La app y la web nuevas
 
-1. **Míralas y di que sí** (o qué cambiarías). El enlace está en el hilo del rediseño. Entra con correo y contraseña: con Google solo funciona en musikeeo.com.
-2. **Cuando estén publicadas, abre la app una vez con wifi** antes del siguiente bolo, para que el Cancionero se guarde entero en el móvil. No borres el icono de la pantalla de inicio: ahí están tus canciones.
-3. **Desplegar las reglas y los índices de Firestore** desde tu PC, en `C:\Users\Usuario\Desktop\Dev\Musikeeo`:
+1. **Abre la app una vez con wifi** antes del siguiente bolo, para que el Cancionero se guarde entero en el móvil. No borres el icono de la pantalla de inicio: ahí están tus canciones.
+2. **Desplegar las reglas y los índices de Firestore** desde tu PC, en `C:\Users\Usuario\Desktop\Dev\Musikeeo`:
    ```
    git pull origin main
    firebase deploy --only firestore --project musikeeo-8e766
    ```
    - Hace falta el `git pull` primero: el 25-oct se desplegó una copia vieja y no subió nada.
-   - Esto es lo que se queda a medias si no están puestas:
-     - las publicaciones del Feed (dan «permiso denegado»), los me gusta y los comentarios;
-     - el Cancionero guardado en la cuenta, los bolos y el enlace del grupo que se actualiza solo;
-     - tus colores, logos y columnas propias en otros dispositivos;
-     - el mapa de músicos cerca;
-     - lo nuevo de diciembre: retirar tu solicitud a un bolo, a quién te falta para cada bolo y borrar tus comentarios cuando borras la cuenta.
-   - **Y entra con tu cuenta en el Cancionero**: sin cuenta, el enlace del grupo no se publica en la nube (los músicos ven el que les mandaste, pero no los cambios).
+   - Las de noviembre ya están puestas (Feed, enlace del grupo, mapa). Faltan las de diciembre: retirar tu solicitud a un bolo, guardar en la cuenta a quién te falta para cada bolo y borrar tus comentarios cuando borras la cuenta.
    - Si creas el secreto `FIREBASE_SERVICE_ACCOUNT` en GitHub, se despliegan solas y no hay que volver a hacer esto.
-4. **Decidir qué hacer con el contenido de demostración.** Hoy lo son 8 de los 9 artistas y los 7 anuncios, y no hay ningún bolo abierto ni publicación en el feed. Para enseñarla con orgullo hacen falta fichas y bolos de verdad: los 20 o 30 perfiles de tu red (punto 9) son lo que más se va a notar.
-5. **Borrar `CARTO_API_KEY` de Vercel**, cuando lo nuevo esté publicado: el mapa lo dibujamos nosotros.
+3. **Poner un tope de gasto en Anthropic**: https://platform.claude.com/settings/spend-limits. Rodrigo contesta sin cuenta a quien entre y lo pagas tú. La app ya frena a quien abusa, pero ese tope es el que no se salta nadie.
+4. **Decidir qué hacer con el contenido de demostración.** Hoy lo son 8 de los 10 artistas y casi todos los anuncios, y no hay ningún bolo abierto ni publicación en el feed. Para enseñarla con orgullo hacen falta fichas y bolos de verdad: los 20 o 30 perfiles de tu red (punto 9) son lo que más se va a notar.
+5. **Borrar de Vercel lo que ya no se usa:** `CARTO_API_KEY` (el mapa lo dibujamos nosotros) y `KIMI_API_KEY` (Rodrigo va con Claude).
 6. **Dossier, lámina «Equipo»:** el papel de Adrián y de David, en una línea cada uno, y el apellido de David.
 7. **Probar en tu iPhone:**
    - **Mapa:** actívalo en tu zona y prueba «Estoy aquí ahora» en un bolo.
@@ -60,8 +54,6 @@
 16. **Las claves `LLM_API_KEY` (Kimi) y `ZEP_API_KEY` (gratis)** como variables del entorno de Claude: para los comentarios con IA de los agentes y para lanzar MiroFish.
 
 17. **Decidir «Rodrigo con cerebro»** para el lanzamiento: plan en `docs/PLAN-RODRIGO-CEREBRO.md` (si va en el plan Pro y si se conecta Spotify).
-
-18. **Rodrigo con Claude:** dices que la clave de Anthropic ya está en Vercel. Cuando toque, Claude comprueba el nombre de la variable y cambia Rodrigo de Kimi a Claude.
 
 ## 5. Del Cancionero, por si quedó sin hacer en noviembre
 

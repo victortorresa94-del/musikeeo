@@ -12,7 +12,7 @@ Tagline: "Conecta. Crea. Suena."
 - Frontend: React 19 + Vite + TypeScript
 - Styling: Tailwind CSS + Framer Motion
 - Backend: Firebase (Auth, Firestore, Functions, Storage)
-- AI: Kimi (Moonshot AI, API directa) via Vercel serverless /api/chat
+- AI: Claude (Anthropic, con su SDK) via Vercel serverless /api/chat
 - Deploy: Vercel → musikeeo.com (auto-deploy on push to `main`)
 - Repo: github.com/victortorresa94-del/musikeeo
 
@@ -39,10 +39,11 @@ Tagline: "Conecta. Crea. Suena."
 
 ## AI Modules
 - Rodrigo: la pantalla `/rodrigo` (`src/pages/rodrigo/Rodrigo.tsx`, piezas en `src/components/rodrigo/`)
-  - Camino: `useRodrigo` → `services/rodrigoService.ts` → POST /api/chat (Vercel serverless) → api.moonshot.ai. Lo que contesta lo lee `src/lib/rodrigo.ts` (sin React, con pruebas)
-  - Model: kimi-k2-turbo-preview (override con env KIMI_MODEL)
-  - API key: KIMI_API_KEY (Vercel env var, never in frontend bundle)
-  - Prompt: `api/chat.ts` (RODRIGO_SYSTEM_PROMPT). Conexión con Kimi: `api/_kimi.ts`, compartida con `api/leer-perfil.ts`
+  - Camino: `useRodrigo` → `services/rodrigoService.ts` → POST /api/chat (Vercel serverless) → Claude. Lo que contesta lo lee `src/lib/rodrigo.ts` (sin React, con pruebas)
+  - Model: `claude-opus-5-6`, elegido por Víctor el 25-dic-2026 (Kimi se quedó sin saldo). Otro sin tocar código: env CLAUDE_MODELO
+  - API key: ANTHROPIC_API_KEY (Vercel env var, solo producción, never in frontend bundle): en un enlace de prueba Rodrigo no contesta
+  - Prompt: `api/chat.ts` (RODRIGO_SYSTEM_PROMPT). Conexión con Claude: `api/_claude.ts`, compartida con `api/leer-perfil.ts`. Con esos modelos `temperature`, `top_p` o quitar el pensamiento dan error 400
+  - Cuesta dinero y no pide cuenta: topes por persona y al día en `api/_topes.ts`. Si falla contesta 503 a secas; el motivo y lo que gasta cada mensaje, en el registro de Vercel. Pruebas: `npm test rodrigo leer-perfil`
   - Plan «Rodrigo con cerebro» (memoria por músico, repertorios por chat, Spotify): `docs/PLAN-RODRIGO-CEREBRO.md` (sin construir)
   - Lo que encuentra se pinta con lo que hay guardado de verdad (no puede colar a nadie que no exista). Lo que escribe (un bolo, un anuncio, una ficha) llega como borrador a la pantalla de publicar o a tu ficha: nada se publica sin que la persona pulse
 
@@ -50,7 +51,7 @@ Tagline: "Conecta. Crea. Suena."
 - All pages in `src/pages/`
 - Shared components in `src/components/`
 - Firebase logic in `src/services/` or `src/lib/`
-- AI calls: frontend → /api/chat serverless → Kimi (Moonshot AI)
+- AI calls: frontend → /api/chat serverless → Claude (Anthropic)
 - Types in `src/types/`
 - Hooks in `src/hooks/`
 - Vercel serverless functions in `/api/` (root level)
@@ -82,10 +83,9 @@ Una rama tiene su enlace propio en Vercel. Víctor ve lo nuevo ahí antes de que
 - VITE_FIREBASE_STORAGE_BUCKET
 - VITE_FIREBASE_MESSAGING_SENDER_ID
 - VITE_FIREBASE_APP_ID
-- KIMI_API_KEY  ← server-side only (Vercel env), NO VITE_ prefix (acepta también MOONSHOT_API_KEY)
-- KIMI_MODEL    ← opcional; por defecto kimi-k2-turbo-preview. Ante 404 (cuenta sin acceso al modelo) se prueban kimi-k2-0905-preview → kimi-k2-0711-preview → kimi-latest → moonshot-v1-8k
+- ANTHROPIC_API_KEY ← server-side only (Vercel env), NO VITE_ prefix
+- CLAUDE_MODELO ← opcional; por defecto claude-opus-5-6 (claude-haiku-5-5 cuesta cuarenta veces menos)
 - VITE_SPOTIFY_CLIENT_ID ← opcional, pública (Client ID de la app de Spotify, PKCE sin secreto): «Crear playlist» en el repertorio. Redirect URIs: https://www.musikeeo.com/spotify y https://musikeeo.com/spotify
-- KIMI_BASE_URL ← opcional; si se fija se prueba primero. Ante 401 se prueban en orden api.moonshot.ai → api.moonshot.cn → api.kimi.com/coding (modelo kimi-for-coding) y se recuerda el que funcione
 
 ## Acceso
 - Navegar es público: la web (/, /contratar, /musicos, /salas, /tecnicos, /preguntas, /historia) y en la app /inicio, /explorar(/:que), /market(/:id), /eventos(/:id), /se-busca, /feed, /reels, /artist/:slug, /profile/:id, /rodrigo
@@ -146,7 +146,7 @@ Project is in active development. Architecture is solid, marketplace sprint in p
 
 ## SESSION LOG
 
-### 2026-12-24 y 25 (Rediseño entero: la app y la web, en la rama `claude/project-thread-rnd9ca`)
+### 2026-12-24 y 25 (Rediseño entero: la app y la web, publicado el 25-dic a las 22:01)
 
 > Víctor: *«Hagamos un rediseño completo de musikeeo»* · *«quiero que vayas un paso más allá y crees un nuevo UI, UX»* · *«Lo que ya funciona en el mundo»*. Todo el detalle, en `docs/APP-Y-WEB.md`.
 
@@ -160,7 +160,6 @@ Project is in active development. Architecture is solid, marketplace sprint in p
 **🚫 Descartado por él:** el «muro» de papeles y la carretera como inicio («Eso no es una app, tío»), y el dibujo A en el PC.
 
 **❌ Pendiente:**
-- Víctor: ver el enlace y decir que sí. Hasta entonces, nada en `main`.
 - Víctor: desplegar las reglas (nuevo: retirar tu solicitud a un bolo, leer tus comentarios y `escenarios`).
 - Qué hacer con el contenido de demostración, ahora que no hay bolos abiertos ni publicaciones de verdad.
 - El vídeo promocional en código, cuando él diga.
@@ -302,7 +301,7 @@ Project is in active development. Architecture is solid, marketplace sprint in p
 - Víctor: desplegar reglas (`git pull origin main` + `firebase deploy --only firestore --project musikeeo-8e766`); sin eso el mapa da «No se ha podido guardar» y el cancionero no sube a la cuenta. Propuesta: GitHub Action con cuenta de servicio (no creada hasta que diga).
 - Hecho después, el mismo día (todo en `main`, probado en iPhone simulado y sin red): modo auto en Tocar, «Poner tempo y duración», duración en cada fila y a mano, acordes rápidos por partes, versiones. Bpm de los 32 temas de Pallejà sacados con `scripts/tempo` y mandados a Víctor (no van al repo).
 - Siguiente: teleprompter (investigar Web Speech en iPhone y sin red antes de construir), enlace del repertorio para los músicos (cuando Víctor corrija tonos y orden).
-- Más adelante: Rodrigo con Claude (Anthropic) en vez de Kimi: Víctor dice que ya puso la clave en Vercel; comprobar el NOMBRE de la variable (nunca el valor), cambiar `/api/chat` y probar que contesta. Plan general en `docs/PLAN-RODRIGO-CEREBRO.md`.
+- ~~Más adelante: Rodrigo con Claude (Anthropic) en vez de Kimi~~: hecho el 25-dic. Plan general en `docs/PLAN-RODRIGO-CEREBRO.md`.
 
 ### 2026-10-26 (Dossier v3, mapa de musikeers y rellenar el perfil con tu web)
 
@@ -319,7 +318,7 @@ Project is in active development. Architecture is solid, marketplace sprint in p
   - Leaflet va en un trozo aparte y no entra en el precache.
   - Pruebas en `scripts/mapa/`.
 - **«Rellénalo con tu web o tu Instagram»** en `/panel/perfil` y en el onboarding del músico. Lo hizo otro agente.
-  - `api/leer-perfil.ts` descarga la página con protecciones (`api/_descargar.ts`: nada de IPs privadas, como mucho 3 redirecciones, 8 s y 1,5 MB) y saca los campos con reglas (`src/lib/leerPerfil.ts`) y, si hay clave, con Kimi (`api/_kimi.ts`, compartido con `/api/chat`).
+  - `api/leer-perfil.ts` descarga la página con protecciones (`api/_descargar.ts`: nada de IPs privadas, como mucho 3 redirecciones, 8 s y 1,5 MB) y saca los campos con reglas (`src/lib/leerPerfil.ts`) y, si hay clave, con Claude (`api/_claude.ts`, compartido con `/api/chat`).
   - Nada se guarda sin que la persona acepte. Las redes van en `Artist.redes`.
   - De Instagram solo se leen las metaetiquetas públicas, una vez. En la práctica casi siempre pide iniciar sesión, y entonces se ofrece pegar la bio.
   - Pruebas en `scripts/leer-perfil/`.

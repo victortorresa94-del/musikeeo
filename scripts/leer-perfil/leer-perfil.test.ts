@@ -1,22 +1,22 @@
 // Pruebas de «Rellénalo con tu web o tu Instagram» (no van en la app ni en el bundle).
-// Desde la raíz del repo:   npx tsx scripts/leer-perfil/probar.ts
+// Desde la raíz del repo:   npm test leer-perfil
 //
 // 1) Leer el HTML y las reglas sin IA, con páginas hechas a mano (fixtures/).
 // 2) La comprobación de lo que diga la IA (lo que no sale en la página, fuera).
 // 3) Seguridad de la descarga: esquemas, IPs privadas, DNS, redirecciones, tiempo, tamaño, tipo.
 //    Con un servidor HTTP local y el interruptor de pruebas (solo loopback).
 // 4) La función entera (/api/leer-perfil): Instagram con una sola petición, sin IA, y con un
-//    Kimi simulado en local (KIMI_BASE_URL) que se inventa cosas a propósito.
+//    Claude simulado en local (ANTHROPIC_BASE_URL) que se inventa cosas a propósito.
 // No sale a internet: todo va contra 127.0.0.1.
 
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import zlib from 'node:zlib';
 
-const AQUI = dirname(fileURLToPath(import.meta.url));
+// npm test lo empaqueta en otra carpeta: las páginas de prueba se buscan desde la raíz
+const AQUI = join(process.cwd(), 'scripts/leer-perfil');
 const fixture = (n: string) => readFileSync(join(AQUI, 'fixtures', n), 'utf8');
 
 let pasan = 0;
@@ -92,9 +92,9 @@ const web = await escuchar((req, res) => {
 });
 const BASE = `http://127.0.0.1:${web.puerto}`;
 
-// Kimi simulado: responde como la API de Moonshot (formato OpenAI)
-let modoKimi: 'json' | 'roto' | 'error' = 'json';
-const peticionesKimi: { auth: string; cuerpo: { model?: string; messages?: { role: string; content: string }[]; temperature?: number } }[] = [];
+// Claude simulado: responde como la API de Anthropic
+let modoClaude: 'json' | 'roto' | 'error' = 'json';
+const peticionesClaude: { clave: string; cuerpo: { model?: string; system?: { text: string }[]; messages?: { role: string; content: string }[] } }[] = [];
 const RESPUESTA_IA = {
     nombre: 'Rumba Sur',
     tipo: 'banda',
@@ -108,21 +108,24 @@ const RESPUESTA_IA = {
         idealPara: ['Bodas', 'Fiestas', 'Empresas'],
     },
 };
-const kimi = await escuchar((req, res) => {
+const claude = await escuchar((req, res) => {
     let datos = '';
     req.on('data', c => { datos += c; });
     req.on('end', () => {
-        peticionesKimi.push({ auth: String(req.headers.authorization || ''), cuerpo: JSON.parse(datos || '{}') });
-        if (modoKimi === 'error') { res.writeHead(500, { 'Content-Type': 'application/json' }); return res.end('{"error":"caído"}'); }
-        const contenido = modoKimi === 'roto' ? 'Lo siento, no puedo ayudarte con eso.' : `Aquí tienes:\n\`\`\`json\n${JSON.stringify(RESPUESTA_IA)}\n\`\`\``;
+        peticionesClaude.push({ clave: String(req.headers['x-api-key'] || req.headers.authorization || ''), cuerpo: JSON.parse(datos || '{}') });
+        if (modoClaude === 'error') { res.writeHead(500, { 'Content-Type': 'application/json', 'x-should-retry': 'false' }); return res.end('{"type":"error","error":{"type":"api_error","message":"caído"}}'); }
+        const contenido = modoClaude === 'roto' ? 'Lo siento, no puedo ayudarte con eso.' : `Aquí tienes:\n\`\`\`json\n${JSON.stringify(RESPUESTA_IA)}\n\`\`\``;
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: contenido } }] }));
+        res.end(JSON.stringify({
+            id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-6', stop_reason: 'end_turn', stop_sequence: null,
+            content: [{ type: 'thinking', thinking: '', signature: 'x' }, { type: 'text', text: contenido }], usage: { input_tokens: 10, output_tokens: 10 },
+        }));
     });
 });
 
-// El entorno ANTES de cargar la función (lee KIMI_* y el interruptor al cargarse)
-process.env.KIMI_BASE_URL = `http://127.0.0.1:${kimi.puerto}/v1`;
-process.env.KIMI_API_KEY = '"Bearer clave-de-prueba"';
+// El entorno ANTES de cargar la función (lee el interruptor al cargarse)
+process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${claude.puerto}`;
+process.env.ANTHROPIC_API_KEY = '"Bearer clave-de-prueba"';
 process.env.LEER_PERFIL_PERMITIR_LOCAL = '1';
 delete process.env.VERCEL;
 delete process.env.VERCEL_ENV;
@@ -381,7 +384,7 @@ seccion('4. /api/leer-perfil');
     r = await F.leerPerfil({ nada: 1 }, sinIA);
     ok(r.estado === 400 && !r.cuerpo.ok && r.cuerpo.error === 'peticion', 'petición sin url ni texto', r.cuerpo);
 
-    // El handler de Vercel con un Kimi simulado
+    // El handler de Vercel con un Claude simulado
     const res = () => {
         const out = { codigo: 0, cuerpo: null as unknown as Record<string, unknown>, cabeceras: {} as Record<string, string> };
         const r: { status(c: number): typeof r; json(b: unknown): typeof r; setHeader(k: string, v: string): void } = {
@@ -401,13 +404,14 @@ seccion('4. /api/leer-perfil');
     o = await llamar({ method: 'POST', headers: {}, body: { url: 'http://169.254.169.254/latest/meta-data' } });
     ok(o.codigo === 400 && o.cuerpo.error === 'url_bloqueada' && o.cabeceras['Cache-Control'] === 'no-store', 'handler: metadata → 400 bloqueada, sin caché', o);
 
-    modoKimi = 'json';
+    modoClaude = 'json';
     o = await llamar({ method: 'POST', headers: { 'x-forwarded-for': '1.1.1.1' }, body: { url: `${BASE}/banda.html` } });
-    const pk = peticionesKimi.at(-1);
-    ok(pk?.auth === 'Bearer clave-de-prueba' && pk.cuerpo.model && pk.cuerpo.temperature === 0.2, 'Kimi: clave limpia y modelo, como /api/chat', pk && { auth: pk.auth, model: pk.cuerpo.model });
-    ok(pk?.cuerpo.messages?.[0].content.includes('REGLA DURA') && pk.cuerpo.messages?.[1].content.includes('Somos cuatro músicos de Barcelona'), 'Kimi: el encargo y el texto de la página', pk?.cuerpo.messages?.[1].content.slice(0, 120));
-    ok(!pk?.cuerpo.messages?.[1].content.includes('Madrid jazz'), 'Kimi: no le llega lo de los scripts');
-    ok(!/600 123 456|hola@rumbasur|https?:\/\//.test(pk?.cuerpo.messages?.[1].content || ''), 'Kimi: no le llegan teléfonos, emails ni enlaces (privacidad)', pk?.cuerpo.messages?.[1].content);
+    const pk = peticionesClaude.at(-1);
+    const leLlega = pk?.cuerpo.messages?.[0].content ?? '';
+    ok(/^(Bearer )?clave-de-prueba$/.test(pk?.clave ?? '') && pk?.cuerpo.model === 'claude-opus-5-6', 'Claude: clave limpia y modelo, como /api/chat', pk && { clave: pk.clave, model: pk.cuerpo.model });
+    ok(pk?.cuerpo.system?.[0].text.includes('REGLA DURA') && leLlega.includes('Somos cuatro músicos de Barcelona'), 'Claude: el encargo y el texto de la página', leLlega.slice(0, 120));
+    ok(leLlega && !leLlega.includes('Madrid jazz'), 'Claude: no le llega lo de los scripts');
+    ok(leLlega && !/600 123 456|hola@rumbasur|https?:\/\//.test(leLlega), 'Claude: no le llegan teléfonos, emails ni enlaces (privacidad)', leLlega);
     const p = o.cuerpo.propuesta as Record<string, unknown> & { ficha?: Record<string, unknown>; redes?: Record<string, string> };
     ok(o.codigo === 200 && o.cuerpo.modo === 'ia', 'con IA: modo «ia»', o.cuerpo);
     ok(p?.ciudad === 'Barcelona' && igual(p?.generos, ['Rumba', 'Flamenco']), 'con IA: lo inventado fuera (Sevilla, Jazz), lo de la página dentro', p);
@@ -415,10 +419,10 @@ seccion('4. /api/leer-perfil');
     ok(p?.ficha?.formacion === 'Voz, dos guitarras y cajón' && p?.ficha?.idiomas === 'Castellano, catalán' && igual(p?.ficha?.idealPara, ['Bodas', 'Fiestas']), 'con IA: ficha comprobada', p?.ficha);
     ok(p?.redes?.instagram === 'https://www.instagram.com/rumbasur/' && !('precio' in p), 'con IA: enlaces de la página y sin precio', p);
 
-    modoKimi = 'roto';
+    modoClaude = 'roto';
     o = await llamar({ method: 'POST', headers: { 'x-forwarded-for': '1.1.1.2' }, body: { url: `${BASE}/banda.html` } });
     ok(o.codigo === 200 && o.cuerpo.modo === 'reglas' && (o.cuerpo.propuesta as { nombre?: string }).nombre === 'Rumba Sur', 'IA que no devuelve JSON → reglas', o.cuerpo);
-    modoKimi = 'error';
+    modoClaude = 'error';
     o = await llamar({ method: 'POST', headers: { 'x-forwarded-for': '1.1.1.3' }, body: { texto: 'Somos un trío de jazz y swing de Bilbao. Tocamos en bodas, terrazas y salas.' } });
     ok(o.codigo === 200 && o.cuerpo.modo === 'reglas' && (o.cuerpo.propuesta as { ciudad?: string }).ciudad === 'Bilbao', 'IA caída (500) → reglas, nunca se queda en nada', o.cuerpo);
 
@@ -428,7 +432,7 @@ seccion('4. /api/leer-perfil');
 }
 
 web.servidor.close();
-kimi.servidor.close();
+claude.servidor.close();
 console.log(`\n${fallos.length ? '✗' : '✓'} ${pasan} pasan, ${fallos.length} fallan`);
 if (fallos.length) { console.log(fallos.map(f => `  - ${f}`).join('\n')); process.exit(1); }
 process.exit(0);
