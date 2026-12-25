@@ -6,24 +6,28 @@ process.env.ANTHROPIC_API_KEY = ' "Bearer clave-de-prueba" ';
 delete process.env.ANTHROPIC_BASE_URL;
 
 interface Cuerpo { model: string; max_tokens: number; system: { text: string; cache_control?: unknown }[]; messages: { role: string; content: string }[]; [k: string]: unknown }
-const pedidos: { clave: string; cuerpo: Cuerpo }[] = [];
+const pedidos: { clave: string; espacio: string | null; cuerpo: Cuerpo }[] = [];
 const contesta = (texto: string, stop_reason = 'end_turn') => () => Response.json({
     id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-6', stop_reason, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 10 },
     content: [{ type: 'thinking', thinking: '', signature: 'x' }, ...(texto ? [{ type: 'text', text: texto }] : [])],
 });
 const falla = (estado: number, type: string, message: string) => () => Response.json({ type: 'error', error: { type, message } }, { status: estado, headers: { 'x-should-retry': 'false' } });
 let claude: () => Response = contesta('Hola.');
+/** Los espacios de la cuenta que ve la clave. Una de un solo espacio no puede verlos */
+let espacios: string[] | null = null;
 
 const documento = (coleccion: string, id: string, campos: Record<string, unknown>) => ({ document: { name: `projects/p/databases/(default)/documents/${coleccion}/${id}`, fields: Object.fromEntries(Object.entries(campos).map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v }])) } });
 globalThis.fetch = (async (a: RequestInfo | URL, op?: RequestInit) => {
-    const url = a instanceof Request ? a.url : String(a), cuerpo = JSON.parse(String(op?.body));
+    const url = a instanceof Request ? a.url : String(a);
+    if (url.startsWith('https://api.anthropic.com/v1/organizations/workspaces?')) return espacios ? Response.json({ data: espacios.map(name => ({ type: 'workspace', id: `wrkspc_${name}`, name })), has_more: false, first_id: null, last_id: null }) : falla(403, 'permission_error', 'No')();
+    const cuerpo = JSON.parse(String(op?.body));
     if (url.includes('firestore.googleapis.com')) {
         const que = cuerpo.structuredQuery.from[0].collectionId;
         return Response.json(que === 'artists' ? [documento('artists', 'a1', { artistName: 'Rumba Sur', slug: 'rumba-sur', city: 'Barcelona', priceFrom: 900 })] : [{}]);
     }
     assert.ok(url.startsWith('https://api.anthropic.com/v1/messages'), url);
     const c = new Headers(op?.headers);
-    pedidos.push({ clave: (c.get('x-api-key') || c.get('authorization') || '').replace(/^Bearer /, ''), cuerpo });
+    pedidos.push({ clave: (c.get('x-api-key') || c.get('authorization') || '').replace(/^Bearer /, ''), espacio: c.get('anthropic-workspace-id'), cuerpo });
     return claude();
 }) as typeof fetch;
 // Lo que se apunta en el registro, para mirarlo
@@ -70,6 +74,15 @@ await prueba('si algo falla, ni el motivo ni la cuenta salen de aquí', async ()
     claude = falla(400, 'invalid_request_error', 'Your credit balance is too low (org-123)'); registro.length = 0;
     await pregunta({ message: 'Hola' });
     assert.ok(registro.join().includes('credit balance is too low'));
+});
+await prueba('con una clave de toda la cuenta dice en qué espacio trabaja: el de Musikeeo o el de por defecto', async () => {
+    const cual = async () => { claude = contesta('Hola.'); await pregunta({ message: 'Hola' }); return pedidos.at(-1)!.espacio; };
+    // Tras un fallo se vuelve a mirar
+    const otraVez = async (hay: string[] | null) => { espacios = hay; claude = falla(400, 'invalid_request_error', 'falta el espacio'); await pregunta({ message: 'Hola' }); return cual(); };
+    assert.equal(await cual(), null, 'con una de un solo espacio no hace falta');
+    assert.equal(await otraVez(['Artiverse', 'Default']), 'wrkspc_Default');
+    assert.equal(await otraVez(['Default', 'Musikeeo app']), 'wrkspc_Musikeeo app');
+    assert.equal(await otraVez(null), null);
 });
 await prueba('a lo que no quiere entrar contesta como él, no con un fallo', async () => {
     claude = contesta('', 'refusal');

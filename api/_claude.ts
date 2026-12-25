@@ -22,11 +22,35 @@ export interface Pregunta {
   espera: number;
 }
 
-let cliente: Anthropic | undefined;
+/** Una clave de toda la cuenta de Anthropic tiene que decir en qué espacio trabaja: el que se llame
+ *  Musikeeo (ahí se le puede poner su tope de gasto) y, si no hay, el de por defecto. Una clave de un
+ *  solo espacio no puede preguntarlo, ni le hace falta */
+async function abrir(): Promise<Anthropic> {
+  const c = new Anthropic({ apiKey: clave(), maxRetries: 1 });
+  try {
+    const { data } = await c.beta.organization.workspaces.list({ include_default: true, limit: 100 }, { timeout: 4000, maxRetries: 0 });
+    const suyo = data.find(w => /musikeeo/i.test(w.name)) ?? data.find(w => /^default/i.test(w.name)) ?? data[0];
+    if (!suyo) return c;
+    console.log('Claude trabaja en el espacio', suyo.name);
+    return c.withOptions({ defaultHeaders: { 'anthropic-workspace-id': suyo.id } });
+  } catch (e) {
+    console.log('Claude: la clave no deja ver los espacios de la cuenta', e instanceof Anthropic.APIError ? `${e.status} ${e.type}` : e);
+    return c;
+  }
+}
+let abierto: Promise<Anthropic> | undefined;
 
 /** Lo que contesta. Si no puede (sin saldo, caído, tarda demasiado), lanza el error */
-export async function preguntarAClaude({ encargo, mensajes, tope, espera }: Pregunta): Promise<{ texto: string; seNiega: boolean }> {
-  cliente ??= new Anthropic({ apiKey: clave(), maxRetries: 1 });
+export async function preguntarAClaude(p: Pregunta): Promise<{ texto: string; seNiega: boolean }> {
+  try {
+    return await preguntar(await (abierto ??= abrir()), p);
+  } catch (e) {
+    // La siguiente empieza de cero, por si lo que falló fue saber el espacio
+    abierto = undefined;
+    throw e;
+  }
+}
+async function preguntar(cliente: Anthropic, { encargo, mensajes, tope, espera }: Pregunta) {
   const empieza = Date.now();
   const r = await cliente.beta.messages.create({
     model: MODELO,
