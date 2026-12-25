@@ -131,7 +131,7 @@ export default function Profile() {
                 <Baldosa a="/panel/ajustes" objeto="/images/perfil/ajustes.webp" fondo="bg-fill-strong" nombre="Ajustes" />
             </nav>
 
-            <Segmentos etiqueta="Lo tuyo" className="mt-10 max-w-[420px] md:mt-14" opciones={[{ a: '/profile', nombre: conNumero('Publicado', cuantas(lo)), puesta: !enGuardado }, { a: '/profile?ver=guardado', nombre: conNumero('Guardado', cuantas(los)), puesta: enGuardado }]} />
+            <Segmentos etiqueta="Lo tuyo" className="mt-10 max-w-[420px] md:mt-14 md:w-fit" opciones={[{ a: '/profile', nombre: conNumero('Publicado', cuantas(lo)), puesta: !enGuardado }, { a: '/profile?ver=guardado', nombre: conNumero('Guardado', cuantas(los)), puesta: enGuardado }]} />
             <div className="mt-6 md:mt-8">
                 {mio && !secciones.length
                     ? enGuardado ? <Vacio objeto="/images/3d/corazon.webp" titulo="Aún no has guardado nada" a="/market" boton="Ver el mercado">Toca el corazón de un bolo o de un anuncio y lo tienes aquí.</Vacio>

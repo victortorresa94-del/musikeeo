@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { useDesplegable } from '../../hooks/useDesplegable';
-import { Hoja } from '../cancionero/Hoja';
+import { BotonHoja, Hoja } from '../cancionero/Hoja';
 import { PUBLICABLES, type Publicable } from './destinos';
 import { Icono } from './iconos';
 
@@ -59,7 +59,7 @@ export function BotonPublicar() {
                 className="pulsable -mt-3 h-[58px] w-[58px] rounded-full bg-primary text-primary-foreground ring-[5px] ring-background flex items-center justify-center">
                 <Icono n="mas" className="h-7 w-7" />
             </button>
-            <Hoja abierta={abierta} onCerrar={() => setAbierta(false)} titulo="Publicar">
+            <Hoja abierta={abierta} onCerrar={() => setAbierta(false)} titulo="Publicar" derecha={<BotonHoja onClick={() => setAbierta(false)}>Cerrar</BotonHoja>}>
                 <div className="px-3 pt-2 pb-5">
                     {PUBLICABLES.map(c => (
                         <button key={c.id} onClick={() => elegir(c)} className="w-full flex items-center gap-4 rounded-2xl px-2 py-3 text-left active:bg-fill">

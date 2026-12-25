@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { alternar, falta, MAX_PALABRAS, rolDe, ROLES, type Rol } from '../../lib/miPase';
 import type { PropuestaPerfil } from '../../lib/leerPerfil';
 import { cn } from '../../lib/utils';
-import { Hoja } from '../cancionero/Hoja';
+import { BotonHoja, Hoja } from '../cancionero/Hoja';
 import { PonerFoto } from '../colgar/Extras';
 import { Icono } from '../layout/iconos';
 import RellenarConWeb from '../perfil/RellenarConWeb';
@@ -87,7 +87,7 @@ export function Presentarse({ boton, pie, alSeguir }: { boton: string; pie?: Rea
                 {pie}
             </form>
             {/* Fuera del formulario: dentro hay otro */}
-            <Hoja abierta={web} onCerrar={() => setWeb(false)} titulo="Con tu web">
+            <Hoja abierta={web} onCerrar={() => setWeb(false)} titulo="Con tu web" izquierda={<BotonHoja onClick={() => setWeb(false)}>Cancelar</BotonHoja>}>
                 <RellenarConWeb onAplicar={deLaWeb} actual={{ nombre: x.nombre, ciudad: x.ciudad }} />
             </Hoja>
         </>

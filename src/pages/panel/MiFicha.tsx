@@ -13,7 +13,7 @@ import { fichaDe } from '../../lib/persona';
 import { mayuscula } from '../../lib/texto';
 import { cn } from '../../lib/utils';
 import type { Artist, RedesArtista } from '../../types';
-import { Hoja } from '../../components/cancionero/Hoja';
+import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
 import { Entre, Fotos, PonerFoto } from '../../components/colgar/Extras';
 import { MiCarta } from '../../components/mificha/MiCarta';
 import { MisVideos } from '../../components/mificha/MisVideos';
@@ -148,7 +148,7 @@ export default function MiFicha({ cara }: { cara: Cara }) {
                 <div className="hidden md:block lg:hidden">{accion}</div>
             </div>
 
-            <Hoja abierta={hoja === 'web'} onCerrar={() => setHoja(null)} titulo="Con tu web"><RellenarConWeb onAplicar={deLaWeb} actual={{ nombre, ciudad: a?.city, bio }} /></Hoja>
+            <Hoja abierta={hoja === 'web'} onCerrar={() => setHoja(null)} titulo="Con tu web" izquierda={<BotonHoja onClick={() => setHoja(null)}>Cancelar</BotonHoja>}><RellenarConWeb onAplicar={deLaWeb} actual={{ nombre, ciudad: a?.city, bio }} /></Hoja>
             {a && (
                 <Hoja abierta={hoja === 'redes'} onCerrar={() => setHoja(null)} titulo="Tu web y tus redes" pie={<button type="button" onClick={() => setHoja(null)} className={cn(AMARILLO, 'w-full')}>Listo</button>}>
                     <div className="px-5 pb-6 pt-1">

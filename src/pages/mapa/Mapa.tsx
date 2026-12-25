@@ -221,7 +221,7 @@ export default function Mapa() {
                     {tu}
                 </div>
 
-                <div className={cn('mapa-hoja absolute inset-0 lg:sticky lg:inset-auto lg:top-[calc(var(--menu)+1.25rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-8 lg:mt-5 lg:h-[calc(100dvh-var(--menu)-2.5rem)] lg:overflow-hidden lg:rounded-[26px]', eligiendo && 'es-eligiendo')}>
+                <div className={cn('mapa-hoja absolute inset-0 lg:sticky lg:inset-auto lg:top-[calc(var(--menu)+1.25rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-5 lg:mt-5 lg:h-[calc(100dvh-var(--menu)-2.5rem)] lg:overflow-hidden lg:rounded-[26px]', eligiendo && 'es-eligiendo')}>
                     <Lamina ref={mando} inicio={inicio} zoom={CERCA} gente={puestos} uid={uid} elegido={elegido?.uid} yo={yo} alParar={alParar} alElegir={enElMapa} />
                     <div className="absolute right-5 top-5 z-[4] hidden flex-col gap-2.5 lg:flex">
                         <button type="button" onClick={() => void dondeEstoy()} aria-label="Dónde estoy" title="Dónde estoy" className={REDONDO}><LocateFixed className="h-[22px] w-[22px]" /></button>
