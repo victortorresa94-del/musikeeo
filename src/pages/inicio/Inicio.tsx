@@ -76,7 +76,7 @@ const Momentos = () => (
     </nav>
 );
 const Baldosa = ({ m }: { m: Momento }) => (
-    <Link to={m.destino} className={cn('pulsable relative flex h-[128px] snap-start items-center overflow-hidden rounded-[22px] md:h-[150px]', m.fondo)}>
+    <Link to={m.destino} className={cn('pulsable relative flex min-h-[128px] snap-start items-center overflow-hidden rounded-[22px] py-3 md:min-h-[150px]', m.fondo)}>
         <span className="relative z-[1] block w-[60%] pl-4 md:pl-5">
             <span className="block text-[18px] font-extrabold leading-[1.12] tracking-[-0.025em] text-foreground text-balance">{m.titulo}</span>
             <span className="mt-1.5 block text-[14px] leading-tight text-foreground/70">{m.bajada}</span>

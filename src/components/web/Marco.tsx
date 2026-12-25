@@ -8,11 +8,12 @@ const MERCADO = { ruta: '/market', menu: 'Mercado' };
 /** Quién sale en cada fila del menú del móvil */
 const FIGURA: Record<string, string> = { '/contratar': 'novios', '/musicos': 'rumbero', '/salas': 'sala', '/tecnicos': 'tecnico' };
 
+/** Si no cabe al lado (letra grande, móvil estrecho), el nombre baja de renglón y no se ve: queda el logo */
 function Marca({ className = '' }: { className?: string }) {
     return (
-        <a href="/home" aria-label="Musikeeo, portada" className={`flex shrink-0 items-center gap-2.5 ${className}`}>
+        <a href="/home" aria-label="Musikeeo, portada" className={`flex h-9 min-w-9 flex-wrap items-center gap-x-2.5 overflow-hidden lg:h-11 lg:shrink-0 ${className}`}>
             <img src="/logo-musikeeo.png?v=6" alt="" width={44} height={44} className="h-9 w-9 rounded-[10px] lg:h-11 lg:w-11 lg:rounded-xl" />
-            <span className="font-display text-[21px] font-extrabold tracking-[-0.04em] max-[359px]:hidden lg:text-[25px]">Musikeeo</span>
+            <span className="font-display text-[21px] font-extrabold leading-9 tracking-[-0.04em] lg:text-[25px] lg:leading-[44px]">Musikeeo</span>
         </a>
     );
 }
@@ -41,7 +42,7 @@ function Cabecera({ ruta }: { ruta: string }) {
 
     return (
         <header className={`fixed inset-x-0 top-0 z-50 h-cab transition-[transform,background-color,box-shadow] duration-300 focus-within:translate-y-0 ${escondida ? '-translate-y-full' : ''} ${bajada ? 'bg-papel shadow-[0_1px_0_var(--hilo)]' : 'cabecera-alta'}`}>
-            <div className="ancho flex h-full items-center gap-3 sm:gap-6">
+            <div className="ancho flex h-full items-center gap-2 sm:gap-6">
                 <Marca />
                 <nav aria-label="Principal" className="hidden items-center whitespace-nowrap lg:flex xl:ml-12 xl:gap-1">
                     {[...MENU, MERCADO].map(p => (
@@ -51,9 +52,9 @@ function Cabecera({ ruta }: { ruta: string }) {
                         </a>
                     ))}
                 </nav>
-                <div className="ml-auto flex items-center gap-2 whitespace-nowrap">
+                <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap">
                     <a href="/login" className={`${sinSesion} hidden h-11 items-center rounded-xl px-4 text-[16px] font-medium sm:inline-flex hover:bg-papel-hondo`}>Entrar</a>
-                    <a href="/register" className={`${sinSesion} inline-flex h-10 items-center rounded-xl bg-tinta px-4 text-[15px] font-semibold text-papel lg:h-11 lg:px-5 lg:text-[16px]`}>Crear cuenta</a>
+                    <a href="/register" className={`${sinSesion} inline-flex h-10 items-center rounded-xl bg-tinta px-4 text-[15px] font-semibold text-papel max-[374px]:px-3.5 lg:h-11 lg:px-5 lg:text-[16px]`}>Crear cuenta</a>
                     <a href="/app" className={`${conSesion} h-10 items-center gap-1.5 rounded-xl bg-tinta px-4 text-[15px] font-semibold text-papel lg:h-11 lg:px-5 lg:text-[16px]`}>Abrir la app</a>
                     <button type="button" aria-label="Menú" onClick={() => menu.current?.showModal()} className="-mr-2 grid h-11 w-11 place-items-center rounded-xl lg:hidden"><MenuRayas /></button>
                 </div>

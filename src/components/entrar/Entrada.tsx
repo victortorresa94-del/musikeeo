@@ -26,9 +26,9 @@ export default function Entrada() {
                     {!user && <Link to={INICIO} className={ENLACE}>Mirar sin cuenta</Link>}
                 </header>
                 {va >= 0 && (
-                    <div role="progressbar" aria-label="Lo que llevas" aria-valuemin={1} aria-valuemax={pasos.length} aria-valuenow={va + 1} className="mx-auto flex w-full max-w-[500px] gap-1.5 px-5 pt-1">
+                    <section aria-label="Pasos"><div role="progressbar" aria-label="Lo que llevas" aria-valuemin={1} aria-valuemax={pasos.length} aria-valuenow={va + 1} className="mx-auto flex w-full max-w-[500px] gap-1.5 px-5 pt-1">
                         {pasos.map((p, i) => <span key={p} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', i <= va ? 'bg-foreground' : 'bg-fill-strong')} />)}
-                    </div>
+                    </div></section>
                 )}
                 <main className="mx-auto flex w-full max-w-[500px] flex-1 flex-col px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-5 md:justify-center md:pb-24 md:pt-8">
                     <Suspense fallback={<div className="min-h-[50vh]" />}><Outlet /></Suspense>

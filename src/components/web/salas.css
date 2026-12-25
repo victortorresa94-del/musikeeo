@@ -61,7 +61,7 @@
 @media (min-width: 1024px) {
   .quien-toca { --fila: clamp(66px, (100svh - var(--cab) - 270px) / 5, 118px); display: flex; align-items: center; min-height: max(100svh, 660px); padding: calc(var(--cab) + 22px) 0 34px; }
   .qt-caja { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr); align-items: center; gap: 32px 110px; }
-  .quien-toca .titular-heroe { font-size: min(7.1vw, max(14svh - 29px, 3.4rem), 6.25rem); white-space: nowrap; }
+  .quien-toca .titular-heroe { font-size: calc(min(7.1vw, max(14svh - 29px, 3.4rem), 6.25rem) / var(--letra, 1)); white-space: nowrap; }
   .qt-lado { width: 100%; margin: 0; }
   .qt-dice { margin-left: 26%; }
   .qt-ella { position: absolute; left: -96px; bottom: 8px; display: block; width: auto; height: min(44svh, 380px); filter: drop-shadow(0 14px 16px rgba(20, 60, 36, 0.28)); pointer-events: none; }

@@ -75,14 +75,15 @@ export default function Feed() {
     const entre: Record<number, ReactNode> = {
         1: bolos.length > 0 && <Tira enColumna titulo="Bolos abiertos" a="/eventos" ancho="ancha">{bolos.slice(0, 10).map(e => <TarjetaBolo key={e.id} e={e} mio={e.organizerId === uid} alAbrir={() => senal(`bolo_${e.id}`, 'abrir')} />)}</Tira>,
         4: datos.anuncios.length > 0 && <Tira enColumna titulo="En el mercado" a="/market">{datos.anuncios.slice(0, 10).map(l => <TarjetaAnuncio key={l.id} l={l} mio={l.userId === uid} alAbrir={() => senal(`anuncio_${l.id}`, 'abrir')} />)}</Tira>,
-        8: datos.artistas.length > 6 && <Tira enColumna titulo="Te pueden gustar" a="/explorar/banda">{datos.artistas.slice(-8).map(a => <TarjetaGente key={a.id} g={personaDe(a)} mia={a.userId === uid} alAbrir={() => senal(`artista_${a.id}`, 'perfil')} />)}</Tira>,
+        8: datos.artistas.length > 6 && <Tira enColumna titulo="Más gente que toca" a="/explorar/banda">{datos.artistas.slice(-8).map(a => <TarjetaGente key={a.id} g={personaDe(a)} mia={a.userId === uid} alAbrir={() => senal(`artista_${a.id}`, 'perfil')} />)}</Tira>,
     };
     const nombre = userProfile?.displayName || user?.displayName || 'Tú', cara = userProfile?.photoURL || user?.photoURL;
 
     return (
         <div className="lado pb-8 md:pb-10 lg:grid lg:grid-cols-[minmax(0,560px)_330px] lg:justify-center lg:gap-16 xl:gap-24">
             <div className="mx-auto w-full max-w-[560px]">
-                <header className="flex min-h-[44px] items-center justify-between pt-3 md:hidden"><Marca a={INICIO} /><h1 className="sr-only">Feed</h1><Atajos /></header>
+                <h1 className="sr-only">Feed</h1>
+                <header className="flex min-h-[44px] items-center justify-between pt-3 md:hidden"><Marca a={INICIO} /><Atajos /></header>
                 <nav aria-label="Vídeos" className="-mx-4 mt-3 flex gap-3.5 overflow-x-auto px-4 pb-1 pt-1 hide-scrollbar md:mx-0 md:mt-8 md:gap-5 md:px-1">
                     <button type="button" onClick={subir} className="pulsable flex w-[72px] shrink-0 flex-col items-center gap-1.5">
                         <span className="relative block h-[70px] w-[70px]">
@@ -92,9 +93,9 @@ export default function Feed() {
                         <span className="text-[13px] font-medium leading-tight text-foreground">Subir</span>
                     </button>
                     {cargando ? Array.from({ length: 5 }, (_, i) => <span key={i} aria-hidden className="h-[70px] w-[70px] shrink-0 animate-pulse rounded-full bg-fill" />) : historias.map(a => (
-                        <button key={a.id} type="button" onClick={() => { senal(`artista_${a.id}`, 'abrir'); abre('reel', idReelArtista(a)); }} aria-label={`Ver el vídeo de ${a.artistName}`} className="pulsable flex w-[72px] shrink-0 flex-col items-center gap-1.5">
+                        <button key={a.id} type="button" onClick={() => { senal(`artista_${a.id}`, 'abrir'); abre('reel', idReelArtista(a)); }} className="pulsable flex w-[72px] shrink-0 flex-col items-center gap-1.5">
                             <span className="block h-[70px] w-[70px] rounded-full bg-primary p-[3px]"><Avatar src={a.profilePhoto || a.coverPhoto} name={a.artistName} className="h-full w-full text-[24px] ring-[3px] ring-background" /></span>
-                            <span className="w-full truncate text-center text-[13px] font-medium leading-tight text-foreground">{a.artistName}</span>
+                            <span className="w-full truncate text-center text-[13px] font-medium leading-tight text-foreground"><span className="sr-only">Ver el vídeo de </span>{a.artistName}</span>
                         </button>
                     ))}
                 </nav>

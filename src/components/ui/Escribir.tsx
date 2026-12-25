@@ -5,10 +5,10 @@ import { Cabecera } from '../layout/Cabecera';
 
 /** La acción de la pantalla, fija abajo. En el ordenador va en su sitio */
 export const BarraFija = ({ children, hasta = 'md', className }: { children: ReactNode; /** Desde qué ancho ya no hace falta */ hasta?: 'md' | 'lg'; className?: string }) => createPortal(
-    <div className={cn('fixed inset-x-0 bottom-0 z-[45]', hasta === 'lg' ? 'lg:hidden' : 'md:hidden')}>
+    <section aria-label="Lo siguiente" className={cn('fixed inset-x-0 bottom-0 z-[45]', hasta === 'lg' ? 'lg:hidden' : 'md:hidden')}>
         <span aria-hidden className="cristal absolute inset-0 border-t border-hairline" />
         <div className={cn('relative mx-auto flex max-w-[760px] items-center justify-between gap-4 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3', className)}>{children}</div>
-    </div>, document.body);
+    </section>, document.body);
 
 /** La página de algo que se rellena (publicar, tu ficha): en el ordenador, al lado, cómo se verá y la
  *  acción; en el móvil, la acción fija abajo */

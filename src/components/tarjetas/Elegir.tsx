@@ -57,7 +57,7 @@ export function RejaFaltas({ puesta, alElegir, vale, abajo }: { puesta: string; 
             {lados.map((grupos, i) => (
                 <div key={i} className="space-y-4">
                     {grupos.map(g => (
-                        <section key={g} aria-label={g}>
+                        <div key={g} role="group" aria-label={g}>
                             {(grupos.length > 1 || lados.length > 1) && <Grupo>{g}</Grupo>}
                             <div className={cn('grid grid-cols-2 gap-x-1', i === 1 && 'md:grid-cols-1')}>
                                 {salen.filter(x => x.grupo === g).map(x => (
@@ -67,7 +67,7 @@ export function RejaFaltas({ puesta, alElegir, vale, abajo }: { puesta: string; 
                                     </Opcion>
                                 ))}
                             </div>
-                        </section>
+                        </div>
                     ))}
                     {i === lados.length - 1 && abajo}
                 </div>
