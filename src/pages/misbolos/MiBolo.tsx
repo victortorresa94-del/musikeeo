@@ -112,7 +112,7 @@ function DeOtro({ f, hoy }: { f: Fecha; hoy: Date }) {
     const navigate = useNavigate(), ahora = useAhora(), { crearBolo } = useCancionero(), e = f.evento!, { organizador, escribirA } = useBolo(e.id, e);
     const quien = organizador?.displayName || e.organizerName || 'Quien organiza', corto = quien.length > 16 ? quien.split(' ')[0] : quien;
     // Con su set, su gente y sus tareas, como cualquier otro de tus bolos
-    const montarlo = () => { const b = crearBolo({ titulo: e.title, fecha: f.dia, lugar: f.lugar || undefined, horario: horarioDe(f), contacto: quien }); navigate(`/mis-bolos/bolo_${b.id}`, { replace: true }); };
+    const montarlo = () => { const b = crearBolo({ titulo: f.titulo, fecha: f.dia, lugar: f.lugar || undefined, horario: horarioDe(f), contacto: quien }); navigate(`/mis-bolos/bolo_${b.id}`, { replace: true }); };
     const suyo = <Quien a={`/profile/${e.organizerId}`} foto={organizador?.photoURL} nombre={quien} linea="Lo organiza" />;
     return (
         <Pagina f={f} hoy={hoy} ahora={ahora} accion={clase => <button type="button" onClick={() => escribirA(e.organizerId)} className={cn(AMARILLO, clase)}>Escribir a {corto}</button>} lado={<div className="mt-6">{suyo}</div>}

@@ -184,13 +184,14 @@ export function comoSePide(f: Pick<Ficha, 'clase' | 'trato'>, fecha?: string): s
 }
 
 /** El mensaje, ya escrito, para retocarlo antes de enviarlo */
-export function mensajeA(f: Pick<Ficha, 'clase' | 'trato' | 'varios'>, { fecha, plato, para, organizo }: { fecha?: string; plato?: Pick<Paquete, 'nombre' | 'precio'>; /** Lo que tienes ese día */ para?: string; organizo?: boolean } = {}): string {
+export function mensajeA(f: Pick<Ficha, 'clase' | 'trato' | 'varios'>, { fecha, plato, para, donde, organizo }: { fecha?: string; plato?: Pick<Paquete, 'nombre' | 'precio'>; /** Lo que tienes ese día */ para?: string; donde?: string; organizo?: boolean } = {}): string {
     const v = f.varios, hola = `¡Hola, ${f.trato}!`;
     if (f.clase === 'sala') return organizo ? `${hola} Busco un sitio para un evento. ¿Alquiláis la sala? ¿Qué fechas tenéis libres?` : `${hola} Me gustaría tocar con vosotros. ¿Cómo programáis? Os paso vídeos y lo que os haga falta.`;
     if (f.clase === 'organizador') return `${hola} ${v ? 'Me gustaría tocar en vuestros eventos. ¿Qué soléis buscar? Os paso vídeos y precios.' : 'Me gustaría tocar en tus eventos. ¿Qué sueles buscar? Te paso vídeos y precios.'}`;
     if (f.clase === 'tienda') return `${hola} Me hace falta equipo para un bolo. ¿Qué tenéis para alquilar?`;
     if (f.clase === 'persona') return `${hola} `;
-    const es = para ? ` Es para «${para}».` : '', quiere = plato ? ` Me interesa «${plato.nombre}»${plato.precio ? ` (${precioBolo(plato.precio)})` : ''}.` : '';
+    // «Boda en Sitges» ya dice dónde
+    const sitio = donde?.trim() && !norm(para ?? '').includes(norm(donde)) ? `en ${donde.trim()}` : '', es = para ? ` Es para «${para}»${sitio && `, ${sitio}`}.` : sitio && ` Es ${sitio}.`, quiere = plato ? ` Me interesa «${plato.nombre}»${plato.precio ? ` (${precioBolo(plato.precio)})` : ''}.` : '';
     const cierre = plato?.precio ? `¿Qué ${v ? 'necesitáis' : 'necesitas'} saber para confirmarlo?` : `¿Qué ${v ? 'cobráis' : 'cobras'}?`;
-    return fecha ? `${hola} ¿${v ? 'Tenéis' : 'Tienes'} libre ${elDiaDe(fecha)}?${es}${quiere} ${cierre}` : `${hola} ${v ? 'Os' : 'Te'} escribo para ${v ? 'pediros' : 'pedirte'} presupuesto.${quiere} ¿Qué fechas ${v ? 'tenéis' : 'tienes'} libres?`;
+    return fecha ? `${hola} ¿${v ? 'Tenéis' : 'Tienes'} libre ${elDiaDe(fecha)}?${es}${quiere} ${cierre}` : `${hola} ${v ? 'Os' : 'Te'} escribo para ${v ? 'pediros' : 'pedirte'} presupuesto.${quiere}${es} ¿Qué fechas ${v ? 'tenéis' : 'tienes'} libres?`;
 }

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { dia, enTexto } from '../../lib/dias';
 import { elDiaDe, type Hoja } from '../../lib/hojas';
 import { cn } from '../../lib/utils';
@@ -17,8 +18,11 @@ export function Dias({ hojas, elegida, hoy, titulo, reja, alElegir }: {
     // «Otro día» entra como uno más, en su sitio del calendario
     const todas = !elegida || hojas.some(h => h.fecha === elegida) ? hojas : [...hojas, { fecha: elegida }].sort((a, b) => a.fecha.localeCompare(b.fecha));
     const notas = todas.map(h => ({ h, no: h.estado === 'ocupado', nota: h.tuya ? 'Tu bolo' : h.estado === 'ocupado' ? 'Ocupado' : h.estado === 'libre' ? 'Libre' : '' }));
+    // La fila se abre por el día elegido, aunque quede lejos (al volver de entrar, por ejemplo)
+    const fila = useRef<HTMLDivElement>(null);
+    useEffect(() => { const f = fila.current, e = f?.querySelector<HTMLElement>('[aria-pressed="true"]'); if (f && e && e.offsetLeft + e.offsetWidth > f.scrollLeft + f.clientWidth) f.scrollLeft = e.offsetLeft - (f.clientWidth - e.offsetWidth) / 2; }, []);
     return (
-        <div role="group" aria-label={titulo} className={reja ? 'grid grid-cols-4 gap-2 [&>*]:w-auto' : '-mx-5 flex gap-2.5 overflow-x-auto px-5 py-1 hide-scrollbar'}>
+        <div ref={fila} role="group" aria-label={titulo} className={reja ? 'grid grid-cols-4 gap-2 [&>*]:w-auto' : 'relative -mx-5 flex gap-2.5 overflow-x-auto px-5 py-1 hide-scrollbar'}>
             {notas.map(({ h, no, nota }) => {
                 const d = dia(h.fecha), va = h.fecha === elegida;
                 return (

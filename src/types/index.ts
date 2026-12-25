@@ -194,6 +194,8 @@ export interface Sobre {
     hora?: string;             // HH:MM
     sitio?: string;
     precio?: number;           // euros; 0, se presta
+    de?: string;               // quien lo ha pedido
+    desde?: number;            // cuándo se empezó a hablar de esto: un trato de antes no cuenta para lo de ahora
 }
 
 export type FeedPostType = 'post' | 'event_highlight' | 'market_highlight' | 'milestone' | 'announcement';

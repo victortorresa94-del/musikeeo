@@ -5,7 +5,7 @@ import type { ChatMessage, Event, Listing, PropuestaBolo, Sobre } from '../types
 import { ciudadCorta, norm } from '../components/bolos/tablon';
 import { dia, diasHasta, enTexto } from './dias';
 import { fechaLarga } from './propuesta';
-import { conPuntos, mayuscula } from './texto';
+import { conPuntos, mayuscula, sinBusca } from './texto';
 
 export type { Sobre };
 /** El trato mientras se escribe: todo es texto hasta que se propone */
@@ -87,8 +87,6 @@ export function leerCharla(mensajes: Pick<ChatMessage, 'text' | 'timestamp' | 't
 }
 
 // ─── De qué se habla ─────────────────────────────────────────────────────────
-/** «Boda en Begur, busco banda» → «Boda en Begur»: entre los dos ya se sabe a quién se busca */
-const sinBusca = (t: string) => t.trim().replace(/\s*[,.:;·(–-]\s*(?:se )?(?:busc|necesit|falta)\p{L}*.*$/iu, '') || t.trim();
 export const sobreBolo = (e: Event): Sobre => limpio({
     clase: 'bolo' as const, id: e.id, titulo: sinBusca(e.title),
     fecha: e.sinDia ? undefined : e.date.slice(0, 10), hora: !e.sinDia && e.date.length > 10 && !e.date.includes('T00:00') ? e.date.slice(11, 16) : undefined,
@@ -99,7 +97,10 @@ export const sobreAnuncio = (l: Listing, fecha?: string): Sobre => limpio({
 });
 /** Una fecha suelta: «Bajista para el sábado». Solo si dice algo */
 export const sobreFecha = (s: Omit<Sobre, 'clase' | 'id'>): Sobre | undefined => s.titulo && (s.fecha || s.precio !== undefined) ? limpio({ clase: 'fecha' as const, ...s }) : undefined;
-export const mismoSobre = (a?: Sobre, b?: Sobre) => JSON.stringify(a && limpio(a)) === JSON.stringify(b && limpio(b)) || (!!a?.id && a.id === b?.id && a.fecha === b?.fecha);
+const DE_QUE = ['clase', 'id', 'titulo', 'fecha', 'hora', 'sitio', 'precio'] as const;
+export const mismoSobre = (a?: Sobre, b?: Sobre) => a === b || (!!a && !!b && (!!a.id && a.id === b.id && a.fecha === b.fecha || DE_QUE.every(c => (a[c] ?? null) === (b[c] ?? null))));
+/** Lo que se ha dicho de lo que se habla ahora. Lo de antes, con su trato, queda arriba pero ya no manda */
+export const deAhora = (mensajes: ChatMessage[], sobre?: Sobre) => sobre?.desde ? mensajes.filter(m => m.timestamp >= sobre.desde!) : mensajes;
 
 /** El trato que se ve antes de tocarlo: el papel manda en el día y el sitio; lo hablado, en el precio */
 export function borradorDe(sobre: Sobre | undefined, dicho: Leido, hoy: Date): Borrador {
@@ -163,24 +164,31 @@ export const huboTrato = (mensajes: ChatMessage[]) => mensajes.some(r => r.tipo 
 
 // ─── A quién le toca ─────────────────────────────────────────────────────────
 export type Turno = 'toca' | 'hablando' | 'hecho';
-export interface ConUltimo { lastMessage?: { text: string; senderId: string; timestamp: number; tipo?: string }; contactoLibre?: boolean }
+export interface ConUltimo { lastMessage?: { text: string; senderId: string; timestamp: number; tipo?: string }; contactoLibre?: boolean; tratoEl?: number; sobre?: Sobre }
 /** Te toca si la otra persona ha dicho algo que no has visto, te ha preguntado algo o te ha propuesto
  *  un trato. Un «perfecto, gracias» ya leído no pide nada */
 export function turnoDe(c: ConUltimo, yo: string, sinLeer: boolean): Turno {
     const u = c.lastMessage;
     if (u && u.senderId !== yo && (sinLeer || u.tipo === 'propuesta' || /^Propuesta de bolo/.test(u.text) || u.text.includes('?'))) return 'toca';
-    return c.contactoLibre ? 'hecho' : 'hablando';
+    return c.contactoLibre && (!c.sobre?.desde || (c.tratoEl ?? 0) >= c.sobre.desde) ? 'hecho' : 'hablando';
 }
 
 // ─── Lo que se pregunta siempre ──────────────────────────────────────────────
-/** Tres preguntas a mano para no quedarse en blanco: según de qué va y de quién es el papel */
+type Pregunta = [dice: string, /** Con esto ya dicho, sobra */ dicha?: RegExp];
+const PIDE_EQUIPO: Pregunta[] = [['¿Sigue disponible?', /disponible/], ['¿Dónde se recoge?', /recog/], ['¿Funciona todo bien?', /funciona/]];
+const DEJA_EQUIPO: Pregunta[] = [['¿Para qué día lo necesitas?', /que dia/], ['¿Cuándo pasas a recogerlo?', /recog/], ['¿Hasta cuándo lo quieres?', /hasta cuando/]];
+const PIDE: Pregunta[] = [['¿Tienes libre ese día?', /\blibres?\b/], ['¿Cuánto cobras?', /cobr|presupuesto|precio/], ['¿Llevas tu propio equipo?', /equipo|sonido/], ['¿A qué hora puedes llegar?', /que hora/], ['¿Tienes algún vídeo en directo?', /video/]];
+const VA: Pregunta[] = [['¿Qué equipo hay en el sitio?', /equipo|sonido/], ['¿A qué hora se monta?', /se monta|que hora/], ['¿Cuánto rato hay que tocar?', /rato|pases/], ['¿Se cobra ese mismo día?', /cobra/]];
+
+/** Tres preguntas a mano para no quedarse en blanco: según de qué va y de quién es el papel.
+ *  `esMio`: el bolo o el anuncio es tuyo, o eres quien ha pedido */
 export function preguntasDe(sobre: Sobre | undefined, esMio: boolean | undefined, conmigo: 'musician' | 'organizer' | 'provider', dichas: string[]): string[] {
     const ya = dichas.map(norm);
-    const lista = sobre?.clase === 'anuncio'
-        ? esMio ? ['¿Para qué día lo necesitas?', '¿Cuándo pasas a recogerlo?', '¿Hasta cuándo lo quieres?'] : ['¿Sigue disponible?', '¿Dónde se recoge?', '¿Funciona todo bien?']
-        : esMio || (esMio === undefined && conmigo === 'organizer') ? ['¿Tienes libre ese día?', '¿Cuánto cobras?', '¿Tienes algún vídeo tocando?', '¿Necesitas algo de sonido?']
-            : conmigo === 'provider' ? ['¿Qué equipo hay en el sitio?', '¿A qué hora se monta?', '¿Cuántos músicos son?'] : ['¿Qué equipo hay en el sitio?', '¿A qué hora se monta?', '¿Cuánto rato hay que tocar?', '¿Se cobra ese mismo día?'];
-    return lista.filter(p => !ya.some(d => d.includes(norm(p)))).slice(0, 3);
+    const pide = esMio || (esMio === undefined && conmigo === 'organizer');
+    const lista: Pregunta[] = sobre?.clase === 'anuncio' ? esMio ? DEJA_EQUIPO : PIDE_EQUIPO
+        : pide ? PIDE.filter(([p]) => !(p === '¿Cuánto cobras?' && sobre?.precio !== undefined) && !(p === '¿Tienes libre ese día?' && sobre?.clase === 'bolo'))
+            : [...(sobre && !sobre.sitio ? [['¿Dónde es?', /donde/] as Pregunta] : []), ...VA.map((p): Pregunta => conmigo === 'provider' && p[0].includes('rato') ? ['¿Cuántos músicos son?', /cuantos/] : p)];
+    return lista.filter(([p, dicha]) => !ya.some(d => d.includes(norm(p)) || dicha?.test(d))).map(([p]) => p).slice(0, 3);
 }
 
 /** «600 €», «Gratis» */

@@ -14,15 +14,15 @@ const enLista = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -
 
 /** Lo que se les va a decir, para retocarlo antes de enviarlo. A cada uno le llega en su propia
  *  conversación: nadie ve que has preguntado a otros */
-export function HojaPreguntar({ gente, texto, pista, sobre, titulo = 'Preguntar', arriba, onCerrar, alPreguntar }: { gente: Quien[] | null; /** Mientras no se retoque, sigue a lo que se elija */ texto: string; titulo?: string; /** Lo que se elige antes de escribir: qué y para cuándo */ arriba?: ReactNode; /** Un ejemplo, si se empieza en blanco */ pista?: string; /** De qué se pregunta: queda arriba en la conversación y rellena el trato */ sobre?: Sobre; onCerrar: () => void; alPreguntar: (uids: string[]) => void }) {
+export function HojaPreguntar({ gente, texto, pista, sobre, titulo = 'Preguntar', arriba, lleva, onCerrar, alPreguntar }: { gente: Quien[] | null; /** Mientras no se retoque, sigue a lo que se elija */ texto: string; titulo?: string; /** Lo que se elige antes de escribir: qué y para cuándo */ arriba?: ReactNode; /** Lo elegido que no está en la dirección: si hay que entrar, vuelve con ello */ lleva?: Record<string, string>; /** Un ejemplo, si se empieza en blanco */ pista?: string; /** De qué se pregunta: queda arriba en la conversación y rellena el trato */ sobre?: Sobre; onCerrar: () => void; alPreguntar: (uids: string[]) => void }) {
     return (
         <Hoja abierta={!!gente} onCerrar={onCerrar} titulo={titulo} izquierda={<BotonHoja onClick={onCerrar}>Cancelar</BotonHoja>}>
-            {gente && <Escribir gente={gente} texto={texto} pista={pista} sobre={sobre} arriba={arriba} alPreguntar={alPreguntar} />}
+            {gente && <Escribir gente={gente} texto={texto} pista={pista} sobre={sobre} arriba={arriba} lleva={lleva} alPreguntar={alPreguntar} />}
         </Hoja>
     );
 }
 
-function Escribir({ gente, texto, pista, sobre, arriba, alPreguntar }: { gente: Quien[]; texto: string; pista?: string; sobre?: Sobre; arriba?: ReactNode; alPreguntar: (uids: string[]) => void }) {
+function Escribir({ gente, texto, pista, sobre, arriba, lleva, alPreguntar }: { gente: Quien[]; texto: string; pista?: string; sobre?: Sobre; arriba?: ReactNode; lleva?: Record<string, string>; alPreguntar: (uids: string[]) => void }) {
     const navigate = useNavigate();
     const { pathname, search } = useLocation();
     const { user } = useAuth();
@@ -34,11 +34,11 @@ function Escribir({ gente, texto, pista, sobre, arriba, alPreguntar }: { gente: 
 
     const enviar = async () => {
         try { if (user) sessionStorage.removeItem(borrador); else sessionStorage.setItem(borrador, mensaje); } catch { /* sin almacenamiento */ }
-        if (!user) { const p = new URLSearchParams(search); p.set('preguntar', '1'); navigate('/login', { state: { from: `${pathname}?${p}` } }); return; }
+        if (!user) { const p = new URLSearchParams(search); p.set('preguntar', '1'); for (const [k, v] of Object.entries(lleva ?? {})) if (v) p.set(k, v); navigate('/login', { state: { from: `${pathname}?${p}` } }); return; }
         setEnviando(true);
         const van = await Promise.all(gente.map(async c => {
             try {
-                await chatService.sendMessage(await chatService.createChat(user.uid, c.uid, sobre), mensaje.trim(), user.uid);
+                await chatService.preguntar(user.uid, c.uid, mensaje.trim(), sobre);
                 return c.uid;
             } catch (e) { console.error('No se ha podido preguntar:', e); return ''; }
         }));
@@ -56,7 +56,7 @@ function Escribir({ gente, texto, pista, sobre, arriba, alPreguntar }: { gente: 
             {arriba}
             <label className="mt-4 block">
                 <span className="sr-only">Mensaje</span>
-                <textarea value={mensaje} onChange={e => setMensaje(e.target.value.slice(0, 900))} rows={6} placeholder={pista}
+                <textarea value={mensaje} onChange={e => setMensaje(e.target.value.slice(0, 900))} rows={arriba ? 5 : 6} placeholder={pista}
                     className="w-full resize-none rounded-[18px] bg-fill p-4 text-[17px] leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/15" />
             </label>
             {gente.length > 1 && <p className="mt-2 text-[15px] text-muted-foreground">A cada uno le llega por separado.</p>}

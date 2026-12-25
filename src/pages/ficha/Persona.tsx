@@ -15,7 +15,7 @@ import { Vacio } from '../../components/tarjetas/Controles';
 import { TarjetaPieza } from '../../components/tarjetas/TarjetaPieza';
 import { TarjetaAnuncio, TarjetaBolo, TarjetaGente, TarjetaSala, TarjetaSeBusca } from '../../components/tarjetas/Tarjetas';
 import { Tira } from '../../components/tarjetas/Tira';
-import { AMARILLO, ENLACE, GRIS } from '../../components/ui/estilos';
+import { AMARILLO, ENLACE, ENTRADA, GRIS } from '../../components/ui/estilos';
 import { faltaDe } from '../../config/faltas';
 import { useAuth } from '../../context/AuthContext';
 import { useAbrirVisor } from '../../hooks/useAbrirVisor';
@@ -115,6 +115,8 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
     // ── El día: el que se buscaba, si era uno; a mano, tus fechas y los días que tiene libres ──
     const pedidos = useMemo(() => diasDe(loPedido().cuando, hoy), [hoy]);
     const [dia, setDia] = useState(() => params.get('dia') ?? (pedidos.length === 1 ? pedidos[0] : ''));
+    // Dónde es: lo que se buscaba o lo que ya dice tu agenda ese día, hasta que se escriba otra cosa
+    const [donde, setDonde] = useState<string | null>(() => params.get('donde') ?? (loPedido().donde || null));
     const agenda = useMemo(() => leerAgenda(uid), [uid]);
     const hojas = useMemo(() => hojasPara({ hoy, pedidos: pedidos.slice(0, 3), citas: agenda.citas, estados: f?.estados, max: 7 }), [hoy, pedidos, agenda, f?.estados]);
     const { cuenta, gusta, meGusta } = useReacciones(), postulaciones = useMisPostulaciones(), abre = useAbrirVisor();
@@ -126,7 +128,7 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
 
     const conDia = f.clase === 'musico' || f.clase === 'tecnico', clip = quien?.artista?.clipUrl;
     const corazon: Objetivo | null = quien?.artista ? { tipo: 'artista', refId: quien.artista.id, duenioId: f.uid } : null, claveCorazon = corazon ? claveDe(corazon) : '', puesto = !!corazon && gusta(claveCorazon), cuantos = cuenta(claveCorazon).likes;
-    const elPlato = f.carta.find(p => p.id === plato), cita = dia ? agenda.citas.find(c => c.fecha === dia && c.tipo !== 'tarea') : undefined;
+    const elPlato = f.carta.find(p => p.id === plato), cita = dia ? agenda.citas.find(c => c.fecha === dia && c.tipo !== 'tarea') : undefined, sitio = conDia ? donde ?? cita?.lugar ?? '' : '';
     const compartir = () => void pasar({ titulo: f.nombre, texto: f.frase, ruta }), alCorazon = () => { if (corazon) void meGusta(corazon, !puesto); };
     // Se pide desde la propia ficha o al llegar con `?pedir=1` (el Feed). Qué y cuándo van en la dirección: si hay que entrar, al volver siguen puestos
     const abierta = (params.has('preguntar') || params.has('pedir')) && !mia && !enviado;
@@ -197,10 +199,11 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
             {!mia && <p className="mt-7 text-[15px] text-muted-foreground"><ReportButton targetType="user" targetId={f.uid} variant="text" /></p>}
 
             <Visor posts={suyo.posts} artistas={quien?.artista ? [quien.artista] : []} alQuitar={p => setSuyo(s => ({ ...s, posts: s.posts.filter(x => x.id !== p.id) }))} />
-            <HojaPreguntar gente={abierta ? [{ uid: f.uid, nombre: f.nombre, foto: f.fotos[0] }] : null} titulo={conDia ? 'Tu pedido' : 'Escribir'}
-                arriba={conDia ? <>{elegido}<p className="mb-2 mt-5 text-[16px] font-bold text-foreground">¿Para cuándo?</p><Dias titulo="¿Para cuándo?" hojas={hojas} elegida={dia} hoy={hoy} alElegir={alDia} /></> : undefined}
-                sobre={sobreFecha({ titulo: elPlato?.nombre ?? cita?.titulo ?? (f.clase === 'tecnico' ? 'Técnico' : 'Un bolo'), fecha: conDia ? dia : undefined, precio: elPlato?.precio ?? undefined })}
-                texto={mensajeA(f, { fecha: conDia ? dia : undefined, plato: elPlato, para: conDia ? cita?.titulo : undefined, organizo: userProfile?.primaryMode === 'organizer' })}
+            <HojaPreguntar gente={abierta ? [{ uid: f.uid, nombre: f.nombre, foto: f.fotos[0] }] : null} titulo={conDia ? 'Tu pedido' : 'Escribir'} lleva={{ donde: donde ?? '' }}
+                arriba={conDia ? <>{elegido}<p className="mb-2 mt-5 text-[16px] font-bold text-foreground">¿Para cuándo?</p><Dias titulo="¿Para cuándo?" hojas={hojas} elegida={dia} hoy={hoy} alElegir={alDia} />
+                    <label className="mt-5 block"><span className="mb-2 block text-[16px] font-bold text-foreground">¿Dónde es?</span><input value={sitio} onChange={e => setDonde(e.target.value.slice(0, 120))} placeholder="Sala o pueblo" enterKeyHint="done" className={ENTRADA} /></label></> : undefined}
+                sobre={sobreFecha({ titulo: elPlato?.nombre ?? cita?.titulo ?? (f.clase === 'tecnico' ? 'Técnico' : 'Un bolo'), fecha: conDia ? dia : undefined, sitio: sitio.trim() || undefined, precio: elPlato?.precio ?? undefined })}
+                texto={mensajeA(f, { fecha: conDia ? dia : undefined, plato: elPlato, para: conDia ? cita?.titulo : undefined, donde: sitio, organizo: userProfile?.primaryMode === 'organizer' })}
                 onCerrar={cierra} alPreguntar={() => { cierra(); setEnviado(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
         </Marco>
     );

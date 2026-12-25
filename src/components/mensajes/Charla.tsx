@@ -1,12 +1,12 @@
-import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Plus, X } from 'lucide-react';
 import { useDesplegable } from '../../hooks/useDesplegable';
 import type { Conocido } from '../../hooks/useMensajes';
 import { tieneContacto } from '../../lib/fuga';
 import { diasHasta, enTexto } from '../../lib/dias';
-import { enTira } from '../../lib/propuesta';
-import { comoVa, filasDeTrato, loHablado, pasosDe } from '../../lib/trato';
+import { enTira, fechaLarga } from '../../lib/propuesta';
+import { comoVa, deAhora, filasDeTrato, loHablado, pasosDe } from '../../lib/trato';
 import { cn } from '../../lib/utils';
 import type { ChatMessage, Event, Listing, Sobre } from '../../types';
 import { Avatar } from '../ui/Avatar';
@@ -53,8 +53,11 @@ export function Charla({ el, otro, yo, hoy, mensajes, listo, sobre, bolo, anunci
     }, [cuantos, mio]);
     const poner = (t: string) => { alEscribir(texto.trim() ? `${texto.trim()} ${t}` : t); campo.current?.focus(); };
     // Con el día, el sitio y el precio ya hablados, la barra lo enseña y ofrece cerrarlo
-    const { estado, propuesta } = comoVa(mensajes, yo), hablado = estado === 'nada' && loHablado(sobre, mensajes, yo, hoy), pasos = pasosDe(mensajes, yo, el.corto, sobre, hoy);
-    const que = propuesta?.propuesta ?? hablado, resumen = que ? enTira(que) : '', toca = estado === 'espera-mia' || !!hablado;
+    // Si se empieza a hablar de otra cosa, el trato de antes no cuenta para esta; pero si quedó una propuesta por contestar, se puede aceptar igual
+    const ahora = useMemo(() => deAhora(mensajes, sobre), [mensajes, sobre]), ultima = comoVa(mensajes, yo);
+    const { estado, propuesta } = comoVa(ahora, yo), hablado = estado === 'nada' && loHablado(sobre, ahora, yo, hoy), pasos = pasosDe(ahora, yo, el.corto, sobre, hoy);
+    // El día ya está en la hoja de calendario de al lado: solo se repite si lo han cambiado
+    const que = propuesta?.propuesta ?? hablado, resumen = que ? enTira(que, !bolo && !anuncio && que.fecha === sobre?.fecha) : '', toca = estado === 'espera-mia' || !!hablado;
     const va = estado === 'hecho' ? `Trato hecho: ${resumen}` : estado === 'espera-mia' ? `Te propone ${resumen}` : estado === 'espera-suya' ? `Falta que ${el.corto} acepte` : estado === 'no' ? 'No ha salido. ¿Otra cosa?' : resumen || pasos.find(p => !p.hecho)!.dice;
     const acepta = async (m: ChatMessage) => { if (ocupado) return; setOcupado(true); try { await alResponder(m, true); } finally { setOcupado(false); } };
 
@@ -88,10 +91,12 @@ export function Charla({ el, otro, yo, hoy, mensajes, listo, sobre, bolo, anunci
                     {mensajes.map((m, i) => {
                         const suya = m.senderId === yo, antes = mensajes[i - 1], luego = mensajes[i + 1];
                         const dia = !antes || !mismoDia(antes.timestamp, m.timestamp), sola = !luego || luego.senderId !== m.senderId || luego.timestamp - m.timestamp > 300_000 || luego.tipo === 'respuesta';
-                        const set = m.tipo === 'set' && m.enlace ? rutaDeSet(m.enlace.url) : null, viva = m.id === propuesta?.id;
+                        const set = m.tipo === 'set' && m.enlace ? rutaDeSet(m.enlace.url) : null, viva = m.id === ultima.propuesta?.id, deAntes = viva && m.id !== propuesta?.id;
+                        const cambia = !!sobre?.desde && !!antes && antes.timestamp < sobre.desde && m.timestamp >= sobre.desde;
                         return (
                             <Fragment key={m.id}>
                                 {dia && <p className="mb-4 mt-5 text-center text-[14px] font-semibold text-muted-foreground first:mt-0">{diaDe(m.timestamp, hoy)}</p>}
+                                {cambia && <p className="mx-auto mb-4 mt-1 max-w-full truncate rounded-full bg-fill px-4 py-1.5 text-[14px] font-semibold text-foreground">{sobre!.titulo}{sobre!.fecha ? `, ${fechaLarga(sobre!.fecha).replace(',', '')}` : ''}</p>}
                                 {m.tipo === 'respuesta' ? (
                                     <p className={cn('mx-auto mb-4 mt-2 w-fit rounded-full px-4 py-2 text-center text-[15px] font-semibold', m.aceptada ? 'bg-pastel-menta text-pastel-menta-ink' : 'bg-fill text-muted-foreground', m.timestamp > desde && 'llega')}>
                                         {m.aceptada ? `Trato hecho. ${suya ? 'Lo has aceptado' : `${el.corto} lo ha aceptado`}` : `${suya ? 'Has' : `${el.corto} ha`} dicho que no a la propuesta`}
@@ -104,10 +109,10 @@ export function Charla({ el, otro, yo, hoy, mensajes, listo, sobre, bolo, anunci
                                                 <dl className="mt-2.5 grid gap-1.5">
                                                     {filasDeTrato(m.propuesta).map(f => <div key={f.etiqueta} className="grid grid-cols-[76px_minmax(0,1fr)] gap-2 text-[16px] leading-snug"><dt className="text-muted-foreground">{f.etiqueta}</dt><dd className="font-semibold text-foreground [overflow-wrap:anywhere]">{f.valor}</dd></div>)}
                                                 </dl>
-                                                {viva && estado === 'espera-mia' && !conTrato && (
+                                                {viva && ultima.estado === 'espera-mia' && (!conTrato || deAntes) && (
                                                     <div className="mt-4 flex gap-2">
                                                         <button type="button" onClick={() => void acepta(m)} disabled={ocupado} className={cn(AMARILLO, 'h-11 flex-1 px-4 text-[16px] disabled:opacity-60')}>Aceptar</button>
-                                                        <button type="button" onClick={abrirTrato} className={cn(GRIS, 'h-11 flex-1 px-4 text-[16px]')}>Cambiar algo</button>
+                                                        {!deAntes && <button type="button" onClick={abrirTrato} className={cn(GRIS, 'h-11 flex-1 px-4 text-[16px]')}>Cambiar algo</button>}
                                                     </div>
                                                 )}
                                             </div>

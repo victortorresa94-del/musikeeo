@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -21,7 +21,7 @@ import { chatSinLeer, leerVistos, marcarChatVisto } from '../../hooks/useSinLeer
 import { useTitulo } from '../../hooks/useTitulo';
 import { taparContacto } from '../../lib/fuga';
 import { resumenPropuesta, taparPropuesta } from '../../lib/propuesta';
-import { huboTrato, preguntasDe, turnoDe, type Turno } from '../../lib/trato';
+import { deAhora, huboTrato, preguntasDe, turnoDe, type Turno } from '../../lib/trato';
 import { norm } from '../../components/bolos/tablon';
 import { cn } from '../../lib/utils';
 import { chatService } from '../../services/chatService';
@@ -75,8 +75,10 @@ export default function Messages() {
     const escribir = (v: string) => { if (abierta) setBorradores(b => ({ ...b, [abierta]: v })); };
     const adjuntar = (a?: Adjunto) => { if (abierta) setAdjuntos(x => ({ ...x, [abierta]: a })); };
     const suPapel = papel.bolo?.organizerId ?? papel.anuncio?.userId;
-    const mias = useMemo(() => mensajes.filter(m => m.senderId === uid).map(m => m.text), [mensajes, uid]);
-    const preguntas = charlaLista && mensajes.length < 8 && !libre && !mensajes.some(m => m.tipo === 'propuesta') ? preguntasDe(sobre, sobre?.id ? (suPapel ? suPapel === uid : undefined) : undefined, userProfile?.primaryMode ?? 'musician', mias) : [];
+    const ahora = deAhora(mensajes, sobre), mias = ahora.filter(m => m.senderId === uid).map(m => m.text);
+    // Un bolo o un anuncio son de quien los publicó; lo demás lo pide quien escribe
+    const pide = sobre?.id ? suPapel && suPapel === uid : sobre?.de ? sobre.de === uid : undefined;
+    const preguntas = charlaLista && ahora.length < 8 && !ahora.some(m => m.tipo === 'propuesta') ? preguntasDe(sobre, pide || (suPapel || sobre?.de ? false : undefined), userProfile?.primaryMode ?? 'musician', mias) : [];
 
     const enviar = async () => {
         if (!abierta || (!texto.trim() && !adjunto)) return;
@@ -99,7 +101,7 @@ export default function Messages() {
     const responder = async (m: ChatMessage, si: boolean) => {
         try {
             await chatService.sendMessage(abierta!, si ? `Trato hecho. ${resumenPropuesta(m.propuesta!)}` : 'A este trato, no', uid, { tipo: 'respuesta', propuestaId: m.id, aceptada: si });
-            if (si) { navigator.vibrate?.(18); chatService.liberarContacto(abierta!).catch(e => console.error('No se pudo marcar el chat', e)); }
+            if (si) { navigator.vibrate?.(18); chatService.liberarContacto(abierta!, m.propuesta ? m : mensajes[mensajes.length - 1]).catch(e => console.error('No se pudo marcar el chat', e)); }
         } catch (e) { console.error('Error respondiendo al trato', e); toast.error('No se ha enviado. Prueba otra vez.'); }
     };
     const cerrarTrato = useCallback(() => setTrato(false), []), cerrarSets = useCallback(() => setSets(false), []);
@@ -123,7 +125,7 @@ export default function Messages() {
 
     const q = norm(busca.trim()), hayFiltros = FILTROS.filter(x => x.id === 'todos' || filas.some(f => f.turno === x.id));
     const visibles = filas.filter(f => (solo === 'todos' || f.turno === solo) && (!q || norm(`${f.quien?.nombre ?? ''} ${f.chat.sobre?.titulo ?? ''} ${f.chat.lastMessage?.text ?? ''}`).includes(q)));
-    const datos = { sobre, ...papel, mensajes, yo: uid, hoy, el: el.corto, alProponer: proponer, alResponder: responder, hecho: aMisBolos };
+    const datos = { sobre, ...papel, mensajes: ahora, yo: uid, hoy, el: el.corto, alProponer: proponer, alResponder: responder, hecho: aMisBolos };
     const charla = abierta && (
         <Charla key={abierta} otro={otro} el={el} yo={uid} hoy={hoy} mensajes={mensajes} listo={charlaLista} sobre={sobre} {...papel} texto={texto} alEscribir={escribir} adjunto={adjunto} alAdjuntar={adjuntar} alEnviar={() => void enviar()} alResponder={responder}
             preguntas={preguntas} libre={libre} conTrato={ancho} abrirTrato={() => setTrato(true)} abrirSets={() => setSets(true)} alVolver={ordenador ? undefined : volver} fallo={fallo} />

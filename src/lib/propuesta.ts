@@ -11,8 +11,8 @@ export function resumenPropuesta(p: PropuestaBolo): string {
     const cuando = cuandoDe(p);
     return [cuando.charAt(0).toUpperCase() + cuando.slice(1), p.sitio === 'Por decir' ? '' : p.sitio, p.cache ? euros(p.cache) : 'Gratis'].filter(Boolean).join('. ');
 }
-/** «sáb 31 oct, 21:00, 600 €»: lo mismo donde no cabe el sitio */
-export const enTira = (p: PropuestaBolo) => `${cuandoDe(p)}, ${p.cache ? euros(p.cache).replace(' ', '\u00a0') : 'gratis'}`;
+/** «sáb 31 oct, 21:00, 600 €»: lo mismo donde no cabe el sitio. `sinDia`: el día ya se ve al lado */
+export const enTira = (p: PropuestaBolo, sinDia = false) => [sinDia ? p.hora : cuandoDe(p), p.cache ? euros(p.cache).replace(' ', '\u00a0') : 'gratis'].filter(Boolean).join(', ');
 
 /** La propuesta con teléfonos y emails tapados en sitio, duración y notas (antes de aceptarse) */
 export function taparPropuesta(p: PropuestaBolo): PropuestaBolo {

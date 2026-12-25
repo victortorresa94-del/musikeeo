@@ -57,6 +57,9 @@ prueba('el botón y el mensaje, de tú o de vosotros', () => {
     assert.equal(mensajeA(rumba, { fecha: '2027-01-02', para: 'Boda en Sitges' }), '¡Hola, Rumba Sur! ¿Tenéis libre el sábado 2 de enero? Es para «Boda en Sitges». ¿Qué cobráis?');
     assert.equal(mensajeA(lucia, { fecha: '2027-01-02', plato: { nombre: 'Evento completo', precio: 560 } }), '¡Hola, Lucía! ¿Tienes libre el sábado 2 de enero? Me interesa «Evento completo» (560 €). ¿Qué necesitas saber para confirmarlo?');
     assert.equal(mensajeA(lucia), '¡Hola, Lucía! Te escribo para pedirte presupuesto. ¿Qué fechas tienes libres?');
+    assert.equal(mensajeA(lucia, { fecha: '2027-01-02', donde: 'Sitges' }), '¡Hola, Lucía! ¿Tienes libre el sábado 2 de enero? Es en Sitges. ¿Qué cobras?');
+    assert.equal(mensajeA(rumba, { fecha: '2027-01-02', para: 'Boda en Sitges', donde: 'Sitges' }), '¡Hola, Rumba Sur! ¿Tenéis libre el sábado 2 de enero? Es para «Boda en Sitges». ¿Qué cobráis?');
+    assert.match(mensajeA(rumba, { fecha: '2027-01-02', para: 'Boda de Ana', donde: 'Masía Can Ribes' }), /Es para «Boda de Ana», en Masía Can Ribes\./);
     assert.match(mensajeA(sala, { organizo: true }), /¿Alquiláis la sala\?/);
 });
 prueba('las listas suenan bien', () => { assert.equal(enLista(['rock', 'indie']), 'rock e indie'); assert.equal(enLista(['agua', 'hielo']), 'agua y hielo'); assert.equal(enLista(['pop']), 'pop'); });

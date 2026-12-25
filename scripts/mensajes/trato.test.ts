@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { aBorrador, aPropuesta, borradorDe, comoVa, EN_BLANCO, huboTrato, leerCharla, leerFecha, leerHora, leerPrecio, loHablado, mismoSobre, pasosDe, preguntasDe, queFalta, sobreAnuncio, sobreBolo, sobreFecha, turnoDe } from '../../src/lib/trato';
+import { aBorrador, aPropuesta, borradorDe, comoVa, deAhora, EN_BLANCO, huboTrato, leerCharla, leerFecha, leerHora, leerPrecio, loHablado, mismoSobre, pasosDe, preguntasDe, queFalta, sobreAnuncio, sobreBolo, sobreFecha, turnoDe } from '../../src/lib/trato';
 import { resumenPropuesta } from '../../src/lib/propuesta';
 import type { ChatMessage, Event, Listing } from '../../src/types';
 
@@ -108,12 +108,37 @@ prueba('a quién le toca', () => {
     assert.equal(turnoDe(c('Allí estaré', 'marc', { contactoLibre: true }), 'yo', false), 'hecho');
     assert.equal(turnoDe({}, 'yo', false), 'hablando');
 });
+prueba('un pedido nuevo empieza de cero, aunque ya hubiera un trato', () => {
+    const m = (id: string, senderId: string, timestamp: number, x = {}) => ({ id, senderId, timestamp, text: id, read: true, ...x });
+    const trato = { fecha: '2027-01-02', sitio: 'Sitges', cache: 200 };
+    const todo = [m('hola', 'yo', 10), m('p1', 'yo', 20, { tipo: 'propuesta', propuesta: trato }), m('si', 'laia', 30, { tipo: 'respuesta', propuestaId: 'p1', aceptada: true }), m('otra', 'laia', 60)] as ChatMessage[];
+    const nuevo = { ...sobreFecha({ titulo: 'Boda', fecha: '2027-01-16' })!, de: 'laia', desde: 55 };
+    assert.equal(comoVa(todo, 'yo').estado, 'hecho');
+    assert.deepEqual(deAhora(todo, nuevo).map(x => x.id), ['otra']);
+    assert.equal(comoVa(deAhora(todo, nuevo), 'yo').estado, 'nada');
+    assert.equal(huboTrato(todo), true);        // y los teléfonos siguen a la vista
+    const c = { lastMessage: { text: 'Hola', senderId: 'yo', timestamp: 60 }, contactoLibre: true, tratoEl: 20 };
+    assert.equal(turnoDe({ ...c, sobre: nuevo }, 'yo', false), 'hablando');
+    assert.equal(turnoDe({ ...c, tratoEl: 70, sobre: nuevo }, 'yo', false), 'hecho');
+    assert.equal(turnoDe(c, 'yo', false), 'hecho');
+});
 prueba('lo que se pregunta siempre, sin repetirlo', () => {
     assert.deepEqual(preguntasDe(sobreBolo(boda), false, 'musician', ['¿Que equipo hay en el sitio?']), ['¿A qué hora se monta?', '¿Cuánto rato hay que tocar?', '¿Se cobra ese mismo día?']);
-    assert.equal(preguntasDe(sobreBolo(boda), true, 'musician', ['Hola. ¿Tienes libre ese día?'])[0], '¿Cuánto cobras?');
+    // A quien se ha apuntado a tu bolo no se le pregunta si está libre, ni cuánto cobra si ya dijiste cuánto pagas
+    assert.deepEqual(preguntasDe(sobreBolo({ ...boda, price: 900 }), true, 'musician', []), ['¿Llevas tu propio equipo?', '¿A qué hora puedes llegar?', '¿Tienes algún vídeo en directo?']);
+    // Quien pide de una carta pregunta lo suyo, aunque también sea músico; a quien se lo piden le falta saber dónde
+    const pedido = sobreFecha({ titulo: 'Boda', fecha: '2027-01-16', precio: 900 }), dicho = ['¿Tienes libre el sábado 16 de enero? Me interesa «Boda» (900 €).'];
+    assert.deepEqual(preguntasDe(pedido, true, 'musician', dicho), ['¿Llevas tu propio equipo?', '¿A qué hora puedes llegar?', '¿Tienes algún vídeo en directo?']);
+    assert.deepEqual(preguntasDe(pedido, false, 'musician', []), ['¿Dónde es?', '¿Qué equipo hay en el sitio?', '¿A qué hora se monta?']);
+    assert.equal(preguntasDe({ ...pedido!, sitio: 'Sitges' }, false, 'musician', [])[0], '¿Qué equipo hay en el sitio?');
+    assert.equal(preguntasDe(undefined, undefined, 'organizer', ['¿Tienes libre el 3?'])[0], '¿Cuánto cobras?');
+    assert.ok(preguntasDe(undefined, undefined, 'provider', []).includes('¿Cuántos músicos son?'));
     assert.equal(preguntasDe(undefined, undefined, 'provider', [])[0], '¿Qué equipo hay en el sitio?');
 });
 prueba('de qué se habla, el mismo papel', () => {
+    // Firestore devuelve las claves en otro orden, y quién lo pide no cambia de qué se habla
+    assert.equal(mismoSobre(sobreFecha({ titulo: 'Boda', fecha: '2027-01-16', precio: 900 }), { precio: 900, fecha: '2027-01-16', desde: 5, de: 'laia', titulo: 'Boda', clase: 'fecha' }), true);
+    assert.equal(mismoSobre(sobreFecha({ titulo: 'Boda', fecha: '2027-01-16' }), sobreFecha({ titulo: 'Boda', fecha: '2027-01-23' })), false);
     assert.equal(mismoSobre(sobreBolo(boda), { ...sobreBolo(boda) }), true);
     assert.equal(mismoSobre(undefined, sobreBolo(boda)), false);
     assert.equal(mismoSobre({ clase: 'fecha', titulo: 'Bajista', fecha: '2027-01-02' }, { clase: 'fecha', titulo: 'Bajista', fecha: '2027-01-09' }), false);

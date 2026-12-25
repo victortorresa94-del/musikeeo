@@ -14,6 +14,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { type ChatMessage, type Sobre } from '../types';
+import { taparContacto } from '../lib/fuga';
 import { mismoSobre } from '../lib/trato';
 
 export interface ChatPreview {
@@ -28,6 +29,7 @@ export interface ChatPreview {
     updatedAt: number;
     sobre?: Sobre;           // de qué se habla: el bolo, el anuncio o la fecha por la que se escribió
     contactoLibre?: boolean; // se aceptó una propuesta de bolo: ya no se tapan teléfonos ni emails
+    tratoEl?: number;        // cuándo se hizo la última propuesta aceptada
     unreadCount?: number; // Calculated locally or stored
     otherUser?: {
         uid: string;
@@ -108,9 +110,16 @@ export const chatService = {
         await lote.commit();
     },
 
+    /** El primer mensaje, desde una ficha o un anuncio. Hasta que hay trato, los teléfonos van tapados, igual que dentro del chat */
+    preguntar: async (yo: string, a: string, texto: string, sobre?: Sobre) => {
+        const id = await chatService.createChat(yo, a, sobre), chat = await getDoc(doc(db, 'chats', id));
+        await chatService.sendMessage(id, chat.data()?.contactoLibre ? texto : taparContacto(texto).texto, yo);
+        return id;
+    },
+
     // Al aceptar una propuesta de bolo: desde aquí ya se pueden pasar el teléfono
-    liberarContacto: async (chatId: string) => {
-        await updateDoc(doc(db, 'chats', chatId), { contactoLibre: true });
+    liberarContacto: async (chatId: string, propuesta: ChatMessage) => {
+        await updateDoc(doc(db, 'chats', chatId), { contactoLibre: true, tratoEl: propuesta.timestamp });
     },
 
     // Start or get existing chat — idempotent: deterministic doc ID from sorted participants
@@ -122,12 +131,12 @@ export const chatService = {
         }
 
         const chatId = idDeChat(currentUserId, targetUserId);
-        const chatRef = doc(db, 'chats', chatId);
+        const chatRef = doc(db, 'chats', chatId), nuevo = sobre && { ...sobre, de: currentUserId, desde: Date.now() };
 
         // Try to read first; if exists, return its ID directly (cheap, one read)
         const existing = await getDoc(chatRef);
         if (existing.exists()) {
-            if (sobre && !mismoSobre(sobre, existing.data().sobre)) await updateDoc(chatRef, { sobre });
+            if (nuevo && !mismoSobre(nuevo, existing.data().sobre)) await updateDoc(chatRef, { sobre: nuevo });
             return chatId;
         }
 
@@ -136,7 +145,7 @@ export const chatService = {
             participants: [currentUserId, targetUserId],
             updatedAt: Date.now(),
             createdAt: serverTimestamp(),
-            ...(sobre ? { sobre } : {}),
+            ...(nuevo ? { sobre: nuevo } : {}),
         }, { merge: true });
 
         return chatId;

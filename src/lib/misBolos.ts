@@ -6,6 +6,7 @@ import type { Bolo, HoraBolo, Repertorio } from '../types/cancionero';
 import type { TipoParada } from './mundo/paradas';
 import { horaDelNombre } from './bolos';
 import { dia, diasHasta } from './dias';
+import { sinBusca } from './texto';
 import { ciudadCorta, norm, palabras, raiz } from '../components/bolos/tablon';
 
 export type EstadoApuntado = 'pending' | 'accepted' | 'rejected';
@@ -83,7 +84,7 @@ export const deSet = (r: Repertorio, hoy: Date): Fecha => {
 
 export const deEvento = (e: Event, hoy: Date, mio: boolean, estado?: EstadoApuntado): Fecha => ({
     id: `evento_${e.id}`, clase: mio ? 'publicado' : 'apuntado', dia: e.date.slice(0, 10),
-    hora: e.date.length > 10 ? e.date.slice(11, 16).replace(/^0/, '') : '', titulo: e.title,
+    hora: e.date.length > 10 ? e.date.slice(11, 16).replace(/^0/, '') : '', titulo: sinBusca(e.title),
     lugar: [e.detalles?.lugar, e.location].filter(Boolean).join(', '), ciudad: ciudadCorta(e.location),
     tipo: sitioDe(e.type, e.title, ...(e.tags || []), e.detalles?.lugar), pasada: diasHasta(hoy, e.date) < 0, evento: e, estado,
 });
@@ -117,7 +118,7 @@ export function tusFechas({ hoy, bolos = [], repertorios = [], publicados = [], 
         ...repertorios.filter(r => conDia(r.fecha) && !enBolo.has(r.id) && r.canciones?.length && (diasHasta(hoy, r.fecha) > 0 || horaDelNombre(r.nombre) !== null)).map(r => deSet(r, hoy)),
         ...publicados.filter(e => conDia(e.date) && !e.sinDia).map(e => deEvento(e, hoy, true)),
         // Lo que se quedó sin contestar y ya pasó no fue un bolo tuyo
-        ...apuntados.filter(a => conDia(a.evento.date) && !a.evento.sinDia && a.estado !== 'rejected' && a.evento.organizerId !== yo && !tuyos.has(`${a.evento.date.slice(0, 10)} ${norm(a.evento.title).trim()}`))
+        ...apuntados.filter(a => conDia(a.evento.date) && !a.evento.sinDia && a.estado !== 'rejected' && a.evento.organizerId !== yo && ![a.evento.title, sinBusca(a.evento.title)].some(t => tuyos.has(`${a.evento.date.slice(0, 10)} ${norm(t).trim()}`)))
             .map(a => deEvento(a.evento, hoy, false, a.estado)).filter(f => !f.pasada || f.estado === 'accepted'),
     ];
     mias.sort((a, b) => a.dia.localeCompare(b.dia) || (a.hora ? enMinutos(a.hora) : 1440) - (b.hora ? enMinutos(b.hora) : 1440));

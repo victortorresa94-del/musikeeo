@@ -135,7 +135,7 @@ function Ficha({ id }: { id: string }) {
             lado={<>
                 <Precio cifra={precio} lapso={aHablar ? undefined : ficha.datos.find(d => d.id === 'cache')?.nota?.toLowerCase()} className={cn('mt-6', aHablar && 'text-[24px]')} />
                 {accion('mt-6 w-full')}
-                <div className="mt-3 flex gap-2.5">{!mio && <ConNombre n="corazon" puesto={guardado} onClick={guardar}>{guardado ? 'Guardado' : 'Guardar'}</ConNombre>}{!mio && <ConNombre n="enviar" onClick={compartir}>Compartir</ConNombre>}</div>
+                {!mio && <div className="mt-3 flex gap-2.5"><ConNombre n="corazon" puesto={guardado} onClick={guardar}>{guardado ? 'Guardado' : 'Guardar'}</ConNombre><ConNombre n="enviar" onClick={compartir}>Compartir</ConNombre></div>}
                 {suyo && <div className="mt-6">{suyo}</div>}
                 {abierto && bolo.organizerId && <p className="mt-2 text-center"><button type="button" onClick={() => b.escribirA(bolo.organizerId)} className={ENLACE}>Preguntarle algo</button></p>}
             </>}
