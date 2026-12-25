@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ciudadCorta, cuandoCorto, etiquetasDe, fechaDe, haceCuanto, horaDe, precioBolo } from '../../components/bolos/tablon';
 import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
 import { contestar, fichaDe, filasDe, queBusca, titularDe } from '../../components/detalle-bolo/ficha';
@@ -44,7 +44,7 @@ export default function FichaBolo() {
 
 /** Un bolo (o un «se busca»): cuándo, dónde, cuánto y apuntarse */
 function Ficha({ id }: { id: string }) {
-    const navigate = useNavigate(), hoy = useHoy(), ruta = `/eventos/${id}`;
+    const navigate = useNavigate(), hoy = useHoy(), ruta = `/eventos/${id}`, recien = !!(useLocation().state as { recien?: boolean } | null)?.recien;
     const [params, setParams] = useSearchParams();
     const { user } = useAuth(), b = useBolo(id, visto('bolo', id)), { bolo, mio, estado } = b;
     const { ids, alternar } = useGuardados('bolo'), postulaciones = useMisPostulaciones();
@@ -122,6 +122,7 @@ function Ficha({ id }: { id: string }) {
                     {!mio && estado === 'accepted' ? <p className={cn(AVISO, 'bg-pastel-menta')}>Estás dentro. {!bolo.sinDia && <Link to={`/ruta/evento_${id}`} className="underline decoration-2 underline-offset-4">Verlo en tus bolos</Link>}</p>
                         : !mio && estado === 'pending' ? <p className={cn(AVISO, 'bg-pastel-menta')}>{dice.hecho}. Ahora le toca contestar a {corto}.</p>
                             : !mio && estado === 'rejected' ? <p className={cn(AVISO, 'bg-fill')}>Esta vez no ha sido.</p>
+                                : mio && recien ? <p className={cn(AVISO, 'bg-pastel-menta')}>Publicado. Quien se apunte te saldrá aquí.</p>
                                 : cerrado ? <p className={cn(AVISO, 'bg-fill')}>{cerrado}</p>
                                     : !mio && eseDia ? <p className={cn(AVISO, 'bg-pastel-melocoton')}>Ese día ya tocas: <Link to={eseDia.a} className="underline decoration-2 underline-offset-4">{eseDia.titulo}{eseDia.hora && `, a las ${eseDia.hora}`}</Link></p>
                                         : null}

@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { rodeada } from '../../lib/miFicha';
 import { mayuscula } from '../../lib/texto';
 import { cn } from '../../lib/utils';
-import { FOCO } from './estilos';
+import { ENTRADA, FOCO } from './estilos';
 
 // Lo que se rellena, igual en toda la app: entrar, publicar, tu ficha y los ajustes.
 
@@ -16,6 +16,12 @@ export function Campo({ que, nota, al, children, className }: { que: string; not
             {nota && <p className="mt-2 text-[15px] leading-snug text-muted-foreground">{nota}</p>}
         </div>
     );
+}
+/** Para contar algo en varias líneas: crece con lo que se escribe */
+export function Texto({ valor, ejemplo, max = 1200, filas = 4, alEscribir }: { valor: string; ejemplo?: string; max?: number; filas?: number; alEscribir: (t: string) => void }) {
+    const campo = useRef<HTMLTextAreaElement>(null);
+    useLayoutEffect(() => { const c = campo.current; if (c) { c.style.height = 'auto'; c.style.height = `${c.scrollHeight}px`; } }, [valor]);
+    return <textarea ref={campo} value={valor} onChange={e => alEscribir(e.target.value.slice(0, max))} rows={filas} placeholder={ejemplo} className={cn(ENTRADA, 'block h-auto resize-none overflow-hidden py-3.5 leading-[1.45]')} />;
 }
 /** Varias opciones con su nombre encima: no es un `label`, que dentro hay botones */
 export const Bloque = ({ que, nota, children, className }: { que: string; nota?: ReactNode; children: ReactNode; className?: string }) => (

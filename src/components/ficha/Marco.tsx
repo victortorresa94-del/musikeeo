@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useOrdenador } from '../../hooks/useMedia';
 import { cn } from '../../lib/utils';
 import { Icono, type NombreIcono } from '../layout/iconos';
+import { BarraFija } from '../ui/Escribir';
 
 // La página de una cosa (una banda, un bolo, un anuncio): las fotos arriba, lo que hay que saber
 // debajo y la acción siempre a mano. En el móvil, fija abajo; en el ordenador, en la tarjeta de al lado.
@@ -60,11 +60,7 @@ export function Marco({ fotos, cabeza, vuelve, arriba, barra, lado, abajo, ocupa
                 )}
             </div>
             {abajo}
-            {barra && createPortal(
-                <div className="fixed inset-x-0 bottom-0 z-[45] lg:hidden">
-                    <span aria-hidden className="cristal absolute inset-0 border-t border-hairline" />
-                    <div className="relative mx-auto flex max-w-[760px] items-center justify-between gap-4 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">{barra}</div>
-                </div>, document.body)}
+            {barra && <BarraFija hasta="lg">{barra}</BarraFija>}
         </article>
     );
 }

@@ -16,7 +16,7 @@ export const Filitas = ({ titulo, nota, children, className }: { titulo?: string
 
 /** Algo que se rellena en su fila. `sinCampo`: lo de la derecha no es un campo, son botones */
 export function Filita({ que, children, sinCampo }: { que: string; children: ReactNode; sinCampo?: boolean }) {
-    const nombre = 'text-[16px] leading-snug text-muted-foreground', clase = 'grid min-h-[56px] grid-cols-[104px_minmax(0,1fr)] gap-x-4 px-4 md:grid-cols-[150px_minmax(0,1fr)] md:px-5';
+    const nombre = 'text-[16px] leading-snug text-muted-foreground', clase = 'grid min-h-[56px] grid-cols-[120px_minmax(0,1fr)] gap-x-3 px-4 md:grid-cols-[150px_minmax(0,1fr)] md:px-5';
     // Lo que puede ocupar varias líneas lleva su nombre arriba, a la altura de la primera
     return sinCampo ? <div role="group" aria-label={que} className={clase}><span className={cn(nombre, 'pt-[17px]')}>{que}</span>{children}</div>
         : <label className={cn(clase, 'items-center focus-within:ring-2 focus-within:ring-inset focus-within:ring-foreground first:rounded-t-[20px] last:rounded-b-[20px]')}><span className={nombre}>{que}</span>{children}</label>;

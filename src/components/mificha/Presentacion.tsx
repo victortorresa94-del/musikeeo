@@ -1,63 +1,58 @@
+import { Minus, Plus } from 'lucide-react';
 import type { Artist } from '../../types';
 import { GENEROS } from '../../lib/leerPerfil';
 import { comoSeDice, deComas, palabrasPara, rodeada, rodear, rolDeCara, sonVarios, type Cara } from '../../lib/miFicha';
 import type { Parche, Papeles } from '../../services/fichaService';
-import { cn } from '../../lib/utils';
-import { Palabras, TiraCampo } from '../entrar/Huecos';
+import { Bloque, Campo, Elecciones } from '../ui/campos';
+import { ENTRADA, FOCO } from '../ui/estilos';
 
-/** Lo que dice la frase de tu ficha, palabra a palabra: se rodea y la frase de arriba se reescribe */
+/** Lo primero de tu ficha: qué haces, qué estilos y dónde. Con eso se te encuentra */
 export function Presentacion({ cara, papeles, cambia }: { cara: Cara; papeles: Papeles; cambia: (p: Parche) => void }) {
     if (cara === 'musico') return <DeMusico a={papeles.artista!} cambia={cambia} />;
     if (cara === 'tecnico') {
-        const t = papeles.proveedor!, rol = rolDeCara('tecnico', t.services), zonas = t.coverageAreas ?? [];
+        const t = papeles.proveedor!, rol = rolDeCara('tecnico', t.services);
         return (
-            <div className="retoca-frase">
-                <Renglon une={rol === 'tienda' ? 'Tenemos' : 'Hago'} hay={t.services.length > 0}>
-                    <Palabras opciones={palabrasPara(rol, t.services)} puestas={t.services} otra="otra cosa" ejemplo="vídeo" alTocar={q => cambia({ services: rodear(t.services, q, 8) })} />
-                </Renglon>
-                <Renglon une="en"><Sitio key={cara} valor={zonas.join(', ') || t.city || ''} que="Dónde trabajas, separado por comas" ejemplo="Girona, Barcelona" alEscribir={v => { const zs = deComas(v); cambia({ coverageAreas: zs, city: zs[0] ?? '' }); }} /></Renglon>
-            </div>
+            <>
+                <div id="que"><Bloque que={rol === 'tienda' ? '¿Qué tenéis?' : '¿Qué haces?'}><Elecciones opciones={palabrasPara(rol, t.services)} puestas={t.services} otra="otra cosa" ejemplo="Vídeo" alTocar={q => cambia({ services: rodear(t.services, q, 8) })} /></Bloque></div>
+                <Zonas valor={(t.coverageAreas ?? []).join(', ') || t.city || ''} alEscribir={zs => cambia({ coverageAreas: zs, city: zs[0] ?? '' })} />
+            </>
         );
     }
     const p = papeles.perfil!, es = p.skills ?? [], rol = rolDeCara('sala', es);
     return (
-        <div className="retoca-frase">
-            <Renglon une={rol === 'cliente' ? 'Busco música para' : 'Es'} hay={es.length > 0}><Palabras opciones={palabrasPara(rol, es)} puestas={es} alTocar={q => cambia({ skills: rodear(es, q, 3) })} /></Renglon>
-            <Renglon une="en"><Sitio valor={p.location ?? ''} que="Tu ciudad" ejemplo="Girona" alEscribir={location => cambia({ location })} /></Renglon>
-        </div>
+        <>
+            <div id="que"><Bloque que={rol === 'cliente' ? '¿Para qué buscas música?' : '¿Qué es?'} nota="Hasta tres"><Elecciones opciones={palabrasPara(rol, es)} puestas={es} alTocar={q => cambia({ skills: rodear(es, q, 3) })} /></Bloque></div>
+            <Sitio que={rol === 'cliente' ? 'Tu ciudad' : 'Dónde está'} valor={p.location ?? ''} alEscribir={location => cambia({ location })} />
+        </>
     );
 }
 
+const REDONDO = `pulsable flex h-12 w-12 items-center justify-center rounded-full bg-fill text-foreground disabled:opacity-40 ${FOCO}`;
 function DeMusico({ a, cambia }: { a: Artist; cambia: (p: Parche) => void }) {
     const tags = a.tags ?? [], estilos = a.genres ?? [], cuantos = Math.round(Number(a.ficha?.musicos) || 0), varios = sonVarios(tags, cuantos);
     const son = (n: number) => cambia({ ficha: { ...a.ficha, musicos: n > 1 ? Math.min(30, n) : undefined } });
     return (
-        <div className="retoca-frase">
-            <Renglon une={varios ? 'Somos' : 'Soy'} hay={tags.length > 0}>
-                <Palabras opciones={palabrasPara('musico', tags)} puestas={tags} otra="otra cosa" ejemplo="gaitero" alTocar={q => cambia({ tags: rodear(tags, q.toLowerCase(), 4) })} />
-            </Renglon>
+        <>
+            <div id="que"><Bloque que={varios ? '¿Qué sois?' : '¿Qué tocas?'} nota="Hasta cuatro"><Elecciones opciones={palabrasPara('musico', tags)} puestas={tags} otra="otra cosa" ejemplo="Gaitero" alTocar={q => cambia({ tags: rodear(tags, q.toLowerCase(), 4) })} /></Bloque></div>
             {varios && (
-                <Renglon une="y somos">
-                    <span role="group" aria-label="Cuántos sois" className="cuantos">
-                        <button type="button" aria-label="Uno menos" disabled={cuantos < 2} onClick={() => son(cuantos - 1)}>−</button>
-                        <b aria-live="polite">{cuantos > 1 ? cuantos : '?'}</b>
-                        <button type="button" aria-label="Uno más" onClick={() => son(Math.max(1, cuantos) + 1)}>+</button>
-                    </span>
-                </Renglon>
+                <Bloque que="¿Cuántos sois?">
+                    <div className="flex items-center gap-4">
+                        <button type="button" aria-label="Uno menos" disabled={cuantos < 2} onClick={() => son(cuantos - 1)} className={REDONDO}><Minus className="h-5 w-5" strokeWidth={2.4} /></button>
+                        <b aria-live="polite" className="min-w-[1.6em] text-center text-[24px] font-extrabold tracking-[-0.03em] text-foreground">{cuantos > 1 ? cuantos : '?'}</b>
+                        <button type="button" aria-label="Uno más" onClick={() => son(Math.max(1, cuantos) + 1)} className={REDONDO}><Plus className="h-5 w-5" strokeWidth={2.4} /></button>
+                    </div>
+                </Bloque>
             )}
-            <Renglon une={varios ? 'Tocamos' : 'Toco'} hay={estilos.length > 0}>
-                <Palabras opciones={[...GENEROS, ...estilos.filter(g => !rodeada(GENEROS, g))].map(g => ({ dice: comoSeDice(g), guarda: g }))}
-                    puestas={estilos} otra="otro estilo" ejemplo="bossa nova" alTocar={q => cambia({ genres: rodear(estilos, q, 5) })} />
-            </Renglon>
-            <Renglon une="en"><Sitio valor={a.city ?? ''} que="Tu ciudad" ejemplo="Girona" alEscribir={city => cambia({ city })} /></Renglon>
-        </div>
+            <Bloque que="Estilos" nota="Hasta cinco"><Elecciones opciones={[...GENEROS, ...estilos.filter(g => !rodeada(GENEROS, g))].map(g => ({ dice: comoSeDice(g), guarda: g }))} puestas={estilos} otra="otro" ejemplo="Bossa nova" alTocar={q => cambia({ genres: rodear(estilos, q, 5) })} /></Bloque>
+            <Sitio que="Tu ciudad" valor={a.city ?? ''} alEscribir={city => cambia({ city })} />
+        </>
     );
 }
 
-const Renglon = ({ une, hay, children }: { une: string; hay?: boolean; children: React.ReactNode }) => (
-    <div role="group" aria-label={une} className={cn('renglon-pase', hay && 'hay')}><span className="une">{une}</span>{children}</div>
+const Sitio = ({ que, valor, alEscribir }: { que: string; valor: string; alEscribir: (t: string) => void }) => (
+    <Campo que={que}><input value={valor} onChange={e => alEscribir(e.target.value.slice(0, 90))} placeholder="Girona" autoComplete="address-level2" autoCorrect="off" spellCheck={false} className={ENTRADA} /></Campo>
 );
-
-const Sitio = ({ valor, que, ejemplo, alEscribir }: { valor: string; que: string; ejemplo: string; alEscribir: (t: string) => void }) => (
-    <TiraCampo que={que} valor={valor} ejemplo={ejemplo} forma={1} giro={0.6} ahora={!valor} max={90} autoComplete="address-level2" alEscribir={alEscribir} />
+/** Un técnico puede trabajar en varias: se escriben seguidas. Lo escrito manda, y se ordena al salir */
+const Zonas = ({ valor, alEscribir }: { valor: string; alEscribir: (zs: string[]) => void }) => (
+    <Campo que="¿Dónde trabajas?" nota="Si son varios sitios, sepáralos con comas."><input defaultValue={valor} onChange={e => alEscribir(deComas(e.target.value))} maxLength={160} placeholder="Girona, Barcelona" autoComplete="off" autoCorrect="off" spellCheck={false} className={ENTRADA} /></Campo>
 );

@@ -37,7 +37,7 @@ export function useCharla(id?: string) {
 }
 
 type Papel = { de?: string; bolo?: Event | null; anuncio?: Listing | null };
-/** El papel del muro del que se habla, para verlo al lado */
+/** El bolo o el anuncio del que se habla, para verlo al lado */
 export function usePapel(sobre?: Sobre): Papel {
     const [papel, setPapel] = useState<Papel>({});
     const { clase, id } = sobre ?? {};

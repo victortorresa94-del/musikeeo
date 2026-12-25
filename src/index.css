@@ -292,8 +292,12 @@
       transform: translateY(12px);
     }
   }
+  /* Un mensaje que acaba de llegar */
+  .llega { animation: llega 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+  @keyframes llega { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+
   @media (prefers-reduced-motion: reduce) {
-    .animate-fade-in-up { animation: none; }
+    .animate-fade-in-up, .llega { animation: none; }
   }
 
   /* Tracking utilities */

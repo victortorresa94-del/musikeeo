@@ -1,5 +1,5 @@
-// Colgar algo en el muro: la frase que se rellena («Busco una banda para una boda el sábado 2 en Sitges
-// y pago 1.500 €») y lo que sale de ella. La leen la pantalla de colgar y el cartel de la web, que deja
+// Publicar algo: lo que se contesta («una banda», «para una boda», «el sábado 2», «en Sitges»,
+// «1.500 €») y lo que sale de ello. Lo leen la pantalla de Publicar y el cartel de la web, que deja
 // aquí lo escrito. Sin React ni Firebase (scripts/muro/colgar.test.ts).
 import type { DetallesBolo, Event, Listing, ListingCategory, ListingCondition, ListingType, RentalUnit } from '../types';
 import type { Papel } from '../types/cancionero';
@@ -208,6 +208,12 @@ export function anuncioDe(b: BorradorEquipo, de: DeQuien & { foto?: string | nul
         urgent: b.urge, available: true, images: fotos, views: 0, createdAt: ahora, updatedAt: ahora,
     };
 }
+
+/** De vuelta a los campos, para editarlo */
+export const borradorDeAnuncio = (l: Listing): BorradorEquipo => ({
+    trato: l.type, cosa: l.title, categoria: l.category, precio: l.type === 'prestamo' ? null : l.price || 0, unidad: l.priceUnit || 'dia',
+    donde: l.userLocation || '', estado: l.condition || 'bueno', cuenta: l.description || '', urge: !!l.urgent,
+});
 
 // ─── Lo que llega de otra pantalla ───────────────────────────────────────────
 /** /publicar?para=grupo&falta=bajista&dia=2027-01-02&donde=Girona (el muro, el escenario),

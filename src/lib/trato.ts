@@ -4,7 +4,8 @@
 import type { ChatMessage, Event, Listing, PropuestaBolo, Sobre } from '../types';
 import { ciudadCorta, norm } from '../components/bolos/tablon';
 import { dia, diasHasta, enTexto } from './dias';
-import { conPuntos } from './texto';
+import { fechaLarga } from './propuesta';
+import { conPuntos, mayuscula } from './texto';
 
 export type { Sobre };
 /** El trato mientras se escribe: todo es texto hasta que se propone */
@@ -144,6 +145,19 @@ export function comoVa(mensajes: ChatMessage[], yo: string): { estado: Estado; p
     const respuesta = mensajes.find(m => m.tipo === 'respuesta' && m.propuestaId === propuesta.id && m.senderId !== propuesta.senderId);
     return { propuesta, respuesta, estado: respuesta ? respuesta.aceptada ? 'hecho' : 'no' : propuesta.senderId === yo ? 'espera-suya' : 'espera-mia' };
 }
+export interface PasoTrato { id: 'enviado' | 'contesta' | 'trato' | 'dia'; dice: string; hecho: boolean }
+/** Cómo va lo que se ha pedido, paso a paso, como un pedido: enviado, contesta, trato hecho y el día */
+export function pasosDe(mensajes: ChatMessage[], yo: string, el: string, sobre: Sobre | undefined, hoy: Date): PasoTrato[] {
+    const primero = mensajes[0], lo = primero?.senderId === yo, contestado = !!primero && mensajes.some(m => m.senderId !== primero.senderId);
+    const { estado, propuesta } = comoVa(mensajes, yo), hecho = estado === 'hecho', equipo = propuesta?.propuesta?.clase === 'equipo' || deEquipo(sobre), fecha = (hecho && propuesta?.propuesta?.fecha) || sobre?.fecha;
+    const cuando = fecha ? dia(fecha).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '') : '';
+    return [
+        { id: 'enviado', dice: !primero ? 'Escríbele' : lo ? 'Enviado' : `${el} te ha escrito`, hecho: !!primero },
+        { id: 'contesta', dice: contestado ? lo ? `${el} ha contestado` : 'Has contestado' : !primero || lo ? `Que conteste ${el}` : 'Te toca contestar', hecho: contestado },
+        { id: 'trato', dice: hecho ? 'Trato hecho' : estado === 'espera-mia' ? `${el} te propone un trato` : estado === 'espera-suya' ? `Que ${el} acepte el trato` : 'Cerrar día, sitio y precio', hecho },
+        { id: 'dia', dice: equipo ? cuando ? `Recogerlo el ${cuando}` : 'Recogerlo' : cuando ? `El bolo, ${cuando}` : 'El día del bolo', hecho: hecho && !!fecha && diasHasta(hoy, fecha) < 0 },
+    ];
+}
 /** ¿Se ha cerrado algún trato? Desde entonces ya se pueden pasar el teléfono */
 export const huboTrato = (mensajes: ChatMessage[]) => mensajes.some(r => r.tipo === 'respuesta' && r.aceptada && mensajes.some(p => p.id === r.propuestaId && p.senderId !== r.senderId));
 
@@ -171,3 +185,11 @@ export function preguntasDe(sobre: Sobre | undefined, esMio: boolean | undefined
 
 /** «600 €», «Gratis» */
 export const dinero = (n: number) => n === 0 ? 'Gratis' : `${n % 1 ? n.toLocaleString('es-ES', { minimumFractionDigits: 2 }) : conPuntos(n)} €`;
+/** Lo acordado, en filas: cuándo, dónde y cuánto */
+export const filasDeTrato = (p: PropuestaBolo) => [
+    { etiqueta: 'Cuándo', valor: mayuscula(`${fechaLarga(p.fecha).replace(',', '')}${p.hora ? `, ${p.hora}` : ''}`) },
+    ...(p.sitio && p.sitio !== 'Por decir' ? [{ etiqueta: 'Dónde', valor: p.sitio }] : []),
+    { etiqueta: 'Precio', valor: dinero(p.cache) },
+    ...(p.duracion ? [{ etiqueta: 'Duración', valor: p.duracion }] : []),
+    ...(p.notas ? [{ etiqueta: 'Notas', valor: p.notas }] : []),
+];

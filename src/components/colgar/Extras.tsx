@@ -1,61 +1,33 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { cuelgaDe, giroDe, PAPELES_COLOR, type ColorPapel } from '../../lib/carteles';
-import { leerFotos, type Foto } from '../../lib/fotos';
+import type { ReactNode } from 'react';
+import { X } from 'lucide-react';
 import { enTexto } from '../../lib/dias';
+import { DESPLAZAMIENTO_BOLO, ESPACIO_BOLO, SONIDO_BOLO } from '../../lib/detallesBolo';
+import { leerFotos, type Foto } from '../../lib/fotos';
 import { conPuntos } from '../../lib/texto';
 import { cn } from '../../lib/utils';
 import type { DetallesBolo } from '../../types';
-import { DESPLAZAMIENTO_BOLO, ESPACIO_BOLO, SONIDO_BOLO } from '../../lib/detallesBolo';
-import { Redondel } from '../muro/Redondel';
+import { Icono } from '../layout/iconos';
+import { CAMPO_FILA, Filita } from '../ui/filitas';
 
-// Lo que se puede añadir después de la frase. Nada de esto hace falta para colgarlo.
+// Las fotos y los detalles de lo que se publica.
 
-/** Una hoja rayada para contarlo a mano. Crece con lo que se escribe */
-export function Cuartilla({ titulo, valor, ejemplo, max = 1200, alEscribir }: { titulo: string; valor: string; ejemplo: string; max?: number; alEscribir: (t: string) => void }) {
-    const campo = useRef<HTMLTextAreaElement>(null);
-    useLayoutEffect(() => {
-        const c = campo.current;
-        if (!c) return;
-        const ajusta = () => { c.style.height = 'auto'; c.style.height = `${c.scrollHeight}px`; };
-        ajusta();
-        // La letra a mano llega después y mide otra cosa
-        void document.fonts?.ready.then(ajusta);
-    }, [valor]);
+/** Las fotos, en cuadros: la primera es la portada y tocando otra se pone ella */
+export function Fotos({ fotos, max = 3, alCambiar }: { fotos: Foto[]; max?: number; alCambiar: (f: Foto[]) => void }) {
     return (
-        <label className="cuartilla">
-            <span className="cuartilla-titulo">{titulo}</span>
-            <textarea ref={campo} value={valor} onChange={e => alEscribir(e.target.value.slice(0, max))} rows={3} placeholder={ejemplo} />
-        </label>
-    );
-}
-
-const NOMBRE_COLOR: Record<ColorPapel, string> = { amarillo: 'Amarillo', azul: 'Azul', coral: 'Coral', verde: 'Verde', crema: 'Crema', rosa: 'Rosa' };
-/** De qué papel es el cartel: se rodea a rotulador */
-export function Colores({ puesto, alElegir }: { puesto: ColorPapel; alElegir: (c: ColorPapel) => void }) {
-    return (
-        <div role="radiogroup" aria-label="De qué color es el papel" className="flex justify-center gap-0.5">
-            {(Object.keys(PAPELES_COLOR) as ColorPapel[]).map(c => (
-                <button key={c} type="button" role="radio" aria-checked={c === puesto} aria-label={NOMBRE_COLOR[c]} onClick={() => alElegir(c)} className="papelito" style={{ '--giro': `${giroDe(`${c}muestra`, 7)}deg`, '--papel-color': PAPELES_COLOR[c] } as CSSProperties}>
-                    <span aria-hidden />{c === puesto && <Redondel />}
-                </button>
-            ))}
-        </div>
-    );
-}
-
-/** Las fotos de lo que se cuelga: pequeñas, pegadas debajo del papel, y un sitio para la siguiente */
-export function Fotos({ fotos, cual, max = 3, alElegir, alCambiar }: { fotos: Foto[]; cual: number; max?: number; alElegir: (i: number) => void; alCambiar: (f: Foto[]) => void }) {
-    const quita = (i: number) => { alCambiar(fotos.filter((_, n) => n !== i)); alElegir(0); };
-    return (
-        <div className="copias">
+        <div className="grid grid-cols-3 gap-2.5">
             {fotos.map((f, i) => (
-                <div key={f.url} className="colgado !block" style={cuelgaDe(f.url, 3.2) as CSSProperties}>
-                    <span aria-hidden className="colgado-sombra" />
-                    <button type="button" aria-pressed={i === cual} aria-label={`Ver la foto ${i + 1}`} onClick={() => alElegir(i)} className="papel-foto w-full"><span className="foto"><img src={f.url} alt="" /></span></button>
-                    <button type="button" aria-label={`Quitar la foto ${i + 1}`} onClick={() => quita(i)} className="quita-foto"><span aria-hidden><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.500 2.500l-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></span></button>
+                <div key={f.url} className="relative aspect-square overflow-hidden rounded-[18px] bg-fill">
+                    {i === 0 ? <img src={f.url} alt="" className="h-full w-full object-cover" />
+                        : <button type="button" aria-label={`Poner la foto ${i + 1} de portada`} onClick={() => alCambiar([f, ...fotos.filter((_, n) => n !== i)])} className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground"><img src={f.url} alt="" className="h-full w-full object-cover" /></button>}
+                    {i === 0 && <span className="absolute bottom-2 left-2 rounded-full bg-white px-2.5 py-1 text-[13px] font-semibold leading-none text-[#0E0E11]">Portada</span>}
+                    <button type="button" aria-label={`Quitar la foto ${i + 1}`} onClick={() => alCambiar(fotos.filter((_, n) => n !== i))} className="pulsable absolute right-0 top-0 flex h-11 w-11 items-center justify-center"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white"><X className="h-4 w-4" strokeWidth={2.6} /></span></button>
                 </div>
             ))}
-            {fotos.length > 0 && fotos.length < max && <PonerFoto alElegir={fs => alCambiar([...fotos, ...fs].slice(0, max))} varias className="otra-foto"><span className="font-mano text-[19px] leading-[0.95]">Otra foto</span></PonerFoto>}
+            {fotos.length < max && (
+                <PonerFoto varias alElegir={fs => alCambiar([...fotos, ...fs].slice(0, max))} className={cn('pulsable flex flex-col items-center justify-center gap-1.5 rounded-[18px] border-2 border-dashed border-foreground/20 text-[15px] font-semibold text-foreground', fotos.length ? 'aspect-square' : 'col-span-3 h-[132px]')}>
+                    <Icono n="mas" className="h-7 w-7" />{fotos.length ? 'Otra' : 'Añadir fotos'}
+                </PonerFoto>
+            )}
         </div>
     );
 }
@@ -70,21 +42,12 @@ export function PonerFoto({ varias, className, children, alElegir }: { varias?: 
     );
 }
 
-// ─── Los detalles, en las mismas filas en que se leerán ──────────────────────
-/** Lo que se rellena, fila a fila: igual que saldrá en su ficha */
-export const Filitas = ({ children }: { children: ReactNode }) => <div className="max-w-[680px] border-t border-hairline-strong">{children}</div>;
-export const Filita = ({ que, children, sinCampo }: { que: string; children: ReactNode; sinCampo?: boolean }) => {
-    const nombre = 'text-[16px] leading-snug text-muted-foreground md:text-[17px]', clase = 'grid min-h-[56px] grid-cols-[112px_minmax(0,1fr)] gap-x-4 border-b border-hairline-strong md:grid-cols-[168px_minmax(0,1fr)]';
-    // Lo que puede ocupar varias líneas lleva su nombre arriba, a la altura de la primera
-    return sinCampo ? <div role="group" aria-label={que} className={clase}><span className={`${nombre} pt-[17px]`}>{que}</span>{children}</div>
-        : <label className={`${clase} items-center focus-within:border-foreground`}><span className={nombre}>{que}</span>{children}</label>;
-};
-export const CAMPO_FILA = 'h-[54px] w-full min-w-0 bg-transparent text-[17px] text-foreground placeholder:text-muted-foreground/65 focus:outline-none';
+// ─── Los detalles ────────────────────────────────────────────────────────────
 export const Entre = <T extends string>({ puesta, opciones, alElegir }: { puesta?: T; opciones: { valor: T; pastilla: string }[]; alElegir: (v?: T) => void }) => (
-    <div className="flex flex-wrap gap-1.5 py-2">
+    <div className="flex flex-wrap gap-2 py-2">
         {opciones.map(o => (
             <button key={o.valor} type="button" aria-pressed={puesta === o.valor} onClick={() => alElegir(puesta === o.valor ? undefined : o.valor)}
-                className={cn('pulsable h-10 rounded-full px-4 text-[15px] font-semibold', puesta === o.valor ? 'bg-foreground text-background' : 'bg-fill text-foreground')}>{o.pastilla}</button>
+                className={cn('pulsable h-10 rounded-full px-4 text-[15px] font-semibold', puesta === o.valor ? 'bg-foreground text-background' : 'bg-background text-foreground')}>{o.pastilla}</button>
         ))}
     </div>
 );

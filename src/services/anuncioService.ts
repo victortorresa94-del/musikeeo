@@ -12,7 +12,7 @@ export const anuncioService = {
         const s = await getDoc(doc(db, 'listings', id));
         return s.exists() ? recuerda('anuncio', [de(s)], l => [l.id])[0] : null;
     },
-    /** Lo que tiene colgado alguien, lo último primero. Los suyos ve también los que ya no están */
+    /** Lo que tiene publicado alguien, lo último primero. Los suyos ve también los que ya no están */
     deUsuario: async (uid: string, todos = false): Promise<Listing[]> => {
         const s = await getDocs(query(collection(db, 'listings'), where('userId', '==', uid), limit(40)));
         return recuerda('anuncio', s.docs.map(de), l => [l.id]).filter(l => todos || l.available !== false).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
@@ -21,6 +21,13 @@ export const anuncioService = {
         const r = await addDoc(collection(db, 'listings'), l);
         haCambiado();
         return r.id;
+    },
+    /** Lo que se cambia de uno tuyo: quién lo puso, cuándo y si sigue ahí no se tocan */
+    cambiar: async (antes: Listing, ahora: Pick<Listing, 'title' | 'description' | 'category' | 'condition' | 'type' | 'price' | 'urgent' | 'images' | 'userLocation'> & { priceUnit: Listing['priceUnit'] | null }) => {
+        const cambio = { ...ahora, updatedAt: new Date().toISOString() };
+        await updateDoc(doc(db, 'listings', antes.id), cambio);
+        recuerda('anuncio', [{ ...antes, ...cambio } as Listing], l => [l.id]);
+        haCambiado();
     },
     ponerDisponible: async (id: string, available: boolean) => {
         await updateDoc(doc(db, 'listings', id), { available, updatedAt: new Date().toISOString() });

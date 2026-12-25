@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { aBorrador, aPropuesta, borradorDe, comoVa, EN_BLANCO, huboTrato, leerCharla, leerFecha, leerHora, leerPrecio, loHablado, mismoSobre, preguntasDe, queFalta, sobreAnuncio, sobreBolo, sobreFecha, turnoDe } from '../../src/lib/trato';
+import { aBorrador, aPropuesta, borradorDe, comoVa, EN_BLANCO, huboTrato, leerCharla, leerFecha, leerHora, leerPrecio, loHablado, mismoSobre, pasosDe, preguntasDe, queFalta, sobreAnuncio, sobreBolo, sobreFecha, turnoDe } from '../../src/lib/trato';
 import { resumenPropuesta } from '../../src/lib/propuesta';
 import type { ChatMessage, Event, Listing } from '../../src/types';
 
@@ -88,6 +88,16 @@ prueba('nadie cierra su propia propuesta', () => {
     assert.equal(huboTrato(si), true);
     assert.equal(comoVa([...si, { ...p, id: 'p2', senderId: 'marc' }], 'yo').estado, 'espera-mia');        // otro trato
     assert.equal(comoVa([p, dice('', { tipo: 'respuesta', propuestaId: 'p1', aceptada: false })], 'yo').estado, 'no');
+});
+prueba('cómo va, paso a paso, como un pedido', () => {
+    const va = (ms: ChatMessage[], yo = 'marc') => pasosDe(ms, yo, 'Laia', { clase: 'bolo', id: 'b', titulo: 'Boda', fecha: '2026-12-26' }, hoy).map(p => `${p.hecho ? '✓' : '·'} ${p.dice}`);
+    const uno = dice('¡Hola! ¿Te va bien?'), dos = dice('Sí', { senderId: 'laia' });
+    assert.deepEqual(va([]), ['· Escríbele', '· Que conteste Laia', '· Cerrar día, sitio y precio', '· El bolo, sábado 26 de diciembre']);
+    assert.deepEqual(va([uno]).slice(0, 2), ['✓ Enviado', '· Que conteste Laia']);
+    assert.deepEqual(va([dos]).slice(0, 2), ['✓ Laia te ha escrito', '· Te toca contestar']);
+    const p = dice('Propuesta', { senderId: 'laia', tipo: 'propuesta', id: 'p', propuesta: { fecha: '2027-01-02', sitio: 'Begur', cache: 600 } }), si = dice('Sí', { tipo: 'respuesta', propuestaId: 'p', aceptada: true });
+    assert.equal(va([uno, dos, p])[2], '· Laia te propone un trato');
+    assert.deepEqual(va([uno, dos, p, si]).slice(1), ['✓ Laia ha contestado', '✓ Trato hecho', '· El bolo, sábado 2 de enero']);
 });
 prueba('a quién le toca', () => {
     const c = (text: string, senderId = 'marc', x = {}) => ({ lastMessage: { text, senderId, timestamp: 1 }, ...x });

@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { Hoja } from '../../components/cancionero/Hoja';
+import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
 import { Charla, type Adjunto } from '../../components/mensajes/Charla';
 import { ElegirSet } from '../../components/mensajes/ElegirSet';
-import { Lista, type FilaChat } from '../../components/mensajes/Lista';
-import { Papelito } from '../../components/mensajes/Papelito';
+import { Lista, ListaEnBlanco, type FilaChat } from '../../components/mensajes/Lista';
 import { SinNadie } from '../../components/mensajes/SinNadie';
 import { Trato } from '../../components/mensajes/Trato';
-import { ParedDeFondo } from '../../components/muro/ParedDeFondo';
+import { Cabecera } from '../../components/layout/Cabecera';
+import { CampoBuscar, FilaPastillas, Pastilla } from '../../components/tarjetas/Controles';
 import { AMARILLO } from '../../components/ui/estilos';
 import { useAuth } from '../../context/AuthContext';
 import { useCancionero } from '../../hooks/useCancionero';
@@ -24,20 +23,21 @@ import { taparContacto } from '../../lib/fuga';
 import { resumenPropuesta, taparPropuesta } from '../../lib/propuesta';
 import { huboTrato, preguntasDe, turnoDe, type Turno } from '../../lib/trato';
 import { norm } from '../../components/bolos/tablon';
+import { cn } from '../../lib/utils';
 import { chatService } from '../../services/chatService';
 import type { ChatMessage, PropuestaBolo } from '../../types';
-import '../../mensajes.css';
 
 const corto = (n: string) => n.length > 14 ? n.split(' ')[0] : n;
+const FILTROS: { id: Turno | 'todos'; dice: string }[] = [{ id: 'todos', dice: 'Todos' }, { id: 'toca', dice: 'Te toca' }, { id: 'hecho', dice: 'Trato hecho' }];
 
-/** Los mensajes: a quién le toca, lo que os vais diciendo y el trato, por escrito */
+/** Los mensajes: con quién hablas, lo que os vais diciendo y cómo va lo que has pedido */
 export default function Messages() {
     const { user, userProfile } = useAuth(), uid = user?.uid ?? '', hoy = useHoy();
     const navigate = useNavigate(), location = useLocation(), [params] = useSearchParams();
     const ordenador = useMedia('(min-width: 768px)'), ancho = useMedia('(min-width: 1200px)');
     const { chats, listo, gente, conocer } = useChats(uid || undefined), { bolos, crearBolo } = useCancionero();
     const [borradores, setBorradores] = useState<Record<string, string>>({}), [adjuntos, setAdjuntos] = useState<Record<string, Adjunto | undefined>>({});
-    const [fallo, setFallo] = useState(''), [busca, setBusca] = useState(''), [trato, setTrato] = useState(false), [sets, setSets] = useState(false);
+    const [fallo, setFallo] = useState(''), [busca, setBusca] = useState(''), [solo, setSolo] = useState<Turno | 'todos'>('todos'), [trato, setTrato] = useState(false), [sets, setSets] = useState(false);
     useTitulo('Mensajes');
 
     // «Escribir a…» desde una ficha llega como /messages?userId=X: se crea (o se retoma) la conversación y se abre
@@ -55,17 +55,13 @@ export default function Messages() {
     const deOtraPantalla = (location.state as { selectedChatId?: string } | null)?.selectedChatId;
     useEffect(() => { if (deOtraPantalla && !params.get('chat')) navigate(`/messages?chat=${deOtraPantalla}`, { replace: true }); }, [deOtraPantalla, params, navigate]);
 
-    // ── La lista, por a quién le toca. En el ordenador siempre hay una abierta: la primera ──
-    const pedida = params.get('chat') ?? undefined;
-    const [fija, setFija] = useState<{ id: string; turno: Turno }>(), vistos = uid ? leerVistos(uid) : {};
+    // ── La lista. En el ordenador siempre hay una abierta: la última que se ha movido ──
+    const pedida = params.get('chat') ?? undefined, abierta = pedida ?? (ordenador && listo ? chats[0]?.id : undefined), vistos = uid ? leerVistos(uid) : {};
     const filas: FilaChat[] = chats.map(chat => {
-        const sinLeer = chatSinLeer(chat, uid, vistos), otro = otroDe(chat, uid), suya = chat.lastMessage?.senderId !== uid;
-        // La que se está leyendo no se mueve de sitio hasta que contestas
-        return { chat, otro, quien: gente[otro], sinLeer: sinLeer && chat.id !== fija?.id, turno: chat.id === fija?.id && suya ? fija.turno : turnoDe(chat, uid, sinLeer) };
+        const sinLeer = chat.id !== abierta && chatSinLeer(chat, uid, vistos), otro = otroDe(chat, uid);
+        return { chat, otro, quien: gente[otro], sinLeer, turno: turnoDe(chat, uid, sinLeer) };
     });
-    const orden: Turno[] = ['toca', 'hablando', 'hecho'], primera = [...filas].sort((a, b) => orden.indexOf(a.turno) - orden.indexOf(b.turno))[0]?.chat.id;
-    const abierta = pedida ?? (ordenador && listo ? fija?.id ?? primera : undefined), fila = filas.find(f => f.chat.id === abierta);
-    if (fija?.id !== abierta && (!abierta || listo)) setFija(abierta ? { id: abierta, turno: fila?.turno ?? 'hablando' } : undefined);
+    const fila = filas.find(f => f.chat.id === abierta);
     // Recién creada aún no ha llegado en la lista: el otro sale de su id («uidA_uidB»)
     const otro = fila?.otro ?? abierta?.split('_').find(x => x !== uid) ?? '';
     useEffect(() => { conocer(otro); }, [otro, conocer]);
@@ -107,13 +103,14 @@ export default function Messages() {
         } catch (e) { console.error('Error respondiendo al trato', e); toast.error('No se ha enviado. Prueba otra vez.'); }
     };
     const cerrarTrato = useCallback(() => setTrato(false), []), cerrarSets = useCallback(() => setSets(false), []);
-    // Con el trato hecho, a la ruta: si ya está (o el bolo es tuyo y lo colgaste tú), se va a él
-    const alaRuta = (p: PropuestaBolo) => {
-        if (p.clase === 'equipo') return sobre?.id && suPapel === uid ? <Link to={`/market/${sobre.id}`} className={AMARILLO}>Descolgarlo del muro</Link> : null;
+    // Con el trato hecho, a tus bolos: si ya está (o el bolo es tuyo y lo publicaste tú), se va a él
+    const aMisBolos = (p: PropuestaBolo) => {
+        const clase = cn(AMARILLO, 'w-full');
+        if (p.clase === 'equipo') return sobre?.id && suPapel === uid ? <Link to={`/market/${sobre.id}`} className={clase}>Quitarlo del mercado</Link> : null;
         const titulo = p.que || `Bolo con ${el.nombre}`, ya = bolos.find(b => b.fecha === p.fecha && norm(b.titulo) === norm(titulo));
-        const donde = ya ? `/ruta?d=bolo_${ya.id}` : sobre?.clase === 'bolo' && suPapel === uid && sobre.fecha === p.fecha ? `/ruta?d=evento_${sobre.id}` : '';
-        return donde ? <Link to={donde} className={AMARILLO}>Verlo en tu ruta</Link>
-            : <button type="button" className={AMARILLO} onClick={() => { crearBolo({ titulo, fecha: p.fecha, lugar: p.sitio, horario: p.hora ? [{ hora: p.hora, que: 'Concierto' }] : [] }); toast.success('Ya está en tu ruta'); }}>Ponerlo en mi ruta</button>;
+        const donde = ya ? `/ruta/bolo_${ya.id}` : sobre?.clase === 'bolo' && suPapel === uid && sobre.fecha === p.fecha ? `/ruta/evento_${sobre.id}` : '';
+        return donde ? <Link to={donde} className={clase}>Verlo en mis bolos</Link>
+            : <button type="button" className={clase} onClick={() => { crearBolo({ titulo, fecha: p.fecha, lugar: p.sitio, horario: p.hora ? [{ hora: p.hora, que: 'Concierto' }] : [] }); toast.success('Ya está en tus bolos'); }}>Añadirlo a mis bolos</button>;
     };
 
     const abrir = (id: string) => { setFallo(''); navigate(`/messages?chat=${id}`, { replace: !!pedida, state: { deLaLista: true } }); };
@@ -122,40 +119,33 @@ export default function Messages() {
     const movil = !!abierta && !ordenador;
     usePantallaEntera(movil);
 
-    if (listo && !chats.length && !abierta) return <><ParedDeFondo /><SinNadie /></>;
+    if (listo && !chats.length && !abierta) return <SinNadie />;
 
-    const q = norm(busca.trim()), visibles = q ? filas.filter(f => norm(`${f.quien?.nombre ?? ''} ${f.chat.sobre?.titulo ?? ''} ${f.chat.lastMessage?.text ?? ''}`).includes(q)) : filas;
-    const datos = { sobre, mensajes, yo: uid, hoy, nombres: { yo: corto(userProfile?.displayName || 'Tú'), el: el.corto }, alProponer: proponer, alResponder: responder, hecho: alaRuta };
+    const q = norm(busca.trim()), hayFiltros = FILTROS.filter(x => x.id === 'todos' || filas.some(f => f.turno === x.id));
+    const visibles = filas.filter(f => (solo === 'todos' || f.turno === solo) && (!q || norm(`${f.quien?.nombre ?? ''} ${f.chat.sobre?.titulo ?? ''} ${f.chat.lastMessage?.text ?? ''}`).includes(q)));
+    const datos = { sobre, ...papel, mensajes, yo: uid, hoy, el: el.corto, alProponer: proponer, alResponder: responder, hecho: aMisBolos };
     const charla = abierta && (
-        <Charla key={abierta} otro={otro} el={el} yo={uid} hoy={hoy} mensajes={mensajes} listo={charlaLista} sobre={sobre} papel={papel} texto={texto} alEscribir={escribir} adjunto={adjunto} alAdjuntar={adjuntar} alEnviar={() => void enviar()}
+        <Charla key={abierta} otro={otro} el={el} yo={uid} hoy={hoy} mensajes={mensajes} listo={charlaLista} sobre={sobre} {...papel} texto={texto} alEscribir={escribir} adjunto={adjunto} alAdjuntar={adjuntar} alEnviar={() => void enviar()} alResponder={responder}
             preguntas={preguntas} libre={libre} conTrato={ancho} abrirTrato={() => setTrato(true)} abrirSets={() => setSets(true)} alVolver={ordenador ? undefined : volver} fallo={fallo} />
     );
     return (
         <>
-            <ParedDeFondo />
-            <div className="lado mensajes">
-                <div className="mensajes-lista">
-                    <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-foreground md:text-[38px]">Mensajes</h1>
-                    {chats.length > 6 && (
-                        <label className="relative mt-4 block">
-                            <Search aria-hidden className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
-                            <input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Nombre, bolo…" aria-label="Buscar en los mensajes" className="h-11 w-full rounded-full bg-fill-strong pl-10 pr-4 text-[16px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/20" />
-                        </label>
-                    )}
-                    {!listo && <div aria-label="Cargando" className="mt-7 grid gap-5">{[0, 1, 2].map(i => <div key={i} className="en-blanco flex items-center gap-4"><span className="h-[66px] w-14 bg-fill-strong" /><span className="flex-1"><span className="block h-4 w-1/2 rounded bg-fill-strong" /><span className="mt-2.5 block h-4 w-4/5 rounded bg-fill" /></span></div>)}</div>}
-                    {q && !visibles.length && <p className="mt-8 text-[17px] text-muted-foreground">Nada con «{busca.trim()}».</p>}
-                    <Lista filas={visibles} abierta={ordenador ? abierta : undefined} yo={uid} hoy={hoy} alAbrir={abrir} />
+            <div className="mx-auto max-w-[1520px] md:flex md:h-[calc(100dvh-var(--menu))]">
+                <div className="px-4 pb-8 md:flex md:w-[320px] md:shrink-0 md:flex-col md:border-r md:border-hairline md:px-3 md:pb-0 lg:w-[372px] lg:px-4">
+                    <Cabecera titulo="Mensajes" atras="/inicio" alLado={<></>} className="md:px-3 md:pb-1 md:pt-6" />
+                    {chats.length > 6 && <CampoBuscar valor={busca} alBuscar={setBusca} pista="Buscar en los mensajes" className="mt-4 md:mx-3" />}
+                    {chats.length > 4 && hayFiltros.length > 1 && <FilaPastillas etiqueta="Cuáles" className="mt-3.5 md:px-3">{hayFiltros.map(x => <Pastilla key={x.id} puesta={solo === x.id} onClick={() => setSolo(x.id)}>{x.dice}</Pastilla>)}</FilaPastillas>}
+                    <div className="mt-3 md:min-h-0 md:flex-1 md:overflow-y-auto md:overscroll-contain md:pb-6">
+                        {!listo && <ListaEnBlanco />}
+                        {listo && !visibles.length && <p className="px-2 pt-6 text-[16px] text-muted-foreground md:px-3">{q ? `Nada con «${busca.trim()}».` : 'Aquí no hay nada ahora mismo.'}</p>}
+                        <Lista filas={visibles} abierta={ordenador ? abierta : undefined} yo={uid} hoy={hoy} alAbrir={abrir} />
+                    </div>
                 </div>
-                {ordenador && charla}
-                {ancho && abierta && (
-                    <aside className="mensajes-lista !overflow-y-auto" aria-label="Lo que estáis cerrando">
-                        <div className="px-2 pt-2"><Trato key={abierta} {...datos} /></div>
-                        {sobre && <div className="mt-12 flex justify-center pb-4"><Papelito sobre={sobre} {...papel} className="w-[56%]" /></div>}
-                    </aside>
-                )}
+                {ordenador && (charla || <div className="flex-1" />)}
+                {ancho && abierta && <aside className="w-[360px] shrink-0 overflow-y-auto border-l border-hairline px-7 py-7" aria-label="Cómo va"><Trato key={abierta} {...datos} /></aside>}
             </div>
-            {movil && createPortal(<div className="charla-movil pt-[env(safe-area-inset-top)]"><div aria-hidden className="pared" /><div className="lado h-full">{charla}</div></div>, document.body)}
-            {abierta && !ancho && <Hoja abierta={trato} onCerrar={cerrarTrato} titulo={`Con ${el.corto}`}><div className="px-4 pb-6 pt-1"><Trato key={abierta} {...datos} enHoja /></div></Hoja>}
+            {movil && createPortal(<div className="fixed inset-x-0 top-[var(--vv-top,0px)] z-[70] h-[var(--vv-h,100dvh)] bg-background pt-[env(safe-area-inset-top)]">{charla}</div>, document.body)}
+            {abierta && !ancho && <Hoja abierta={trato} onCerrar={cerrarTrato} titulo={`Con ${el.corto}`} izquierda={<BotonHoja onClick={cerrarTrato}>Cerrar</BotonHoja>}><div className="px-5 pb-7 pt-3"><Trato key={abierta} {...datos} enHoja /></div></Hoja>}
             <ElegirSet abierta={sets} onCerrar={cerrarSets} alElegir={a => { adjuntar(a); setSets(false); }} />
         </>
     );

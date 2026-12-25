@@ -1,24 +1,21 @@
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { ArrowLeft, SquarePen } from 'lucide-react';
 import { empezarDeNuevo, escribirle } from '../../hooks/useRodrigo';
-import { giroDe } from '../../lib/carteles';
 import type { Turno } from '../../lib/rodrigo';
 import { cn } from '../../lib/utils';
-import { Redondo, Trazo } from '../muro/Descolgado';
-import { ENLACE } from '../ui/estilos';
-import { FotoRodrigo } from './FotoRodrigo';
+import { Frases, Globo, Redactar } from '../mensajes/Globo';
+import { ENLACE, FOCO, TITULO } from '../ui/estilos';
 
-/** Lo que se habla con él. Vacía, se presenta; en el móvil, lo que encuentra va dentro de la conversación */
-export function Hablado({ turnos, pensando, texto, ejemplos, alDecir, alRepetir, alVolver, conSuFoto, desde, dentro, arriba }: {
+const REDONDO = cn('pulsable flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fill text-foreground', FOCO), COLUMNA = 'mx-auto w-full max-w-[820px] px-4 md:px-6';
+
+/** Lo que se habla con él. Vacía, se presenta y propone por dónde empezar */
+export function Hablado({ turnos, pensando, texto, ejemplos, alDecir, alRepetir, alVolver, desde, dentro }: {
     turnos: Turno[]; pensando: boolean; texto: string; ejemplos: string[];
     alDecir: (t: string) => void; alRepetir: () => void; alVolver?: () => void;
-    /** Su foto, en pequeño, al lado del nombre (en grande ya no está) */
-    conSuFoto: boolean;
-    /** Lo dicho antes ya estaba pegado: no se vuelve a pegar */
+    /** Desde cuándo se mira: lo dicho antes no vuelve a entrar */
     desde: number;
-    dentro?: (t: Turno) => ReactNode;
-    /** Antes de hablar, encima del saludo (en la tableta, él y el muro) */
-    arriba?: ReactNode;
+    /** Lo que trae lo que ha dicho: lo encontrado o lo escrito */
+    dentro: (t: Turno) => ReactNode;
 }) {
     const caja = useRef<HTMLDivElement>(null), campo = useRef<HTMLTextAreaElement>(null), primera = useRef(true), hablando = turnos.length > 0;
     const ultimo = turnos[turnos.length - 1];
@@ -36,61 +33,54 @@ export function Hablado({ turnos, pensando, texto, ejemplos, alDecir, alRepetir,
         const ir = (behavior: ScrollBehavior) => e.scrollTo({ top: desdeDonde(), behavior });
         ir(primera.current ? 'auto' : 'smooth');
         primera.current = false;
-        // Lo que cuelga llega un momento después y empuja: se le sigue hasta que la persona mueve la lista
+        // Las fotos llegan un momento después y empujan: se le sigue hasta que la persona mueve la lista
         const mira = new ResizeObserver(() => ir('smooth')), suelta = () => mira.disconnect();
         mira.observe(dentro);
         for (const x of ['pointerdown', 'wheel', 'keydown'] as const) e.addEventListener(x, suelta, { once: true, passive: true });
         return () => { suelta(); for (const x of ['pointerdown', 'wheel', 'keydown'] as const) e.removeEventListener(x, suelta); };
     }, [turnos.length, pensando]); // eslint-disable-line react-hooks/exhaustive-deps
-    useEffect(() => { const t = campo.current; if (t) { t.style.height = '46px'; t.style.height = `${Math.min(148, Math.max(46, t.scrollHeight))}px`; } }, [texto]);
     const decir = (t: string) => { alDecir(t); campo.current?.focus({ preventScroll: true }); };
+    const escribe = <Redactar campo={campo} texto={texto} max={1000} alEscribir={escribirle} alEnviar={() => decir(texto)} puede={!!texto.trim() && !pensando} etiqueta="Qué necesitas" pista={hablando ? 'Escríbele a Rodrigo' : 'Una banda para el sábado…'} />;
 
     return (
-        <section aria-label="Hablar con Rodrigo" className={cn('charla rodrigo-habla', hablando && 'ya-habla')}>
+        <section aria-label="Hablar con Rodrigo" className="flex h-full min-w-0 flex-col">
             {(hablando || alVolver) && (
-                <header className="flex min-h-[64px] shrink-0 items-center gap-2.5 pb-2 pt-2.5 md:gap-4 md:pb-3 md:pt-6">
-                    {alVolver && <Redondo onClick={alVolver} etiqueta="Volver"><Trazo n="atras" /></Redondo>}
+                <header className={cn(COLUMNA, 'flex shrink-0 items-center gap-3 py-2.5 md:py-4')}>
+                    {alVolver && <button type="button" onClick={alVolver} aria-label="Volver" className={REDONDO}><ArrowLeft className="h-[22px] w-[22px]" strokeWidth={2.4} /></button>}
                     {hablando && <>
-                        {conSuFoto && <span aria-hidden className="foto-chica max-md:!w-[46px] max-[359px]:hidden" style={{ '--giro': '-3deg' } as CSSProperties}><img src="/images/rodrigo.webp" alt="" width={56} height={56} className="cara object-cover" /></span>}
-                        <h1 className="min-w-0 flex-1 truncate text-[19px] font-bold leading-tight tracking-[-0.02em] text-foreground md:text-[25px]">Rodrigo</h1>
-                        <button type="button" onClick={() => { empezarDeNuevo(); campo.current?.focus({ preventScroll: true }); }} className={cn(ENLACE, 'shrink-0')}>Empezar de nuevo</button>
+                        <img src="/images/rodrigo.webp" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full object-cover" />
+                        <span className="min-w-0 flex-1"><h1 className="text-[18px] font-bold leading-tight tracking-[-0.02em] text-foreground md:text-[20px]">Rodrigo</h1><span className="block text-[15px] leading-snug text-muted-foreground">Asistente con IA</span></span>
+                        <button type="button" onClick={() => { empezarDeNuevo(); campo.current?.focus({ preventScroll: true }); }} aria-label="Empezar de nuevo" className={REDONDO}><SquarePen className="h-[21px] w-[21px]" strokeWidth={2.2} /></button>
                     </>}
                 </header>
             )}
-            <div ref={caja} className="charla-notas" role="log" aria-live="polite" tabIndex={hablando ? 0 : undefined}>
-                <div className={hablando ? 'charla-dentro' : undefined}>
-                    {!hablando && (
-                        <div className="rodrigo-saludo">
-                            {arriba ?? (alVolver && <FotoRodrigo />)}
-                            <h1>Cuéntaselo a Rodrigo.</h1>
-                            <p>Busca en el muro por ti y te deja el cartel escrito. Tú decides qué se cuelga.</p>
-                        </div>
-                    )}
-                    {turnos.map((t, i) => (
-                        <div key={t.id} data-turno={t.id} className={turnos[i + 1]?.mio === t.mio ? 'mb-1' : 'mb-4'}>
-                            <p className={cn('nota-chat', t.mio && 'es-mia', parseInt(t.id.slice(0, 8), 36) > desde && 'es-nueva')} style={{ '--giro': `${giroDe(t.id, 0.7)}deg` } as CSSProperties}>{t.texto}</p>
-                            {t.solo && t === ultimo && <button type="button" onClick={alRepetir} className={cn(ENLACE, 'mt-1 px-1')}>Preguntárselo otra vez</button>}
-                            {dentro?.(t)}
-                        </div>
-                    ))}
-                    {pensando ? <p className="nota-chat pensando es-nueva mb-4" style={{ '--giro': '-0.6deg' } as CSSProperties}><span className="sr-only">Rodrigo está mirando el muro</span><i aria-hidden /><i aria-hidden /><i aria-hidden /></p>
-                        : ultimo?.mio && <button type="button" onClick={alRepetir} className={cn(ENLACE, 'mb-3 self-end px-1')}>No llegó a contestar. Preguntárselo otra vez</button>}
+            {hablando ? <>
+                <div ref={caja} className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-none" role="log" aria-live="polite" aria-label="Lo que os habéis dicho" tabIndex={0}>
+                    <div className={cn(COLUMNA, 'pb-4 pt-4')}>
+                        {turnos.map((t, i) => (
+                            <div key={t.id} data-turno={t.id} className={turnos[i + 1]?.mio === t.mio ? 'mb-1' : 'mb-5'}>
+                                <Globo mio={t.mio} punta={turnos[i + 1]?.mio !== t.mio} nuevo={parseInt(t.id.slice(0, 8), 36) > desde}>{t.texto}</Globo>
+                                {t.solo && t === ultimo && <button type="button" onClick={alRepetir} className={cn(ENLACE, 'mt-1 px-1')}>Preguntárselo otra vez</button>}
+                                {!t.mio && dentro(t)}
+                            </div>
+                        ))}
+                        {pensando ? <div className="llega flex w-fit gap-1.5 rounded-[22px] rounded-bl-[7px] bg-fill px-5 py-[19px]"><span className="sr-only">Rodrigo está buscando</span>{['', '[animation-delay:.15s]', '[animation-delay:.3s]'].map(d => <i key={d} aria-hidden className={cn('h-2 w-2 animate-pulse rounded-full bg-foreground/45', d)} />)}</div>
+                            : ultimo?.mio && <button type="button" onClick={alRepetir} className={cn(ENLACE, 'ml-auto flex px-1')}>No llegó a contestar. Preguntárselo otra vez</button>}
+                    </div>
                 </div>
-            </div>
-            {!hablando && (
-                <div className="preguntas shrink-0" aria-label="Por ejemplo">
-                    {ejemplos.map(p => <button key={p} type="button" onClick={() => decir(p)} className="pregunta-tira" style={{ '--giro': `${giroDe(p, 1.2)}deg` } as CSSProperties}>{p}</button>)}
+                <div className={cn(COLUMNA, 'shrink-0 pt-1')}>{escribe}</div>
+            </> : (
+                <div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
+                    <div className="mx-auto w-full max-w-[680px] px-4 py-6 text-center md:px-6">
+                        <img src="/images/rodrigo.webp" alt="" width={112} height={112} className="mx-auto h-24 w-24 rounded-full object-cover md:h-28 md:w-28" />
+                        <h1 className={cn(TITULO, 'mt-5')}>¿Qué necesitas?</h1>
+                        <p className="mx-auto mt-3 max-w-[27em] text-[17px] leading-[1.42] text-muted-foreground text-pretty">Soy Rodrigo. Busco por ti en Musikeeo o te dejo el anuncio escrito. Tú decides si se publica.</p>
+                        <div className="mt-7 text-left">{escribe}</div>
+                        <Frases frases={ejemplos} etiqueta="Por ejemplo" alElegir={decir} className="mt-4 md:justify-center" />
+                    </div>
                 </div>
             )}
-            <form onSubmit={e => { e.preventDefault(); decir(texto); }} className="shrink-0">
-                <div className="escribir">
-                    <textarea ref={campo} rows={1} value={texto} maxLength={1000} onChange={e => escribirle(e.target.value)} enterKeyHint="send" aria-label="Qué te hace falta" placeholder={hablando ? 'Escríbele' : '¿Qué te hace falta?'}
-                        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); decir(texto); } }} className="block w-full !text-[17px]" />
-                    <button type="submit" disabled={!texto.trim() || pensando} aria-label="Enviar" className="pulsable flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-primary text-[#14110D] transition-opacity disabled:bg-transparent disabled:opacity-35"><ArrowUp className="h-6 w-6" strokeWidth={2.4} /></button>
-                </div>
-            </form>
-            <p className="rodrigo-aviso shrink-0 pb-[calc(0.6rem+env(safe-area-inset-bottom))] md:pb-6">Rodrigo es una IA y se puede equivocar.{!hablando && ' Nada se cuelga sin que lo digas tú.'}</p>
-            <span aria-hidden className="aire" />
+            <p className="shrink-0 px-4 pb-[calc(0.6rem+env(safe-area-inset-bottom))] pt-2 text-center text-[14px] text-muted-foreground md:pb-4">Rodrigo es una IA y se puede equivocar.</p>
         </section>
     );
 }

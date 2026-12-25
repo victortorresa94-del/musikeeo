@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { conPapel, enLaPared, fraseDe, leerRespuesta, loDicho, sinEl, tituloDe, type Turno } from '../../src/lib/rodrigo';
+import { fraseDe, leerRespuesta, loDicho, loQueVale, sinEl, tituloDe, type Turno } from '../../src/lib/rodrigo';
 import { OFERTA_VACIA, type DatosOferta } from '../../src/lib/oferta';
 import { eventoDe, faltaDecir, BORRADORES } from '../../src/lib/colgar';
 
@@ -107,17 +107,9 @@ prueba('el título dice lo que se busca o, si no se entiende, lo que se escribi�
 prueba('en la pared, lo último arriba y una sola versión de cada papel', () => {
     const b = leerRespuesta('[PUBLISH_EVENT]\nTítulo: Bajista\nBusca: un bajista\nPara: mi grupo\nUbicación: Girona\n[/PUBLISH_EVENT]', hoy).preparado!;
     const t = (id: string, x: Partial<Turno>): Turno => ({ id, mio: false, texto: '', ...x });
-    const ids = (ts: Turno[]) => enLaPared(ts).map(x => x.id).join('');
+    const ids = (ts: Turno[]) => loQueVale(ts).map(x => x.id).join('');
     assert.equal(ids([t('a', { hallazgos: [{ a: '/x', porque: '' }] }), t('b', { preparado: b }), t('c', {}), t('d', { preparado: b })]), 'da');
     assert.equal(ids([t('a', { preparado: b, colgado: '/eventos/1' }), t('b', { preparado: b })]), 'ba');
-});
-prueba('al reescribirlo, el mismo papel; el siguiente cartel, de otro color', () => {
-    const b = leerRespuesta('[PUBLISH_EVENT]\nTítulo: Banda\nBusca: una banda\nPara: una boda\nFecha: 2027-06-12\nUbicación: Sitges\n[/PUBLISH_EVENT]', hoy).preparado!;
-    const color = (p: typeof b) => p.clase === 'bolo' ? p.b.color : 'no';
-    const uno = conPapel(b, []), t = (x: Partial<Turno>): Turno => ({ id: 'a', mio: false, texto: '', ...x });
-    assert.ok(color(uno));
-    assert.equal(color(conPapel(b, [t({ preparado: uno }), t({ mio: true, texto: 'más tarde' })])), color(uno));
-    assert.notEqual(color(conPapel(b, [t({ preparado: uno, colgado: '/eventos/1' })])), color(uno));
 });
 prueba('sin él, lo que hay en el muro; y si no hay, se dice', () => {
     const d = { ...OFERTA_VACIA, artistas: ['Rumba Sur', 'Velvet Jam'].map((artistName, i) => ({ id: `a${i}`, userId: `u${i}`, artistName, slug: `s${i}`, city: i ? 'Sitges' : 'Madrid', tags: ['banda'], genres: [], isPublic: true })) } as unknown as DatosOferta;

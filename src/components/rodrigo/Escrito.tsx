@@ -1,81 +1,81 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import { cambiarTurno } from '../../hooks/useRodrigo';
-import { cuelgaDe } from '../../lib/carteles';
 import { anuncioDe, BORRADORES, eventoDe, faltaDecir, guardarBorradores, leerBorradores, type Clase, type Hueco } from '../../lib/colgar';
-import { colgarDeNuevo } from '../../lib/descolgar';
 import { artistaNuevo } from '../../lib/miFicha';
-import { enLista, fichaDe } from '../../lib/persona';
+import { personaDe } from '../../lib/oferta';
+import { enLista } from '../../lib/persona';
 import type { FichaEscrita, Preparado, Turno } from '../../lib/rodrigo';
-import { conPuntos } from '../../lib/texto';
 import { cn } from '../../lib/utils';
-import { colgarBolo, colgarEquipo, dondeCae } from '../../services/colgarService';
+import { colgarBolo, colgarEquipo } from '../../services/colgarService';
 import { colgarFicha, tieneFicha } from '../../services/rodrigoService';
+import type { Event, Listing } from '../../types';
 import { ciudadCorta } from '../bolos/tablon';
-import { PapelBolo, PapelEquipo } from '../colgar/Papel';
-import { Foto } from '../muro/Foto';
-import { Celo } from '../muro/Piezas';
-import { AMARILLO, ENLACE, GRIS } from '../ui/estilos';
+import { TarjetaAnuncio, TarjetaBolo, TarjetaGente, TarjetaSeBusca } from '../tarjetas/Tarjetas';
+import { AMARILLO, GRIS } from '../ui/estilos';
 
 const DICE: Record<Hueco, string> = { que: 'qué es', motivo: 'para qué', cuando: 'qué día', donde: 'dónde', cuanto: 'el precio' };
-const RETOCAR: Record<Clase, string> = { bolo: '/publicar', grupo: '/publicar?para=grupo', equipo: '/market/create' };
+const EDITAR: Record<Clase, string> = { bolo: '/publicar', grupo: '/publicar?para=grupo', equipo: '/market/create' };
 
-/** Lo que Rodrigo deja escrito, en su papel de verdad. No se cuelga nada hasta que lo dices */
-export function Escrito({ t, hoy, corto, className }: { t: Turno & { preparado: Preparado }; hoy: Date; /** En la conversación: sin título */ corto?: boolean; className?: string }) {
+/** Lo que Rodrigo deja escrito, tal como se verá. No se publica nada hasta que lo dices */
+export function Escrito({ t, hoy, className }: { t: Turno & { preparado: Preparado }; hoy: Date; className?: string }) {
     const { user, userProfile, profileLoading, refreshProfile } = useAuth(), navigate = useNavigate(), lugar = useLocation();
-    const [va, setVa] = useState(false), papel = useRef<HTMLDivElement>(null), p = conMiCiudad(t.preparado, ciudadCorta(userProfile?.location) || '');
+    const [va, setVa] = useState(false), [suya, setSuya] = useState(''), p = conMiCiudad(t.preparado, ciudadCorta(userProfile?.location) || '');
     const de = { uid: user?.uid ?? '', nombre: userProfile?.displayName || user?.displayName || 'Alguien de Musikeeo', foto: userProfile?.photoURL || user?.photoURL };
-    const faltan = p.clase === 'ficha' ? [] : faltaDecir({ ...BORRADORES, [p.clase]: p.b }, p.clase);
+    const faltan = p.clase === 'ficha' ? [] : faltaDecir({ ...BORRADORES, [p.clase]: p.b }, p.clase), uid = user?.uid, esFicha = p.clase === 'ficha';
+    // Si ya tenías ficha, se dice: esto la cambia
+    useEffect(() => { let vivo = true; if (esFicha && uid && !t.colgado) void tieneFicha(uid).then(n => { if (vivo) setSuya(n); }); return () => { vivo = false; }; }, [esFicha, uid, t.colgado]);
 
-    const retocar = () => { if (p.clase === 'ficha') return; guardarBorradores({ ...leerBorradores(), [p.clase]: p.b }); navigate(RETOCAR[p.clase]); };
-    const colgar = async () => {
+    const editar = () => { if (p.clase === 'ficha') return; guardarBorradores({ ...leerBorradores(), [p.clase]: p.b }); navigate(EDITAR[p.clase]); };
+    const publicar = async () => {
         if (va) return;
-        if (faltan.length) { retocar(); return; }
+        if (faltan.length) { editar(); return; }
         if (!user) { navigate('/login', { state: { from: lugar.pathname } }); return; }
         if (!profileLoading && !userProfile?.onboardingCompleted) { navigate('/onboarding', { state: { from: lugar.pathname } }); return; }
         setVa(true);
         try {
-            if (p.clase === 'ficha') {
-                const a = await colgarFicha(p.f, user.uid, userProfile);
-                cambiarTurno(t.id, { colgado: a }); setVa(false); void refreshProfile();
-                return;
+            if (p.clase === 'ficha') { cambiarTurno(t.id, { colgado: await colgarFicha(p.f, user.uid, userProfile) }); void refreshProfile(); }
+            else {
+                const a = p.clase === 'equipo' ? `/market/${await colgarEquipo(anuncioDe(p.b, de, []))}` : `/eventos/${await colgarBolo(eventoDe(p.b, p.clase, de, hoy))}`;
+                cambiarTurno(t.id, { colgado: a });
+                navigate(a, { state: { recien: true } });
             }
-            const equipo = p.clase === 'equipo', id = p.clase === 'equipo' ? await colgarEquipo(anuncioDe(p.b, de, [])) : await colgarBolo(eventoDe(p.b, p.clase, de, hoy));
-            const a = `${equipo ? '/market' : '/eventos'}/${id}`, muro = p.clase === 'equipo' ? '/muro' : dondeCae(p.b);
-            // El papel vuela de aquí a su sitio en el muro (lib/descolgar)
-            if (papel.current) papel.current.dataset.papel = `/rodrigo/${t.id}`;
-            colgarDeNuevo(`/rodrigo/${t.id}`, () => { navigate(muro, { state: { recien: { tipo: equipo ? 'anuncio' : 'bolo', id } } }); window.scrollTo(0, 0); }, a);
-            cambiarTurno(t.id, { colgado: a });
         } catch (e) {
-            console.error('No se ha podido colgar:', e);
-            toast.error('No se ha podido colgar. Sigue aquí: prueba otra vez.');
-            setVa(false);
-        }
+            console.error('No se ha podido publicar:', e);
+            toast.error('No se ha podido publicar. Sigue aquí: prueba otra vez.');
+        } finally { setVa(false); }
     };
 
+    const tarjeta = p.clase === 'ficha' ? <TarjetaGente g={personaDe(comoArtista(p.f, userProfile?.photoURL || user?.photoURL || undefined))} />
+        : p.clase === 'equipo' ? <TarjetaAnuncio l={{ ...anuncioDe(p.b, de, []), id: 'boceto', title: p.b.cosa || '¿Qué es?' } as Listing} />
+            : p.clase === 'grupo' ? <TarjetaSeBusca e={{ ...eventoDe(p.b, p.clase, de, hoy), id: `rodrigo${t.id}` } as Event} /> : <TarjetaBolo e={{ ...eventoDe(p.b, p.clase, de, hoy), id: `rodrigo${t.id}` } as Event} />;
+    const dice = p.clase === 'ficha' ? p.f.bio : p.b.cuenta;
     return (
-        <div className={cn('escrito', className)}>
-            <div ref={papel} className="papel">
-                {p.clase === 'ficha' ? <PapelFicha f={p.f} foto={userProfile?.photoURL || user?.photoURL || undefined} /> : p.clase === 'equipo' ? <PapelEquipo q={p.b} de={de} /> : <PapelBolo b={p.b} clase={p.clase} e={{ ...eventoDe(p.b, p.clase, de, hoy), id: `rodrigo${t.id}` }} faltan={faltan} />}
-            </div>
-            <div className="min-w-0">
-                {!corto && <h2 className="rodrigo-titulo">{t.colgado ? 'Ya está colgado.' : p.clase === 'ficha' ? 'Así quedaría tu ficha.' : 'Esto es lo que colgaría.'}</h2>}
-                {p.clase === 'ficha' ? <DiceLaFicha f={p.f} uid={t.colgado ? undefined : user?.uid} className={corto ? '' : 'mt-5'} />
-                    : !t.colgado && (faltan.length > 0 || p.b.cuenta) && <p className={cn('max-w-[40ch] text-[17px] leading-snug text-foreground/80 md:text-[19px]', !corto && 'mt-4')}>{faltan.length ? `Falta decir ${enLista(faltan.map(h => DICE[h]))}.` : p.b.cuenta}</p>}
-                <div className={cn('flex flex-wrap items-center gap-x-7 gap-y-2', corto ? 'mt-4' : 'mt-7')}>
-                    {t.colgado ? <Link to={t.colgado} className={GRIS}>{p.clase === 'ficha' ? 'Ver mi ficha' : 'Verlo'}</Link> : (
-                        <button type="button" onClick={() => void colgar()} aria-busy={va} className={cn(AMARILLO, 'min-w-[150px]')}>
-                            {va ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Colgándolo" /> : faltan.length ? 'Completarlo' : p.clase === 'ficha' ? 'Colgar mi ficha' : 'Colgarlo'}
-                        </button>
-                    )}
-                    {t.colgado ? p.clase === 'ficha' && <Link to="/panel/perfil" className={ENLACE}>Retocarla</Link>
-                        : p.clase !== 'ficha' && !faltan.length && <button type="button" onClick={retocar} className={ENLACE}>{p.clase === 'equipo' ? 'Ponerle fotos' : 'Retocarlo'}</button>}
+        <div className={cn('w-full max-w-[560px] rounded-[24px] border border-hairline-strong bg-sheet p-4 md:p-5', className)}>
+            <div className="grid grid-cols-[minmax(0,136px)_minmax(0,1fr)] gap-4 md:grid-cols-[180px_minmax(0,1fr)] md:gap-6">
+                <div inert>{tarjeta}</div>
+                <div className="min-w-0">
+                    <p className="text-[18px] font-bold leading-tight tracking-[-0.02em] text-foreground">{t.colgado ? 'Publicado' : p.clase === 'ficha' ? 'Así quedaría tu ficha' : 'Así saldría'}</p>
+                    {!t.colgado && faltan.length > 0 && <p className="mt-2 text-[16px] font-semibold leading-snug text-foreground">Falta decir {enLista(faltan.map(h => DICE[h]))}.</p>}
+                    {dice && <p className="mt-2 line-clamp-6 text-[16px] leading-[1.42] text-muted-foreground">{dice}</p>}
+                    {suya && !t.colgado && <p className="mt-2 text-[15px] leading-snug text-muted-foreground">Cambia la ficha que ya tienes, la de {suya}.</p>}
                 </div>
-                {!t.colgado && !corto && <p className="mt-5 max-w-[36ch] text-[16px] leading-snug text-muted-foreground">¿Cambiarías algo? Díselo y lo vuelve a escribir.</p>}
             </div>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+                {t.colgado ? <>
+                    <Link to={t.colgado} className={cn(GRIS, 'h-12 px-6 text-[16px]')}>{p.clase === 'ficha' ? 'Ver mi ficha' : 'Verlo'}</Link>
+                    {p.clase === 'ficha' && <Link to="/panel/perfil" className={cn(GRIS, 'h-12 px-6 text-[16px]')}>Editarla</Link>}
+                </> : <>
+                    <button type="button" onClick={() => void publicar()} aria-busy={va} className={cn(AMARILLO, 'h-12 min-w-[130px] px-6 text-[16px]')}>
+                        {va ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Publicándolo" /> : faltan.length ? 'Completarlo' : p.clase === 'ficha' ? 'Publicar mi ficha' : 'Publicar'}
+                    </button>
+                    {p.clase !== 'ficha' && !faltan.length && <button type="button" onClick={editar} className={cn(GRIS, 'h-12 px-6 text-[16px]')}>{p.clase === 'equipo' ? 'Ponerle fotos' : 'Editar'}</button>}
+                </>}
+            </div>
+            {!t.colgado && <p className="mt-3.5 text-[15px] leading-snug text-muted-foreground">¿Cambiarías algo? Díselo y lo vuelve a escribir.</p>}
         </div>
     );
 }
@@ -86,29 +86,4 @@ function conMiCiudad(p: Preparado, mia: string): Preparado {
     if (p.clase === 'equipo') return { ...p, b: { ...p.b, donde: p.b.donde || mia } };
     return p;
 }
-
-/** Con las mismas palabras con las que luego se verá en el muro (lib/persona) */
-const comoFicha = (f: FichaEscrita) => fichaDe({ artista: artistaNuevo('', { artistName: f.nombre || 'Tu nombre', tags: f.que, genres: f.estilos, city: f.ciudad, bio: f.bio, isPublic: true, ...(f.desde ? { priceFrom: f.desde } : {}) }), proveedor: null, perfil: null })!;
-
-function PapelFicha({ f, foto }: { f: FichaEscrita; foto?: string }) {
-    const x = comoFicha(f);
-    return (
-        <div className="colgado es-ficha" style={cuelgaDe(`ficha${f.nombre}`, 2) as CSSProperties}>
-            <span aria-hidden className="colgado-sombra" />
-            <Foto src={foto} dibujo={x.dibujo} nombre={x.nombre} hueco="0.9" />
-            <Celo clave={x.nombre} />
-        </div>
-    );
-}
-
-function DiceLaFicha({ f, uid, className }: { f: FichaEscrita; uid?: string; className?: string }) {
-    const [ya, setYa] = useState(''), x = comoFicha(f);
-    useEffect(() => { let vivo = true; if (uid) void tieneFicha(uid).then(n => { if (vivo) setYa(n); }); return () => { vivo = false; }; }, [uid]);
-    return (
-        <div className={cn('max-w-[46ch]', className)}>
-            <p className="frase-ficha">{x.frase}{x.precio ? ` Desde ${conPuntos(x.precio)} €.` : ''}</p>
-            {x.bio && <p className="mt-3 text-[17px] leading-relaxed text-foreground/80">{x.bio}</p>}
-            {ya && <p className="mt-3 text-[16px] leading-snug text-muted-foreground">Cambia la ficha que ya tienes, la de {ya}.</p>}
-        </div>
-    );
-}
+const comoArtista = (f: FichaEscrita, foto?: string) => artistaNuevo('', { artistName: f.nombre || 'Tu nombre', tags: f.que, genres: f.estilos, city: f.ciudad, bio: f.bio, isPublic: true, ...(foto ? { profilePhoto: foto } : {}), ...(f.desde ? { priceFrom: f.desde } : {}) });

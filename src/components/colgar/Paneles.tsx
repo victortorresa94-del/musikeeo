@@ -1,17 +1,16 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { Falta } from '../../config/faltas';
-import { categoriaDe, CATEGORIAS, decirDia, decirMotivo, LAPSOS, leerPide, MOTIVOS, TRATOS, type Borrador, type BorradorEquipo } from '../../lib/colgar';
+import { decirDia, decirMotivo, leerPide, MOTIVOS, type Borrador } from '../../lib/colgar';
 import { enTexto } from '../../lib/dias';
 import { proximosFindes } from '../../lib/tablonBolos';
 import { conPuntos, mayuscula } from '../../lib/texto';
-import { cn } from '../../lib/utils';
 import { norm } from '../bolos/tablon';
 import { Campo, Chip, Grupo, HojasDeFinde, Opcion, RejaFaltas } from '../tarjetas/Elegir';
 
-// Lo que sale al tocar cada hueco de la frase de colgar. Todos hacen lo mismo: cambian el borrador y,
-// si con eso el hueco queda dicho, lo cierran (y se abre el siguiente que falte).
+// Lo que se elige en cada paso de Publicar. Todos hacen lo mismo: cambian el borrador y, si con eso el
+// paso queda contestado, lo cierran (y se abre el siguiente que falte).
 
-/** Cambia el borrador; con `listo`, el hueco queda dicho */
+/** Cambia el borrador; con `listo`, el paso queda contestado */
 export type Pone<B> = (cambio: Partial<B>, listo?: boolean) => void;
 
 const Listo = ({ onClick, children = 'Listo' }: { onClick: () => void; children?: ReactNode }) => (
@@ -26,7 +25,7 @@ const SALE: Record<'bolo' | 'grupo', (f: Falta) => boolean> = {
 export function QueBuscas({ clase, b, hoy, ciudades, pone }: { clase: 'bolo' | 'grupo'; b: Borrador; hoy: Date; ciudades: string[]; pone: Pone<Borrador> }) {
     return (
         <>
-            <Campo primero listo valor={b.pide} placeholder={clase === 'bolo' ? 'Una banda de rumba, un mariachi…' : 'Un bajista, una correa para hoy…'} alEnviar={t => pone({ ...leerPide(t, hoy, ciudades, clase), titulo: '' }, true)} />
+            <Campo primero listo valor={b.pide} placeholder={clase === 'bolo' ? 'Un mariachi, un coro…' : 'Un bajista, una correa…'} alEnviar={t => pone({ ...leerPide(t, hoy, ciudades, clase), titulo: '' }, true)} />
             <RejaFaltas puesta={b.falta} vale={SALE[clase]} alElegir={f => pone({ falta: f.id, pide: f.nombre, titulo: '' }, true)} />
         </>
     );
@@ -103,10 +102,10 @@ export function Cuanto({ precio, pone, children }: { precio: number | null; pone
     const enviar = (e: FormEvent) => { e.preventDefault(); if (precio) pone({}, true); };
     return (
         <form onSubmit={enviar}>
-            <label className="flex items-baseline justify-center gap-[0.2em] rounded-[22px] bg-fill px-4 pb-3 pt-2.5 font-cartel text-[64px] leading-none text-foreground focus-within:ring-2 focus-within:ring-foreground/15">
+            <label className="flex items-baseline justify-center gap-[0.12em] rounded-[22px] bg-fill px-4 py-5 text-[54px] font-extrabold leading-none tracking-[-0.04em] text-foreground focus-within:ring-2 focus-within:ring-inset focus-within:ring-foreground">
                 <span className="sr-only">Cuánto, en euros</span>
                 <input data-primero inputMode="numeric" autoComplete="off" placeholder="0" enterKeyHint="done" value={precio ? conPuntos(precio) : ''} onChange={e => pone({ precio: Math.min(999999, Number(e.target.value.replace(/\D/g, '')) || 0) })}
-                    style={{ width: `${Math.max(1, precio ? conPuntos(precio).length : 1) * 0.52 + 0.16}em` }} className="min-w-[0.7em] max-w-full bg-transparent text-right font-cartel !text-[64px] leading-none text-foreground placeholder:text-foreground/25 focus:outline-none" />
+                    style={{ width: `${Math.max(1, precio ? conPuntos(precio).length : 1)}ch` }} className="max-w-full bg-transparent text-right !text-[54px] font-extrabold leading-none tracking-[-0.04em] text-foreground placeholder:text-foreground/25 focus:outline-none" />
                 <span aria-hidden className={precio ? '' : 'opacity-25'}>€</span>
             </label>
             <div className="mt-4 flex flex-wrap gap-2">{children}</div>
@@ -120,33 +119,3 @@ export const CuantoPagas = ({ b, pone }: { b: Borrador; pone: Pone<Borrador> }) 
         {!!b.precio && <Chip puesta={b.negociable} onClick={() => pone({ negociable: !b.negociable })}>Se puede negociar</Chip>}
     </Cuanto>
 );
-export const CuantoPides = ({ b, pone }: { b: BorradorEquipo; pone: Pone<BorradorEquipo> }) => (
-    <Cuanto precio={b.precio} pone={pone}>
-        {b.trato === 'alquiler' ? LAPSOS.map(l => <Chip key={l.id} puesta={b.unidad === l.id} onClick={() => pone({ unidad: l.id })}>{l.nombre}</Chip>)
-            : <Chip puesta={b.precio === 0} onClick={() => pone({ precio: 0 }, true)}>Lo hablamos</Chip>}
-    </Cuanto>
-);
-
-export const QueHaces = ({ b, pone }: { b: BorradorEquipo; pone: Pone<BorradorEquipo> }) => (
-    <div role="listbox" aria-label="Qué haces con ello">
-        {TRATOS.map(t => <Opcion key={t.id} puesta={b.trato === t.id} onClick={() => pone({ trato: t.id }, true)} className="min-h-[60px]"><span><b className="block font-semibold">{t.verbo}</b><span className={cn('block text-[15px]', b.trato === t.id ? 'opacity-75' : 'text-muted-foreground')}>{t.que}</span></span></Opcion>)}
-    </div>
-);
-
-export function QueCosa({ b, pone }: { b: BorradorEquipo; pone: Pone<BorradorEquipo> }) {
-    const [t, setT] = useState(b.cosa), va = b.categoria || categoriaDe(t), puede = t.trim().length > 1;
-    const enviar = (e: FormEvent) => { e.preventDefault(); if (puede) pone({ cosa: t.trim().replace(/\s+/g, ' ') }, true); };
-    return (
-        <form onSubmit={enviar}>
-            <input data-primero value={t} onChange={e => { const x = e.target.value.slice(0, 60); setT(x); pone({ cosa: x }); }} placeholder="Fender Telecaster de 2015" aria-label="Qué es" enterKeyHint="done"
-                className="h-[52px] w-full rounded-[18px] bg-fill px-4 text-[17px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/15" />
-            {puede && <>
-                <Grupo className="mt-5">Saldrá con</Grupo>
-                <div role="listbox" aria-label="Con qué sale" className="mt-1 flex flex-wrap gap-2">
-                    {CATEGORIAS.map(c => <Chip key={c.id} puesta={va === c.id} onClick={() => pone({ categoria: c.id })}>{c.nombre}</Chip>)}
-                </div>
-            </>}
-            <button type="submit" disabled={!puede} className="pulsable mt-5 h-[50px] w-full rounded-full bg-foreground text-[17px] font-semibold text-background transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:opacity-25">Listo</button>
-        </form>
-    );
-}

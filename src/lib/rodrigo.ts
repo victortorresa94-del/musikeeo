@@ -1,10 +1,10 @@
 // Rodrigo: lo que se le pide y lo que contesta. El modelo escribe texto y, entre corchetes, lo que ha
-// visto en el muro o lo que deja escrito; aquí se lee. De lo que encuentra solo vale el enlace: lo demás
+// encontrado en Musikeeo o lo que deja escrito; aquí se lee. De lo que encuentra solo vale el enlace: lo demás
 // se pinta con lo que hay guardado de verdad, así no puede colar a nadie que no exista.
 // Sin React ni Firebase (scripts/rodrigo/rodrigo.test.ts).
 import type { ListingCondition, ListingType, RentalUnit } from '../types';
 import { norm } from '../components/bolos/tablon';
-import { BORRADORES, CATEGORIAS, categoriaDe, decirMotivo, EN_BLANCO, ESTADOS, leerPide, otroColor, TRATOS, type Borrador, type BorradorEquipo } from './colgar';
+import { BORRADORES, CATEGORIAS, categoriaDe, decirMotivo, EN_BLANCO, ESTADOS, leerPide, TRATOS, type Borrador, type BorradorEquipo } from './colgar';
 import { faltaDe } from '../config/faltas';
 import { decirCuando, FRASE_VACIA, leerFrase, type Frase } from './frase';
 import { comoSeDice, palabrasPara } from './miFicha';
@@ -79,17 +79,10 @@ export interface Turno {
     hallazgos?: Hallazgo[]; preparado?: Preparado;
     /** De qué iba, para titularlo y para preguntar */
     frase?: Frase; titulo?: string;
-    /** No ha podido contestar: lo que sale es lo que hay en el muro, sin él */
+    /** No ha podido contestar: lo que sale es lo que hay, sin él */
     solo?: boolean;
-    /** Lo que dejó escrito ya está colgado: dónde */
+    /** Lo que dejó escrito ya está publicado: dónde */
     colgado?: string;
-}
-
-/** El papel de lo que deja escrito: si lo vuelve a escribir, el mismo; si es otra cosa, de otro color */
-export function conPapel(p: Preparado, antes: Turno[]): Preparado {
-    if (p.clase !== 'bolo' && p.clase !== 'grupo') return p;
-    const u = [...antes].reverse().find(t => t.preparado?.clase === 'bolo' || t.preparado?.clase === 'grupo'), color = u?.preparado && 'b' in u.preparado && 'color' in u.preparado.b ? u.preparado.b.color : '';
-    return { ...p, b: { ...p.b, color: (!u?.colgado && color) || otroColor(color) } };
 }
 
 /** Lo hablado que se le manda: lo último, sin pasarse de lo que admite /api/chat */
@@ -126,7 +119,7 @@ export function tituloDe(pedido: string, f: Frase, hoy: Date): string {
 }
 
 const rutaDe = (p: Pieza) => p.tipo === 'bolo' || p.tipo === 'nota' ? `/eventos/${p.e.id}` : p.tipo === 'gente' ? p.g.a : p.tipo === 'anuncio' ? `/market/${p.l.id}` : p.tipo === 'sala' ? `/profile/${p.s.uid}` : '';
-/** Cuando él no puede contestar (sin red, o ha hablado demasiado): lo que hay en el muro para lo que se ha pedido */
+/** Cuando él no puede contestar (sin red, o ha hablado demasiado): lo que hay en Musikeeo para lo que se ha pedido */
 export function sinEl(f: Frase, d: DatosOferta, hoy: Date, muchas = false): Pick<Turno, 'texto' | 'hallazgos'> {
     const van = !f.falta ? [] : componer(f, d, hoy).secciones.filter(s => /^(suy[ao]s|fuera|lejos|otros|sin)$/.test(s.id)).flatMap(s => s.piezas).slice(0, 3);
     const que = faltaDe(f.falta), no = muchas ? 'Dame un minuto, que has preguntado mucho seguido.' : 'Ahora mismo no puedo contestarte.';
@@ -136,8 +129,9 @@ export function sinEl(f: Frase, d: DatosOferta, hoy: Date, muchas = false): Pick
     };
 }
 
-/** Lo que está escrito en la pared, lo último arriba. De lo que dejó escrito, solo la última versión */
-export function enLaPared(turnos: Turno[]): Turno[] {
+/** Lo que se enseña de todo lo hablado, lo último primero. De lo que dejó escrito, solo la última
+ *  versión: así no se publica una vieja */
+export function loQueVale(turnos: Turno[]): Turno[] {
     const ya = new Set<string>();
     return [...turnos].reverse().filter(t => {
         if (!t.preparado || t.colgado) return !!t.preparado || !!t.hallazgos?.length;

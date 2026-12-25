@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ciudadCorta, haceCuanto } from '../../components/bolos/tablon';
 import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
@@ -43,7 +43,7 @@ export default function FichaAnuncio() {
 
 /** Algo que se vende o se alquila: fotos, precio, de quién es y escribirle */
 function Ficha({ id }: { id: string }) {
-    const navigate = useNavigate(), hoy = useHoy(), ruta = `/market/${id}`;
+    const navigate = useNavigate(), hoy = useHoy(), ruta = `/market/${id}`, recien = !!(useLocation().state as { recien?: boolean } | null)?.recien;
     const [params, setParams] = useSearchParams();
     const { user } = useAuth(), uid = user?.uid;
     const { ids, alternar } = useGuardados('anuncio');
@@ -112,7 +112,7 @@ function Ficha({ id }: { id: string }) {
                 <p className="mt-3.5 flex flex-wrap gap-2">{l.type === 'alquiler' ? <Etiqueta>Se alquila</Etiqueta> : l.type === 'prestamo' ? <Etiqueta>Se presta</Etiqueta> : null}{ESTADO[l.condition] && <Etiqueta>{ESTADO[l.condition]}</Etiqueta>}{l.urgent && <Etiqueta className="bg-pastel-melocoton text-pastel-melocoton-ink">Urge</Etiqueta>}</p>
                 <div role="status">
                     {fuera ? <p className="mt-4 rounded-[16px] bg-fill px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{mio ? 'Ya no sale en el mercado.' : `Ya está ${yaNoEsta(l).toLowerCase()}.`}</p>
-                        : enviado && <p className="mt-4 rounded-[16px] bg-pastel-menta px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">Mensaje enviado. {corto} te contesta en Mensajes.</p>}
+                        : (enviado || (mio && recien)) && <p className="mt-4 rounded-[16px] bg-pastel-menta px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{enviado ? `Mensaje enviado. ${corto} te contesta en Mensajes.` : 'Publicado. Ya sale en el mercado.'}</p>}
                 </div>
             </>}
             lado={<>
@@ -130,6 +130,7 @@ function Ficha({ id }: { id: string }) {
             {duenio && <div className="mt-6 lg:hidden">{duenio}</div>}
             {mio && (
                 <div className="mt-5 flex flex-wrap items-center gap-x-6">
+                    {!fuera && <Link to={`/market/create?editar=${id}`} className={ENLACE}>Editar</Link>}
                     {!fuera && <button type="button" onClick={() => void disponible(false)} className={ENLACE}>{l.type === 'venta' ? 'Ya se ha vendido' : l.type === 'alquiler' ? 'Ya está alquilado' : 'Ya está prestado'}</button>}
                     <button type="button" onClick={() => setBorrando(true)} className={cn(ENLACE, 'text-muted-foreground')}>Borrarlo</button>
                 </div>

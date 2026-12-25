@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-/** Una conversación que ocupa toda la pantalla del móvil (`.charla-movil`): lo de detrás no se mueve y
+/** Una conversación que ocupa toda la pantalla del móvil : lo de detrás no se mueve y
  *  sigue al teclado de iOS, que no encoge la página sino que la tapa */
 export function usePantallaEntera(puesta: boolean) {
     useEffect(() => {
