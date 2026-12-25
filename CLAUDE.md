@@ -42,7 +42,7 @@ Tagline: "Conecta. Crea. Suena."
   - Camino: `useRodrigo` → `services/rodrigoService.ts` → POST /api/chat (Vercel serverless) → Claude. Lo que contesta lo lee `src/lib/rodrigo.ts` (sin React, con pruebas)
   - Model: `claude-opus-5-6`, elegido por Víctor el 25-dic-2026 (Kimi se quedó sin saldo). Otro sin tocar código: env CLAUDE_MODELO
   - API key: ANTHROPIC_API_KEY (Vercel env var, solo producción, never in frontend bundle): en un enlace de prueba Rodrigo no contesta
-  - Prompt: `api/chat.ts` (RODRIGO_SYSTEM_PROMPT). Conexión con Claude: `api/_claude.ts`, compartida con `api/leer-perfil.ts`. Con esos modelos `temperature`, `top_p` o quitar el pensamiento dan error 400
+  - Prompt: `api/chat.ts` (RODRIGO_SYSTEM_PROMPT). Conexión con Claude: `api/_claude.ts`, compartida con `api/leer-perfil.ts`. Con esos modelos `temperature`, `top_p` o quitar el pensamiento dan error 400. La clave es de toda la cuenta de Anthropic: trabaja en el espacio que se llame Musikeeo o, si no hay, en el de por defecto
   - Cuesta dinero y no pide cuenta: topes por persona y al día en `api/_topes.ts`. Si falla contesta 503 a secas; el motivo y lo que gasta cada mensaje, en el registro de Vercel. Pruebas: `npm test rodrigo leer-perfil`
   - Plan «Rodrigo con cerebro» (memoria por músico, repertorios por chat, Spotify): `docs/PLAN-RODRIGO-CEREBRO.md` (sin construir)
   - Lo que encuentra se pinta con lo que hay guardado de verdad (no puede colar a nadie que no exista). Lo que escribe (un bolo, un anuncio, una ficha) llega como borrador a la pantalla de publicar o a tu ficha: nada se publica sin que la persona pulse
