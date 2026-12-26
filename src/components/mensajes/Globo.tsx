@@ -24,7 +24,7 @@ export function Redactar({ texto, pista, etiqueta, max = 4000, puede, izquierda,
             <div className={cn('min-w-0 flex-1', !izquierda && 'pl-3')}>
                 {encima}
                 <textarea ref={ref} rows={1} value={texto} maxLength={max} onChange={e => alEscribir(e.target.value)} onKeyDown={tecla} enterKeyHint="send" placeholder={pista} aria-label={etiqueta}
-                    className="block h-[46px] max-h-[148px] w-full resize-none bg-transparent px-2 py-[11px] !text-[17px] leading-6 text-foreground placeholder:text-muted-foreground focus:outline-none" />
+                    className="block h-[46px] max-h-[148px] w-full resize-none bg-transparent px-2 py-[11px] !text-[17px] leading-6 text-foreground placeholder:truncate placeholder:text-muted-foreground focus:outline-none" />
             </div>
             <button type="submit" disabled={!puede} aria-label="Enviar" className="pulsable flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:bg-transparent disabled:text-foreground disabled:opacity-35"><ArrowUp className="h-6 w-6" strokeWidth={2.4} /></button>
         </form>

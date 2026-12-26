@@ -149,7 +149,7 @@ Project is in active development. Architecture is solid, marketplace sprint in p
 
 ## SESSION LOG
 
-### 2026-12-26 (Avisos: correo, notificaciones y la lista)
+### 2026-12-26 (Avisos: correo, notificaciones y la lista, publicados el 26-dic a las 20:55)
 
 > Víctor, al preguntarle si quería avisos por correo: *«Sí, claro, y notificaciones»*. Todo el detalle, en `docs/AVISOS.md`.
 

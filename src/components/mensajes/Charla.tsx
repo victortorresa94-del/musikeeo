@@ -141,7 +141,7 @@ export function Charla({ el, otro, yo, hoy, mensajes, listo, sobre, bolo, anunci
                     </p>
                 )}
                 {fallo && <p role="alert" className={cn(MAL, 'mb-2')}>{fallo}</p>}
-                <Redactar campo={campo} texto={texto} alEscribir={alEscribir} alEnviar={alEnviar} puede={!!texto.trim() || !!adjunto} pista={`Escribe a ${el.corto}`} etiqueta={`Escribe a ${el.nombre}`}
+                <Redactar campo={campo} texto={texto} alEscribir={alEscribir} alEnviar={alEnviar} puede={!!texto.trim() || !!adjunto} pista={el.corto.length > 15 ? 'Escribe un mensaje' : `Escribe a ${el.corto}`} etiqueta={`Escribe a ${el.nombre}`}
                     encima={adjunto && <p className="mx-1 mt-1.5 flex items-center gap-2 rounded-[18px] bg-background py-1 pl-3.5 pr-1 text-[16px] font-semibold text-foreground"><span className="min-w-0 flex-1 truncate">Set: {adjunto.nombre}</span><button type="button" onClick={() => alAdjuntar(undefined)} aria-label="Quitar el set" className="flex h-9 w-9 items-center justify-center rounded-full"><X className="h-5 w-5" /></button></p>}
                     izquierda={
                         <div ref={cajaMas} className="relative shrink-0">

@@ -1,6 +1,6 @@
 # Los avisos: correo, notificaciones y la lista
 
-> Hecho el 26 de diciembre de 2026. Víctor, al preguntarle si quería avisos por correo (*«hoy, si alguien pide a Cataleya, no te enteras hasta que abres la app»*): ***«Sí, claro, y notificaciones»***.
+> Hecho el 26 de diciembre de 2026. Víctor, al preguntarle si quería avisos por correo (*«hoy, si alguien pide a Cataleya, no te enteras hasta que abres la app»*): ***«Sí, claro, y notificaciones»***. En musikeeo.com desde ese día a las 20:55, con su *«Sí, súbelos»*.
 
 ## Qué avisa y qué no
 
