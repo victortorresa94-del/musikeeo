@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import { apuntarPostulacion, useMisPostulaciones } from '../../hooks/useMisPostulaciones';
@@ -46,6 +46,8 @@ export function useBolo(id: string, inicial?: Event, onCambio?: () => void) {
         return () => { vivo = false; };
     }, [org]);
 
+    // Se vuelven a leer si, estando ya aquí, se toca el aviso de que se ha apuntado otro
+    const { hash, key } = useLocation(), llega = hash === '#postulaciones' ? key : '';
     useEffect(() => {
         if (!mio || !uid) return;
         let vivo = true;
@@ -53,7 +55,7 @@ export function useBolo(id: string, inicial?: Event, onCambio?: () => void) {
             .then(l => { if (vivo) setPostulaciones(l); })
             .catch(e => { console.error('Error al leer las postulaciones:', e); if (vivo) setPostulaciones([]); });
         return () => { vivo = false; };
-    }, [mio, uid, id]);
+    }, [mio, uid, id, llega]);
 
     /** Manda la postulación. Devuelve si ha salido bien */
     const postularme = useCallback(async (mensaje: string) => {

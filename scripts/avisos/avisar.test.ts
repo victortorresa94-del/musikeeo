@@ -160,7 +160,7 @@ await prueba('se apuntan a su bolo: suena, queda en «Avisos» y va por correo; 
     pon('events/e1', { title: 'Banda para Nochevieja', organizerId: 'sala', date: '2026-12-31T22:00', location: 'Vic, Barcelona', price: 900, detalles: { lugar: 'La Fragua' } });
     pon('applications/s1', { eventId: 'e1', applicantId: 'marta', organizerId: 'sala', status: 'pending', message: 'Vamos cinco. Escríbeme a marta@correo.es' });
     await como(avisar, 'marta', { que: 'apuntado', solicitud: 's1' }); await avanza(5);
-    assert.deepEqual([m.suena[0].notification.title, m.suena[0].notification.body, m.suena[0].notification.navigate], ['Marta Vidal se ha apuntado a «Banda para Nochevieja»', 'Vamos cinco. Escríbeme a [email oculto]', 'https://www.musikeeo.com/eventos/e1']);
+    assert.deepEqual([m.suena[0].notification.title, m.suena[0].notification.body, m.suena[0].notification.navigate], ['Marta Vidal se ha apuntado a «Banda para Nochevieja»', 'Vamos cinco. Escríbeme a [email oculto]', 'https://www.musikeeo.com/eventos/e1#postulaciones'], 'lleva a quién se ha apuntado, no al principio del bolo');
     pon('applications/s2', { eventId: 'e1', applicantId: 'pau', organizerId: 'sala', status: 'pending', message: '' });
     await como(avisar, 'pau', { que: 'apuntado', solicitud: 's2' });
     await como(avisar, 'pau', { que: 'apuntado', solicitud: 's2' }); await avanza(5);
@@ -192,7 +192,11 @@ await prueba('un comentario en su vídeo suena y queda en la lista, sin correo',
     await abre('cataleya'); await enciende('cataleya', m);
     pon('posts/p1', { authorId: 'cataleya', mediaType: 'video' }); pon('interacciones/post_p1/comentarios/c1', { autorId: 'marta', texto: '¡Qué bien suena!' });
     await como(avisar, 'marta', { que: 'comentario', objetivo: 'post_p1', comentario: 'c1' }); await acaba();
-    assert.deepEqual([m.suena[0].notification.title, m.suena[0].notification.navigate, correos.length], ['Marta Vidal ha comentado tu vídeo', 'https://www.musikeeo.com/feed?reel=p1', 0]);
+    assert.deepEqual([m.suena[0].notification.title, m.suena[0].notification.navigate, correos.length], ['Marta Vidal ha comentado tu vídeo', 'https://www.musikeeo.com/feed?reel=p1&comentarios=1', 0]);
+    // El de presentación de un artista está en su ficha
+    pon('artists/a1', { userId: 'cataleya', slug: 'cataleya-7009' }); pon('interacciones/artista_a1/comentarios/c2', { autorId: 'marta', texto: '¿Venís a Vic?' });
+    await como(avisar, 'marta', { que: 'comentario', objetivo: 'artista_a1', comentario: 'c2' }); await acaba();
+    assert.equal(m.suena[1].notification.navigate, 'https://www.musikeeo.com/artist/cataleya-7009?reel=artista-a1&comentarios=1');
 });
 
 await prueba('lo que apaga en Ajustes no le llega, y lo demás sí', async () => {
@@ -229,6 +233,12 @@ await prueba('un correo sin confirmar no lleva nombres ni lo que ha escrito nadi
     assert.equal(correos[1].subject, 'Marta Vidal te ha escrito');
     gente.pau.email = 'otro@correo.es'; await avanza(120); await abre('pau');
     assert.equal(suyo('pau').correoOk, false, 'si cambia de dirección, otra vez sin confirmar');
+    // El sello va antes del ancla: detrás no lo leería nadie, y no se llegaría a quien se ha apuntado
+    pon('events/ep', { title: 'Boda en Vic', organizerId: 'pau', date: '2026-12-31T22:00' });
+    pon('applications/sp', { eventId: 'ep', applicantId: 'marta', organizerId: 'pau', status: 'pending', message: '' });
+    await avanza(120); await como(avisar, 'marta', { que: 'apuntado', solicitud: 'sp' }); await acaba();
+    const suBolo = new URL(correos.at(-1)!.text.match(/Ver quién es: (\S+)/)![1]);
+    assert.deepEqual([suBolo.pathname, suBolo.hash, suBolo.searchParams.get('correo')?.length], ['/eventos/ep', '#postulaciones', 43]);
     gente.pau = { email: 'pau@correo.es', emailVerified: true };
 });
 

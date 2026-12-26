@@ -60,8 +60,11 @@ export default function Messages() {
     const deOtraPantalla = (location.state as { selectedChatId?: string } | null)?.selectedChatId;
     useEffect(() => { if (deOtraPantalla && !params.get('chat')) navigate(`/messages?chat=${deOtraPantalla}`, { replace: true }); }, [deOtraPantalla, params, navigate]);
 
-    // ── La lista. En el ordenador siempre hay una abierta: la última que se ha movido ──
-    const pedida = params.get('chat') ?? undefined, abierta = pedida ?? (ordenador && listo ? chats[0]?.id : undefined), vistos = uid ? leerVistos(uid) : {};
+    // ── La lista. En el ordenador siempre hay una abierta: al entrar, la última que se ha movido. Luego se
+    //    queda la que esté aunque escriba otro: si no, cambiaría de persona mientras escribes ──
+    const pedida = params.get('chat') ?? undefined, [puesta, setPuesta] = useState<string>();
+    const abierta = pedida ?? (ordenador && listo ? puesta ?? chats[0]?.id : undefined), vistos = uid ? leerVistos(uid) : {};
+    if (abierta && abierta !== puesta) setPuesta(abierta);
     const filas: FilaChat[] = chats.map(chat => {
         const sinLeer = chat.id !== abierta && chatSinLeer(chat, uid, vistos), otro = otroDe(chat, uid);
         return { chat, otro, quien: gente[otro], sinLeer, turno: turnoDe(chat, uid, sinLeer) };

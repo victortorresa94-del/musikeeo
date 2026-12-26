@@ -64,12 +64,13 @@ async function avisa(n: Novedad, yo: { uid: string }) {
     await cambiar(nombreDeFicha(yo.uid), f => { const van = hoyVan(f?.provoca); puede = van.n < TOPE.provoca; return puede ? { ...(f ?? nueva({ uid: yo.uid, correo: '', correoOk: false })), provoca: { dia: van.dia, n: van.n + 1 } } : f; });
     if (!puede || espera('correos', TOPE.todos, DIA)) { console.error('avisos: tope de correos', puede ? 'de todos' : 'de una persona'); return; }
 
-    const baja = `${WEB}/api/avisos?baja=${nombre}.${sello('baja', nombre)}`;
+    const baja = `${WEB}/api/avisos?baja=${nombre}.${sello('baja', nombre)}`, conSello = new URL(n.a, WEB);
+    conSello.searchParams.set('correo', sello('correo', `${nombre} ${g.correo}`));
     const c = g.correoOk ? correo({ ...await n.correo(g), motivo: MOTIVO, baja })
         // Puede que la dirección no sea suya (se equivocó al apuntarse): ni nombres ni lo que ha escrito nadie
         : correo({
             asunto: 'Tienes algo nuevo en Musikeeo', previo: 'Ábrelo para ver quién es.', titulo: 'Tienes algo nuevo en Musikeeo', parrafo: 'Ábrelo desde aquí para ver quién es y qué te dice. Los próximos correos ya te lo contarán.',
-            boton: { texto: 'Ver quién es', a: `${WEB}${n.a}${n.a.includes('?') ? '&' : '?'}correo=${sello('correo', `${nombre} ${g.correo}`)}` }, motivo: 'Este correo está puesto en una cuenta de Musikeeo. Si no es tuya, alguien se equivocó al escribirlo.', baja,
+            boton: { texto: 'Ver quién es', a: conSello.href }, motivo: 'Este correo está puesto en una cuenta de Musikeeo. Si no es tuya, alguien se equivocó al escribirlo.', baja,
         });
     if (await escribirA(g.correo, c, { id: sello('envio', `${nombre} ${n.hilo} ${n.cuando}`).slice(0, 40), baja })) return;
     // No ha salido: que lo pueda intentar lo siguiente que pase

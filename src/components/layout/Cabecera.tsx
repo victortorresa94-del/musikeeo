@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { hayAntes } from '../../lib/historial';
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { usePorVer } from '../../hooks/useAvisos';
@@ -33,9 +34,9 @@ export function Atajos({ children }: { children?: ReactNode }) {
 
 /** Volver a donde estabas. Si se entró por un enlace no hay detrás: entonces, a `a` */
 export function Atras({ a = INICIO, className }: { a?: string; className?: string }) {
-    const navigate = useNavigate(), { key } = useLocation();
+    const navigate = useNavigate();
     return (
-        <button type="button" aria-label="Volver" onClick={() => { if (key !== 'default') navigate(-1); else navigate(a, { replace: true }); }}
+        <button type="button" aria-label="Volver" onClick={() => { if (hayAntes()) navigate(-1); else navigate(a, { replace: true }); }}
             className={cn('pulsable flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fill text-foreground', className)}><ArrowLeft className="h-[22px] w-[22px]" strokeWidth={2.4} /></button>
     );
 }

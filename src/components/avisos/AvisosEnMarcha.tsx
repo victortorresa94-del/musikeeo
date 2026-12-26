@@ -10,7 +10,7 @@ import { empezar, enSilencio, hola, sigueAqui } from '../../services/avisosServi
 /** Los avisos mientras la app está abierta (docs/AVISOS.md): le dice al servidor que estás aquí, para que no
  *  te escriba lo que ya ves; calla este aparato mientras tocas, y enseña lo que llega sin salir de donde estás */
 export default function AvisosEnMarcha() {
-    const uid = useAuth().user?.uid, { pathname, search, state } = useLocation(), navigate = useNavigate();
+    const uid = useAuth().user?.uid, { pathname, search, hash, state } = useLocation(), navigate = useNavigate();
     // Tocar y «En directo». El escenario de una canción lo calla ella (LeerCancion)
     const tocando = /^\/cancionero\/repertorio\/[^/]+\/tocar$/.test(pathname) || (pathname.startsWith('/cancionero') && new URLSearchParams(search).has('directo'));
     useEffect(() => tocando ? enSilencio() : undefined, [tocando]);
@@ -22,8 +22,8 @@ export default function AvisosEnMarcha() {
         if (!uid || !correo) return;
         params.delete('correo');
         void hola({ correo });
-        navigate({ pathname, search: params.toString() }, { replace: true, state });
-    }, [uid, pathname, search, state, navigate]);
+        navigate({ pathname, search: params.toString(), hash }, { replace: true, state });
+    }, [uid, pathname, search, hash, state, navigate]);
 
     // Lo que dice el service worker: ha sonado algo con la app delante, o se ha tocado una notificación
     useEffect(() => {

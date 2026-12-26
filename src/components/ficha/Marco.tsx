@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useFranja } from '../../hooks/useFranja';
 import { useOrdenador } from '../../hooks/useMedia';
+import { hayAntes } from '../../lib/historial';
 import { cn } from '../../lib/utils';
 import { Icono, type NombreIcono } from '../layout/iconos';
 import { BarraFija } from '../ui/Escribir';
@@ -39,8 +40,8 @@ export function Marco({ fotos, cabeza, vuelve, arriba, barra, lado, abajo, ocupa
     abajo?: ReactNode;
     ocupado?: boolean; children?: ReactNode;
 }) {
-    const navigate = useNavigate(), { key } = useLocation(), grande = useOrdenador(), [foto] = useFranja<HTMLDivElement>('foto');
-    const volver = () => { if (key !== 'default') navigate(-1); else navigate(vuelve); };
+    const navigate = useNavigate(), grande = useOrdenador(), [foto] = useFranja<HTMLDivElement>('foto');
+    const volver = () => { if (hayAntes()) navigate(-1); else navigate(vuelve); };
     return (
         <article aria-busy={ocupado} className={cn('lado lg:pb-20', barra ? 'pb-[calc(7rem+env(safe-area-inset-bottom))]' : 'pb-12')}>
             <div className="sticky top-[calc(env(safe-area-inset-top)+10px)] z-20 flex h-0 items-start justify-between md:hidden">

@@ -1,5 +1,5 @@
 import {
-    addDoc, collection, deleteDoc, doc, getDocs, limit, orderBy, query, updateDoc, where,
+    addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, updateDoc, where,
 } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import { db, storage } from '../lib/firebase';
@@ -103,6 +103,12 @@ export const postService = {
     async recent(max = 20): Promise<Post[]> {
         const s = await getDocs(query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(max)));
         return s.docs.map(d => ({ id: d.id, ...d.data() }) as Post);
+    },
+
+    /** La de un enlace o un aviso. null si la han quitado */
+    async uno(id: string): Promise<Post | null> {
+        const d = await getDoc(doc(db, 'posts', id));
+        return d.exists() ? { id: d.id, ...d.data() } as Post : null;
     },
 
     async byAuthor(uid: string, max = 30): Promise<Post[]> {

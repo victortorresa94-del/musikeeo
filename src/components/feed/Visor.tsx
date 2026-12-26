@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence } from 'framer-motion';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
-import { useReacciones } from '../../hooks/useReacciones';
+import { traerReacciones, useReacciones } from '../../hooks/useReacciones';
+import { hayAntes } from '../../lib/historial';
 import type { Senal } from '../../lib/recomendador';
 import ReelsViewer from '../../pages/reels/ReelsViewer';
 import { claveDe, type Objetivo } from '../../services/interaccionService';
@@ -19,8 +20,9 @@ import { FotoGrande } from './FotoGrande';
 const dePost = (p: Post): Objetivo => ({ tipo: 'post', refId: p.id, duenioId: p.authorId });
 
 /** Los vídeos y las fotos a pantalla completa: los vídeos (?reel=) y las fotos (?foto=), con sus me gusta, sus
- *  comentarios y lo de denunciar o quitar. Se abre con useAbrirVisor */
-export function Visor({ posts, artistas, senal, alQuitar }: {
+ *  comentarios y lo de denunciar o quitar. Se abre con useAbrirVisor. Con &comentarios=1 (el aviso de que
+ *  te han comentado) salen los comentarios encima */
+export function Visor({ posts: publicadas, artistas, senal, alQuitar }: {
     posts: Post[];
     /** Los que traen vídeo propio: salen en el visor junto a las publicaciones */
     artistas: Artist[];
@@ -33,15 +35,34 @@ export function Visor({ posts, artistas, senal, alQuitar }: {
     const [comentarios, setComentarios] = useState<DestinoComentarios | null>(null);
     const [mas, setMas] = useState<{ p: Post; seguro?: boolean } | null>(null);
 
-    const cierra = useCallback((campo: 'reel' | 'foto') => {
-        // Si se abrió desde aquí, «atrás» de verdad; si se llegó con el enlace, se quita el parámetro
-        if (location.key !== 'default') navigate(-1);
-        else setParams(p => { const n = new URLSearchParams(p); n.delete(campo); return n; }, { replace: true });
-    }, [location.key, navigate, setParams]);
+    const quitaDeLaRuta = useCallback((...campos: string[]) => setParams(p => { const n = new URLSearchParams(p); campos.forEach(c => n.delete(c)); return n; }, { replace: true }), [setParams]);
+    // Si se abrió desde aquí, «atrás» de verdad; si se llegó con el enlace, se quita el parámetro
+    const cierra = useCallback((campo: 'reel' | 'foto') => { if (hayAntes()) navigate(-1); else quitaDeLaRuta(campo); }, [navigate, quitaDeLaRuta]);
     const reel = params.get('reel'), foto = params.get('foto');
+
+    // Un enlace o un aviso pueden ser de una publicación que no está entre las que se han cargado: se busca
+    const pedida = foto ?? (reel?.startsWith('artista-') ? null : reel), falta = !!pedida && !publicadas.some(p => p.id === pedida);
+    const [suelta, setSuelta] = useState<Post>();
+    useEffect(() => {
+        if (!falta || !pedida) return;
+        let vivo = true;
+        postService.uno(pedida).then(p => {
+            if (!vivo) return;
+            if (p) setSuelta(p); else { toast('Esa publicación ya no está'); quitaDeLaRuta('foto', 'reel', 'comentarios'); }
+        }).catch(e => console.warn('No se ha podido abrir la publicación:', e));
+        return () => { vivo = false; };
+    }, [falta, pedida, quitaDeLaRuta]);
+    const posts = useMemo(() => falta && suelta?.id === pedida ? [...publicadas, suelta] : publicadas, [falta, suelta, pedida, publicadas]);
+
     const reels = useMemo(() => reel ? reelsDe(posts, artistas).map(r => { const c = cuenta(claveDeReel(r)); return { ...r, likes: c.likes, comments: c.comentarios }; }) : [], [reel, posts, artistas, cuenta]);
     const cual = reels.findIndex(r => r.id === reel), gustan = useMemo(() => new Set(reels.filter(r => gusta(claveDeReel(r))).map(r => r.id)), [reels, gusta]);
-    const laFoto = foto ? posts.find(p => p.id === foto) : undefined;
+    const laFoto = foto ? posts.find(p => p.id === foto) : undefined, elVideo = reels[cual];
+
+    // El aviso de un comentario los trae abiertos, y la cuenta que hay de antes no lo lleva sumado
+    const conComentarios = params.get('comentarios') === '1';
+    const delAviso = useMemo<DestinoComentarios | null>(() => !conComentarios ? null : laFoto ? { objetivo: dePost(laFoto), titulo: laFoto.authorName } : elVideo ? { objetivo: objetivoDeReel(elVideo), titulo: elVideo.authorName } : null, [conComentarios, laFoto, elVideo]);
+    const claveAviso = delAviso ? claveDe(delAviso.objetivo) : '';
+    useEffect(() => { if (claveAviso) void traerReacciones(uid ?? null, [claveAviso]); }, [claveAviso, uid]);
 
     const gustar = (o: Objetivo, on: boolean) => { if (uid) senal?.(claveDe(o), on ? 'me_gusta' : 'quitar_me_gusta'); void meGusta(o, on); };
     const quitar = async (p: Post) => {
@@ -52,7 +73,7 @@ export function Visor({ posts, artistas, senal, alQuitar }: {
         try { await postService.report(p.id, uid, 'contenido inapropiado'); toast.success('Gracias. Lo revisamos.'); } catch { toast.error('No se ha podido enviar. Prueba otra vez.'); }
     };
     const masDe = useCallback((r: Reel) => { const p = posts.find(x => x.id === r.id); if (p) setMas({ p }); }, [posts]);
-    const cerrarMas = useCallback(() => setMas(null), []), cerrarComentarios = useCallback(() => setComentarios(null), []);
+    const cerrarMas = useCallback(() => setMas(null), []), cerrarComentarios = useCallback(() => { setComentarios(null); if (conComentarios) quitaDeLaRuta('comentarios'); }, [conComentarios, quitaDeLaRuta]);
 
     return (
         <>
@@ -68,10 +89,10 @@ export function Visor({ posts, artistas, senal, alQuitar }: {
                     </div>
                 )}
             </Hoja>
-            <HojaComentarios destino={comentarios} onCerrar={cerrarComentarios} onComentado={d => { const c = claveDe(d.objetivo); mueve(c, 'comentarios', 1); senal?.(c, 'comentar'); }} onBorrado={d => mueve(claveDe(d.objetivo), 'comentarios', -1)} />
+            <HojaComentarios destino={comentarios ?? delAviso} onCerrar={cerrarComentarios} onComentado={d => { const c = claveDe(d.objetivo); mueve(c, 'comentarios', 1); senal?.(c, 'comentar'); }} onBorrado={d => mueve(claveDe(d.objetivo), 'comentarios', -1)} />
             {createPortal(
                 <AnimatePresence>
-                    {reel && cual >= 0 && (
+                    {elVideo && (
                         <ReelsViewer key="visor" reels={reels} initialIndex={cual} onClose={() => cierra('reel')} likedIds={gustan}
                             onLike={(r: Reel, on: boolean) => gustar(objetivoDeReel(r), on)} onComentar={(r: Reel) => setComentarios({ objetivo: objetivoDeReel(r), titulo: r.authorName })} onMas={masDe}
                             onSenal={(r: Reel, s) => senal?.(claveDeReel(r), s)} />

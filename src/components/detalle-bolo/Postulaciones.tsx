@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import type { ApplicationWithApplicant } from '../../services/applicationService';
 import { getArtistByUserId } from '../../services/artistService';
 import type { ProviderConFoto } from '../../services/explorarService';
@@ -38,8 +38,11 @@ export function Postulaciones({ lista, cubierto, onEscribir, onResponder, onCubr
 }) {
     const aceptado = lista?.find(a => a.status === 'accepted'), fichas = useFichas(lista?.map(a => a.applicantId) ?? []);
     const uno = lista?.filter(a => a.status === 'pending').length === 1 && !aceptado;
+    // Desde un aviso, o desde «Te toca contestar», se viene a ver quién es
+    const { hash, key } = useLocation(), ref = useRef<HTMLElement>(null), listos = lista !== null;
+    useEffect(() => { if (listos && hash === '#postulaciones') ref.current?.scrollIntoView(); }, [listos, hash, key]);
     return (
-        <section id="postulaciones" aria-label="Se han apuntado" className="scroll-mt-20">
+        <section ref={ref} id="postulaciones" aria-label="Se han apuntado" className="scroll-mt-20">
             <h2 className={SECCION}>{lista?.length === 0 ? 'Nadie todavía' : lista?.length === 1 ? 'Se ha apuntado uno' : `Se han apuntado${lista?.length ? ` ${lista.length}` : ''}`}</h2>
             {lista === null ? <div className="mt-3 h-16 animate-pulse rounded-[18px] bg-fill" aria-label="Cargando" />
                 : lista.length === 0 ? <p className="mt-2 max-w-[46ch] text-[17px] leading-snug text-muted-foreground">Cuando alguien se apunte, sale aquí con su mensaje. Compartir el enlace ayuda.</p>

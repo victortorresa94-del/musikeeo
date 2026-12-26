@@ -22,7 +22,7 @@ export function AjustesAvisos({ className }: { className?: string }) {
             <FilaCon nombre={`En ${aparato}`} nota={puede !== 'si' ? PORQUE[puede]() : 'Suena aunque no tengas la app abierta. Mientras tocas, no.'}>
                 {puede === 'si' && <Interruptor puesto={aqui} etiqueta={`Avisos en ${aparato}`} ocupado={ocupado} onClick={() => void cambia()} />}
             </FilaCon>
-            <FilaCon nombre="Por correo" nota={`Solo si no has abierto la app.${queda.correoOk ? '' : ' Hasta que confirmes tu correo, sin decirte quién es.'}`}>
+            <FilaCon nombre="Por correo" nota={`Solo si no lo has visto en la app.${queda.correoOk ? '' : ' Confirma tu correo, ahí arriba, y te dirá también quién es.'}`}>
                 <Interruptor puesto={queda.ajustes.correo} etiqueta="Avisos por correo" onClick={() => void pon('correo')} />
             </FilaCon>
             {DE_QUE.map(([que, nombre, nota]) => <FilaCon key={que} nombre={nombre} nota={nota}><Interruptor puesto={queda.ajustes[que]} etiqueta={`Avisos de ${nombre.toLowerCase()}`} onClick={() => void pon(que)} /></FilaCon>)}

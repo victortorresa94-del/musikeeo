@@ -8,6 +8,9 @@ import { chatService, type ChatPreview } from '../services/chatService';
 type Vistos = Record<string, number>;
 const clave = (uid: string) => `musikeeo-chats-vistos:${uid}`;
 
+/** Desde entonces, lo que se lee queda apuntado en la propia conversación */
+const SE_APUNTA = Date.parse('2026-12-26');
+
 const oyentes = new Set<() => void>();
 let version = 0;
 const avisar = () => { version++; oyentes.forEach(f => f()); };
@@ -38,8 +41,8 @@ function escuchar(uid: string) {
         escucha = nueva;
         nueva.cerrar = chatService.subscribeToChats(uid, lista => {
             if (escucha !== nueva) return;
-            // La primera vez en este aparato, lo que ya había no cuenta como nuevo
-            if (!leer(uid)) escribir(uid, Object.fromEntries(lista.map(c => [c.id, c.lastMessage?.timestamp ?? 0])));
+            // La primera vez en este aparato, lo de antes de que se apuntara no cuenta como nuevo
+            if (!leer(uid)) escribir(uid, Object.fromEntries(lista.map(c => [c.id, Math.min(c.lastMessage?.timestamp ?? 0, SE_APUNTA)])));
             nueva.chats = lista;
             avisar();
         });

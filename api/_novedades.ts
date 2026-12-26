@@ -99,7 +99,7 @@ async function deSolicitud(s: Sesion, id: string, que: 'apuntado' | 'respuesta')
     const x = await traer(s, 'applications', id), c = x?.campos, bolo = c && await traer(s, 'events', texto(c.eventId) || '-');
     // De quién es el bolo lo dice el bolo. La solicitud la escribe quien se apunta: podría poner a cualquiera
     if (!c || !bolo || bolo.campos.organizerId !== c.organizerId || c.applicantId === c.organizerId || !deAhora(que === 'apuntado' ? x.creado : x.cambiado)) return null;
-    const nombreBolo = `«${linea(bolo.campos.title, 60)}»`, a = `/eventos/${bolo.id}`, datos = deBolo(bolo), quien = await quienEs(s), { nombre } = quien;
+    const nombreBolo = `«${linea(bolo.campos.title, 60)}»`, a = `/eventos/${bolo.id}${que === 'apuntado' ? '#postulaciones' : ''}`, datos = deBolo(bolo), quien = await quienEs(s), { nombre } = quien;
     const comun = { que, hilo: `bolo_${bolo.id}`, a, quien, cuando: Date.now() };
     if (que === 'respuesta') {
         if (c.organizerId !== s.uid || (c.status !== 'accepted' && c.status !== 'rejected')) return null;
@@ -127,11 +127,13 @@ async function deComentario(s: Sesion, objetivo: string, id: string): Promise<No
     const [, tipo, ref] = objetivo.match(/^(post|artista)_(.+)$/) ?? [];
     if (!tipo) return null;
     const [c, suyo] = await Promise.all([traer(s, 'interacciones', objetivo, 'comentarios', id), traer(s, tipo === 'post' ? 'posts' : 'artists', ref)]);
-    const para = tipo === 'post' ? suyo?.campos.authorId : suyo?.campos.userId, foto = suyo?.campos.mediaType === 'image';
+    const para = tipo === 'post' ? suyo?.campos.authorId : suyo?.campos.userId, foto = suyo?.campos.mediaType === 'image', slug = texto(suyo?.campos.slug);
     if (!c || c.campos.autorId !== s.uid || !deAhora(c.creado) || typeof para !== 'string' || para === s.uid) return null;
     const quien = await quienEs(s);
     return {
-        para, que: 'comentario', hilo: `comentarios_${objetivo}`, cuando: Date.now(), a: tipo === 'artista' ? `/artist/${encodeURIComponent(texto(suyo?.campos.slug) || ref)}` : `/feed?${foto ? 'foto' : 'reel'}=${ref}`, quien,
+        para, que: 'comentario', hilo: `comentarios_${objetivo}`, cuando: Date.now(), quien,
+        // Con los comentarios abiertos (components/feed/Visor). El vídeo de un artista está en su ficha
+        a: `${tipo === 'post' ? `/feed?${foto ? 'foto' : 'reel'}=${ref}` : `${slug ? `/artist/${encodeURIComponent(slug)}` : `/profile/${para}`}?reel=artista-${ref}`}&comentarios=1`,
         enLista: `comentario_${id}`, titulo: `${quien.nombre} ha comentado ${foto ? 'tu foto' : 'tu vídeo'}`, texto: taparContacto(texto(c.campos.texto)).texto,
     };
 }
