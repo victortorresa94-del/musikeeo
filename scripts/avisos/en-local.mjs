@@ -1,5 +1,5 @@
 // La app con los avisos funcionando, en local y sin tocar nada de verdad. En una terminal:
-//   npx --yes firebase-tools emulators:start --only auth,firestore
+//   npx --yes firebase-tools@14 emulators:start --only auth,firestore     (las de después piden Java 25)
 // y en otra:
 //   node scripts/avisos/en-local.mjs     → http://localhost:5173
 // Las cuentas y los datos son los de los emuladores. Los correos no salen: cada uno se guarda como página

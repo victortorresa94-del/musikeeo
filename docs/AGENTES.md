@@ -42,7 +42,7 @@ posible. Resultado del 25-oct: con el perfil vacío (lo normal), el algoritmo pa
 ## 2. Red de agentes en tu ordenador (emulador)
 
 ```bash
-npx firebase-tools emulators:start --only auth,firestore      # terminal 1, déjalo abierto
+npx firebase-tools@14 emulators:start --only auth,firestore   # terminal 1, déjalo abierto
 node scripts/agentes/red-social.ts --sembrar                   # copia el catálogo público y crea los agentes
 node scripts/agentes/red-social.ts --rondas=20 --cada=30       # 20 rondas, una cada 30 s
 VITE_EMULADORES=1 npm run dev                                  # terminal 2 → http://localhost:5173/feed

@@ -85,6 +85,7 @@ Una rama tiene su enlace propio en Vercel. Víctor ve lo nuevo ahí antes de que
 - VITE_FIREBASE_APP_ID
 - ANTHROPIC_API_KEY ← server-side only (Vercel env), NO VITE_ prefix
 - CLAUDE_MODELO ← opcional; por defecto claude-opus-5-6 (claude-haiku-5-5 cuesta cuarenta veces menos)
+- AVISOS_SECRETO y AVISOS_CORREO ← los avisos por correo y las notificaciones (`docs/AVISOS.md`). Solo en el servidor; cambiar el secreto es empezar de cero
 - VITE_SPOTIFY_CLIENT_ID ← opcional, pública (Client ID de la app de Spotify, PKCE sin secreto): «Crear playlist» en el repertorio. Redirect URIs: https://www.musikeeo.com/spotify y https://musikeeo.com/spotify
 
 ## Acceso
@@ -93,6 +94,8 @@ Una rama tiene su enlace propio en Vercel. Víctor ve lo nuevo ahí antes de que
 - Requieren cuenta (→ /login con `state.from` y vuelta tras entrar): /messages, /mapa, /profile, /panel/*. Publicar, pedir y apuntarse se pueden empezar sin cuenta: se pide al enviar y no se pierde lo escrito
 - /cancionero es público y funciona sin cuenta (ver «Cancionero»)
 - /taller (13-nov, bolo de Pallejà): la chuleta del taller «El viaje de la rumba», abierta y sin cuenta. Es `public/paginas/taller-rumba.txt` pintada en un iframe con srcDoc (`pages/Taller.tsx`): no se abre como página suelta porque el service worker guarda cada navegación como /index.html y pisaría la app guardada. Sin letras (no van al repo)
+
+> 📌 **LOS AVISOS (correo, notificaciones y la lista) → [`docs/AVISOS.md`](docs/AVISOS.md):** qué avisa y qué no, cómo va por dentro y cómo se prueba.
 
 > 📌 **TODO LO QUE HA PEDIDO VÍCTOR DEL CANCIONERO, con sus palabras y su estado → [`docs/PETICIONES-CANCIONERO.md`](docs/PETICIONES-CANCIONERO.md).** Léelo antes de tocar el Cancionero y actualízalo el mismo día: *«que no se escape ni una de mis peticiones»*.
 
@@ -145,6 +148,20 @@ Project is in active development. Architecture is solid, marketplace sprint in p
 - `VITE_EMULADORES=1` (solo `npm run dev`) conecta a los emuladores; `VITE_FIREBASE_*` + `VITE_ENTORNO=pruebas` montan el entorno de pruebas con la misma app
 
 ## SESSION LOG
+
+### 2026-12-26 (Avisos: correo, notificaciones y la lista)
+
+> Víctor, al preguntarle si quería avisos por correo: *«Sí, claro, y notificaciones»*. Todo el detalle, en `docs/AVISOS.md`.
+
+**✅ Hecho:**
+- Suena el móvil o el PC, y si no abres la app te llega un correo: cuando te escriben o te proponen un trato, cuando se apuntan a tu bolo y cuando te aceptan. Los comentarios suenan, sin correo. Los me gusta, nada.
+- Lista de «Avisos» junto a los mensajes, ajustes para apagar cada cosa y la pregunta «¿Te avisamos cuando conteste?» después de pedir o publicar.
+- Tocando en directo no suena. Sin reglas nuevas de Firestore: la ficha de cada uno la guarda la cuenta del servidor.
+- De paso: el feed abre una publicación suelta por su enlace, «Volver» funciona aunque se haya llegado desde un correo (`hayAntes()`) y los botones del visor de vídeos caben en una línea.
+
+**❌ Pendiente:**
+- Oírlas en un iPhone de verdad.
+- Los registros DNS de musikeeo.com en Nominalia, para que los correos salgan de `avisos@musikeeo.com`. Hasta entonces salen por el remitente de reserva.
 
 ### 2026-12-24 y 25 (Rediseño entero: la app y la web, publicado el 25-dic a las 22:01)
 

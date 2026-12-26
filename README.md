@@ -24,7 +24,7 @@ npm run build
 **Ojo:** así, la app usa los datos de verdad de musikeeo.com. Para probar cosas, con datos de mentira:
 
 ```bash
-npx --yes firebase-tools emulators:start --only auth,firestore
+npx --yes firebase-tools@14 emulators:start --only auth,firestore
 VITE_EMULADORES=1 npm run dev
 ```
 
