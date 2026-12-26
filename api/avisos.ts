@@ -5,10 +5,13 @@
 //   aparato { suscripcion, callado? }                  que suene en este móvil o en este ordenador
 //   quitar { endpoint }                                que deje de sonar
 //   ajustes { correo?, mensajes?, bolos?, comentarios? }
+//   lista                                              cómo queda, sin dar nada por visto: ha llegado algo con la app
+//                                                      delante, y puede que delante no haya nadie
 //   visto                                              ha mirado la lista de «Avisos»
 //   borrar                                             ha borrado su cuenta
 // /api/avisos?baja=<ficha>.<sello>   «No quiero estos correos», sin tener que entrar (va en cada correo)
-// /api/avisos?salud=<sello>          mira que todo esté puesto en este despliegue. No dice ningún secreto
+// /api/avisos?salud=<sello>          mira que todo esté puesto en este despliegue. No dice ningún secreto. `detras`:
+//                                    la última vez que /api/avisar?salud= llegó al final de su espera
 
 import { cambiar, clavesPush, esBuzon, escribirA, hayAvisos, igual, leerFicha, llamar, nombreDeFicha, nueva, sello, vaciar, type Ajustes, type Aparato, type Ficha } from './_avisos.js';
 import { correo, paginaSuelta } from './_correos.js';
@@ -73,9 +76,9 @@ async function baja(req: Peticion, res: Respuesta, de: string) {
 async function salud() {
     const nombre = nombreDeFicha('salud'), ahora = Date.now();
     await cambiar(nombre, f => ({ ...(f ?? nueva({ uid: 'salud', correo: '', correoOk: false })), abierta: ahora }));
-    const ficha = (await leerFicha(nombre))?.abierta === ahora;
+    const suya = await leerFicha(nombre);
     const sale = await escribirA('delivered@resend.dev', correo({ asunto: 'Prueba de los avisos', previo: '', titulo: 'Prueba de los avisos', parrafo: 'Si esto ha salido, los correos funcionan.', boton: { texto: 'Abrir Musikeeo', a: WEB }, motivo: 'Es una prueba.', baja: WEB }), { id: `salud-${ahora}`, baja: WEB });
-    return { donde: process.env.VERCEL_ENV ?? 'local', ficha, correo: sale, clave: clavesPush().publicKey };
+    return { donde: process.env.VERCEL_ENV ?? 'local', ficha: suya?.abierta === ahora, detras: suya?.vistoEl, correo: sale, clave: clavesPush().publicKey };
 }
 
 export default async function handler(req: Peticion, res: Respuesta) {
@@ -94,6 +97,7 @@ export default async function handler(req: Peticion, res: Respuesta) {
         switch (b.accion) {
             case 'hola': return res.status(200).json(await queda(f => hola(f, nombre, b)));
             case 'ajustes': return res.status(200).json(await queda(f => ({ ...f, ajustes: { ...f.ajustes, ...deAjustes(b) } })));
+            case 'lista': return res.status(200).json(await queda(f => f));
             case 'visto': return res.status(200).json(await queda(f => f.lista.some(x => x.cuando > f.vistoEl) ? { ...f, vistoEl: ahora } : f));
             case 'quitar': return res.status(200).json(await queda(f => ({ ...f, aparatos: f.aparatos.filter(a => a.endpoint !== b.endpoint) })));
             case 'borrar': await vaciar(nombre); return res.status(200).json({ borrado: true });

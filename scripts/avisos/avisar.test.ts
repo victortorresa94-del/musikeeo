@@ -4,6 +4,7 @@ import { acaba, avanza, como, correos, docs, fallos, gente, llama, mira, movil, 
 
 const { default: avisar } = await import('../../api/avisar');
 const { default: avisos } = await import('../../api/avisos');
+const { sello } = await import('../../api/_avisos');
 
 for (const [uid, nombre] of [['marta', 'Marta Vidal'], ['cataleya', 'Cataleya'], ['pau', 'Pau Riba'], ['sala', 'La Fragua']]) {
     gente[uid] = { email: `${uid}@correo.es`, emailVerified: true };
@@ -186,6 +187,18 @@ await prueba('un sí va también por correo; un no, solo a «Avisos»', async ()
     assert.equal((suyo('pau').lista as { titulo: string }[])[0].titulo, 'Esta vez no ha sido: «Banda para Nochevieja»');
 });
 
+await prueba('una ventana abierta sin nadie delante no le quita el correo', async () => {
+    await deCero();
+    await abre('sala'); await avanza(120);
+    pon('applications/s9', { eventId: 'e1', applicantId: 'marta', organizerId: 'sala', status: 'pending', message: '' });
+    await como(avisar, 'marta', { que: 'apuntado', solicitud: 's9' }); await avanza(5);
+    // Lo que hace la app al enseñarlo: trae la lista, y nada más
+    const r = await como(avisos, 'sala', { accion: 'lista' });
+    assert.deepEqual((r.cuerpo.lista as { titulo: string }[]).map(x => x.titulo), ['Marta Vidal se ha apuntado a «Banda para Nochevieja»']);
+    await acaba();
+    assert.equal(correos.length, 1);
+});
+
 await prueba('un comentario en su vídeo suena y queda en la lista, sin correo', async () => {
     await deCero();
     const m = movil('cataleya-8');
@@ -351,6 +364,17 @@ await prueba('al borrar la cuenta no queda nada suyo', async () => {
     assert.deepEqual(mira(donde), { participants: ['robot', 'robot'], updatedAt: 0 });
     await como(avisar, 'marta', escribe('marta', 'cataleya', 'Hola')); await acaba();
     assert.deepEqual([m.suena.length, correos.length], [0, 0]);
+});
+
+await prueba('la prueba de salud dice si se sigue cuatro minutos después de haber contestado', async () => {
+    await deCero();
+    const salud = sello('salud', 'mira'), detras = async () => (await llama(avisos, { method: 'GET', query: { salud } })).cuerpo.detras;
+    assert.equal((await llama(avisar, { method: 'GET', query: { salud: 'x'.repeat(43) } })).estado, 404);
+    await detras(); await avanza(1);
+    const { estado, cuerpo } = await llama(avisar, { method: 'GET', query: { salud } });
+    assert.equal(estado, 202);
+    await avanza(230); assert.notEqual(await detras(), cuerpo.desde);
+    await avanza(15); assert.equal(await detras(), cuerpo.desde);
 });
 
 await prueba('dos a la vez no se pisan', async () => {

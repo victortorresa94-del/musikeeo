@@ -18,6 +18,7 @@ Mejor uno al día que importe que cinco que molesten:
 
 - **No llega lo que ya estás viendo.** Se espera 2,5 s antes de sonar: si tienes la conversación abierta, nada.
 - **El correo es el último recurso.** Sale si no has abierto la app: 4 minutos después de sonar, o 1 si no tienes ningún aparato encendido.
+- **Dejarse la app abierta no es verla.** Con ella delante sale un cartel, pero el correo solo se para si tocas algo: en el ordenador de casa puede que no haya nadie.
 - **Uno por conversación o por bolo** hasta que abras la app o pase un día. Si te escriben tres mensajes, van los tres en el mismo.
 - **Topes:** 10 correos al día por persona, y 40 al día provocados por una misma persona.
 - **Tocando no suena:** en Tocar, «En directo» y el escenario de una canción, ese móvil se calla. El correo sí sale.
@@ -72,7 +73,7 @@ npx --yes firebase-tools@14 emulators:start --only auth,firestore
 node scripts/avisos/en-local.mjs   # http://localhost:5173. Los correos no salen: se guardan como páginas
 ```
 
-**En un despliegue:** `/api/avisos?salud=<sello>` dice dónde está (`production` o `preview`), si guarda, por qué remitente ha salido un correo de prueba (a un buzón de Resend que no es de nadie) y la clave pública. El sello se saca del secreto al crearlo, porque después Vercel ya no lo enseña:
+**En un despliegue:** `/api/avisos?salud=<sello>` dice dónde está (`production` o `preview`), si guarda, por qué remitente ha salido un correo de prueba (a un buzón de Resend que no es de nadie) y la clave pública. `/api/avisar?salud=<sello>` prueba lo que solo se ve en Vercel, que se siga trabajando cuatro minutos después de haber contestado: dice la hora (`desde`) y, pasado ese rato, la primera tiene que enseñar la misma en `detras`. El sello, el mismo para las dos, se saca del secreto al crearlo, porque después Vercel ya no lo enseña:
 
 ```bash
 AVISOS_SECRETO=… node -e "const c=require('crypto'),k=Buffer.from(c.hkdfSync('sha256',process.env.AVISOS_SECRETO,'musikeeo-avisos','salud',32));console.log(c.createHmac('sha256',k).update('mira').digest('base64url'))"

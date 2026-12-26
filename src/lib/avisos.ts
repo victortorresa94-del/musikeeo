@@ -42,7 +42,7 @@ export function aRuta(a: unknown, origen: string): string | null {
 const MINUTO = 60_000;
 /** ¿Hay que decirle al servidor que está usando la app? Si ha llegado algo después de la última vez, ya:
  *  lo está viendo aquí y no hace falta un correo. Si no, de vez en cuando */
-export const tocaDecirlo = (ahora: number, dicho: number, ultimoMensaje: number) => ahora - dicho > 5 * MINUTO || (ultimoMensaje > dicho && ahora - dicho > 10_000);
+export const tocaDecirlo = (ahora: number, dicho: number, ultimo: number) => ahora - dicho > 5 * MINUTO || (ultimo > dicho && ahora - dicho > 10_000);
 
 // ——— Lo que queda por avisar ———
 // Sin cobertura, el mensaje se queda en el móvil y sale solo más tarde, quizá con la app ya cerrada. Lo que

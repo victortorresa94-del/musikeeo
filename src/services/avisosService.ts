@@ -28,13 +28,15 @@ const pon = (uid: string, queda: Queda | null) => { estado = { uid, queda: queda
 const conTope = <T>(p: Promise<T>, ms: number) => new Promise<T>((ok, mal) => { const t = window.setTimeout(() => mal(new Error('Tarda demasiado')), ms); p.then(ok, mal).finally(() => window.clearTimeout(t)); });
 const suscripcion = async () => (await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription()) ?? undefined;
 
+/** Quien está borrando su cuenta: que nada de lo que toque mientras tanto le vuelva a abrir la ficha */
+let borrada = '';
 /** Una llamada detrás de otra: si se cruzaran, la respuesta vieja pisaría a la nueva */
 let cola: Promise<unknown> = Promise.resolve();
 /** Contesta el estado HTTP; 0 si no se ha llegado al servidor */
 function pide(accion: string, datos: Record<string, unknown> = {}): Promise<number> {
     const va = cola.then(async () => {
         const quien = auth.currentUser;
-        if (!quien) return 0;
+        if (!quien || quien.uid === borrada) return 0;
         const [sesion, s] = await Promise.all([quien.getIdToken(), suscripcion()]);
         // Con una rayita la red no falla, se queda colgada: a los 25 s pasa la siguiente
         const r = await conTope(fetch('/api/avisos', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sesion}` }, body: JSON.stringify({ accion, endpoint: s?.endpoint, ...datos }) }), 25_000);
@@ -102,7 +104,10 @@ export function hola(mas: { correo?: string } = {}) {
     dicho = Date.now();
     return pide('hola', tocan ? { ...mas, tocando: true } : { ...mas });
 }
-export function sigueAqui(ultimoMensaje = 0) { if (estado.queda && !tocan && document.visibilityState === 'visible' && tocaDecirlo(Date.now(), dicho, ultimoMensaje)) void hola(); }
+/** Ha llegado algo con la app delante: se enseña, pero no se da por visto. Puede que delante no haya nadie */
+export const refrescar = () => pide('lista');
+/** `ultimo`: cuándo ha llegado lo último que tiene sin ver */
+export function sigueAqui(ultimo = 0) { if (estado.queda && !tocan && document.visibilityState === 'visible' && tocaDecirlo(Date.now(), dicho, ultimo)) void hola(); }
 /** Se está tocando con este aparato: que no suene. Devuelve cómo acabar */
 export function enSilencio() {
     if (++tocan === 1 && encendidoAqui()) void hola();
@@ -151,6 +156,7 @@ export async function borrarAvisos() {
     await s?.unsubscribe().catch(() => false);
     const r = await pide('borrar');
     if (r >= 500 && r !== 503) throw new Error(`No se han borrado los avisos (${r})`);
+    borrada = estado.uid;
 }
 /** Para «Descargar mis datos» */
 export const misAvisos = () => estado.queda && { ajustes: estado.queda.ajustes, aparatos: estado.queda.aparatos, avisos: estado.queda.lista };

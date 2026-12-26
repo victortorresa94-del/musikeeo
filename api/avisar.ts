@@ -10,9 +10,12 @@
 // 3. Si pasa un rato y no ha abierto la app, un correo. Uno por conversación o por bolo hasta que la abra
 //    o pase un día, y diez al día como mucho.
 // Qué se cuenta y a quién, en api/_novedades.ts.
+//
+// GET /api/avisar?salud=<sello> prueba lo único que depende de Vercel: seguir cuatro minutos después de haber
+// contestado. Si llega al final lo apunta, y se ve en /api/avisos?salud=
 
 import { waitUntil } from '@vercel/functions';
-import { cambiar, escribirA, hayAvisos, llamar, nombreDeFicha, nueva, pausa, sello, type Ajustes, type Que } from './_avisos.js';
+import { cambiar, escribirA, hayAvisos, igual, llamar, nombreDeFicha, nueva, pausa, sello, type Ajustes, type Que } from './_avisos.js';
 import { correo } from './_correos.js';
 import { FalloFirestore, quienEs } from './_firestore.js';
 import { WEB, deLista, novedad, type Novedad } from './_novedades.js';
@@ -79,13 +82,20 @@ async function avisa(n: Novedad, yo: { uid: string }) {
     await cambiar(nombre, f => f && { ...f, correos: Object.fromEntries([...Object.entries(f.correos).filter(([k]) => k !== n.hilo), ...(antes ? [[n.hilo, antes] as const] : [])]) });
 }
 
-interface Peticion { method?: string; headers?: Cabeceras; body?: unknown }
+interface Peticion { method?: string; headers?: Cabeceras; query?: Record<string, string | string[] | undefined>; body?: unknown }
 interface Respuesta { status(code: number): Respuesta; json(body: unknown): unknown; setHeader(name: string, value: string): unknown }
 const queSea = (e: unknown) => e instanceof Error ? e.message.slice(0, 200) : 'desconocido';
 
 export default async function handler(req: Peticion, res: Respuesta) {
     res.setHeader('Cache-Control', 'no-store');
     if (!hayAvisos()) return res.status(503).json({ error: 'Sin avisos' });
+    const salud = req.query?.salud;
+    if (typeof salud === 'string') {
+        if (!igual(salud, sello('salud', 'mira')) || espera('salud', 6, 10 * MINUTO)) return res.status(404).json({ error: 'No hay nada aquí' });
+        const desde = Date.now();
+        waitUntil(pausa(ESPERA.haSonado).then(() => cambiar(nombreDeFicha('salud'), f => f && { ...f, vistoEl: desde })).catch(e => console.error('avisos: salud', queSea(e))));
+        return res.status(202).json({ desde });
+    }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Solo POST' });
     try {
         const idToken = cabecera(req.headers, 'authorization')?.replace(/^Bearer /, '') ?? '', yo = await quienEs(idToken);

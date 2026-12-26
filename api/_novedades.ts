@@ -105,7 +105,7 @@ async function deSolicitud(s: Sesion, id: string, que: 'apuntado' | 'respuesta')
         if (c.organizerId !== s.uid || (c.status !== 'accepted' && c.status !== 'rejected')) return null;
         const si = c.status === 'accepted', titulo = si ? `Estás dentro de ${nombreBolo}` : `Esta vez no ha sido: ${nombreBolo}`;
         return {
-            ...comun, para: String(c.applicantId), enLista: `respuesta_${id}_${c.status}`, titulo, texto: si ? [`${nombre} te ha dicho que sí`, enUnaLinea(datos)].filter(Boolean).join('. ') : 'Hay más bolos abiertos en Musikeeo.',
+            ...comun, para: String(c.applicantId), enLista: `respuesta_${id}_${c.status}`, titulo, texto: si ? [`${nombre} te ha dicho que sí`, enUnaLinea(datos)].filter(Boolean).join('. ') : 'Mira en Bolos qué más hay.',
             // Para un no, no se manda un correo
             correo: si ? async () => ({ asunto: titulo, titulo, previo: enUnaLinea(datos), quien: { ...quien, linea: 'Te ha dicho que sí' }, filas: enFilas(datos), boton: { texto: 'Ver el bolo', a: WEB + a } }) : undefined,
         };

@@ -2,10 +2,11 @@ import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
+import { useAvisos } from '../../hooks/useAvisos';
 import { chatSinLeer, useMisChats } from '../../hooks/useSinLeer';
 import { aRuta } from '../../lib/avisos';
 import { enDirecto } from '../../lib/directo';
-import { empezar, enSilencio, hola, sigueAqui } from '../../services/avisosService';
+import { empezar, enSilencio, hola, refrescar, sigueAqui } from '../../services/avisosService';
 
 /** Los avisos mientras la app está abierta (docs/AVISOS.md): le dice al servidor que estás aquí, para que no
  *  te escriba lo que ya ves; calla este aparato mientras tocas, y enseña lo que llega sin salir de donde estás */
@@ -37,7 +38,7 @@ export default function AvisosEnMarcha() {
             // En una canción, un repertorio o tocando, ni un cartel. Y en la pantalla a la que lleva, ya se ve
             if (enDirecto(donde.pathname) || a === donde.pathname + donde.search) return;
             toast(data.titulo, { description: data.texto, ...(a ? { action: { label: 'Ver', onClick: () => navigate(a) } } : {}) });
-            if (!a?.startsWith('/messages?chat=')) void hola(); // la lista de «Avisos». Los mensajes llegan solos
+            if (!a?.startsWith('/messages?chat=')) void refrescar(); // la lista de «Avisos». Los mensajes llegan solos
         };
         sw.addEventListener('message', oye);
         return () => sw.removeEventListener('message', oye);
@@ -49,8 +50,8 @@ export default function AvisosEnMarcha() {
 /** Al moverse por la app, lo que acaba de llegar ya lo ve en el sobre. Solo al tocar algo: una ventana
  *  abierta en un ordenador donde no hay nadie no puede quitarle los correos */
 function SigueAqui() {
-    const { uid, chats, vistos } = useMisChats(), { key } = useLocation(), ultimo = useRef(0);
-    const nuevo = uid ? chats.reduce((n, c) => chatSinLeer(c, uid, vistos) ? Math.max(n, c.lastMessage!.timestamp) : n, 0) : 0;
+    const { uid, chats, vistos } = useMisChats(), aviso = useAvisos().queda?.lista[0]?.cuando ?? 0, { key } = useLocation(), ultimo = useRef(0);
+    const nuevo = uid ? chats.reduce((n, c) => chatSinLeer(c, uid, vistos) ? Math.max(n, c.lastMessage!.timestamp) : n, aviso) : 0;
     useEffect(() => { ultimo.current = nuevo; }, [nuevo]);
     useEffect(() => { sigueAqui(ultimo.current); }, [key]);
     useEffect(() => {
