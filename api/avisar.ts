@@ -45,7 +45,9 @@ async function avisa(n: Novedad, yo: { uid: string }) {
     // Sin ficha: no ha abierto la app desde que hay avisos, o es una cuenta de muestra
     if (!f || repetido || !f.ajustes[DE[n.que]]) return;
 
-    const { bien, sinBuzon } = await llamar(f.aparatos.filter(x => (x.silencio ?? 0) < Date.now()), { ...n, foto: n.quien.foto, globo: f.sinAbrir.length });
+    // Lo que se encendió en un enlace de prueba no suena con lo de musikeeo.com: en un mismo móvil sonaría dos veces
+    const suenan = f.aparatos.filter(x => (x.silencio ?? 0) < Date.now() && !(x.prueba && process.env.VERCEL_ENV === 'production'));
+    const { bien, sinBuzon } = await llamar(suenan, { ...n, foto: n.quien.foto, globo: f.sinAbrir.length });
     if (sinBuzon.length) await cambiar(nombre, f => f && { ...f, aparatos: f.aparatos.filter(x => !sinBuzon.includes(x.endpoint)) });
 
     if (!n.correo || !f.ajustes.correo || !f.correo) return;

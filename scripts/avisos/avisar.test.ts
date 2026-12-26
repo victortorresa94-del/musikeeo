@@ -299,6 +299,21 @@ await prueba('un móvil que ya no está se quita solo', async () => {
     assert.deepEqual([suyo('cataleya').aparatos, correos.length], [[], 1], 'y como no ha sonado, el correo sale al minuto');
 });
 
+await prueba('el mismo móvil encendido en un enlace de prueba y en musikeeo.com suena una vez, no dos', async () => {
+    await deCero();
+    const enPrueba = movil('cataleya-prueba'), deVerdad = movil('cataleya-verdad'), en = (donde?: string) => { if (donde) process.env.VERCEL_ENV = donde; else delete process.env.VERCEL_ENV; };
+    await abre('cataleya');
+    en('preview'); await enciende('cataleya', enPrueba);
+    en('production'); await enciende('cataleya', deVerdad); await avanza(120);
+    await como(avisar, 'marta', escribe('marta', 'cataleya', 'Hola')); await avanza(5);
+    assert.deepEqual([enPrueba.suena.length, deVerdad.suena.length], [0, 1]);
+    en('preview');
+    await como(avisar, 'marta', escribe('marta', 'cataleya', 'Desde el enlace de prueba')); await avanza(5);
+    assert.deepEqual([enPrueba.suena.length, deVerdad.suena.length], [1, 2], 'y en el enlace se puede probar entero');
+    en();
+    await acaba();
+});
+
 await prueba('no se puede avisar con lo que ha hecho otro, ni con algo viejo, ni con un bolo que no es suyo', async () => {
     await deCero();
     await abre('cataleya'); await avanza(120);

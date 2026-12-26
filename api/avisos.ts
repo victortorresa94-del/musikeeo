@@ -51,7 +51,7 @@ function hola(f: Ficha, nombre: string, b: Record<string, unknown>): Ficha {
 function deSuscripcion(x: unknown, origen: string): Aparato | null {
     const { endpoint, keys } = (x ?? {}) as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } }, { p256dh, auth } = keys ?? {};
     const clave = (v: unknown, de: number, a: number): v is string => typeof v === 'string' && v.length >= de && v.length <= a && /^[\w+/=-]+$/.test(v);
-    return esBuzon(endpoint) && clave(p256dh, 80, 100) && clave(auth, 16, 40) ? { endpoint, p256dh, auth, origen, desde: Date.now() } : null;
+    return esBuzon(endpoint) && clave(p256dh, 80, 100) && clave(auth, 16, 40) ? { endpoint, p256dh, auth, origen, desde: Date.now(), ...(process.env.VERCEL_ENV === 'preview' && { prueba: true }) } : null;
 }
 
 const deAjustes = (b: Record<string, unknown>): Partial<Ajustes> => Object.fromEntries((['correo', 'mensajes', 'bolos', 'comentarios'] as const).filter(k => typeof b[k] === 'boolean').map(k => [k, b[k]]));
@@ -75,7 +75,7 @@ async function salud() {
     await cambiar(nombre, f => ({ ...(f ?? nueva({ uid: 'salud', correo: '', correoOk: false })), abierta: ahora }));
     const ficha = (await leerFicha(nombre))?.abierta === ahora;
     const sale = await escribirA('delivered@resend.dev', correo({ asunto: 'Prueba de los avisos', previo: '', titulo: 'Prueba de los avisos', parrafo: 'Si esto ha salido, los correos funcionan.', boton: { texto: 'Abrir Musikeeo', a: WEB }, motivo: 'Es una prueba.', baja: WEB }), { id: `salud-${ahora}`, baja: WEB });
-    return { ficha, correo: sale, clave: clavesPush().publicKey };
+    return { donde: process.env.VERCEL_ENV ?? 'local', ficha, correo: sale, clave: clavesPush().publicKey };
 }
 
 export default async function handler(req: Peticion, res: Respuesta) {

@@ -53,7 +53,7 @@ Cada cosa se enciende y se apaga en Ajustes. Cada correo lleva su «No quiero es
 - **Android y ordenador:** en Chrome, Edge y Firefox, también sin instalar. En un Mac, también en Safari.
 - **iPhone:** solo con Musikeeo en la pantalla de inicio (iOS 16.4 o más). Ese icono tiene su propia sesión: hay que entrar otra vez desde él. En Safari sin instalar, la app lo explica en vez de preguntar.
 - **Dentro de Instagram o WhatsApp**, no se puede. Llega por correo.
-- Una notificación solo suena en la dirección donde se encendió: la de un enlace de prueba no vale para musikeeo.com.
+- Una notificación solo suena en la dirección donde se encendió: la de un enlace de prueba no vale para musikeeo.com. Y con lo que pasa en musikeeo.com no suenan los aparatos encendidos en un enlace de prueba (`prueba` en la ficha): el mismo móvil sonaría dos veces.
 
 ## Por dónde salen los correos
 
@@ -72,7 +72,7 @@ npx --yes firebase-tools@14 emulators:start --only auth,firestore
 node scripts/avisos/en-local.mjs   # http://localhost:5173. Los correos no salen: se guardan como páginas
 ```
 
-**En un despliegue:** `/api/avisos?salud=<sello>` dice si guarda, por qué remitente ha salido un correo de prueba (a un buzón de Resend que no es de nadie) y la clave pública. El sello se saca del secreto al crearlo, porque después Vercel ya no lo enseña:
+**En un despliegue:** `/api/avisos?salud=<sello>` dice dónde está (`production` o `preview`), si guarda, por qué remitente ha salido un correo de prueba (a un buzón de Resend que no es de nadie) y la clave pública. El sello se saca del secreto al crearlo, porque después Vercel ya no lo enseña:
 
 ```bash
 AVISOS_SECRETO=… node -e "const c=require('crypto'),k=Buffer.from(c.hkdfSync('sha256',process.env.AVISOS_SECRETO,'musikeeo-avisos','salud',32));console.log(c.createHmac('sha256',k).update('mira').digest('base64url'))"
