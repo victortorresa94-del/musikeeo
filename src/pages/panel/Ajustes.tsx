@@ -11,6 +11,7 @@ import { errorDe } from '../../lib/miPase';
 import type { UserMode } from '../../types';
 import { descargarMisDatos, entraCon } from '../../services/cuentaService';
 import { userService } from '../../services/userService';
+import { AjustesAvisos } from '../../components/avisos/AjustesAvisos';
 import { PonerFoto } from '../../components/colgar/Extras';
 import { Cabecera } from '../../components/layout/Cabecera';
 import { Icono } from '../../components/layout/iconos';
@@ -119,6 +120,8 @@ export default function Ajustes() {
                     <FilaCon nombre="Correo" nota={<span className="[overflow-wrap:anywhere]">{correo}</span>}>{!user.emailVerified && <button type="button" onClick={() => void confirma()} className={CORTO}>Confirmar</button>}</FilaCon>
                     <FilaCon nombre="Contraseña" nota={con === 'clave' ? 'Te mandamos un enlace para cambiarla' : 'Entras con Google'}>{con === 'clave' && <button type="button" onClick={() => void clave()} className={CORTO}>Cambiar</button>}</FilaCon>
                 </Filitas>
+
+                <AjustesAvisos className="mt-9" />
 
                 <Filitas titulo="La app" className="mt-9">
                     <FilaCon nombre="Aspecto"><SelectorTema isDark={isDark} claro={setLight} oscuro={setDark} /></FilaCon>

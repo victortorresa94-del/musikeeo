@@ -2,7 +2,7 @@ import LegalPageLayout from './LegalPageLayout';
 
 export default function PrivacyPolicy() {
     return (
-        <LegalPageLayout title="Política de privacidad" updatedAt="2026-12-25">
+        <LegalPageLayout title="Política de privacidad" updatedAt="2026-12-26">
             <p>
                 En Musikeeo nos tomamos en serio tu privacidad. Esta política explica qué
                 datos recogemos, con qué finalidad, cuál es la base legal del tratamiento,
@@ -24,6 +24,7 @@ export default function PrivacyPolicy() {
                 <li><strong>Datos de cuenta:</strong> nombre/usuario, email, contraseña (cifrada por Firebase Auth), rol (músico, técnico, promotor, tienda), ubicación, foto de perfil.</li>
                 <li><strong>Datos de perfil profesional:</strong> biografía, géneros, servicios, equipo, disponibilidad, multimedia (fotos y vídeos).</li>
                 <li><strong>Contenidos generados por el usuario:</strong> anuncios del marketplace, eventos publicados, mensajes, valoraciones.</li>
+                <li><strong>Datos de los avisos:</strong> la dirección que crea tu navegador para que suene cada aparato, cuándo abriste la app por última vez, hasta dónde has leído cada conversación y tus últimos 40 avisos.</li>
                 <li><strong>Datos de uso:</strong> registros de actividad, dirección IP, identificadores del dispositivo, páginas visitadas (para seguridad y mejora del servicio).</li>
             </ul>
 
@@ -38,6 +39,7 @@ export default function PrivacyPolicy() {
                     <tr><td>Permitir el contacto entre usuarios (mensajes internos)</td><td>Ejecución del contrato</td></tr>
                     <tr><td>Ocultar teléfonos, emails y enlaces de mensajería en el chat hasta que las dos partes aceptan el trato</td><td>Interés legítimo (Art. 6.1.f): prevenir fraudes y proteger los acuerdos hechos en Musikeeo</td></tr>
                     <tr id="mapa"><td>Mostrarte en el mapa de quién hay cerca, en una zona aproximada (unos 500 m), si lo activas. Solo para mayores de 18 años. «Estoy aquí ahora» caduca solo a las 4 horas; tu posición exacta no sale de tu dispositivo, solo se guarda la zona, y solo la ven quienes tienen cuenta. El mapa es un dibujo nuestro: no se pide a ninguna otra empresa, así que nadie más ve qué zona miras</td><td>Consentimiento (Art. 6.1.a RGPD): lo retiras cuando quieras quitándote del mapa, en el propio mapa o en los ajustes</td></tr>
+                    <tr id="avisos"><td>Avisarte de lo que te pasa en Musikeeo: quién te escribe o te pide algo, quién se apunta a tu bolo, quién te dice que sí y qué comentan de lo tuyo. Con un correo, si no has abierto la app, y con una notificación en tu móvil o en tu ordenador, si las enciendes</td><td>Ejecución del contrato para la lista de avisos y los correos: son parte del servicio, no publicidad, y los correos los apagas en los ajustes o desde el propio correo. Consentimiento (Art. 6.1.a) para las notificaciones: lo das al permitirlas y lo retiras apagándolas</td></tr>
                     <tr><td>Seguridad de la plataforma, prevención de fraude y abusos</td><td>Interés legítimo (Art. 6.1.f)</td></tr>
                     <tr><td>Analítica agregada para mejorar el servicio</td><td>Consentimiento (Art. 6.1.a)</td></tr>
                     <tr><td>Comunicaciones comerciales propias</td><td>Consentimiento</td></tr>
@@ -66,6 +68,8 @@ export default function PrivacyPolicy() {
                 <li><strong>Google LLC (Firebase / Google Cloud)</strong> — alojamiento, autenticación, base de datos, almacenamiento de archivos.</li>
                 <li><strong>Vercel Inc.</strong> — hosting de la aplicación y funciones serverless.</li>
                 <li><strong>Anthropic Ireland, Limited (Claude)</strong> — la inteligencia artificial que contesta por el asistente &laquo;Rodrigo&raquo; cuando lo usas. Le llega lo que escribes en esa conversación y lo que ya es público en Musikeeo (fichas, bolos y anuncios), nunca los datos de tu cuenta. También resume la web pública (o el Instagram, o la bio) que pegas al crear tu perfil, para proponerte los campos: le enviamos el texto de esa página sin teléfonos, emails ni enlaces. No guardamos la página descargada: solo los campos que aceptas y guardas en tu perfil. Anthropic borra lo que recibe en un plazo máximo de 30 días, salvo que la ley o un incumplimiento de sus normas de uso obliguen a conservarlo más tiempo, y no lo usa para entrenar sus modelos.</li>
+                <li><strong>Plus Five Five, Inc. (Resend)</strong> — envía los correos de aviso, desde sus servidores en Irlanda. Le llega tu email y lo que dice el correo: quién te escribe y qué te dice.</li>
+                <li><strong>Apple, Google, Mozilla y Microsoft</strong> — entregan las notificaciones, cada uno las de su navegador, solo si las enciendes. Van cifradas: lo que dicen solo lo puede leer tu dispositivo.</li>
                 <li><strong>Functional Software, Inc. (Sentry)</strong> — registro de errores técnicos de la aplicación, cuando está activado.</li>
             </ul>
             <p>

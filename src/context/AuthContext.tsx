@@ -3,6 +3,7 @@ import { type User as FirebaseUser, onAuthStateChanged, GoogleAuthProvider, sign
 import { auth, db } from "../lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import type { User } from "../types";
+import { despedirse } from '../services/avisosService';
 import { userService } from '../services/userService';
 import { marcarSesion } from '../lib/sesion';
 
@@ -126,6 +127,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const logout = async () => {
         const uidToClear = user?.uid;
         try {
+            await despedirse(); // que este aparato deje de sonar con lo de esta cuenta
             await signOut(auth);
             marcarSesion(false);
             setUser(null);

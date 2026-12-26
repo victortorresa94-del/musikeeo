@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { InvitaAvisos } from '../../components/avisos/InvitaAvisos';
 import { ciudadCorta, precioBolo } from '../../components/bolos/tablon';
 import { HojaPreguntar } from '../../components/escenario/HojaPreguntar';
 import { Carta } from '../../components/ficha/Carta';
@@ -169,6 +170,7 @@ function LaFicha({ slug, id }: { slug?: string; id?: string }) {
                         : muestra ? <p className="mt-4 rounded-[16px] bg-fill px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{AVISO_EJEMPLO}</p>
                             : enviado && <p className="mt-4 rounded-[16px] bg-pastel-menta px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">Pedido enviado. {f.trato} te {f.varios ? 'contestan' : 'contesta'} en Mensajes.</p>}
                 </div>
+                {enviado && <InvitaAvisos pregunta={`¿Te avisamos cuando ${f.varios ? 'contesten' : 'conteste'}?`} className="mt-3" />}
             </>}
             lado={<>
                 {precio && <div className="mt-6">{precio}</div>}

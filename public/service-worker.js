@@ -155,3 +155,58 @@ self.addEventListener("fetch", (event) => {
         fetch(req).catch(() => caches.match(req).then((r) => r || Response.error()))
     );
 });
+
+// ——— Los avisos (docs/AVISOS.md) ———
+// Vienen escritos como los pide Apple: el iPhone con iOS 18.4 o más los enseña él solo, y los demás
+// móviles y ordenadores los leen aquí
+const ventanas = () => self.clients.matchAll({ type: "window", includeUncontrolled: true });
+// Safari quita el permiso a quien recibe uno y no lo enseña. Chrome y Firefox dejan callarlo si la app
+// está delante
+const SIEMPRE = /AppleWebKit\//.test(self.navigator.userAgent) && !/Chrom(e|ium)\//.test(self.navigator.userAgent);
+
+// Le dice algo a la app abierta (components/avisos/AvisosEnMarcha.tsx). false si no contesta: está
+// dormida, o es la web
+const dile = (ventana, algo, tope) => new Promise((ok) => {
+    const { port1, port2 } = new MessageChannel();
+    const t = setTimeout(() => ok(false), tope);
+    port1.onmessage = () => { clearTimeout(t); ok(true); };
+    ventana.postMessage(algo, [port2]);
+});
+
+async function avisar(x) {
+    const n = x.notification || {}, titulo = n.title || "Musikeeo", texto = n.body || "Tienes algo nuevo";
+    const a = n.navigate || "/messages", numero = Number(x.app_badge) || 0;
+    // Con la app delante lo enseña ella, sin sonar. La de prueba suena siempre: es para oírla
+    const delante = !SIEMPRE && n.tag !== "prueba" && (await ventanas()).find((v) => v.focused && v.visibilityState === "visible");
+    if (delante && (await dile(delante, { tipo: "aviso", titulo, texto, a }, 400))) return;
+    const icono = numero ? self.navigator.setAppBadge?.(numero) : self.navigator.clearAppBadge?.();
+    await Promise.all([
+        Promise.resolve(icono).catch(() => {}), // el número del icono: no en todos se puede
+        self.registration.showNotification(titulo, {
+            body: texto, lang: n.lang, icon: n.icon, badge: "/icons/aviso-96.png", data: { a },
+            // Lo nuevo de una misma conversación se pone encima de lo de antes, y vuelve a sonar
+            ...(n.tag ? { tag: n.tag, renotify: true } : {}),
+        }),
+    ]);
+}
+self.addEventListener("push", (event) => {
+    let x = {};
+    try { x = event.data.json() || {}; } catch { /* vacío: sale el de siempre */ }
+    event.waitUntil(avisar(x));
+});
+
+async function abrir(a) {
+    const apps = (await ventanas()).filter((v) => !esWeb(new URL(v.url).pathname));
+    const abierta = apps.find((v) => v.focused) || apps.find((v) => v.visibilityState === "visible") || apps[0];
+    if (abierta) {
+        await abierta.focus().catch(() => {});
+        // Va a esa pantalla sin recargar, que puede tener algo a medio escribir. Recargando, solo si no contesta
+        if (await dile(abierta, { tipo: "ir", a }, 1500)) return;
+        if (await abierta.navigate(a).catch(() => null)) return;
+    }
+    await self.clients.openWindow(a);
+}
+self.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+    event.waitUntil(abrir(event.notification.data?.a || "/messages").catch(() => {}));
+});

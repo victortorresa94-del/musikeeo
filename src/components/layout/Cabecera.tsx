@@ -1,18 +1,19 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { hayAntes } from '../../lib/historial';
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
-import { useSinLeer } from '../../hooks/useSinLeer';
+import { usePorVer } from '../../hooks/useAvisos';
 import { TITULO } from '../ui/estilos';
 import { INICIO } from './destinos';
 import { Icono } from './iconos';
 
-/** El sobre de los mensajes, con los que hay sin leer */
+/** El sobre: los mensajes sin leer y los avisos nuevos */
 export function IrAMensajes({ className }: { className?: string }) {
-    const n = useSinLeer();
+    const { mensajes, avisos, n, a } = usePorVer();
     return (
-        <Link to="/messages" aria-label={n ? `Mensajes, ${n} sin leer` : 'Mensajes'} className={cn('pulsable relative flex h-11 w-11 items-center justify-center rounded-full', className)}>
+        <Link to={a} aria-label={['Mensajes', mensajes && `${mensajes} sin leer`, avisos && (avisos === 1 ? '1 aviso nuevo' : `${avisos} avisos nuevos`)].filter(Boolean).join(', ')} className={cn('pulsable relative flex h-11 w-11 items-center justify-center rounded-full', className)}>
             <Icono n="mensajes" className="h-[27px] w-[27px]" />
             {n > 0 && <span aria-hidden className="absolute right-0.5 top-0.5 min-w-[19px] h-[19px] px-1 rounded-full bg-destructive text-destructive-foreground text-[11px] font-bold leading-[19px] text-center">{n > 9 ? '9+' : n}</span>}
         </Link>
@@ -33,9 +34,9 @@ export function Atajos({ children }: { children?: ReactNode }) {
 
 /** Volver a donde estabas. Si se entró por un enlace no hay detrás: entonces, a `a` */
 export function Atras({ a = INICIO, className }: { a?: string; className?: string }) {
-    const navigate = useNavigate(), { key } = useLocation();
+    const navigate = useNavigate();
     return (
-        <button type="button" aria-label="Volver" onClick={() => { if (key !== 'default') navigate(-1); else navigate(a, { replace: true }); }}
+        <button type="button" aria-label="Volver" onClick={() => { if (hayAntes()) navigate(-1); else navigate(a, { replace: true }); }}
             className={cn('pulsable flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fill text-foreground', className)}><ArrowLeft className="h-[22px] w-[22px]" strokeWidth={2.4} /></button>
     );
 }

@@ -368,6 +368,10 @@
 }
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] { box-shadow: var(--e2); padding: 13px 18px; width: fit-content; max-width: min(100%, 420px); inset-inline: 0; margin-inline: auto; font-size: 15px; }
 [data-sonner-toaster] [data-sonner-toast] [data-title] { font-weight: 600; }
+/* El gris de sonner no se lee sobre la pastilla negra, y su botón es de 24 px */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-description] { color: inherit; opacity: .74; }
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] { position: relative; height: 34px; padding-inline: 14px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button]::before { content: ''; position: absolute; inset: -6px; }
 @media (max-width: 600px) { [data-sonner-toaster][data-sonner-theme] { width: auto; } }
 
 /* Teleprompter de Tocar («Línea a línea»): la línea de ahora en negrita (con trazo, para que no

@@ -41,7 +41,7 @@ Los dibujos están en el proyecto: `app-nueva/A-burbujas-movil.jpg` (aprobado) y
 | `/feed`, `/reels` | El feed y los vídeos a pantalla completa |
 | `/artist/:slug`, `/profile/:id` | La ficha de alguien, con su carta. `?pedir=1` abre el pedido |
 | `/publicar`, `/market/create` | Publicar. `?editar=<id>` lo cambia |
-| `/messages` | Las conversaciones y el trato |
+| `/messages`, `/messages?ver=avisos` | Las conversaciones y el trato, y lo que te ha pasado |
 | `/mis-bolos`, `/mis-bolos/:id` | Tus bolos: los del Cancionero, los cerrados aquí y los que organizas |
 | `/profile`, `/panel/*` | Lo tuyo: ficha, calendario, ajustes |
 | `/mapa`, `/rodrigo` | Músicos cerca y el ayudante |
@@ -74,6 +74,10 @@ Mirar es público. Publicar, los mensajes, el mapa y lo tuyo piden cuenta y lueg
 - **Teléfonos y redes:** se tapan hasta que hay trato (`lib/fuga.ts`), también en el primer mensaje.
 - **No hay pagos.** Se habla y se acuerda; nada de cobrar dentro todavía (`DECISIONES-COBRO.md`).
 
+## Enterarse
+
+Correo, notificaciones y la lista de «Avisos»: qué avisa, cuándo y cómo se prueba, en `docs/AVISOS.md`. El sobre de arriba suma los mensajes sin leer y los avisos nuevos (`usePorVer`). Hasta dónde ha leído cada uno se apunta en la conversación (`useLeido`), pero al otro no se le enseña.
+
 ## Subir al feed
 
 `lib/subida.ts`: la hoja se cierra y la subida sigue aunque cambies de pantalla. Sin cobertura espera y sigue sola. Las fotos se achican antes. Mientras hay algo a medias (una subida, un texto sin enviar), la app no se recarga sola con la versión nueva (`aMedias` en `lib/directo.ts`).
@@ -102,12 +106,12 @@ Mirar es público. Publicar, los mensajes, el mapa y lo tuyo piden cuenta y lueg
 ## Probar y publicar
 
 ```bash
-npm test                  # las 32 pruebas, en 2 segundos (npm test trato frase: solo esas)
+npm test                  # todas, en unos segundos (npm test trato frase: solo esas)
 npm run lint
 npm run build
 ```
 
-- **Con datos de mentira:** `npx --yes firebase-tools emulators:start --only auth,firestore` y, en otra terminal, `VITE_EMULADORES=1 npm run dev`. Para subir fotos, el emulador de storage en otro puerto con `VITE_EMULADOR_STORAGE`.
+- **Con datos de mentira:** `npx --yes firebase-tools@14 emulators:start --only auth,firestore` (las de después piden Java 25) y, en otra terminal, `VITE_EMULADORES=1 npm run dev`. Con los avisos funcionando, `node scripts/avisos/en-local.mjs`. Para subir fotos, el emulador de storage en otro puerto con `VITE_EMULADOR_STORAGE`.
 - **Una rama** tiene su propio enlace en Vercel, con los datos de verdad. Allí no se puede entrar con Google; con correo, sí.
 - **`main` es musikeeo.com.** Víctor lo ve antes en un enlace y dice que sí.
 - Los fallos de una pantalla los recoge `components/layout/ErrorBoundary.tsx` (en `main.tsx` y dentro del marco de la app) y llegan a Sentry.
@@ -119,11 +123,12 @@ npm run build
 - En lo publicado, los CSS de cada pieza pueden cargarse en otro orden que en desarrollo. Para corregir una regla de otro fichero hace falta un selector más concreto (`.titular.busco-frase`), no solo ir después.
 - Al quitar un paquete de `package.json`, quitarlo también de `manualChunks` en `vite.config.ts`, o Vercel no compila.
 - Lo que importan las funciones de `api/` de `src/` lleva `.js` al final y no puede importar nada más.
+- Para saber si hay un «atrás», `hayAntes()` (`lib/historial.ts`), no `location.key`: después de un `replace` ya no es `default` y «Volver» se quedaba muerto.
 - Dos enlaces de prueba con el mismo dominio pueden abrir lo mismo por lo que guarda el móvil: para enseñar algo, el enlace de ese despliegue, no el de la rama.
 
 ## Lo que queda
 
 - El contenido de demostración sigue en producción, con su etiqueta, y no hay bolos abiertos ni publicaciones de verdad.
-- No se puede seguir a nadie ni se sabe si han leído un mensaje.
+- No se puede seguir a nadie, y a quien escribe no se le dice si le han leído.
 - Al cerrar un trato, el bolo entra en «Mis bolos» con un botón, no solo.
 - El vídeo promocional en código, cuando él diga.

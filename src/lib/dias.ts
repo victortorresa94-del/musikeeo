@@ -26,6 +26,13 @@ export function cuandoEs(hoy: Date, s: string): string {
     return `El ${d.getDate()} de ${d.toLocaleDateString('es-ES', { month: 'long' })}`;
 }
 
+/** Hace cuánto llegó algo, como en los mensajes: «14:05» si es de hoy, «ayer», «lun» o «12 sep» */
+export function haceNada(ts: number, hoy: Date): string {
+    const d = new Date(ts), n = -diasHasta(hoy, enTexto(d));
+    if (n <= 0) return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    return n === 1 ? 'ayer' : d.toLocaleDateString('es-ES', n < 7 ? { weekday: 'short' } : { day: 'numeric', month: 'short' });
+}
+
 /** ¿Cae en el fin de semana que viene (o en este, si ya es viernes)? Viernes, sábado y domingo */
 export function esEsteFinde(hoy: Date, s: string): boolean {
     const n = diasHasta(hoy, s);

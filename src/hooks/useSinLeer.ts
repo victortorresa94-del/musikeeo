@@ -3,10 +3,13 @@ import { useAuth } from '../context/AuthContext';
 import { chatService, type ChatPreview } from '../services/chatService';
 
 // Cuántas conversaciones tienen algo que no has visto: el último mensaje es de la otra persona y
-// es posterior a la última vez que abriste ese chat en este aparato. La marca va en el móvil
-// (nada que escribir en la cuenta), por persona.
+// es posterior a la última vez que abriste ese chat en este aparato, o a lo que hayas leído en
+// otro (`visto`, en la propia conversación: useLeido).
 type Vistos = Record<string, number>;
 const clave = (uid: string) => `musikeeo-chats-vistos:${uid}`;
+
+/** Desde entonces, lo que se lee queda apuntado en la propia conversación */
+const SE_APUNTA = Date.parse('2026-12-26');
 
 const oyentes = new Set<() => void>();
 let version = 0;
@@ -27,7 +30,7 @@ export const leerVistos = (uid: string): Vistos => leer(uid) || {};
 export const marcarChatVisto = (uid: string, chatId: string) => escribir(uid, { ...leerVistos(uid), [chatId]: Date.now() });
 
 export const chatSinLeer = (c: ChatPreview, uid: string, vistos: Vistos) =>
-    !!c.lastMessage && c.lastMessage.senderId !== uid && c.lastMessage.timestamp > (vistos[c.id] ?? 0);
+    !!c.lastMessage && c.lastMessage.senderId !== uid && c.lastMessage.timestamp > Math.max(vistos[c.id] ?? 0, c.visto?.[uid] ?? 0);
 
 // Una sola escucha de los chats aunque el aviso salga en dos barras (la del móvil y la del ordenador)
 let escucha: { uid: string; usos: number; cerrar: () => void; chats: ChatPreview[] } | null = null;
@@ -38,8 +41,8 @@ function escuchar(uid: string) {
         escucha = nueva;
         nueva.cerrar = chatService.subscribeToChats(uid, lista => {
             if (escucha !== nueva) return;
-            // La primera vez en este aparato, lo que ya había no cuenta como nuevo
-            if (!leer(uid)) escribir(uid, Object.fromEntries(lista.map(c => [c.id, c.lastMessage?.timestamp ?? 0])));
+            // La primera vez en este aparato, lo de antes de que se apuntara no cuenta como nuevo
+            if (!leer(uid)) escribir(uid, Object.fromEntries(lista.map(c => [c.id, Math.min(c.lastMessage?.timestamp ?? 0, SE_APUNTA)])));
             nueva.chats = lista;
             avisar();
         });

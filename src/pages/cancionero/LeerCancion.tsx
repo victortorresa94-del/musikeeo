@@ -10,6 +10,7 @@ import { verAcordes } from '../../lib/verAcorde';
 import { useCancionero } from '../../hooks/useCancionero';
 import { useMusicaCancion } from '../../hooks/useMusicaCancion';
 import { usePantallaEncendida } from '../../hooks/usePantallaEncendida';
+import { enSilencio } from '../../services/avisosService';
 import { HojaCancion } from '../../components/cancionero/HojaCancion';
 import { SiFalla } from '../../components/cancionero/SiFalla';
 import { PanelAjustes, type SeccionAjustes } from '../../components/cancionero/PanelAjustes';
@@ -233,6 +234,8 @@ function Lector({ cancion }: { cancion: Cancion }) {
         document.addEventListener('fullscreenchange', f);
         return () => document.removeEventListener('fullscreenchange', f);
     }, [salirEscenario]);
+    // Ni una notificación mientras tocas con él delante
+    useEffect(() => escenario ? enSilencio() : undefined, [escenario]);
 
     // ---- Teclado y pedal Bluetooth (mandan AvPág/RePág o flechas) ----
     useEffect(() => {

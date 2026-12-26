@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import { cn } from '../../lib/utils';
+import { yAvisar } from '../../services/avisosService';
 import {
     MAX_COMENTARIO, claveDe, interaccionService, type Comentario, type Objetivo,
 } from '../../services/interaccionService';
@@ -97,11 +98,12 @@ export function HojaComentarios({ destino, onCerrar, onComentado, onBorrado }: {
         if (!limpio) return;
         setEnviando(true);
         try {
-            await interaccionService.comentar(destino.objetivo, {
+            const c = await interaccionService.comentar(destino.objetivo, {
                 uid: user.uid,
                 nombre: userProfile?.displayName || user.displayName || 'Alguien de Musikeeo',
                 foto: userProfile?.photoURL || user.photoURL || undefined,
             }, limpio);
+            if (destino.objetivo.duenioId !== user.uid) void yAvisar({ que: 'comentario', objetivo: claveDe(destino.objetivo), comentario: c.id }, async () => c);
             setTexto('');
             onComentado?.(destino);
         } catch {

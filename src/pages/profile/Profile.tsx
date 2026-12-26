@@ -13,12 +13,12 @@ import { TarjetaPieza } from '../../components/tarjetas/TarjetaPieza';
 import { Avatar } from '../../components/ui/Avatar';
 import { AMARILLO, ENLACE, GRIS } from '../../components/ui/estilos';
 import { useAuth } from '../../context/AuthContext';
+import { usePorVer } from '../../hooks/useAvisos';
 import { useCancionero } from '../../hooks/useCancionero';
 import { useGuardados } from '../../hooks/useGuardados';
 import { useMisBolos } from '../../hooks/useMisBolos';
 import { usePendientes } from '../../hooks/usePendientes';
 import { traerReacciones } from '../../hooks/useReacciones';
-import { useSinLeer } from '../../hooks/useSinLeer';
 import { useTitulo } from '../../hooks/useTitulo';
 import type { Pieza } from '../../lib/oferta';
 import { pasar } from '../../lib/pasar';
@@ -41,7 +41,7 @@ const nada = () => null, vacio = () => [];
 
 /** Tú: quién espera que le contestes, tus cosas en baldosas y lo que tienes publicado o guardado */
 export default function Profile() {
-    const { user, userProfile, logout } = useAuth(), uid = user?.uid, [params] = useSearchParams(), { vienen, hoy } = useMisBolos(), sinLeer = useSinLeer();
+    const { user, userProfile, logout } = useAuth(), uid = user?.uid, [params] = useSearchParams(), { vienen, hoy } = useMisBolos(), porVer = usePorVer();
     const modo = userProfile?.primaryMode || 'musician', { canciones, repertorios } = useCancionero();
     const [fichas, setFichas] = useState<Fichas | null>(() => { const artista = visto('artista', uid) ?? null, proveedor = visto('tecnico', uid) ?? null; return artista || proveedor ? { artista, proveedor } : null; });
     const [mio, setMio] = useState<LoMio | null>(null), [deOtros, setDeOtros] = useState<Pick<LoMio, 'bolos' | 'anuncios'>>({ bolos: [], anuncios: [] });
@@ -121,7 +121,7 @@ export default function Profile() {
                     <img src="/images/cancionero/repertorios.webp" alt="" draggable={false} decoding="async" className="pointer-events-none absolute right-2.5 top-1/2 h-[96px] w-[76px] -translate-y-[42%] object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.18)] md:bottom-5 md:right-4 md:top-auto md:h-[96px] md:w-[76px] md:translate-y-0 lg:right-6 lg:h-[136px] lg:w-[106px]" />
                 </Link>
                 <Baldosa a="/mis-bolos" objeto="/images/3d/bolos.webp" fondo="bg-pastel-lavanda" nombre="Mis bolos" numero={vienen.length} />
-                <Baldosa a="/messages" objeto="/images/perfil/mensajes.webp" fondo="bg-pastel-cielo" nombre="Mensajes" numero={sinLeer} />
+                <Baldosa a={porVer.a} objeto="/images/perfil/mensajes.webp" fondo="bg-pastel-cielo" nombre="Mensajes" numero={porVer.n} />
                 {/* Quien programa no tiene días libres que enseñar: lo suyo es publicar */}
                 {modo === 'organizer' ? <Baldosa a="/publicar" objeto="/images/3d/escenario.webp" fondo="bg-pastel-rosa" nombre="Publicar un bolo" /> : <Baldosa a="/panel/calendario" objeto="/images/3d/calendario.webp" fondo="bg-pastel-rosa" nombre="Calendario" />}
                 <Baldosa a="/mapa" objeto="/images/perfil/mapa.webp" fondo="bg-pastel-menta" nombre="Musikeers cerca" />

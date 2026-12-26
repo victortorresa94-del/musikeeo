@@ -9,6 +9,7 @@ import { type Reel } from '../../types/reels';
 import { cargarReels, claveDeReel, objetivoDeReel, rasgosDeReel } from '../../services/reelsReales';
 import { interaccionService } from '../../services/interaccionService';
 import { gustosService } from '../../services/gustosService';
+import { hayAntes } from '../../lib/historial';
 import type { Senal } from '../../lib/recomendador';
 import { useAuth } from '../../context/AuthContext';
 import { HojaComentarios, type DestinoComentarios } from '../../components/feed/HojaComentarios';
@@ -56,7 +57,7 @@ export default function Reels() {
     const volver = () => {
         const from = (location.state as { from?: string } | null)?.from;
         if (from) navigate(from);
-        else if (location.key !== 'default') navigate(-1);
+        else if (hayAntes()) navigate(-1);
         else navigate('/feed');
     };
 

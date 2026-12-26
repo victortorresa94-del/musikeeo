@@ -23,6 +23,7 @@ function ThemeInit() {
 import { Toaster } from 'sonner';
 import AvisoPruebas from './components/AvisoPruebas';
 import DirectoEnVivo from './components/cancionero/DirectoEnVivo';
+import AvisosEnMarcha from './components/avisos/AvisosEnMarcha';
 import { fichas } from './lib/fichas';
 
 // Lazy Imports
@@ -278,6 +279,7 @@ function App() {
           <Toaster position="top-center" offset={{ top: 'calc(var(--menu) + 12px)' }} mobileOffset={{ top: 'calc(var(--menu) + env(safe-area-inset-top) + 8px)' }} />
           <AvisoPruebas />
           <DirectoEnVivo />
+          <AvisosEnMarcha />
         </Router>
       </AuthProvider>
     </MotionConfig>

@@ -4,6 +4,7 @@ import { deleteObject, listAll, ref, type StorageReference } from 'firebase/stor
 import { db, storage } from '../lib/firebase';
 import { marcarSesion } from '../lib/sesion';
 import type { Bolo, Repertorio } from '../types/cancionero';
+import { borrarAvisos, misAvisos } from './avisosService';
 import { interaccionService } from './interaccionService';
 import { userService } from './userService';
 
@@ -38,6 +39,7 @@ export async function descargarMisDatos({ uid, email }: Cuenta): Promise<void> {
     const pon = async (que: string, lee: () => Promise<unknown>) => { try { copia[que] = await lee(); } catch (e) { console.warn('No se ha podido leer', que, e); sinLeer.push(que); } };
     await Promise.all([
         pon('cuenta', () => userService.getUserProfile(uid)),
+        pon('avisos', async () => misAvisos() ?? undefined),
         ...(Object.keys(A_SU_NOMBRE) as (keyof typeof A_SU_NOMBRE)[]).map(c => pon(c, async () => (await suyos(uid, c)).docs.map(d => ({ id: d.id, ...d.data() })))),
         ...Object.entries(DENTRO).map(([c, clave]) => pon(c, async () => {
             const juntas = new Map(enElAparato(uid, clave).map(x => [x.id, x]));
@@ -90,6 +92,7 @@ export async function borrarCuenta(cuenta: Cuenta, clave = ''): Promise<void> {
     await siSePuede('me gusta y comentarios', () => interaccionService.olvidar(uid));
     await siSePuede('a lo que se apuntó', async () => borra((await suyos(uid, 'applications')).docs.map(d => d.ref)));
     await siSePuede('el mapa', () => borra([doc(db, 'mapa', uid)]));
+    await siSePuede('los avisos', borrarAvisos);
     await siSePuede('fotos y vídeos', () => Promise.all(CARPETAS.map(c => vacia(ref(storage, `${c}/${uid}`)))));
 
     const suyo = await Promise.all((['listings', 'events', 'posts', 'artists', 'providers', 'organizers'] as const).map(c => suyos(uid, c)));

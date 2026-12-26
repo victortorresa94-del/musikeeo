@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Marca } from '../../components/layout/Marca';
 import { FOCO } from '../../components/ui/estilos';
 import { useTitulo } from '../../hooks/useTitulo';
+import { hayAntes } from '../../lib/historial';
 import { cn } from '../../lib/utils';
 
 interface Props {
@@ -21,7 +22,7 @@ const decirFecha = (f: string) => new Date(`${f}T12:00`).toLocaleDateString('es-
 
 /** La letra pequeña, con letra grande: el texto en una columna que se lee y las otras páginas a mano */
 export default function LegalPageLayout({ title, updatedAt, children }: Props) {
-    const { hash, pathname, key } = useLocation(), navigate = useNavigate(), paginas = useRef<HTMLElement>(null);
+    const { hash, pathname } = useLocation(), navigate = useNavigate(), paginas = useRef<HTMLElement>(null);
     useTitulo(title);
     // «Cómo se guarda» (el mapa) y «Por qué» (el chat) llevan a su párrafo, no al principio
     useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView(); }, [hash]);
@@ -35,7 +36,7 @@ export default function LegalPageLayout({ title, updatedAt, children }: Props) {
                 <div className="lado relative flex h-full items-center justify-between gap-4">
                     <Marca a="/" />
                     {/* Quien llega de otra pantalla vuelve a ella; quien abre el enlace suelto, a la portada */}
-                    <button type="button" onClick={() => key === 'default' ? navigate('/') : navigate(-1)} className={cn('pulsable flex h-10 items-center gap-1.5 rounded-full bg-fill pl-3 pr-4 text-[15px] font-semibold', FOCO)}><ArrowLeft className="h-[18px] w-[18px]" strokeWidth={2.4} />Volver</button>
+                    <button type="button" onClick={() => hayAntes() ? navigate(-1) : navigate('/')} className={cn('pulsable flex h-10 items-center gap-1.5 rounded-full bg-fill pl-3 pr-4 text-[15px] font-semibold', FOCO)}><ArrowLeft className="h-[18px] w-[18px]" strokeWidth={2.4} />Volver</button>
                 </div>
             </header>
 
