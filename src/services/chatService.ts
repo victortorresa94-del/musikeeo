@@ -16,6 +16,7 @@ import { db } from '../lib/firebase';
 import type { ChatMessage, PropuestaBolo, Sobre } from '../types';
 import { taparContacto } from '../lib/fuga';
 import { mismoSobre } from '../lib/trato';
+import { yAvisar } from './avisosService';
 
 export interface ChatPreview {
     id: string;
@@ -32,6 +33,7 @@ export interface ChatPreview {
     tratoEl?: number;        // cuándo se hizo la última propuesta aceptada
     trato?: PropuestaBolo;   // y lo que se acordó en ella
     dijo?: Record<string, number>; // cuándo habló cada uno por última vez
+    visto?: Record<string, number>; // hasta qué mensaje ha leído cada uno. Al otro no se le enseña
     unreadCount?: number; // Calculated locally or stored
     otherUser?: {
         uid: string;
@@ -92,8 +94,8 @@ export const chatService = {
     // `text` es siempre un resumen legible (la lista de chats y las versiones viejas lo enseñan)
     sendMessage: async (chatId: string, text: string, senderId: string, extra?: Pick<ChatMessage, 'tipo' | 'propuesta' | 'propuestaId' | 'aceptada' | 'enlace'>) => {
         // El mensaje y el resumen de la lista, a la vez: sin cobertura quedan los dos en cola y salen juntos
-        const lote = writeBatch(db);
-        lote.set(doc(collection(db, 'chats', chatId, 'messages')), {
+        const lote = writeBatch(db), mensaje = doc(collection(db, 'chats', chatId, 'messages'));
+        lote.set(mensaje, {
             text,
             senderId,
             timestamp: Date.now(),
@@ -110,8 +112,11 @@ export const chatService = {
             [`dijo.${senderId}`]: Date.now(),
             updatedAt: Date.now()
         });
-        await lote.commit();
+        await yAvisar({ que: 'mensaje', chat: chatId, mensaje: mensaje.id }, () => lote.commit());
     },
+
+    /** Hasta dónde ha leído. Sin cobertura se queda en cola, como los mensajes */
+    marcarVisto: (chatId: string, uid: string, hasta: number) => { updateDoc(doc(db, 'chats', chatId), { [`visto.${uid}`]: hasta }).catch(e => console.warn('No se ha podido apuntar lo leído:', e)); },
 
     /** El primer mensaje, desde una ficha o un anuncio. Hasta que hay trato, los teléfonos van tapados, igual que dentro del chat */
     preguntar: async (yo: string, a: string, texto: string, sobre?: Sobre) => {

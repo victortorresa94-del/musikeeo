@@ -3,8 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { chatService, type ChatPreview } from '../services/chatService';
 
 // Cuántas conversaciones tienen algo que no has visto: el último mensaje es de la otra persona y
-// es posterior a la última vez que abriste ese chat en este aparato. La marca va en el móvil
-// (nada que escribir en la cuenta), por persona.
+// es posterior a la última vez que abriste ese chat en este aparato, o a lo que hayas leído en
+// otro (`visto`, en la propia conversación: useLeido).
 type Vistos = Record<string, number>;
 const clave = (uid: string) => `musikeeo-chats-vistos:${uid}`;
 
@@ -27,7 +27,7 @@ export const leerVistos = (uid: string): Vistos => leer(uid) || {};
 export const marcarChatVisto = (uid: string, chatId: string) => escribir(uid, { ...leerVistos(uid), [chatId]: Date.now() });
 
 export const chatSinLeer = (c: ChatPreview, uid: string, vistos: Vistos) =>
-    !!c.lastMessage && c.lastMessage.senderId !== uid && c.lastMessage.timestamp > (vistos[c.id] ?? 0);
+    !!c.lastMessage && c.lastMessage.senderId !== uid && c.lastMessage.timestamp > Math.max(vistos[c.id] ?? 0, c.visto?.[uid] ?? 0);
 
 // Una sola escucha de los chats aunque el aviso salga en dos barras (la del móvil y la del ordenador)
 let escucha: { uid: string; usos: number; cerrar: () => void; chats: ChatPreview[] } | null = null;

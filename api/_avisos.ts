@@ -26,7 +26,7 @@ export type Que = 'mensaje' | 'apuntado' | 'respuesta' | 'comentario';
 export interface Ajustes { correo: boolean; mensajes: boolean; bolos: boolean; comentarios: boolean }
 export interface Aparato { endpoint: string; p256dh: string; auth: string; origen: string; desde: number; /** No suena hasta esta hora: está tocando */ silencio?: number }
 /** Lo que sale en «Avisos». Los mensajes no van aquí: ya tienen su sitio */
-export interface Aviso { id: string; que: Que; titulo: string; texto: string; a: string; cuando: number; foto?: string }
+export interface Aviso { id: string; que: Que; titulo: string; texto: string; a: string; cuando: number; quien: string; foto?: string }
 export interface Ficha {
     uid: string; correo: string;
     /** El correo es suyo seguro: lo ha confirmado. Mientras no, no se le manda nada que haya escrito otro */

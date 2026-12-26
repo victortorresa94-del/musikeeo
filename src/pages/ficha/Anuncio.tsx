@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { InvitaAvisos } from '../../components/avisos/InvitaAvisos';
 import { ciudadCorta, haceCuanto } from '../../components/bolos/tablon';
 import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
 import { HojaPreguntar } from '../../components/escenario/HojaPreguntar';
@@ -118,6 +119,7 @@ function Ficha({ id }: { id: string }) {
                         : muestra ? <p className="mt-4 rounded-[16px] bg-fill px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{AVISO_EJEMPLO}</p>
                             : (enviado || (mio && recien)) && <p className="mt-4 rounded-[16px] bg-pastel-menta px-4 py-3 text-[16px] font-semibold leading-snug text-foreground">{enviado ? `Mensaje enviado. ${corto} te contesta en Mensajes.` : 'Publicado. Ya sale en el mercado.'}</p>}
                 </div>
+                {!fuera && !muestra && (enviado || (mio && recien)) && <InvitaAvisos pregunta={enviado ? '¿Te avisamos cuando conteste?' : '¿Te avisamos cuando te escriban?'} className="mt-3" />}
             </>}
             lado={<>
                 {seAlquila && sePide && <div className="mt-6"><p className="mb-3 text-[16px] font-bold text-foreground">¿Para cuándo?</p><Dias titulo="¿Para cuándo lo quieres?" reja hojas={hojas} elegida={dia} hoy={hoy} alElegir={setDia} /></div>}

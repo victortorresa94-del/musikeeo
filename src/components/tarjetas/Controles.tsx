@@ -8,12 +8,14 @@ import { Icono } from '../layout/iconos';
 // Lo que se toca para ordenar una lista, igual en todas las pantallas
 
 /** Dos, tres o cuatro sitios hermanos en una pastilla: Comprar · Alquilar · Bolos · Se busca */
-export function Segmentos({ opciones, etiqueta, className }: { etiqueta: string; opciones: { a: string; nombre: string; puesta: boolean; className?: string }[]; className?: string }) {
+export function Segmentos({ opciones, etiqueta, className }: { etiqueta: string; opciones: { a: string; nombre: string; puesta: boolean; /** Lo que hay sin ver */ nuevos?: number; className?: string }[]; className?: string }) {
     return (
         <nav aria-label={etiqueta} className={cn('flex rounded-full bg-fill p-1', className)}>
             {opciones.map(o => (
                 <Link key={o.a} to={o.a} replace aria-current={o.puesta ? 'page' : undefined}
-                    className={cn('flex h-10 flex-1 items-center justify-center whitespace-nowrap rounded-full px-1 text-[15px] font-semibold md:flex-none md:px-6 md:text-[16px]', o.puesta ? 'bg-foreground text-background' : 'text-foreground', o.className)}>{o.nombre}</Link>
+                    className={cn('flex h-10 flex-1 items-center justify-center whitespace-nowrap rounded-full px-1 text-[15px] font-semibold md:flex-none md:px-6 md:text-[16px]', o.puesta ? 'bg-foreground text-background' : 'text-foreground', o.className)}>
+                    {o.nombre}{!!o.nuevos && <span className="ml-2 min-w-[20px] rounded-full bg-destructive px-1.5 text-center text-[12px] font-bold leading-[20px] text-destructive-foreground">{o.nuevos > 9 ? '9+' : o.nuevos}<span className="sr-only"> sin ver</span></span>}
+                </Link>
             ))}
         </nav>
     );

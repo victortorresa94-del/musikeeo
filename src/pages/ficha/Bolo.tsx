@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { InvitaAvisos } from '../../components/avisos/InvitaAvisos';
 import { ciudadCorta, cuandoCorto, etiquetasDe, fechaDe, haceCuanto, horaDe, palabras, precioBolo, raiz } from '../../components/bolos/tablon';
 import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
 import { contestar, fichaDe, filasDe, queBusca, titularDe } from '../../components/detalle-bolo/ficha';
@@ -132,6 +133,7 @@ function Ficha({ id }: { id: string }) {
                                     : !mio && eseDia ? <p className={cn(AVISO, 'bg-pastel-melocoton')}>Ese día ya tocas: <Link to={eseDia.a} className="underline decoration-2 underline-offset-4">{eseDia.titulo}{eseDia.hora && `, a las ${eseDia.hora}`}</Link></p>
                                         : null}
                 </div>
+                {(mio ? recien : estado === 'pending') && <InvitaAvisos pregunta={mio ? '¿Te avisamos cuando alguien se apunte?' : '¿Te avisamos cuando conteste?'} className="mt-3" />}
             </>}
             lado={<>
                 <Precio cifra={precio} lapso={aHablar ? undefined : ficha.datos.find(d => d.id === 'cache')?.nota?.toLowerCase()} className={cn('mt-6', aHablar && 'text-[24px]')} />

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { InvitaAvisos } from '../../components/avisos/InvitaAvisos';
+import { ListaAvisos } from '../../components/avisos/ListaAvisos';
 import { BotonHoja, Hoja } from '../../components/cancionero/Hoja';
 import { Charla, type Adjunto } from '../../components/mensajes/Charla';
 import { ElegirSet } from '../../components/mensajes/ElegirSet';
@@ -9,14 +11,16 @@ import { Lista, ListaEnBlanco, type FilaChat } from '../../components/mensajes/L
 import { SinNadie } from '../../components/mensajes/SinNadie';
 import { Trato } from '../../components/mensajes/Trato';
 import { Cabecera } from '../../components/layout/Cabecera';
-import { CampoBuscar, FilaPastillas, Pastilla } from '../../components/tarjetas/Controles';
+import { CampoBuscar, FilaPastillas, Pastilla, Segmentos, Vacio } from '../../components/tarjetas/Controles';
 import { AMARILLO } from '../../components/ui/estilos';
 import { useAuth } from '../../context/AuthContext';
+import { useAvisos } from '../../hooks/useAvisos';
 import { useCancionero } from '../../hooks/useCancionero';
 import { useMedia } from '../../hooks/useMedia';
 import { usePantallaEntera } from '../../hooks/usePantallaEntera';
 import { otroDe, useApuntado, useCharla, useChats, usePapel } from '../../hooks/useMensajes';
 import { useHoy } from '../../hooks/useHoy';
+import { useLeido } from '../../hooks/useLeido';
 import { chatSinLeer, leerVistos, marcarChatVisto } from '../../hooks/useSinLeer';
 import { useTitulo } from '../../hooks/useTitulo';
 import { taparContacto } from '../../lib/fuga';
@@ -31,12 +35,12 @@ import type { ChatMessage, PropuestaBolo } from '../../types';
 const corto = (n: string) => enCorto(n, 14);
 const FILTROS: { id: Turno | 'todos'; dice: string }[] = [{ id: 'todos', dice: 'Todos' }, { id: 'toca', dice: 'Te toca' }, { id: 'hecho', dice: 'Trato hecho' }];
 
-/** Los mensajes: con quién hablas, lo que os vais diciendo y cómo va lo que has pedido */
+/** Los mensajes: con quién hablas, lo que os vais diciendo y cómo va lo que has pedido. Al lado, los avisos */
 export default function Messages() {
     const { user, userProfile } = useAuth(), uid = user?.uid ?? '', hoy = useHoy();
     const navigate = useNavigate(), location = useLocation(), [params] = useSearchParams();
     const ordenador = useMedia('(min-width: 768px)'), ancho = useMedia('(min-width: 1200px)');
-    const { chats, listo, gente, conocer } = useChats(uid || undefined), { bolos, crearBolo } = useCancionero();
+    const { chats, listo, gente, conocer } = useChats(uid || undefined), { bolos, crearBolo } = useCancionero(), { queda, nuevos } = useAvisos();
     const [borradores, setBorradores] = useState<Record<string, string>>({}), [adjuntos, setAdjuntos] = useState<Record<string, Adjunto | undefined>>({});
     const [fallo, setFallo] = useState(''), [busca, setBusca] = useState(''), [solo, setSolo] = useState<Turno | 'todos'>('todos'), [trato, setTrato] = useState(false), [sets, setSets] = useState(false);
     useTitulo('Mensajes');
@@ -72,6 +76,7 @@ export default function Messages() {
     const mensajes = useMemo(() => conApuntado(dicho.mensajes, apuntado), [dicho.mensajes, apuntado]), charlaLista = dicho.listo && apuntado !== undefined;
     const libre = !!fila?.chat.contactoLibre || huboTrato(mensajes);
     useEffect(() => { if (uid && abierta) marcarChatVisto(uid, abierta); }, [uid, abierta, mensajes.length]);
+    useLeido(uid, fila?.chat, dicho.mensajes);
     const quien = gente[otro] ?? { nombre: ' ' }, el = { ...quien, corto: corto(quien.nombre) };
     const texto = abierta ? borradores[abierta] ?? '' : '', adjunto = abierta ? adjuntos[abierta] : undefined;
     const escribir = (v: string) => { if (abierta) setBorradores(b => ({ ...b, [abierta]: v })); };
@@ -123,7 +128,14 @@ export default function Messages() {
     const movil = !!abierta && !ordenador;
     usePantallaEntera(movil);
 
-    if (listo && !chats.length && !abierta) return <SinNadie />;
+    // En el ordenador, la conversación sigue abierta al lado mientras miras los avisos
+    const enAvisos = !!queda && params.get('ver') === 'avisos', conChat = pedida ? `chat=${pedida}` : '';
+    const pestanas = queda && <Segmentos etiqueta="Qué ver" className="mt-4 md:mx-3 md:[&>a]:flex-1 md:[&>a]:px-1" opciones={[
+        { a: `/messages${conChat && `?${conChat}`}`, nombre: 'Mensajes', puesta: !enAvisos, nuevos: enAvisos ? filas.filter(f => f.sinLeer).length : 0 },
+        { a: `/messages?ver=avisos${conChat && `&${conChat}`}`, nombre: 'Avisos', puesta: enAvisos, nuevos: enAvisos ? 0 : nuevos },
+    ]} />;
+    const sinNadie = listo && !chats.length && !abierta;
+    if (sinNadie && !enAvisos) return <SinNadie pestanas={pestanas} />;
 
     const q = norm(busca.trim()), hayFiltros = FILTROS.filter(x => x.id === 'todos' || filas.some(f => f.turno === x.id));
     const visibles = filas.filter(f => (solo === 'todos' || f.turno === solo) && (!q || norm(`${f.quien?.nombre ?? ''} ${f.chat.sobre?.titulo ?? ''} ${f.chat.lastMessage?.text ?? ''}`).includes(q)));
@@ -137,15 +149,19 @@ export default function Messages() {
             <div className="mx-auto max-w-[1520px] md:flex md:h-[calc(100dvh-var(--menu))]">
                 <div className="px-4 pb-8 md:flex md:w-[320px] md:shrink-0 md:flex-col md:border-r md:border-hairline md:px-3 md:pb-0 lg:w-[372px] lg:px-4">
                     <Cabecera titulo="Mensajes" atras="/inicio" alLado={<></>} className="md:px-3 md:pb-1 md:pt-6" />
-                    {chats.length > 6 && <CampoBuscar valor={busca} alBuscar={setBusca} pista="Buscar en los mensajes" className="mt-4 md:mx-3" />}
-                    {chats.length > 4 && hayFiltros.length > 1 && <FilaPastillas etiqueta="Cuáles" className="mt-3.5 md:px-3">{hayFiltros.map(x => <Pastilla key={x.id} puesta={solo === x.id} onClick={() => setSolo(x.id)}>{x.dice}</Pastilla>)}</FilaPastillas>}
+                    {pestanas}
+                    {!enAvisos && chats.length > 6 && <CampoBuscar valor={busca} alBuscar={setBusca} pista="Buscar en los mensajes" className="mt-4 md:mx-3" />}
+                    {!enAvisos && chats.length > 4 && hayFiltros.length > 1 && <FilaPastillas etiqueta="Cuáles" className="mt-3.5 md:px-3">{hayFiltros.map(x => <Pastilla key={x.id} puesta={solo === x.id} onClick={() => setSolo(x.id)}>{x.dice}</Pastilla>)}</FilaPastillas>}
                     <div className="mt-3 md:min-h-0 md:flex-1 md:overflow-y-auto md:overscroll-contain md:pb-6">
-                        {!listo && <ListaEnBlanco />}
-                        {listo && !visibles.length && <p className="px-2 pt-6 text-[16px] text-muted-foreground md:px-3">{q ? `Nada con «${busca.trim()}».` : 'Aquí no hay nada ahora mismo.'}</p>}
-                        <Lista filas={visibles} abierta={ordenador ? abierta : undefined} yo={uid} hoy={hoy} alAbrir={abrir} />
+                        {enAvisos ? <ListaAvisos queda={queda} hoy={hoy} /> : <>
+                            {!listo && <ListaEnBlanco />}
+                            {listo && !visibles.length && <p className="px-2 pt-6 text-[16px] text-muted-foreground md:px-3">{q ? `Nada con «${busca.trim()}».` : 'Aquí no hay nada ahora mismo.'}</p>}
+                            <InvitaAvisos pregunta="¿Te avisamos cuando te escriban?" className="mb-3 mt-1" />
+                            <Lista filas={visibles} abierta={ordenador ? abierta : undefined} yo={uid} hoy={hoy} alAbrir={abrir} />
+                        </>}
                     </div>
                 </div>
-                {ordenador && (charla || <div className="flex-1" />)}
+                {ordenador && (charla || <div className="flex flex-1 items-center">{sinNadie && <Vacio objeto="/images/perfil/mensajes.webp" titulo="Aún no has escrito a nadie" a="/explorar/musico" boton="Buscar músicos">Cuando escribas a alguien o pidas algo, lo sigues por aquí.</Vacio>}</div>)}
                 {ancho && abierta && <aside className="w-[360px] shrink-0 overflow-y-auto border-l border-hairline px-7 py-7" aria-label="Cómo va"><Trato key={abierta} {...datos} /></aside>}
             </div>
             {movil && createPortal(<div className="fixed inset-x-0 top-[var(--vv-top,0px)] z-[70] h-[var(--vv-h,100dvh)] bg-background pt-[env(safe-area-inset-top)]">{charla}</div>, document.body)}

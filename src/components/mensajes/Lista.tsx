@@ -1,4 +1,4 @@
-import { dia, enTexto } from '../../lib/dias';
+import { haceNada } from '../../lib/dias';
 import type { Turno } from '../../lib/trato';
 import { cn } from '../../lib/utils';
 import type { ChatPreview } from '../../services/chatService';
@@ -6,13 +6,6 @@ import type { Conocido } from '../../hooks/useMensajes';
 import { Avatar } from '../ui/Avatar';
 
 export interface FilaChat { chat: ChatPreview; otro: string; quien?: Conocido; turno: Turno; sinLeer: boolean }
-
-/** «14:05» si es de hoy, «ayer», «lun» o «12 sep» */
-function haceNada(ts: number, hoy: Date): string {
-    const d = new Date(ts), n = Math.round((dia(enTexto(hoy)).getTime() - dia(enTexto(d)).getTime()) / 86_400_000);
-    if (n <= 0) return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-    return n === 1 ? 'ayer' : d.toLocaleDateString('es-ES', n < 7 ? { weekday: 'short' } : { day: 'numeric', month: 'short' });
-}
 
 /** Tus conversaciones, de la más reciente a la más antigua */
 export const Lista = ({ filas, abierta, yo, hoy, alAbrir }: { filas: FilaChat[]; abierta?: string; yo: string; hoy: Date; alAbrir: (id: string) => void }) => (

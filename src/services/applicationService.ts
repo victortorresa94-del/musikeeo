@@ -1,8 +1,9 @@
 import {
-    collection, query, where, getDocs, doc, addDoc,
+    collection, query, where, getDocs, doc, setDoc,
     updateDoc, serverTimestamp
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
+import { yAvisar } from './avisosService';
 import { userService } from './userService';
 
 export interface Application {
@@ -62,15 +63,16 @@ export const applicationService = {
         const already = await applicationService.hasApplied(eventId, applicantId);
         if (already) throw new Error("Already applied");
 
-        const docRef = await addDoc(collection(db, 'applications'), {
+        const suya = doc(collection(db, 'applications'));
+        await yAvisar({ que: 'apuntado', solicitud: suya.id }, () => setDoc(suya, {
             eventId,
             applicantId,
             organizerId,
             status: 'pending',
             message,
             createdAt: serverTimestamp()
-        });
-        return docRef.id;
+        }));
+        return suya.id;
     },
 
     /** A qué bolos me he postulado y cómo va cada uno (el id del bolo → su estado) */
@@ -109,6 +111,6 @@ export const applicationService = {
 
     // Organizer updates application status
     updateStatus: async (applicationId: string, status: 'accepted' | 'rejected'): Promise<void> => {
-        await updateDoc(doc(db, 'applications', applicationId), { status });
+        await yAvisar({ que: 'respuesta', solicitud: applicationId }, () => updateDoc(doc(db, 'applications', applicationId), { status }));
     }
 };

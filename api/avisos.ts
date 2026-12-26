@@ -56,7 +56,7 @@ function deSuscripcion(x: unknown, origen: string): Aparato | null {
 
 const deAjustes = (b: Record<string, unknown>): Partial<Ajustes> => Object.fromEntries((['correo', 'mensajes', 'bolos', 'comentarios'] as const).filter(k => typeof b[k] === 'boolean').map(k => [k, b[k]]));
 
-const comoQueda = (f: Ficha, endpoint: unknown) => ({ ajustes: f.ajustes, lista: f.lista, vistoEl: f.vistoEl, aqui: f.aparatos.some(a => a.endpoint === endpoint), aparatos: f.aparatos.length, clave: clavesPush().publicKey });
+const comoQueda = (f: Ficha, endpoint: unknown) => ({ ajustes: f.ajustes, lista: f.lista, vistoEl: f.vistoEl, aqui: f.aparatos.some(a => a.endpoint === endpoint), aparatos: f.aparatos.length, correoOk: f.correoOk, clave: clavesPush().publicKey });
 
 /** El botón está en una página nuestra porque hay correos que abren solos los enlaces para mirarlos. Gmail y
  *  Mail tienen además el suyo, que manda directamente el POST (RFC 8058) */

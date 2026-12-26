@@ -20,7 +20,7 @@ export interface Novedad {
     cuando: number;
     /** Dónde se ve, dentro de la app */
     a: string;
-    titulo: string; texto: string; foto?: string;
+    titulo: string; texto: string; quien: { nombre: string; foto?: string };
     /** Con qué id se apunta en «Avisos». Un mensaje no: ya está en Mensajes */
     enLista?: string;
     /** ¿Lo ha leído ya? Lo que no es un mensaje se da por visto al abrir la app */
@@ -72,7 +72,7 @@ async function deMensaje(s: Sesion, chat: string, id: string): Promise<Novedad |
     const leido = (x?: Record<string, unknown>) => Number((x?.visto as Record<string, number> | undefined)?.[para] ?? 0);
     return {
         // Como WhatsApp: arriba quién, y debajo lo que dice
-        para, que: 'mensaje', hilo: `chat_${chat}`, cuando: m.creado, a, foto: quien.foto, titulo: titulo || nombre, texto: (datos && enUnaLinea(datos)) || tapa(m.campos.text) || 'Te ha escrito',
+        para, que: 'mensaje', hilo: `chat_${chat}`, cuando: m.creado, a, quien, titulo: titulo || nombre, texto: (datos && enUnaLinea(datos)) || tapa(m.campos.text) || 'Te ha escrito',
         visto: async () => leido((await traer(s, 'chats', chat))?.campos) >= cuando,
         correo: async () => {
             // Todo lo que le ha dicho y no ha leído: puede haber escrito tres seguidos
@@ -100,7 +100,7 @@ async function deSolicitud(s: Sesion, id: string, que: 'apuntado' | 'respuesta')
     // De quién es el bolo lo dice el bolo. La solicitud la escribe quien se apunta: podría poner a cualquiera
     if (!c || !bolo || bolo.campos.organizerId !== c.organizerId || c.applicantId === c.organizerId || !deAhora(que === 'apuntado' ? x.creado : x.cambiado)) return null;
     const nombreBolo = `«${linea(bolo.campos.title, 60)}»`, a = `/eventos/${bolo.id}`, datos = deBolo(bolo), quien = await quienEs(s), { nombre } = quien;
-    const comun = { que, hilo: `bolo_${bolo.id}`, a, foto: quien.foto, cuando: Date.now() };
+    const comun = { que, hilo: `bolo_${bolo.id}`, a, quien, cuando: Date.now() };
     if (que === 'respuesta') {
         if (c.organizerId !== s.uid || (c.status !== 'accepted' && c.status !== 'rejected')) return null;
         const si = c.status === 'accepted', titulo = si ? `Estás dentro de ${nombreBolo}` : `Esta vez no ha sido: ${nombreBolo}`;
@@ -131,7 +131,7 @@ async function deComentario(s: Sesion, objetivo: string, id: string): Promise<No
     if (!c || c.campos.autorId !== s.uid || !deAhora(c.creado) || typeof para !== 'string' || para === s.uid) return null;
     const quien = await quienEs(s);
     return {
-        para, que: 'comentario', hilo: `comentarios_${objetivo}`, cuando: Date.now(), a: tipo === 'artista' ? `/artist/${encodeURIComponent(texto(suyo?.campos.slug) || ref)}` : `/feed?${foto ? 'foto' : 'reel'}=${ref}`, foto: quien.foto,
+        para, que: 'comentario', hilo: `comentarios_${objetivo}`, cuando: Date.now(), a: tipo === 'artista' ? `/artist/${encodeURIComponent(texto(suyo?.campos.slug) || ref)}` : `/feed?${foto ? 'foto' : 'reel'}=${ref}`, quien,
         enLista: `comentario_${id}`, titulo: `${quien.nombre} ha comentado ${foto ? 'tu foto' : 'tu vídeo'}`, texto: taparContacto(texto(c.campos.texto)).texto,
     };
 }
@@ -145,4 +145,4 @@ export async function novedad(s: Sesion, b: Record<string, unknown>): Promise<No
     return null;
 }
 /** Cómo sale en la lista de «Avisos» */
-export const deLista = (n: Novedad): Aviso | null => n.enLista ? { id: n.enLista, que: n.que, titulo: n.titulo, texto: n.texto.slice(0, 300), a: n.a, cuando: n.cuando, ...(n.foto ? { foto: n.foto } : {}) } : null;
+export const deLista = (n: Novedad): Aviso | null => n.enLista ? { id: n.enLista, que: n.que, titulo: n.titulo, texto: n.texto.slice(0, 300), a: n.a, cuando: n.cuando, quien: n.quien.nombre, ...(n.quien.foto ? { foto: n.quien.foto } : {}) } : null;
