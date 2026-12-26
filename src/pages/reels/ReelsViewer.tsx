@@ -226,7 +226,8 @@ const ReelItem = ({
                         <Music2 className="h-3.5 w-3.5" /> <span className="truncate">{reel.songTitle} · {reel.songArtist}</span>
                     </p>
                 )}
-                <div className="mt-3 flex items-center gap-2">
+                {/* Hasta el borde: los iconos de al lado acaban más arriba */}
+                <div className="-mr-16 mt-3 flex items-center gap-2 whitespace-nowrap">
                     {esArtista && !reel.ejemplo ? (
                         <>
                             <Link to={`${perfil}?preguntar=1`} className="pulsable h-11 px-5 rounded-full bg-primary text-primary-foreground text-[15px] font-bold flex items-center">Pedir presupuesto</Link>

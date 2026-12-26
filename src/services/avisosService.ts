@@ -3,6 +3,7 @@
 // Cómo va todo, en docs/AVISOS.md. Sin servidor (npm run dev, o un despliegue sin el secreto) no hay
 // avisos: `estadoAvisos().queda` es null y la app no los enseña.
 
+import type { User as Cuenta } from 'firebase/auth';
 import { waitForPendingWrites } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
 import { aBytes, apuntar, mismaClave, porAvisar, quePuede, tachar, tocaDecirlo, type AjustesAvisos, type Datos, type Queda } from '../lib/avisos';
@@ -155,11 +156,17 @@ export async function borrarAvisos() {
 export const misAvisos = () => estado.queda && { ajustes: estado.queda.ajustes, aparatos: estado.queda.aparatos, avisos: estado.queda.lista };
 
 // ——— Que le llegue al otro ———
+/** La sesión con la que se pide. El servidor espera unos minutos antes de mandar el correo y mira con ella
+ *  si ya lo ha leído: si va a caducar antes, se pide otra */
+async function sesionConRato(quien: Cuenta) {
+    const { token, expirationTime } = await quien.getIdTokenResult();
+    return Date.parse(expirationTime) - Date.now() > 6 * 60_000 ? token : quien.getIdToken(true);
+}
 /** No frena nada ni enseña fallos: si no se puede, lo verá al abrir la app */
 async function manda(uid: string, d: Datos) {
     const quien = auth.currentUser;
     if (quien?.uid !== uid || !tachar(uid, d)) return;
-    const r = await quien.getIdToken()
+    const r = await sesionConRato(quien)
         .then(sesion => fetch('/api/avisar', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sesion}` }, body: JSON.stringify(d) }))
         .then(x => x.status, () => 0);
     // Otra vez será, si no ha escrito nada más mientras tanto

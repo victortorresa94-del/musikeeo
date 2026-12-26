@@ -267,6 +267,15 @@ await prueba('mientras el dominio no esté verificado, sale por el de reserva, y
     assert.deepEqual(correos.map(c => [c.clave, c.from.match(/@([^>]+)/)![1]]), [['re_dos', 'reserva.es'], ['re_dos', 'reserva.es'], ['re_uno', 'musikeeo.com']]);
 });
 
+await prueba('si la clave del primero ya no vale, sale por el de reserva', async () => {
+    await deCero();
+    await abre('pau'); await avanza(120);
+    fallos.push(401);
+    await como(avisar, 'marta', escribe('marta', 'pau', 'Uno')); await acaba();
+    assert.deepEqual(correos.map(c => c.clave), ['re_dos']);
+    await avanza(700);
+});
+
 await prueba('si Resend falla un momento se insiste, y si no hay manera no se da por enviado', async () => {
     await deCero();
     await abre('pau'); await avanza(120);
