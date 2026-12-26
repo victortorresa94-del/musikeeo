@@ -1,10 +1,12 @@
 // Firestore por REST con la sesión de la persona (no con permisos de administrador): las reglas
-// de firestore.rules se cumplen igual que en la app. Lo usa el conector de Claude (api/mcp.ts)
+// de firestore.rules se cumplen igual que en la app. Lo usan el conector de Claude (api/mcp.ts) y los
+// avisos (api/avisos.ts y api/avisar.ts)
 
 // La clave web de Firebase es pública (va en la app); el proyecto, el de producción
 const CLAVE_WEB = process.env.VITE_FIREBASE_API_KEY || 'AIzaSyDTak4DoBdDDcQKqCS5bKVsDwAEYBs52RI';
 const PROYECTO = process.env.VITE_FIREBASE_PROJECT_ID || 'musikeeo-8e766';
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROYECTO}/databases/(default)/documents`;
+const CUENTAS = 'https://identitytoolkit.googleapis.com/v1/accounts';
 
 export interface Sesion { uid: string; idToken: string }
 
@@ -55,7 +57,7 @@ export function deValor(v: Valor): unknown {
 }
 export const deCampos = (f: Record<string, Valor>) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, deValor(v)]));
 
-interface DocCrudo { name: string; fields?: Record<string, Valor> }
+interface DocCrudo { name: string; fields?: Record<string, Valor>; createTime?: string; updateTime?: string }
 const deDoc = (d: DocCrudo) => ({ id: d.name.split('/').pop()!, ...deCampos(d.fields ?? {}) }) as { id: string } & Record<string, unknown>;
 
 async function pedir(s: Sesion, url: string, init: RequestInit = {}) {
@@ -113,4 +115,52 @@ export async function buscarPublico(coleccion: string, campo: string, valor: str
     const r = await fetch(`${BASE}:runQuery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery }), signal: AbortSignal.timeout(PRISA) });
     const [primero] = r.ok ? await r.json() as { document?: DocCrudo }[] : [];
     return primero?.document ? deDoc(primero.document) : null;
+}
+
+// ——— De quién es una sesión, y un documento con la hora del servidor (los avisos) ———
+export interface Cuenta { uid: string; correo: string; verificado: boolean }
+async function enCuentas(que: string, cuerpo: Record<string, unknown>) {
+    const r = await fetch(`${CUENTAS}:${que}?key=${CLAVE_WEB}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(8000) });
+    const j = await r.json().catch(() => ({})) as Record<string, unknown> & { error?: { message?: string } };
+    if (!r.ok) throw new FalloFirestore(r.status, j.error?.message || `accounts:${que} ${r.status}`);
+    return j;
+}
+/** Lo comprueba Google, no lo que diga quien llama. null, si no vale o ha caducado */
+export async function quienEs(idToken: string): Promise<Cuenta | null> {
+    try {
+        const u = ((await enCuentas('lookup', { idToken })).users as { localId: string; email?: string; emailVerified?: boolean; disabled?: boolean }[] | undefined)?.[0];
+        return u && !u.disabled ? { uid: u.localId, correo: u.email ?? '', verificado: !!u.emailVerified } : null;
+    } catch (e) {
+        if (e instanceof FalloFirestore && e.estado === 400) return null;
+        throw e;
+    }
+}
+/** Entra con correo y contraseña. La primera vez no existe: se hace la cuenta */
+export async function entrarComo(correo: string, clave: string): Promise<{ sesion: Sesion; hasta: number }> {
+    const cuerpo = { email: correo, password: clave, returnSecureToken: true };
+    const j = await enCuentas('signInWithPassword', cuerpo).catch(e => {
+        if (e instanceof FalloFirestore && /INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND/.test(e.message)) return enCuentas('signUp', cuerpo);
+        throw e;
+    });
+    return { sesion: { uid: String(j.localId), idToken: String(j.idToken) }, hasta: Date.now() + (Number(j.expiresIn) - 300) * 1000 };
+}
+
+export interface Doc { id: string; campos: Record<string, unknown>; /** Según el servidor: el reloj de un móvil puede ir mal */ creado: number; cambiado: number; /** Para no pisar lo que haya escrito otro */ version: string }
+const conHora = (d: DocCrudo): Doc => ({ id: d.name.split('/').pop()!, campos: deCampos(d.fields ?? {}), creado: Date.parse(d.createTime ?? ''), cambiado: Date.parse(d.updateTime ?? ''), version: d.updateTime ?? '' });
+const camino = (partes: string[]) => `${BASE}/${partes.map(encodeURIComponent).join('/')}`;
+
+export async function traer(s: Sesion, ...partes: string[]): Promise<Doc | null> {
+    const j = await pedir(s, camino(partes)) as DocCrudo | null;
+    return j ? conHora(j) : null;
+}
+/** Los últimos de una lista que cuelga de un documento, del más nuevo al más viejo */
+export async function losUltimos(s: Sesion, partes: string[], coleccion: string, orden: string, cuantos: number): Promise<Doc[]> {
+    const structuredQuery = { from: [{ collectionId: coleccion }], orderBy: [{ field: { fieldPath: orden }, direction: 'DESCENDING' }], limit: cuantos };
+    const j = await pedir(s, `${camino(partes)}:runQuery`, { method: 'POST', body: JSON.stringify({ structuredQuery }) }) as { document?: DocCrudo }[] | null;
+    return (j ?? []).flatMap(x => x.document ? [conHora(x.document)] : []);
+}
+/** Lo guarda entero. `version`: solo si nadie lo ha cambiado desde que se leyó; sin ella, solo si no existía */
+export async function poner(s: Sesion, partes: string[], campos: Record<string, unknown>, version?: string): Promise<void> {
+    const si = version ? `currentDocument.updateTime=${encodeURIComponent(version)}` : 'currentDocument.exists=false';
+    if (!await pedir(s, `${camino(partes)}?${si}`, { method: 'PATCH', body: JSON.stringify({ fields: aCampos(campos) }) })) throw new FalloFirestore(409, 'Ya no está');
 }

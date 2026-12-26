@@ -22,6 +22,7 @@
     "@tiptap/react": "^3.33.1",
     "@tiptap/starter-kit": "^3.33.1",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/functions": "^4.0.8",
     "clsx": "^2.1.1",
     "fflate": "^0.8.3",
     "firebase": "^12.7.0",
@@ -37,6 +38,7 @@
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.4.0",
     "three": "0.188.0",
+    "web-push": "^4.0.0",
     "zustand": "^5.0.9"
   },
   "devDependencies": {
@@ -46,6 +48,7 @@
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@types/three": "0.188.0",
+    "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^5.1.1",
     "autoprefixer": "^10.4.23",
     "eslint": "^9.39.1",
