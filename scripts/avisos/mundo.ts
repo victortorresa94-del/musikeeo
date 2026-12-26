@@ -96,7 +96,7 @@ function suena(url: string, op?: RequestInit) {
 // ——— Resend ———
 export interface Recibido { from: string; to: string[]; subject: string; html: string; text: string; headers: Record<string, string>; reply_to: string; clave: string }
 export const correos: Recibido[] = [];
-/** Los dominios que aún no están verificados contestan 403 */
+/** Los dominios que aún no están verificados. Lo que contesta Resend de verdad con una clave que solo vale para uno así */
 export const sinVerificar = new Set<string>();
 /** Que Resend falle con este estado las próximas veces */
 export const fallos: number[] = [];
@@ -104,7 +104,7 @@ const enviados = new Set<string>();
 function resend(op?: RequestInit) {
     const b = JSON.parse(String(op?.body)) as Recibido, c = new Headers(op?.headers), id = c.get('idempotency-key')!;
     if (fallos.length) return Response.json({ message: 'no' }, { status: fallos.shift() });
-    if ([...sinVerificar].some(d => b.from.includes(`@${d}>`))) return Response.json({ message: 'The domain is not verified' }, { status: 403 });
+    if ([...sinVerificar].some(d => b.from.includes(`@${d}>`))) return Response.json({ message: 'The associated domain with your API key is not verified. Please, create a new API key with full access or with a verified domain.', statusCode: 400 }, { status: 400 });
     if (!enviados.has(id)) { enviados.add(id); correos.push({ ...b, clave: c.get('authorization')!.replace('Bearer ', '') }); }
     return Response.json({ id: 'x' });
 }

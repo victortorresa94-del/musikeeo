@@ -151,9 +151,13 @@ export async function escribirA(para: string, c: Correo, { id, baja }: { id: str
                 body: JSON.stringify({ from: de, to: [para], reply_to: 'hola@musikeeo.com', subject: c.asunto, html: c.html, text: c.texto, headers: { 'List-Unsubscribe': `<${baja}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }),
             }).catch(() => null);
             if (r?.ok) return de;
-            // Ese dominio aún no está verificado, o la clave ya no vale
-            if (r?.status === 403 || r?.status === 401) { cerrados.set(de, Date.now() + 10 * 60_000); break; }
-            if (r && r.status < 500 && r.status !== 429) { console.error('avisos: correo', r.status, (await r.text().catch(() => '')).slice(0, 160)); return null; }
+            if (r && r.status < 500 && r.status !== 429) {
+                const dice = (await r.text().catch(() => '')).slice(0, 160);
+                // Su dominio aún no está verificado (Resend contesta 400 o 403) o la clave ya no vale: ni se intenta en diez minutos
+                if (r.status === 401 || r.status === 403 || /domain|api key/i.test(dice)) { cerrados.set(de, Date.now() + 10 * 60_000); console.info('avisos: remitente en espera', de, r.status); }
+                else console.error('avisos: correo', r.status, dice);
+                break;
+            }
             await pausa(1000 * 2 ** i);
         }
     }

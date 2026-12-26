@@ -283,7 +283,7 @@ await prueba('si Resend falla un momento se insiste, y si no hay manera no se da
     await como(avisar, 'marta', escribe('marta', 'pau', 'Uno')); await acaba();
     assert.equal(correos.length, 1);
     await avanza(120); await abre('pau'); await avanza(1);
-    fallos.push(422);
+    fallos.push(422, 422);
     await como(avisar, 'marta', escribe('marta', 'pau', 'Dos')); await acaba();
     assert.equal(correos.length, 1);
     assert.ok(registro.some(r => r.includes('avisos: correo 422')));
