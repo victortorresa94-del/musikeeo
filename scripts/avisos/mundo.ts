@@ -39,12 +39,12 @@ function firestore(url: URL, op?: RequestInit) {
         const salen = [...docs.keys()].filter(k => k.startsWith(bajo) && !k.slice(bajo.length).includes('/')).sort((x, y) => Number(mira(y)![campo]) - Number(mira(x)![campo])).slice(0, limit);
         return Response.json(salen.length ? salen.map(r => ({ document: crudo(r) })) : [{}]);
     }
-    if (op?.method === 'PATCH') {
-        const existe = url.searchParams.get('currentDocument.exists'), version = url.searchParams.get('currentDocument.updateTime'), ya = docs.get(ruta);
-        if (existe === 'false' && ya) return Response.json({ error: { status: 'ALREADY_EXISTS' } }, { status: 409 });
-        if (version && ya?.updateTime !== version) return Response.json({ error: { status: 'FAILED_PRECONDITION' } }, { status: 400 });
-        docs.set(ruta, { fields: JSON.parse(String(op.body)).fields, createTime: ya?.createTime ?? hora(), updateTime: hora() });
-        return Response.json(crudo(ruta));
+    if (url.pathname.endsWith('/documents:commit')) {
+        const [{ update, currentDocument: { exists, updateTime } }] = JSON.parse(String(op?.body)).writes, cual = update.name.slice(BASE.length), ya = docs.get(cual);
+        if (exists === false && ya) return Response.json({ error: { status: 'ALREADY_EXISTS' } }, { status: 409 });
+        if (updateTime && ya?.updateTime !== updateTime) return Response.json({ error: { status: 'FAILED_PRECONDITION' } }, { status: 400 });
+        docs.set(cual, { fields: update.fields, createTime: ya?.createTime ?? hora(), updateTime: hora() });
+        return Response.json({ writeResults: [{ updateTime: docs.get(cual)!.updateTime }] });
     }
     return docs.has(ruta) ? Response.json(crudo(ruta)) : Response.json({ error: { status: 'NOT_FOUND' } }, { status: 404 });
 }

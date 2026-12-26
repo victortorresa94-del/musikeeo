@@ -5,7 +5,7 @@
 // La clave web de Firebase es pública (va en la app); el proyecto, el de producción
 const CLAVE_WEB = process.env.VITE_FIREBASE_API_KEY || 'AIzaSyDTak4DoBdDDcQKqCS5bKVsDwAEYBs52RI';
 const PROYECTO = process.env.VITE_FIREBASE_PROJECT_ID || 'musikeeo-8e766';
-const BASE = `https://firestore.googleapis.com/v1/projects/${PROYECTO}/databases/(default)/documents`;
+const RAIZ = `projects/${PROYECTO}/databases/(default)/documents`, BASE = `https://firestore.googleapis.com/v1/${RAIZ}`;
 const CUENTAS = 'https://identitytoolkit.googleapis.com/v1/accounts';
 
 export interface Sesion { uid: string; idToken: string }
@@ -161,6 +161,7 @@ export async function losUltimos(s: Sesion, partes: string[], coleccion: string,
 }
 /** Lo guarda entero. `version`: solo si nadie lo ha cambiado desde que se leyó; sin ella, solo si no existía */
 export async function poner(s: Sesion, partes: string[], campos: Record<string, unknown>, version?: string): Promise<void> {
-    const si = version ? `currentDocument.updateTime=${encodeURIComponent(version)}` : 'currentDocument.exists=false';
-    if (!await pedir(s, `${camino(partes)}?${si}`, { method: 'PATCH', body: JSON.stringify({ fields: aCampos(campos) }) })) throw new FalloFirestore(409, 'Ya no está');
+    // Con `commit` y no con PATCH: la versión en la dirección el emulador no la entiende
+    const writes = [{ update: { name: [RAIZ, ...partes].join('/'), fields: aCampos(campos) }, currentDocument: version ? { updateTime: version } : { exists: false } }];
+    if (!await pedir(s, `${BASE}:commit`, { method: 'POST', body: JSON.stringify({ writes }) })) throw new FalloFirestore(409, 'Ya no está');
 }
